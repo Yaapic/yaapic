@@ -1,6 +1,6 @@
 # M6-67: Core: variable overrides from environment variables and a fixed-value redactor
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-65
 
@@ -40,15 +40,15 @@ Reading `Environment.GetEnvironmentVariables()` (the CLI passes the dictionary i
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Core.Tests/Variables/VariableOverridesTests.cs`: prefix filter (wrong case `yaapic_var_x` ignored, bare `YAAPIC_VAR_`
+- [x] `tests/Yaapic.Core.Tests/Variables/VariableOverridesTests.cs`: prefix filter (wrong case `yaapic_var_x` ignored, bare `YAAPIC_VAR_`
   ignored), null value, sorting, secret flag; `Apply` with no overrides (same instance), with a null environment, replacing an enabled row,
   enabling a disabled row, appending a new name, keeping row order; `VariableScopes.TryResolve` on the result: an override beats a collection
   and a globals value of the same name, a data row still beats it.
-- [ ] `tests/Yaapic.Core.Tests/Secrets/FixedSecretRedactorTests.cs`: masks a value inside text, ignores values shorter than four characters,
+- [x] `tests/Yaapic.Core.Tests/Secrets/FixedSecretRedactorTests.cs`: masks a value inside text, ignores values shorter than four characters,
   masks the longer of two overlapping values whole, empty and null text unchanged, no values = identity.
-- [ ] `FindEmptySecrets` tests in `VariableOverridesTests`: disabled, non-secret and filled rows are not reported; a duplicate name once.
-- [ ] Architecture tests (including the localization rule) green, 0 warnings, XML docs, all tests green.
-- [ ] Docs: none in this card (M6-74).
+- [x] `FindEmptySecrets` tests in `VariableOverridesTests`: disabled, non-secret and filled rows are not reported; a duplicate name once.
+- [x] Architecture tests (including the localization rule) green, 0 warnings, XML docs, all tests green.
+- [x] Docs: none in this card (M6-74).
 
 ## Suggested commit message
 
