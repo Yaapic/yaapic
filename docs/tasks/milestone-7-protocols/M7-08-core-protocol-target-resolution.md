@@ -1,6 +1,6 @@
 # M7-08: Core: protocol target resolution
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-06
 
@@ -39,10 +39,10 @@ Connectors, sessions, MQTT URLs (M7-25).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Realtime/`: scheme conversions for each protocol; missing scheme; invalid URL; query params appended;
+- [x] Tests in `Yaapic.Core.Tests/Realtime/`: scheme conversions for each protocol; missing scheme; invalid URL; query params appended;
   headers and Basic/Bearer/API key (header and query) applied; a fake authenticator adding a header is used and its failure reported;
   Digest refused; unresolved names collected; timeout default and explicit; `Http` and `Mqtt` refused.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

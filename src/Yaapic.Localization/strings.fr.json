@@ -71,6 +71,8 @@
   "palette.vaultUnlock": "Déverrouiller le coffre...",
 
   "auth.notAvailable": "Ce type d’authentification n’est pas disponible.",
+  "protocol.digestUnsupported": "L’authentification Digest n’est pas prise en charge pour les requêtes {0}.",
+  "protocol.invalidUrl": "{0} n’est pas une URL {1} valide.",
   "request.canceled": "Requête annulée",
   "request.failed": "La requête a échoué.",
   "request.newName": "Nouvelle requête",

@@ -1883,6 +1883,14 @@ public static class Strings
     /// <summary>Unlock the vault...</summary>
     public static string PaletteVaultUnlock => Localizer.Pick("Unlock the vault...", "Déverrouiller le coffre...");
 
+    /// <summary>Digest authentication is not supported for {0} requests.</summary>
+    public static string ProtocolDigestUnsupported(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Digest authentication is not supported for {0} requests.", "L’authentification Digest n’est pas prise en charge pour les requêtes {0}."), a0);
+
+    /// <summary>{0} is not a valid {1} URL.</summary>
+    public static string ProtocolInvalidUrl(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid {1} URL.", "{0} n’est pas une URL {1} valide."), a0, a1);
+
     /// <summary>{0} day</summary>
     public static string RelativeDay(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} day", "{0} jour"), a0);

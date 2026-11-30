@@ -71,6 +71,8 @@
   "palette.vaultUnlock": "Unlock the vault...",
 
   "auth.notAvailable": "This authentication type is not available.",
+  "protocol.digestUnsupported": "Digest authentication is not supported for {0} requests.",
+  "protocol.invalidUrl": "{0} is not a valid {1} URL.",
   "request.canceled": "Request canceled",
   "request.failed": "The request failed.",
   "request.newName": "New Request",
