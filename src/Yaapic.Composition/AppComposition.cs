@@ -26,9 +26,11 @@ using Yaapic.Core.Updates;
 using Yaapic.Domain.Scripting;
 using Yaapic.Infrastructure.Auth;
 using Yaapic.Infrastructure.Certificates;
+using Yaapic.Infrastructure.Grpc;
 using Yaapic.Infrastructure.Http;
 using Yaapic.Infrastructure.Import;
 using Yaapic.Infrastructure.Mocks;
+using Yaapic.Infrastructure.Realtime;
 using Yaapic.Infrastructure.Secrets;
 using Yaapic.Infrastructure.Storage;
 using Yaapic.Infrastructure.Updates;
@@ -44,6 +46,7 @@ using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
 using Yaapic.ViewModels.Palette;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Runner;
 using Yaapic.ViewModels.Settings;
@@ -92,7 +95,8 @@ public static class AppComposition
         IUpdateSettingsStore? updateSettings = null,
         string? userDataDirectory = null,
         IHttpTransport? transport = null,
-        TimeProvider? time = null)
+        TimeProvider? time = null,
+        ProtocolServices? protocolServices = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workspaceRoot);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -111,7 +115,13 @@ public static class AppComposition
             DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30), certificates, support: versionSupport);
         var httpTransport = transport ?? realTransport;
         var tokens = new OAuth2TokenService(httpTransport, new InMemoryOAuth2TokenCache(), time, new TcpLoopbackRedirectReceiver(), new SystemBrowserLauncher());
-        var sender = new RequestSender(httpTransport, RequestAuthenticator.CreateDefault(httpTransport, tokens, time));
+        var authenticator = RequestAuthenticator.CreateDefault(httpTransport, tokens, time);
+        var sender = new RequestSender(httpTransport, authenticator);
+        var protocols = new ProtocolSessionFactory(
+            protocolServices ?? new ProtocolServices(
+                new ClientWebSocketConnector(certificates), new HttpClientSseConnector(certificates), new MqttNetConnector(certificates),
+                new GrpcNetInvoker(certificates), new FileProtoSourceReader(workspaceRoot), authenticator, time, workspaceRoot),
+            dialogs);
         var codeGeneration = new CodeGenerationServices(
             new CodeGeneratorRegistry(
             [
@@ -145,7 +155,7 @@ public static class AppComposition
             dialogs,
             (definition, isNew) =>
             {
-                var editor = RequestEditorViewModel.FromDefinition(definition, sender, scopes!, isNew, dialogs, scripting, tokens, codeGeneration, versionSupport);
+                var editor = RequestEditorViewModel.FromDefinition(definition, sender, scopes!, isNew, dialogs, scripting, tokens, codeGeneration, versionSupport, protocols);
                 editor.Layout = layout;
                 editor.Sent += (_, e) => _ = history!.RecordAsync(e.Request, e.Report);
                 return editor;

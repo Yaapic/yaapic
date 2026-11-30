@@ -396,6 +396,13 @@ public sealed partial class ShellViewModel : ObservableObject, IVaultReloader
         QueueSave();
         await _drain;
         Updates.Dispose();
+
+        // Protocol connections close without a prompt (ADR 0024) before the services they use go away.
+        foreach (var tab in Tabs.Tabs.ToList())
+        {
+            await tab.DisposeAsync();
+        }
+
         foreach (var resource in _ownedResources)
         {
             resource.Dispose();

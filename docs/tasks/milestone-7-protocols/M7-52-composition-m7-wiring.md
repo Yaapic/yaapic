@@ -1,6 +1,6 @@
 # M7-52: Composition: wire the M7 services
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51
 
@@ -28,11 +28,11 @@ Views.
 
 ## Acceptance criteria
 
-- [ ] A composition test builds the shell on a temporary workspace and checks: a new WebSocket tab has a `WebSocketSessionViewModel`; a new
+- [x] A composition test builds the shell on a temporary workspace and checks: a new WebSocket tab has a `WebSocketSessionViewModel`; a new
   gRPC tab a `GrpcSessionViewModel`; closing the shell disposes an open session (fake connector sees the close); `HeadlessComposition`
   unchanged.
-- [ ] AOT publish of `Yaapic.App.WinUI` and `Yaapic.App.Avalonia` (host RID): 0 IL2xxx/IL3xxx warnings; both exes start.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] AOT publish of `Yaapic.App.WinUI` and `Yaapic.App.Avalonia` (host RID): 0 IL2xxx/IL3xxx warnings; both exes start.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -826,7 +826,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | done |
 | [M7-50](milestone-7-protocols/M7-50-viewmodel-grpc-service-and-method.md) | ViewModel: gRPC service definition and method picker | any | M7-36, M7-38, M7-42 | done |
 | [M7-51](milestone-7-protocols/M7-51-viewmodel-grpc-call-and-streams.md) | ViewModel: gRPC call and streams | any | M7-50 | done |
-| [M7-52](milestone-7-protocols/M7-52-composition-m7-wiring.md) | Composition: wire the M7 services | any | M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51 | todo |
+| [M7-52](milestone-7-protocols/M7-52-composition-m7-wiring.md) | Composition: wire the M7 services | any | M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51 | done |
 | [M7-53](milestone-7-protocols/M7-53-winui-message-log-view.md) | WinUI: message log view | windows | M7-52 | todo |
 | [M7-54](milestone-7-protocols/M7-54-winui-protocol-requests-in-editor-and-tree.md) | WinUI: protocol picker, new-request menus, badges and editor layout | windows | M7-52 | todo |
 | [M7-55](milestone-7-protocols/M7-55-winui-websocket-sse-socketio-panes.md) | WinUI: WebSocket, SSE and Socket.IO panes | windows | M7-53, M7-54 | todo |
