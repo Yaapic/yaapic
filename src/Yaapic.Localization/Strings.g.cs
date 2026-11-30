@@ -2800,6 +2800,30 @@ public static class Strings
     /// <summary>Resize the sidebar</summary>
     public static string ShellResizeSidebar => Localizer.Pick("Resize the sidebar", "Redimensionner le panneau latéral");
 
+    /// <summary>Expect acknowledgement</summary>
+    public static string SioAck => Localizer.Pick("Expect acknowledgement", "Attendre un acquittement");
+
+    /// <summary>Arguments (JSON)</summary>
+    public static string SioArgs => Localizer.Pick("Arguments (JSON)", "Arguments (JSON)");
+
+    /// <summary>An array is sent as several arguments.</summary>
+    public static string SioArgsHint => Localizer.Pick("An array is sent as several arguments.", "Un tableau est envoyé comme plusieurs arguments.");
+
+    /// <summary>Auth payload (JSON)</summary>
+    public static string SioAuth => Localizer.Pick("Auth payload (JSON)", "Charge d'authentification (JSON)");
+
+    /// <summary>Emit</summary>
+    public static string SioEmit => Localizer.Pick("Emit", "Émettre");
+
+    /// <summary>Event</summary>
+    public static string SioEvent => Localizer.Pick("Event", "Événement");
+
+    /// <summary>Namespace</summary>
+    public static string SioNamespace => Localizer.Pick("Namespace", "Espace de noms");
+
+    /// <summary>Path</summary>
+    public static string SioPath => Localizer.Pick("Path", "Chemin");
+
     /// <summary>SOAP fault: {0}: {1}</summary>
     public static string SoapFaultBanner(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);

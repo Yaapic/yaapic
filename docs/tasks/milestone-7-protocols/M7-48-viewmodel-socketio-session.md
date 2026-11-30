@@ -1,6 +1,6 @@
 # M7-48: ViewModel: Socket.IO session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-24, M7-47
 
@@ -29,10 +29,10 @@ Views (M7-55, M7-62).
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeWebSocketConnector` scripting a Socket.IO server: connect with a custom namespace and auth (packets sent); emit with
+- [x] Tests with `FakeWebSocketConnector` scripting a Socket.IO server: connect with a custom namespace and auth (packets sent); emit with
   and without ack; invalid args error; emit disabled when the event is blank; variables resolved in event and args; options round trip;
   received events in `Log`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
