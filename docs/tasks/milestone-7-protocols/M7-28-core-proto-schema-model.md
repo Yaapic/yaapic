@@ -1,6 +1,6 @@
 # M7-28: Core: protobuf schema model and type resolution
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-05
 
@@ -47,10 +47,10 @@ Parsing (M7-29 to M7-31), descriptors (M7-32).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Schema/` building defs by hand: full names with and without package; relative, nested and
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Schema/` building defs by hand: full names with and without package; relative, nested and
   fully-qualified resolution including the scoping example of the language guide; recursive messages; map fields; json names; packed
   defaults for proto2 and proto3; oneof names; method kinds and `FindMethod`; unknown type and duplicate errors.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

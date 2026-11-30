@@ -1920,6 +1920,14 @@ public static class Strings
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
 
+    /// <summary>Duplicate type {0}</summary>
+    public static string ProtoDuplicateType(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);
+
+    /// <summary>Unknown type {0} in {1}</summary>
+    public static string ProtoUnknownType(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown type {0} in {1}", "Type inconnu {0} dans {1}"), a0, a1);
+
     /// <summary>Digest authentication is not supported for {0} requests.</summary>
     public static string ProtocolDigestUnsupported(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Digest authentication is not supported for {0} requests.", "L’authentification Digest n’est pas prise en charge pour les requêtes {0}."), a0);
