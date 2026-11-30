@@ -47,6 +47,7 @@ The fallback (MSIX on Windows) is therefore not needed now; R-04 and R-08 stand 
   allowed and documented. No secret is committed or printed.
 - **Privacy**: the only network call is the feed request to GitHub; no identifier or usage data is sent.
 - **Releases are published by the workflow**: a `-preview` tag gives a pre-release, any other tag a stable release. A bad release is withdrawn by deleting it.
+- **Command-line runner**: The command-line runner is not packed by Velopack: it ships as a plain zip per OS on the same GitHub Release (ADR 0022).
 
 ## Consequences
 

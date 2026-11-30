@@ -17,7 +17,7 @@ same whatever the user has selected at that moment.
    - *In-app scheduling while Yaapic is open (chosen).* Reuses the Runner (ADR 0018), the vault and the environment store;
      no installer step, no extra process, AOT-safe, works the same on every OS.
    - An operating-system scheduled task. Rejected: one mechanism per OS, needs elevated or installer-time setup, and the task
-     would need a headless entry point that does not exist (see blocked card M6-62).
+     would need a headless entry point (`yaapic-cli`, ADR 0022, did not exist when this ADR was written).
    - A background service. Rejected: needs a second process, its own update path and a vault unlock channel; it was card M6-63,
      answered "not now" in 2026-11.
 2. **Environment of a run.**

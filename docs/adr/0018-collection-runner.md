@@ -160,5 +160,5 @@ Only one run at a time; showing another view does not stop the run.
 
 ### Out of scope for the milestone
 
-A command-line runner (blocked card M6-62), scheduled runs outside the app (M6-63), HTML reports, saving runner
+A command-line runner (ADR 0022), scheduled runs outside the app (M6-63), HTML reports, saving runner
 configurations, running unfiled requests, parallel runs, "run selected requests" from the tree.
