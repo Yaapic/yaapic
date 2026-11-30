@@ -1,6 +1,6 @@
 # M7-15: Core: GraphQL bodies in Postman, Insomnia, Bruno and OpenAPI exports
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-11, M7-12
 
@@ -29,9 +29,9 @@ Import (M7-14).
 
 ## Acceptance criteria
 
-- [ ] Exporter tests with a GraphQL request (with and without variables and operation name): exact Postman, Insomnia and Bruno fragments;
+- [x] Exporter tests with a GraphQL request (with and without variables and operation name): exact Postman, Insomnia and Bruno fragments;
   OpenAPI example; the Info line for the dropped operation name.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

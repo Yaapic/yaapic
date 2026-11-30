@@ -658,6 +658,9 @@ public static class Strings
     /// <summary>Format</summary>
     public static string ExportFormat => Localizer.Pick("Format", "Format");
 
+    /// <summary>The GraphQL operation name was not exported.</summary>
+    public static string ExportGraphQlOperationNameDropped => Localizer.Pick("The GraphQL operation name was not exported.", "Le nom de l'opération GraphQL n'a pas été exporté.");
+
     /// <summary>Include global variables</summary>
     public static string ExportIncludeGlobals => Localizer.Pick("Include global variables", "Inclure les variables globales");
 

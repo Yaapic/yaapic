@@ -115,6 +115,20 @@ public class InsomniaExporterTests
     }
 
     [Fact]
+    public void GraphQlBodyIsTheJsonEnvelope()
+    {
+        Assert.Equal("{\"mimeType\":\"application/graphql\",\"text\":\"{\\\"query\\\":\\\"q\\\",\\\"variables\\\":{\\\"a\\\":1},\\\"operationName\\\":\\\"Op\\\"}\"}",
+            Compact(Resource(Req(body: RequestBody.GraphQl("q", "{\"a\":1}", "Op")))["body"]));
+        Assert.Equal("{\"mimeType\":\"application/graphql\",\"text\":\"{\\\"query\\\":\\\"q\\\"}\"}",
+            Compact(Resource(Req(body: RequestBody.GraphQl("q")))["body"]));
+    }
+
+    [Fact]
+    public void GraphQlBodyWithInvalidVariablesKeepsEveryPart() =>
+        Assert.Equal("{\"mimeType\":\"application/graphql\",\"text\":\"{\\\"query\\\":\\\"q\\\",\\\"variables\\\":\\\"[1\\\",\\\"operationName\\\":\\\"\\\"}\"}",
+            Compact(Resource(Req(body: RequestBody.GraphQl("q", "[1")))["body"]));
+
+    [Fact]
     public void AuthKinds()
     {
         string A(RequestAuth auth) => Compact(Resource(Req(auth: auth))["authentication"]);

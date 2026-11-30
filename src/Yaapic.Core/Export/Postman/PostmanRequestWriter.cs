@@ -2,6 +2,7 @@ using System.Text;
 using Yaapic.Core.Http;
 using Yaapic.Core.Import;
 using Yaapic.Domain.Http;
+using Yaapic.Localization;
 
 namespace Yaapic.Core.Export.Postman;
 
@@ -10,9 +11,16 @@ internal static class PostmanRequestWriter
 {
     /// <summary>Writes a request.</summary>
     /// <param name="request">The request.</param>
+    /// <param name="path">The report path of the request.</param>
+    /// <param name="report">Receives the information lines.</param>
     /// <returns>The <c>request</c> node.</returns>
-    internal static DataNode Write(HttpRequestDefinition request)
+    internal static DataNode Write(HttpRequestDefinition request, string path, ImportReport report)
     {
+        if (request.Body.Kind == BodyKind.GraphQl && request.Body.GraphQlOperationName.Length > 0)
+        {
+            report.Info(path, Strings.ExportGraphQlOperationNameDropped);
+        }
+
         List<(string, DataNode)> members =
         [
             ("method", DataNodeJson.Str(request.Method.ToText())),
@@ -59,6 +67,9 @@ internal static class PostmanRequestWriter
         BodyKind.FormData => DataNodeJson.Obj(
             ("mode", DataNodeJson.Str("formdata")),
             ("formdata", DataNodeJson.Arr([.. body.Fields.Select(FormDataField)]))),
+        BodyKind.GraphQl => DataNodeJson.Obj(
+            ("mode", DataNodeJson.Str("graphql")),
+            ("graphql", DataNodeJson.Obj(("query", DataNodeJson.Str(body.Text)), ("variables", DataNodeJson.Str(body.GraphQlVariables))))),
         BodyKind.Binary => DataNodeJson.Obj(
             ("mode", DataNodeJson.Str("file")),
             ("file", DataNodeJson.Obj(("src", DataNodeJson.Str(body.FilePath))))),

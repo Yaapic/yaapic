@@ -133,6 +133,11 @@ internal static class BruWriter
             case BodyKind.FormData:
                 return ("multipartForm", Pairs("body:multipart-form",
                     body.Fields.Select(f => (f.Enabled ? f.Key : "~" + f.Key, f.Kind == FormFieldKind.File ? "@file(" + f.Value + ")" : f.Value))));
+            case BodyKind.GraphQl:
+                List<string> graphQl = [];
+                if (body.Text.Length > 0) graphQl.Add(Text("body:graphql", body.Text));
+                if (!string.IsNullOrWhiteSpace(body.GraphQlVariables)) graphQl.Add(Text("body:graphql:vars", body.GraphQlVariables));
+                return ("graphql", graphQl.Count == 0 ? null : string.Join("\n\n", graphQl));
             case BodyKind.Binary:
                 report.Warning(path, Strings.ExportBrunoBinaryBody(path));
                 return ("none", null);

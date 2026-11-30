@@ -1,3 +1,4 @@
+using Yaapic.Core.Http;
 using Yaapic.Core.Import;
 using Yaapic.Domain.Http;
 
@@ -17,6 +18,7 @@ internal static class OpenApiBodyWriter
         var (mediaType, schema, example) = body.Kind switch
         {
             BodyKind.Raw => Raw(body),
+            BodyKind.GraphQl => GraphQl(body),
             BodyKind.UrlEncoded => ("application/x-www-form-urlencoded", FormSchema(body, false), FormExample(body)),
             BodyKind.FormData => ("multipart/form-data", FormSchema(body, true), null),
             BodyKind.Binary => ("application/octet-stream", Binary(), null),
@@ -63,6 +65,18 @@ internal static class OpenApiBodyWriter
 
     private static DataNode Binary() =>
         DataNodeJson.Obj(("type", DataNodeJson.Str("string")), ("format", DataNodeJson.Str("binary")));
+
+    private static (string, DataNode?, DataNode?) GraphQl(RequestBody body)
+    {
+        var built = GraphQlBody.Build(body.Text, body.GraphQlVariables, body.GraphQlOperationName);
+        if (built.Json is not null)
+        {
+            var value = DataNodeJson.Parse(built.Json);
+            return ("application/json", InferSchema(value), value);
+        }
+
+        return ("application/json", Type("string"), DataNodeJson.Str(body.Text));
+    }
 
     private static (string, DataNode?, DataNode?) Raw(RequestBody body)
     {

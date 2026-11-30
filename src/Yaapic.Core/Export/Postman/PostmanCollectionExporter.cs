@@ -86,7 +86,7 @@ public sealed class PostmanCollectionExporter : IExporter
             List<(string, DataNode)> item =
             [
                 ("name", DataNodeJson.Str(node.Name)),
-                ("request", PostmanRequestWriter.Write(request)),
+                ("request", PostmanRequestWriter.Write(request, path, report)),
                 ("response", DataNodeJson.Arr()),
             ];
             if (Events(request.Scripts, path) is { } events) item.Add(("event", events));
