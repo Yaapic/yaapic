@@ -1,6 +1,6 @@
 # M7-54: WinUI: protocol picker, new-request menus, badges and editor layout
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-52
 
@@ -31,10 +31,14 @@ The protocol panes (M7-55 to M7-57), GraphQL and SOAP (M7-58, M7-59).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Runtime check: create each kind from the folder menu and from the tab drop-down; the badges show in the tree and tabs; switching the
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Runtime check: create each kind from the folder menu and from the tab drop-down; the badges show in the tree and tabs; switching the
   protocol of a new tab changes the tabs and the response area; an HTTP request behaves as before. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
+
+## Notes
+
+AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and a new tab (Ctrl+T) shows the protocol picker beside the method picker. Not run by hand: creating each kind from the folder menu and the tab drop-down, switching protocols in a tab (no protocol session exists in the factory yet, so non-HTTP tabs show the unavailable text).
 
 ## Suggested commit message
 

@@ -52,6 +52,11 @@ public sealed partial class RequestEditorView : UserControl
                 ((MenuFlyoutItem)MethodFlyout.Items[i]).Foreground = BrushMap.Method(RequestEditorViewModel.Methods[i]);
             }
         };
+        foreach (var protocol in RequestEditorViewModel.Protocols)
+        {
+            ProtocolBox.Items.Add(new ComboBoxItem { Content = protocol.DisplayName() });
+        }
+
         SectionTabs.SizeChanged += (_, _) => UpdateTabOverflow();
         ActualThemeChanged += (_, _) =>
         {
@@ -105,11 +110,19 @@ public sealed partial class RequestEditorView : UserControl
             _subscribed.CodeGenerationRequested -= OnCodeGenerationRequested;
         }
 
+        if (_subscribed is not null)
+        {
+            _subscribed.PropertyChanged -= OnEditorPropertyChanged;
+        }
+
         _subscribed = ViewModel;
         if (_subscribed is not null)
         {
             _subscribed.CodeGenerationRequested += OnCodeGenerationRequested;
+            _subscribed.PropertyChanged += OnEditorPropertyChanged;
         }
+
+        ApplyProtocol();
 
         if (_layout is not null)
         {
@@ -159,6 +172,68 @@ public sealed partial class RequestEditorView : UserControl
         HttpVersionBox.SelectedIndex = IndexOfVersion(vm);
         _syncingVersion = false;
     }
+
+    private bool _syncingProtocol;
+
+    private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(RequestEditorViewModel.Protocol) or nameof(RequestEditorViewModel.Session))
+        {
+            ApplyProtocol();
+        }
+    }
+
+    private void OnProtocolChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncingProtocol && ViewModel is { } vm && ProtocolBox.SelectedIndex >= 0)
+        {
+            // The view model refuses the change while a session is active; ApplyProtocol then puts the picker back.
+            vm.Protocol = RequestEditorViewModel.Protocols[ProtocolBox.SelectedIndex];
+            ApplyProtocol();
+        }
+    }
+
+    // Shows the request tabs, the protocol tab and the response area of the current protocol.
+    private void ApplyProtocol()
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        _syncingProtocol = true;
+        ProtocolBox.SelectedIndex = IndexOf(RequestEditorViewModel.Protocols, vm.Protocol);
+        _syncingProtocol = false;
+
+        ProtocolTab.Visibility = vm.Protocol is RequestProtocol.WebSocket or RequestProtocol.SocketIo or RequestProtocol.Mqtt or RequestProtocol.Grpc
+            ? Visibility.Visible : Visibility.Collapsed;
+        ProtocolTabLabel.Text = vm.IsMqtt ? Strings.RequestTabPublish : Strings.RequestTabMessage;
+        ParamsTab.Visibility = Show(vm.ShowsParams);
+        HeadersTab.Visibility = Show(vm.ShowsHeaders);
+        BodyTab.Visibility = Show(vm.ShowsBody);
+        AuthTab.Visibility = Show(vm.ShowsAuth);
+        ScriptsTab.Visibility = Show(vm.ShowsScripts);
+
+        ResponseView.Visibility = Show(vm.IsHttp);
+        LogView.Visibility = Show(vm.Protocol.IsSessionBased() && vm.Session is not null);
+        UnavailableText.Visibility = Show(vm.ProtocolUnavailable);
+
+        // A tab that is no longer offered gives way to the first one that is; a new protocol opens on its own tab.
+        var changed = vm.Protocol != _appliedProtocol;
+        _appliedProtocol = vm.Protocol;
+        var current = Sections.FirstOrDefault(t => t.Tab.IsChecked == true).Tab;
+        var target = !changed && current is { Visibility: Visibility.Visible }
+            ? current
+            : Sections.First(t => t.Tab.Visibility == Visibility.Visible).Tab;
+        OnTabClick(target, new RoutedEventArgs());
+        _compactTabs = false;
+        TabStrip.Visibility = Visibility.Visible;
+        UpdateTabOverflow();
+    }
+
+    private RequestProtocol _appliedProtocol = RequestProtocol.Http;
+
+    private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnVariableOpenRequested(object? sender, Yaapic.Core.Variables.VariableScopeKind scope)
     {
@@ -274,6 +349,12 @@ public sealed partial class RequestEditorView : UserControl
         AuthTab.IsChecked = ReferenceEquals(sender, AuthTab);
         SettingsTab.IsChecked = ReferenceEquals(sender, SettingsTab);
         ScriptsTab.IsChecked = ReferenceEquals(sender, ScriptsTab);
+        ProtocolTab.IsChecked = ReferenceEquals(sender, ProtocolTab);
+        var protocol = ViewModel?.Protocol;
+        WebSocketPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.WebSocket);
+        SocketIoPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.SocketIo);
+        MqttPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.Mqtt);
+        GrpcPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.Grpc);
         ScriptsPane.Visibility = ScriptsTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ScriptsBadge.Style = BadgeStyle(ScriptsTab);
         AuthPane.Visibility = AuthTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -294,6 +375,7 @@ public sealed partial class RequestEditorView : UserControl
     // The sections the drop-down lists, in strip order: the tab, its label and its count badge.
     private (ToggleButton Tab, string Label, TextBlock? Badge)[] Sections =>
     [
+        (ProtocolTab, ProtocolTabLabel.Text, null),
         (ParamsTab, Strings.RequestTabParams, ParamsBadge),
         (HeadersTab, Strings.RequestTabHeaders, HeadersBadge),
         (BodyTab, Strings.RequestTabBody, BodyBadge),
@@ -301,6 +383,7 @@ public sealed partial class RequestEditorView : UserControl
         (ScriptsTab, Strings.RequestTabScripts, ScriptsBadge),
         (SettingsTab, Strings.SettingsTitle, null),
     ];
+
 
     // Swaps the tab strip for a drop-down when the strip is wider than the room (a narrow request column).
     // The strip width is measured while the strip is shown and kept, so the swap back needs no hidden measure.
@@ -325,13 +408,18 @@ public sealed partial class RequestEditorView : UserControl
     }
 
     private void UpdateTabOverflowLabel() =>
-        TabOverflowLabel.Text = Sections.FirstOrDefault(s => s.Tab.IsChecked == true).Label ?? Strings.RequestTabParams;
+        TabOverflowLabel.Text = Sections.FirstOrDefault(s => s.Tab.IsChecked == true && s.Tab.Visibility == Visibility.Visible).Label ?? Strings.RequestTabParams;
 
     private void OnTabOverflowOpening(object? sender, object e)
     {
         TabOverflowMenu.Items.Clear();
         foreach (var (tab, label, badge) in Sections)
         {
+            if (tab.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+
             var text = badge is { Visibility: Visibility.Visible } ? $"{label} {badge.Text}" : label;
             var item = new RadioMenuFlyoutItem { Text = text, GroupName = "sections", IsChecked = tab.IsChecked == true };
             item.Click += (_, _) => OnTabClick(tab, new RoutedEventArgs());
@@ -357,10 +445,10 @@ public sealed partial class RequestEditorView : UserControl
         ResponseColumn.Width = horizontal ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         ResponseColumn.MinWidth = horizontal ? 280 : 0;
         ResponseRow.MinHeight = horizontal ? 0 : 120;
-        Grid.SetRow(ResponseView, horizontal ? 2 : 5);
-        Grid.SetRowSpan(ResponseView, horizontal ? 2 : 1);
-        Grid.SetColumn(ResponseView, horizontal ? 2 : 0);
-        Grid.SetColumnSpan(ResponseView, horizontal ? 1 : 3);
+        Grid.SetRow(ResponseHost, horizontal ? 2 : 5);
+        Grid.SetRowSpan(ResponseHost, horizontal ? 2 : 1);
+        Grid.SetColumn(ResponseHost, horizontal ? 2 : 0);
+        Grid.SetColumnSpan(ResponseHost, horizontal ? 1 : 3);
         Grid.SetRow(SplitterHost, horizontal ? 2 : 4);
         Grid.SetRowSpan(SplitterHost, horizontal ? 2 : 1);
         Grid.SetColumn(SplitterHost, horizontal ? 1 : 0);

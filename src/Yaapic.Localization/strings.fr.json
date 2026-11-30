@@ -231,6 +231,9 @@
   "request.newMqtt": "Nouvelle requête MQTT",
   "request.newGrpc": "Nouvelle requête gRPC",
   "request.newMenu": "Nouvelle...",
+  "request.protocol": "Protocole",
+  "request.tabMessage": "Message",
+  "request.tabPublish": "Publier",
   "request.variableChangesNotSaved": "Impossible d'enregistrer les modifications des variables : {0}",
   "request.vaultLockedWarning": "Le coffre est verrouillé : les variables secrètes ne sont pas disponibles.",
 

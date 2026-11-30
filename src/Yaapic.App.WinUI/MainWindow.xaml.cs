@@ -7,6 +7,7 @@ using Windows.System;
 using Yaapic.Core.Preferences;
 using Yaapic.Localization;
 using Yaapic.ViewModels.Collections;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Shell;
 using Yaapic.ViewModels.Tabs;
@@ -169,6 +170,20 @@ public sealed partial class MainWindow : Window
 
     private void OnAddTab(object sender, RoutedEventArgs e) => _viewModel?.Tabs.NewTab();
 
+    // The drop-down next to "+": one entry per kind of request, in the same order as the folder menu.
+    private void OnNewTabMenuOpening(object? sender, object e)
+    {
+        var menu = (MenuFlyout)sender!;
+        menu.Items.Clear();
+        foreach (var choice in Enum.GetValues<NewRequestChoice>())
+        {
+            var kind = choice;
+            var item = new MenuFlyoutItem { Text = NewRequestFactory.Title(kind) };
+            item.Click += (_, _) => _viewModel?.Tabs.NewTab(kind);
+            menu.Items.Add(item);
+        }
+    }
+
     private void OnTabCloseRequested(TabView sender, TabViewTabCloseRequestedEventArgs args)
     {
         if (_viewModel is not null && args.Item is RequestEditorViewModel tab)
@@ -196,7 +211,13 @@ public sealed partial class MainWindow : Window
         var menu = new MenuFlyout();
         if (node.IsFolder)
         {
-            AddItem(menu, Strings.PaletteNewRequest, tree.NewRequestCommand, node);
+            var newMenu = new MenuFlyoutSubItem { Text = Strings.RequestNewMenu };
+            foreach (var choice in Enum.GetValues<NewRequestChoice>())
+            {
+                AddItem(newMenu.Items, NewRequestFactory.Title(choice), tree.NewRequestOfKindCommand, new NewRequestArgs(node, choice));
+            }
+
+            menu.Items.Add(newMenu);
             AddItem(menu, Strings.CollectionsNewFolder, tree.NewFolderCommand, node);
             AddItem(menu, Strings.CommonRename, tree.RenameFolderCommand, node);
             AddItem(menu, Strings.SettingsTitle, tree.EditSettingsCommand, node);

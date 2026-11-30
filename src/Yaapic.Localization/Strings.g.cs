@@ -2436,6 +2436,9 @@ public static class Strings
     public static string RequestNoBodyHint(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests are sent without a body", "Les requêtes {0} sont envoyées sans corps"), a0);
 
+    /// <summary>Protocol</summary>
+    public static string RequestProtocol => Localizer.Pick("Protocol", "Protocole");
+
     /// <summary>Resize request and response panels</summary>
     public static string RequestResizePanels => Localizer.Pick("Resize request and response panels", "Redimensionner les panneaux de requête et de réponse");
 
@@ -2457,8 +2460,14 @@ public static class Strings
     /// <summary>Headers</summary>
     public static string RequestTabHeaders => Localizer.Pick("Headers", "En-têtes");
 
+    /// <summary>Message</summary>
+    public static string RequestTabMessage => Localizer.Pick("Message", "Message");
+
     /// <summary>Params</summary>
     public static string RequestTabParams => Localizer.Pick("Params", "Params");
+
+    /// <summary>Publish</summary>
+    public static string RequestTabPublish => Localizer.Pick("Publish", "Publier");
 
     /// <summary>Scripts</summary>
     public static string RequestTabScripts => Localizer.Pick("Scripts", "Scripts");

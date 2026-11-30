@@ -76,9 +76,18 @@
         <Grid x:Name="UrlBarContent">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>
           </Grid.ColumnDefinitions>
           <Border BorderBrush="{ThemeResource YaapicBorderDefaultBrush}" BorderThickness="0,0,1,0">
+            <ComboBox x:Name="ProtocolBox" MinWidth="0" Padding="12,0,6,0" VerticalAlignment="Stretch" BorderThickness="0"
+                      Background="Transparent" CornerRadius="0" FontFamily="{StaticResource YaapicMonoFont}" FontWeight="Bold"
+                      FontSize="12" AutomationProperties.Name="{x:Bind loc:Strings.RequestProtocol}"
+                      IsEnabled="{x:Bind ViewModel.ProtocolPickerEnabled, Mode=OneWay}"
+                      SelectionChanged="OnProtocolChanged"/>
+          </Border>
+          <Border Grid.Column="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}" BorderThickness="0,0,1,0"
+                  Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}">
             <Button Style="{StaticResource YaapicSubtleButtonStyle}" CornerRadius="0" Padding="12,0,10,0"
                     MinHeight="0" VerticalAlignment="Stretch"
                     AutomationProperties.Name="{x:Bind p:TextMap.Prefixed('Method: ', ViewModel.MethodText), Mode=OneWay}">
@@ -98,35 +107,47 @@
               </Button.Flyout>
             </Button>
           </Border>
-          <v:VariableTextBox x:Name="UrlBox" Grid.Column="1" PlaceholderText="{x:Bind loc:Strings.RequestUrlPlaceholder}" VerticalAlignment="Center"
+          <v:VariableTextBox x:Name="UrlBox" Grid.Column="2" PlaceholderText="{x:Bind loc:Strings.RequestUrlPlaceholder}" VerticalAlignment="Center"
                              InputName="URL" Height="32"
                              Context="{x:Bind ViewModel.Variables, Mode=OneWay}"
                              Text="{x:Bind ViewModel.Url, Mode=TwoWay}"/>
         </Grid>
       </Border>
-      <Button Grid.Column="1" Style="{StaticResource AccentButtonStyle}" Height="36" Padding="16,0" AutomationProperties.Name="{x:Bind loc:Strings.RequestSend}"
-              Command="{x:Bind ViewModel.SendCommand, Mode=OneWay}"
-              Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsSending), Mode=OneWay}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <TextBlock Text="{x:Bind loc:Strings.RequestSend}" VerticalAlignment="Center"/>
-          <TextBlock Text="Ctrl+Enter" VerticalAlignment="Center" Opacity="0.65"
-                     Style="{StaticResource YaapicCodeSmallTextStyle}"
-                     Foreground="{ThemeResource YaapicAccentOnBrush}"/>
-        </StackPanel>
-      </Button>
-      <Button Grid.Column="1" Style="{StaticResource YaapicDangerButtonStyle}" Height="36" Padding="16,0" AutomationProperties.Name="{x:Bind loc:Strings.CommonCancel}"
-              Command="{x:Bind ViewModel.CancelCommand, Mode=OneWay}"
-              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsSending), Mode=OneWay}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <ProgressRing Width="14" Height="14" IsActive="{x:Bind ViewModel.IsSending, Mode=OneWay}"
-                        Style="{StaticResource YaapicProgressRingStyle}"
-                        Foreground="{ThemeResource YaapicDangerBrush}"/>
-          <TextBlock Text="{x:Bind loc:Strings.CommonCancel}" VerticalAlignment="Center"/>
-          <TextBlock Text="Esc" VerticalAlignment="Center" Opacity="0.65"
-                     Style="{StaticResource YaapicCodeSmallTextStyle}"
-                     Foreground="{ThemeResource YaapicDangerBrush}"/>
-        </StackPanel>
-      </Button>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicBodySmallTextStyle}"
+                   Text="{x:Bind ViewModel.Session.StateText, Mode=OneWay}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsHttp), Mode=OneWay}"/>
+        <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}">
+          <Button Style="{StaticResource AccentButtonStyle}" Height="36" Padding="16,0" AutomationProperties.Name="{x:Bind loc:Strings.RequestSend}"
+                  Command="{x:Bind ViewModel.SendCommand, Mode=OneWay}"
+                  Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsSending), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Bind loc:Strings.RequestSend}" VerticalAlignment="Center"/>
+              <TextBlock Text="Ctrl+Enter" VerticalAlignment="Center" Opacity="0.65"
+                         Style="{StaticResource YaapicCodeSmallTextStyle}"
+                         Foreground="{ThemeResource YaapicAccentOnBrush}"/>
+            </StackPanel>
+          </Button>
+          <Button Style="{StaticResource YaapicDangerButtonStyle}" Height="36" Padding="16,0" AutomationProperties.Name="{x:Bind loc:Strings.CommonCancel}"
+                  Command="{x:Bind ViewModel.CancelCommand, Mode=OneWay}"
+                  Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsSending), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ProgressRing Width="14" Height="14" IsActive="{x:Bind ViewModel.IsSending, Mode=OneWay}"
+                            Style="{StaticResource YaapicProgressRingStyle}"
+                            Foreground="{ThemeResource YaapicDangerBrush}"/>
+              <TextBlock Text="{x:Bind loc:Strings.CommonCancel}" VerticalAlignment="Center"/>
+              <TextBlock Text="Esc" VerticalAlignment="Center" Opacity="0.65"
+                         Style="{StaticResource YaapicCodeSmallTextStyle}"
+                         Foreground="{ThemeResource YaapicDangerBrush}"/>
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Button Style="{StaticResource AccentButtonStyle}" Height="36" Padding="16,0"
+                AutomationProperties.Name="{x:Bind ViewModel.Session.PrimaryText, Mode=OneWay}"
+                Content="{x:Bind ViewModel.Session.PrimaryText, Mode=OneWay}"
+                Command="{x:Bind ViewModel.Session.PrimaryCommand, Mode=OneWay}"
+                Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsHttp), Mode=OneWay}"/>
+      </StackPanel>
     </Grid>
 
     <!-- Section tabs with count badges. -->
@@ -144,6 +165,9 @@
         </Button.Flyout>
       </Button>
       <StackPanel x:Name="TabStrip" Orientation="Horizontal">
+        <ToggleButton x:Name="ProtocolTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
+          <TextBlock x:Name="ProtocolTabLabel" VerticalAlignment="Center"/>
+        </ToggleButton>
         <ToggleButton x:Name="ParamsTab" Style="{StaticResource YaapicPanelToggleTabStyle}" IsChecked="True"
                       Click="OnTabClick">
           <StackPanel Orientation="Horizontal" Spacing="5">
@@ -196,6 +220,11 @@
     </Border>
 
     <Grid x:Name="EditorContent" Grid.Row="3" Grid.ColumnSpan="3">
+      <!-- Placeholders filled by the protocol panes (M7-55 to M7-57); a tab shows the one of its protocol. -->
+      <ContentControl x:Name="WebSocketPane" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="SocketIoPane" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="MqttPane" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+      <ContentControl x:Name="GrpcPane" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
       <v:KeyValueEditorView x:Name="ParamsPane" Margin="16,12,16,12"
                             VariableContext="{x:Bind ViewModel.Variables, Mode=OneWay}"
                                     ViewModel="{x:Bind ViewModel.QueryParams, Mode=OneWay}"/>
@@ -208,11 +237,12 @@
       </ScrollViewer>
       <ScrollViewer x:Name="SettingsPane" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
       <StackPanel Margin="16,12,16,12" Spacing="16">
-        <ToggleSwitch Header="{x:Bind loc:Strings.RequestFollowRedirects}" IsOn="{x:Bind ViewModel.FollowRedirects, Mode=TwoWay}"/>
+        <ToggleSwitch Header="{x:Bind loc:Strings.RequestFollowRedirects}" IsOn="{x:Bind ViewModel.FollowRedirects, Mode=TwoWay}"
+                      Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}"/>
         <NumberBox x:Name="TimeoutBox" Header="{x:Bind loc:Strings.RequestTimeout}" Minimum="0" Width="260"
                    HorizontalAlignment="Left" SpinButtonPlacementMode="Inline" SmallChange="1" LargeChange="10"
                    ValueChanged="OnTimeoutChanged"/>
-        <StackPanel Spacing="4">
+        <StackPanel Spacing="4" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}">
           <ComboBox x:Name="HttpVersionBox" Header="{x:Bind loc:Strings.RequestSettingsHttpVersion}" Width="260"
                     SelectionChanged="OnHttpVersionChanged"/>
           <TextBlock Text="{x:Bind ViewModel.HttpVersionNote, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource YaapicBodySmallTextStyle}"
@@ -321,6 +351,11 @@
       </v:SplitterHandle>
     </Grid>
 
-    <v:ResponsePanelView x:Name="ResponseView" Grid.Row="5" Grid.ColumnSpan="3" ViewModel="{x:Bind ViewModel.Response, Mode=OneWay}"/>
+    <Grid x:Name="ResponseHost" Grid.Row="5" Grid.ColumnSpan="3">
+      <v:ResponsePanelView x:Name="ResponseView" ViewModel="{x:Bind ViewModel.Response, Mode=OneWay}"/>
+      <v:MessageLogView x:Name="LogView" Visibility="Collapsed" ViewModel="{x:Bind ViewModel.Session.Log, Mode=OneWay}"/>
+      <TextBlock x:Name="UnavailableText" Visibility="Collapsed" Margin="16,12" Text="{x:Bind loc:Strings.ProtocolUnavailable}"
+                 Style="{StaticResource YaapicBodySmallTextStyle}"/>
+    </Grid>
   </Grid>
 </UserControl>
