@@ -745,6 +745,111 @@ CPU load and passed on rerun.
 Known limits: `TcpMockHttpHost` accepts at most 100 open connections per server and answers the rest `503` before the routes run, so those
 answers are not in the request log (documented in [automation.md](../automation.md)).
 
+## Milestone 7: Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP)
+
+Scope: WebSocket, Server-Sent Events, Socket.IO (v5 over WebSocket), MQTT (3.1.1 and 5.0) and gRPC (server reflection or `.proto` files,
+the four call kinds) as protocol requests in normal request tabs, with a shared message log; GraphQL as an HTTP body kind with a schema
+explorer; SOAP as an HTTP template with fault display. The decisions are in ADR 0024 (protocol requests), ADR 0025 (GraphQL and SOAP),
+ADR 0026 (WebSocket, SSE, Socket.IO, MQTT) and ADR 0027 (gRPC, confirms ADR 0003), written by M7-01, M7-03, M7-04 and M7-05, and the AOT
+spike M7-02; read them first. Build order: ADRs and the spike, then `any` cards (Domain, YAML, Core, Infrastructure, view models,
+composition), then `windows`, then `unix` cards, then the end-to-end tests, docs and the WinUI visual check.
+
+Slices: M7-01 to M7-05 the ADRs and the spike; M7-06 to M7-10 the shared model (protocol field and options, file sections, target
+resolution, message log, Runner/mock/export guards); M7-11 to M7-17 GraphQL and SOAP in Core; M7-18 to M7-26 WebSocket, SSE, Socket.IO and
+MQTT (ports, sessions, adapters); M7-27 to M7-40 gRPC (wire codec, schema model, `.proto` tokenizer, parser and loader, descriptor decoding,
+JSON mapping, example generator, call session, reflection, adapters); M7-41 to M7-51 the view models; M7-52 the composition; M7-53 to M7-59
+WinUI; M7-60 to M7-66 Avalonia; M7-67 to M7-70 end-to-end tests; M7-71 docs; M7-72 the WinUI visual check.
+
+Packages: `Grpc.Net.Client` and `MQTTnet` 5.x, both subject to the AOT spike M7-02 (if it rejects one, M7-26 or M7-39 becomes `blocked`
+until replacement cards are written). WebSocket and SSE use the framework; Socket.IO, the protobuf codec and the `.proto` parser are
+in-house (no `Google.Protobuf`, no reflection).
+
+Blocked (product decisions, each card states the question): M7-17 WSDL import, M7-73 scripts, tests and the Runner for protocol requests,
+M7-74 GraphQL subscriptions. No other card depends on them. Cards added after an answer are numbered after M7-74.
+
+Sonnet-sized cards: each card is one session; the card text holds every decision (types, signatures, rules, file shapes, strings, test
+cases), so no card needs a design choice. Shared types: `RequestProtocol` and the option records (M7-06), `ProtocolTarget` and
+`ProtocolTargetResolver` (M7-08), `MessageLog`, `SessionMessage`, `SessionState`, `RealtimeConnectException`, `PayloadCodec` (M7-09),
+`ProtoSchema` and the `Proto*Def` shapes (M7-28), `IProtoSourceReader` (M7-31), `IGrpcInvoker` and `GrpcMetadata` (M7-37),
+`ProtocolServices`, `ProtocolSessionViewModel` and `IProtocolSessionFactory` (M7-42), `NewRequestChoice` (M7-43).
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [M7-01](milestone-7-protocols/M7-01-adr-protocol-requests.md) | ADR 0024: protocol requests | any | none | todo |
+| [M7-02](milestone-7-protocols/M7-02-spike-grpc-and-mqtt-under-aot.md) | Spike: Grpc.Net.Client and MQTTnet under Native AOT | any | none | todo |
+| [M7-03](milestone-7-protocols/M7-03-adr-graphql-and-soap.md) | ADR 0025: GraphQL and SOAP over HTTP | any | M7-01 | todo |
+| [M7-04](milestone-7-protocols/M7-04-adr-realtime-protocols.md) | ADR 0026: WebSocket, SSE, Socket.IO and MQTT | any | M7-01, M7-02 | todo |
+| [M7-05](milestone-7-protocols/M7-05-adr-grpc.md) | ADR 0027: gRPC | any | M7-01, M7-02 | todo |
+| [M7-06](milestone-7-protocols/M7-06-domain-request-protocol-and-options.md) | Domain: request protocol and protocol options | any | M7-01 | todo |
+| [M7-07](milestone-7-protocols/M7-07-yaml-request-protocol-sections.md) | YAML request serializer: protocol sections | any | M7-06 | todo |
+| [M7-08](milestone-7-protocols/M7-08-core-protocol-target-resolution.md) | Core: protocol target resolution | any | M7-06 | todo |
+| [M7-09](milestone-7-protocols/M7-09-core-message-log-and-payloads.md) | Core: session message log and payload formats | any | M7-01 | todo |
+| [M7-10](milestone-7-protocols/M7-10-core-protocol-requests-in-runner-mocks-export.md) | Core: protocol requests in the Runner, mock generation and export | any | M7-06 | todo |
+| [M7-11](milestone-7-protocols/M7-11-domain-yaml-graphql-body.md) | Domain and YAML: GraphQL body | any | M7-03 | todo |
+| [M7-12](milestone-7-protocols/M7-12-core-graphql-body-resolution.md) | Core: GraphQL body resolution | any | M7-11 | todo |
+| [M7-13](milestone-7-protocols/M7-13-core-graphql-introspection-and-schema.md) | Core: GraphQL introspection and schema model | any | M7-03 | todo |
+| [M7-14](milestone-7-protocols/M7-14-core-graphql-import.md) | Core: GraphQL bodies in Postman, Insomnia and Bruno imports | any | M7-11 | todo |
+| [M7-15](milestone-7-protocols/M7-15-core-graphql-export.md) | Core: GraphQL bodies in Postman, Insomnia, Bruno and OpenAPI exports | any | M7-11, M7-12 | todo |
+| [M7-16](milestone-7-protocols/M7-16-core-soap-template-and-fault.md) | Core: SOAP request template and fault reader | any | M7-03 | todo |
+| [M7-17](milestone-7-protocols/M7-17-wsdl-import.md) | WSDL import | any | M7-16 | blocked |
+| [M7-18](milestone-7-protocols/M7-18-core-websocket-port-and-session.md) | Core: WebSocket port and session | any | M7-08, M7-09 | todo |
+| [M7-19](milestone-7-protocols/M7-19-infra-client-websocket-connector.md) | Infrastructure: ClientWebSocket connector | any | M7-18 | todo |
+| [M7-20](milestone-7-protocols/M7-20-core-sse-parser.md) | Core: Server-Sent Events parser | any | M7-04 | todo |
+| [M7-21](milestone-7-protocols/M7-21-core-sse-port-and-session.md) | Core: SSE port and session | any | M7-08, M7-09, M7-20 | todo |
+| [M7-22](milestone-7-protocols/M7-22-infra-sse-connector.md) | Infrastructure: SSE connector | any | M7-19, M7-21 | todo |
+| [M7-23](milestone-7-protocols/M7-23-core-socketio-packet-codec.md) | Core: Engine.IO and Socket.IO packet codec | any | M7-04 | todo |
+| [M7-24](milestone-7-protocols/M7-24-core-socketio-session.md) | Core: Socket.IO session | any | M7-18, M7-23 | todo |
+| [M7-25](milestone-7-protocols/M7-25-core-mqtt-port-and-session.md) | Core: MQTT port and session | any | M7-08, M7-09 | todo |
+| [M7-26](milestone-7-protocols/M7-26-infra-mqtt-connector.md) | Infrastructure: MQTT connector (MQTTnet) | any | M7-02, M7-25 | todo |
+| [M7-27](milestone-7-protocols/M7-27-core-protobuf-wire-reader-writer.md) | Core: protobuf wire reader and writer | any | M7-05 | todo |
+| [M7-28](milestone-7-protocols/M7-28-core-proto-schema-model.md) | Core: protobuf schema model and type resolution | any | M7-05 | todo |
+| [M7-29](milestone-7-protocols/M7-29-core-proto-tokenizer.md) | Core: `.proto` tokenizer | any | M7-05 | todo |
+| [M7-30](milestone-7-protocols/M7-30-core-proto-parser.md) | Core: `.proto` parser | any | M7-28, M7-29 | todo |
+| [M7-31](milestone-7-protocols/M7-31-core-proto-imports-and-well-known-types.md) | Core: `.proto` imports and well-known types | any | M7-30 | todo |
+| [M7-32](milestone-7-protocols/M7-32-core-descriptor-decoding.md) | Core: file descriptor decoding | any | M7-27, M7-28, M7-31 | todo |
+| [M7-33](milestone-7-protocols/M7-33-core-json-to-protobuf-encoder.md) | Core: JSON to protobuf encoder | any | M7-27, M7-28 | todo |
+| [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | todo |
+| [M7-35](milestone-7-protocols/M7-35-core-well-known-types-json.md) | Core: well-known types in the JSON mapping | any | M7-31, M7-33, M7-34 | todo |
+| [M7-36](milestone-7-protocols/M7-36-core-example-message-generator.md) | Core: example message generator | any | M7-35 | todo |
+| [M7-37](milestone-7-protocols/M7-37-core-grpc-invoker-port-and-session.md) | Core: gRPC invoker port and call session | any | M7-08, M7-09, M7-35 | todo |
+| [M7-38](milestone-7-protocols/M7-38-core-grpc-server-reflection-client.md) | Core: gRPC server reflection client | any | M7-32, M7-37 | todo |
+| [M7-39](milestone-7-protocols/M7-39-infra-grpc-net-client-invoker.md) | Infrastructure: Grpc.Net.Client invoker | any | M7-02, M7-19, M7-37 | todo |
+| [M7-40](milestone-7-protocols/M7-40-infra-proto-file-reader.md) | Infrastructure: `.proto` file reader | any | M7-31 | todo |
+| [M7-41](milestone-7-protocols/M7-41-viewmodel-message-log.md) | ViewModel: message log | any | M7-09 | todo |
+| [M7-42](milestone-7-protocols/M7-42-viewmodel-request-editor-protocol-switch.md) | ViewModel: request editor protocol switch | any | M7-07, M7-08, M7-10, M7-18, M7-21, M7-25, M7-31, M7-37, M7-41 | todo |
+| [M7-43](milestone-7-protocols/M7-43-viewmodel-new-protocol-requests-and-badges.md) | ViewModel: new protocol requests, badges and palette entries | any | M7-16, M7-42 | todo |
+| [M7-44](milestone-7-protocols/M7-44-viewmodel-graphql-body-editor.md) | ViewModel: GraphQL body editor | any | M7-12 | todo |
+| [M7-45](milestone-7-protocols/M7-45-viewmodel-graphql-schema-explorer.md) | ViewModel: GraphQL schema explorer | any | M7-13, M7-44 | todo |
+| [M7-46](milestone-7-protocols/M7-46-viewmodel-soap-fault-banner.md) | ViewModel: SOAP fault in the response panel | any | M7-16 | todo |
+| [M7-47](milestone-7-protocols/M7-47-viewmodel-websocket-and-sse-sessions.md) | ViewModel: WebSocket and SSE sessions | any | M7-21, M7-42 | todo |
+| [M7-48](milestone-7-protocols/M7-48-viewmodel-socketio-session.md) | ViewModel: Socket.IO session | any | M7-24, M7-47 | todo |
+| [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | todo |
+| [M7-50](milestone-7-protocols/M7-50-viewmodel-grpc-service-and-method.md) | ViewModel: gRPC service definition and method picker | any | M7-36, M7-38, M7-42 | todo |
+| [M7-51](milestone-7-protocols/M7-51-viewmodel-grpc-call-and-streams.md) | ViewModel: gRPC call and streams | any | M7-50 | todo |
+| [M7-52](milestone-7-protocols/M7-52-composition-m7-wiring.md) | Composition: wire the M7 services | any | M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51 | todo |
+| [M7-53](milestone-7-protocols/M7-53-winui-message-log-view.md) | WinUI: message log view | windows | M7-52 | todo |
+| [M7-54](milestone-7-protocols/M7-54-winui-protocol-requests-in-editor-and-tree.md) | WinUI: protocol picker, new-request menus, badges and editor layout | windows | M7-52 | todo |
+| [M7-55](milestone-7-protocols/M7-55-winui-websocket-sse-socketio-panes.md) | WinUI: WebSocket, SSE and Socket.IO panes | windows | M7-53, M7-54 | todo |
+| [M7-56](milestone-7-protocols/M7-56-winui-mqtt-pane.md) | WinUI: MQTT pane | windows | M7-53, M7-54 | todo |
+| [M7-57](milestone-7-protocols/M7-57-winui-grpc-pane.md) | WinUI: gRPC pane and response | windows | M7-53, M7-54 | todo |
+| [M7-58](milestone-7-protocols/M7-58-winui-graphql-body-and-schema.md) | WinUI: GraphQL body and schema explorer | windows | M7-52 | todo |
+| [M7-59](milestone-7-protocols/M7-59-winui-soap-fault-banner.md) | WinUI: SOAP fault banner | windows | M7-52 | todo |
+| [M7-60](milestone-7-protocols/M7-60-avalonia-message-log-view.md) | Avalonia: message log view | unix | M7-52, M7-53 | todo |
+| [M7-61](milestone-7-protocols/M7-61-avalonia-protocol-requests-in-editor-and-tree.md) | Avalonia: protocol picker, new-request menus, badges and editor layout | unix | M7-54, M7-60 | todo |
+| [M7-62](milestone-7-protocols/M7-62-avalonia-websocket-sse-socketio-panes.md) | Avalonia: WebSocket, SSE and Socket.IO panes | unix | M7-55, M7-61 | todo |
+| [M7-63](milestone-7-protocols/M7-63-avalonia-mqtt-pane.md) | Avalonia: MQTT pane | unix | M7-56, M7-61 | todo |
+| [M7-64](milestone-7-protocols/M7-64-avalonia-grpc-pane.md) | Avalonia: gRPC pane and response | unix | M7-57, M7-61 | todo |
+| [M7-65](milestone-7-protocols/M7-65-avalonia-graphql-body-and-schema.md) | Avalonia: GraphQL body and schema explorer | unix | M7-52, M7-58 | todo |
+| [M7-66](milestone-7-protocols/M7-66-avalonia-soap-fault-banner.md) | Avalonia: SOAP fault banner | unix | M7-52, M7-59 | todo |
+| [M7-67](milestone-7-protocols/M7-67-end-to-end-websocket-sse-socketio.md) | End-to-end tests: WebSocket, SSE and Socket.IO | any | M7-52 | todo |
+| [M7-68](milestone-7-protocols/M7-68-end-to-end-mqtt.md) | End-to-end tests: MQTT | any | M7-52 | todo |
+| [M7-69](milestone-7-protocols/M7-69-end-to-end-grpc.md) | End-to-end tests: gRPC | any | M7-52 | todo |
+| [M7-70](milestone-7-protocols/M7-70-end-to-end-graphql-and-soap.md) | End-to-end tests: GraphQL and SOAP | any | M7-14, M7-15, M7-52 | todo |
+| [M7-71](milestone-7-protocols/M7-71-milestone-docs.md) | Milestone 7 docs | any | M7-67, M7-68, M7-69, M7-70, M7-55, M7-56, M7-57, M7-58, M7-59, M7-62, M7-63, M7-64, M7-65, M7-66 | todo |
+| [M7-72](milestone-7-protocols/M7-72-winui-visual-verification.md) | WinUI visual verification of the milestone 7 views | windows | M7-55, M7-56, M7-57, M7-58, M7-59 | todo |
+| [M7-73](milestone-7-protocols/M7-73-scripts-and-runner-for-protocol-requests.md) | Scripts, tests and the Runner for protocol requests | any | M7-52 | blocked |
+| [M7-74](milestone-7-protocols/M7-74-graphql-subscriptions.md) | GraphQL subscriptions | any | M7-47 | blocked |
+
 ## Milestones 2 to 10
 
 | Milestone | Scope | Status |
@@ -754,7 +859,7 @@ answers are not in the request log (documented in [automation.md](../automation.
 | M4 | Advanced auth and response (OAuth 2.0, JWT, mTLS, timings, diff, code generation) | detailed (81 cards, see above) |
 | M5 | Import/export (Postman, OpenAPI, cURL, HAR, Insomnia, Bruno) | detailed (68 cards, see above) |
 | M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (83 cards, see above) |
-| M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | planned |
+| M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
 | M9 | Flows, plugins, optional AI assistant | planned |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |
