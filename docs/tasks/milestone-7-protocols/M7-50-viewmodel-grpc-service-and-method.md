@@ -1,6 +1,6 @@
 # M7-50: ViewModel: gRPC service definition and method picker
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-36, M7-38, M7-42
 
@@ -40,10 +40,10 @@ Invoking (M7-51), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Protocols/` with `FakeGrpcInvoker` (reflection answers) and `InMemoryProtoSourceReader`: load by
+- [x] Tests in `Yaapic.ViewModels.Tests/Protocols/` with `FakeGrpcInvoker` (reflection answers) and `InMemoryProtoSourceReader`: load by
   reflection and by files; errors shown; services and methods listed with kinds; saved method selected after load; relative paths stored;
   example generation with and without confirmation; options round trip; schema cleared when the source changes.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

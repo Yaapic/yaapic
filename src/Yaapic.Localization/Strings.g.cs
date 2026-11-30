@@ -789,23 +789,56 @@ public static class Strings
     public static string GraphQlVariablesInvalid(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);
 
+    /// <summary>Add import path</summary>
+    public static string GrpcAddImportPath => Localizer.Pick("Add import path", "Ajouter un chemin d’import");
+
+    /// <summary>Add .proto file</summary>
+    public static string GrpcAddProto => Localizer.Pick("Add .proto file", "Ajouter un fichier .proto");
+
+    /// <summary>Bidirectional streaming</summary>
+    public static string GrpcBidi => Localizer.Pick("Bidirectional streaming", "Flux bidirectionnel");
+
     /// <summary>A call is already running.</summary>
     public static string GrpcBusy => Localizer.Pick("A call is already running.", "Un appel est déjà en cours.");
+
+    /// <summary>Client streaming</summary>
+    public static string GrpcClientStreaming => Localizer.Pick("Client streaming", "Flux client");
 
     /// <summary>A response could not be decoded: {0}</summary>
     public static string GrpcDecodeFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A response could not be decoded: {0}", "Une réponse n’a pas pu être décodée : {0}"), a0);
 
+    /// <summary>Example</summary>
+    public static string GrpcExample => Localizer.Pick("Example", "Exemple");
+
     /// <summary>Finished in {0} ms</summary>
     public static string GrpcFinished(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Finished in {0} ms", "Terminé en {0} ms"), a0);
+
+    /// <summary>Import paths</summary>
+    public static string GrpcImportPaths => Localizer.Pick("Import paths", "Chemins d’import");
+
+    /// <summary>Load</summary>
+    public static string GrpcLoadSchema => Localizer.Pick("Load", "Charger");
 
     /// <summary>Metadata {0} was not sent: it is reserved or not valid.</summary>
     public static string GrpcMetadataSkipped(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Metadata {0} was not sent: it is reserved or not valid.", "La métadonnée {0} n’a pas été envoyée : elle est réservée ou invalide."), a0);
 
+    /// <summary>Method</summary>
+    public static string GrpcMethod => Localizer.Pick("Method", "Méthode");
+
+    /// <summary>Add a .proto file or use server reflection.</summary>
+    public static string GrpcNoProtoFiles => Localizer.Pick("Add a .proto file or use server reflection.", "Ajoutez un fichier .proto ou utilisez la réflexion du serveur.");
+
     /// <summary>No request stream is open.</summary>
     public static string GrpcNotStreaming => Localizer.Pick("No request stream is open.", "Aucun flux de requêtes n’est ouvert.");
+
+    /// <summary>.proto files</summary>
+    public static string GrpcProtoFiles => Localizer.Pick(".proto files", "Fichiers .proto");
+
+    /// <summary>Server reflection</summary>
+    public static string GrpcReflection => Localizer.Pick("Server reflection", "Réflexion du serveur");
 
     /// <summary>Server reflection failed: {0}: {1}</summary>
     public static string GrpcReflectionFailed(object? a0, object? a1) =>
@@ -823,6 +856,25 @@ public static class Strings
     public static string GrpcReflectionTooMany(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server reflection answer needs more than {0} files.", "La réponse de réflexion du serveur nécessite plus de {0} fichiers."), a0);
 
+    /// <summary>Reload</summary>
+    public static string GrpcReload => Localizer.Pick("Reload", "Recharger");
+
+    /// <summary>Replace the message with an example?</summary>
+    public static string GrpcReplaceMessage => Localizer.Pick("Replace the message with an example?", "Remplacer le message par un exemple ?");
+
+    /// <summary>{0} services, {1} methods</summary>
+    public static string GrpcSchemaStatus(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} services, {1} methods", "{0} services, {1} méthodes"), a0, a1);
+
+    /// <summary>Server streaming</summary>
+    public static string GrpcServerStreaming => Localizer.Pick("Server streaming", "Flux serveur");
+
+    /// <summary>Service</summary>
+    public static string GrpcService => Localizer.Pick("Service", "Service");
+
+    /// <summary>Service definition</summary>
+    public static string GrpcSource => Localizer.Pick("Service definition", "Définition du service");
+
     /// <summary>Status {0} ({1})</summary>
     public static string GrpcStatus(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1})", "Statut {0} ({1})"), a0, a1);
@@ -830,6 +882,9 @@ public static class Strings
     /// <summary>Status {0} ({1}): {2}</summary>
     public static string GrpcStatusDetail(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1}): {2}", "Statut {0} ({1}) : {2}"), a0, a1, a2);
+
+    /// <summary>Unary</summary>
+    public static string GrpcUnary => Localizer.Pick("Unary", "Unaire");
 
     /// <summary>{0}: expected {1}, found {2}</summary>
     public static string GrpcJsonExpected(object? a0, object? a1, object? a2) =>
