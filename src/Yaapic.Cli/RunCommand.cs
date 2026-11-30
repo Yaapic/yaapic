@@ -18,10 +18,11 @@ internal static class RunCommand
     /// <param name="stdout">Standard output.</param>
     /// <param name="stderr">Standard error.</param>
     /// <param name="environment">The process environment variables.</param>
+    /// <param name="currentDirectory">Directory that relative report paths resolve against.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>The process exit code.</returns>
     public static async Task<int> ExecuteAsync(
-        RunArguments args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct)
+        RunArguments args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, string currentDirectory, CancellationToken ct)
     {
         var root = Path.GetFullPath(args.Workspace);
         if (!Directory.Exists(root))
@@ -82,13 +83,51 @@ internal static class RunCommand
             WarnAboutEmptySecrets(stderr, env, tree, folder, globals, overrides);
             var plan = new RunPlan(
                 folder.Name, items, new RunOptions(iterations, args.DelayMs, args.StopOnFailure, PersistVariables: false), data?.Rows ?? []);
-            var result = await services.CreateRunner(tree, env, globals).RunAsync(plan, null, ct);
-            return Report(result, stdout, stderr);
+            stdout.WriteLine($"Running '{args.Folder}': {items.Count} requests x {iterations} iterations");
+            var result = await services.CreateRunner(tree, env, globals).RunAsync(plan, new ConsoleRunProgress(stdout), ct);
+            var code = Report(result, stdout, stderr);
+            var reportCode = await WriteReportAsync(args, result, currentDirectory, stdout, stderr);
+            return code == (int)CliExitCode.Canceled || reportCode == 0 ? code : reportCode;
+        }
+        catch (OperationCanceledException)
+        {
+            stderr.WriteLine("canceled");
+            return (int)CliExitCode.Canceled;
         }
         catch (StorageException ex)
         {
             return Fail(stderr, ex.Message);
         }
+    }
+
+    private static async Task<int> WriteReportAsync(RunArguments args, RunResult result, string currentDirectory, TextWriter stdout, TextWriter stderr)
+    {
+        if (args.Reporter is not { } reporter)
+        {
+            return 0;
+        }
+
+        var json = reporter == CliReporter.Json;
+        var path = args.Output is { } o
+            ? Path.GetFullPath(o, currentDirectory)
+            : Path.Combine(currentDirectory, json ? RunReportJson.SuggestedFileName(result) : RunReportJUnit.SuggestedFileName(result));
+        try
+        {
+            if (Path.GetDirectoryName(path) is { Length: > 0 } dir)
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            await File.WriteAllBytesAsync(path, json ? RunReportJson.Write(result) : RunReportJUnit.Write(result), CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            stderr.WriteLine($"error: cannot write the report '{path}': {ex.Message}");
+            return (int)CliExitCode.Input;
+        }
+
+        stdout.WriteLine($"Report ({(json ? "json" : "junit")}): {path}");
+        return 0;
     }
 
     private static int Fail(TextWriter stderr, string message)

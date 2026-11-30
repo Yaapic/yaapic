@@ -12,8 +12,9 @@ internal static class CliProgram
     /// <param name="stderr">Standard error.</param>
     /// <param name="environment">The process environment variables.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="currentDirectory">Directory for relative report paths; <see langword="null"/> means the process current directory.</param>
     /// <returns>The process exit code.</returns>
-    public static Task<int> RunAsync(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct)
+    public static Task<int> RunAsync(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct, string? currentDirectory = null)
     {
         Localizer.Use(UiLanguage.English);
         var parsed = CliArgumentParser.Parse(args);
@@ -31,7 +32,7 @@ internal static class CliProgram
                 stderr.WriteLine("Run 'yaapic-cli --help' for usage.");
                 return Task.FromResult((int)CliExitCode.Usage);
             default:
-                return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, ct);
+                return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
         }
     }
 

@@ -60,6 +60,8 @@ public sealed class RunCommandTests : IDisposable
         return (code, o.ToString().ReplaceLineEndings("\n"), e.ToString().ReplaceLineEndings("\n"));
     }
 
+    private static string Summary(string stdout) => stdout.TrimEnd('\n').Split('\n')[^1] + "\n";
+
     private void TwoPassing()
     {
         Folder("Col", "Col");
@@ -144,7 +146,7 @@ public sealed class RunCommandTests : IDisposable
         TwoPassing();
         var (code, o, e) = await Run([]);
         Assert.Equal(0, code);
-        Assert.Equal("completed: 2 sent, 0 skipped, 0 errors, 0 failed; tests 0 passed, 0 failed\n", o);
+        Assert.Equal("completed: 2 sent, 0 skipped, 0 errors, 0 failed; tests 0 passed, 0 failed\n", Summary(o));
         Assert.Equal("", e);
     }
 
@@ -155,7 +157,7 @@ public sealed class RunCommandTests : IDisposable
         Request("Col", "R1", Url("/echo"), "yaapic.test('bad', () => yaapic.expect(1).to.equal(2));");
         var (code, o, _) = await Run([]);
         Assert.Equal(1, code);
-        Assert.Equal("completed: 1 sent, 0 skipped, 0 errors, 1 failed; tests 0 passed, 1 failed\n", o);
+        Assert.Equal("completed: 1 sent, 0 skipped, 0 errors, 1 failed; tests 0 passed, 1 failed\n", Summary(o));
     }
 
     [Fact]
@@ -165,7 +167,7 @@ public sealed class RunCommandTests : IDisposable
         Request("Col", "R1", $"http://127.0.0.1:{TestPorts.Next()}/");
         var (code, o, _) = await Run([]);
         Assert.Equal(1, code);
-        Assert.StartsWith("completed: 0 sent, 0 skipped, 1 errors, 0 failed;", o);
+        Assert.StartsWith("completed: 0 sent, 0 skipped, 1 errors, 0 failed;", Summary(o));
     }
 
     [Fact]
@@ -178,12 +180,12 @@ public sealed class RunCommandTests : IDisposable
 
         var (code, o, _) = await Run(["--data", file]);
         Assert.Equal(0, code);
-        Assert.StartsWith("completed: 3 sent", o);
+        Assert.StartsWith("completed: 3 sent", Summary(o));
         Assert.Contains("/echo?u=carol", _server.Hits);
 
         var (code2, o2, _) = await Run(["--data", file, "--iterations", "2"]);
         Assert.Equal(0, code2);
-        Assert.StartsWith("completed: 2 sent", o2);
+        Assert.StartsWith("completed: 2 sent", Summary(o2));
     }
 
     [Fact]
@@ -208,6 +210,6 @@ public sealed class RunCommandTests : IDisposable
         Request("Col", "R2", Url("/echo"));
         var (code, o, _) = await Run([]);
         Assert.Equal(0, code);
-        Assert.Equal("stopped: 1 sent, 0 skipped, 0 errors, 0 failed; tests 1 passed, 0 failed\n", o);
+        Assert.Equal("stopped: 1 sent, 0 skipped, 0 errors, 0 failed; tests 1 passed, 0 failed\n", Summary(o));
     }
 }

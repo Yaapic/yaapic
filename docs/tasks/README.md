@@ -701,7 +701,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-68](milestone-6-automation/M6-68-composition-headless-runner.md) | Composition: headless runner services | any | M6-66, M6-67 | done |
 | [M6-69](milestone-6-automation/M6-69-cli-project-and-arguments.md) | CLI: `Yaapic.Cli` project and argument parser | any | M6-65 | done |
 | [M6-70](milestone-6-automation/M6-70-cli-run-command.md) | CLI: the run command | any | M6-68, M6-69 | done |
-| [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | todo |
+| [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | done |
 | [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | todo |
 | [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | todo |
 | [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | todo |
