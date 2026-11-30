@@ -1924,9 +1924,30 @@ public static class Strings
     public static string ProtoDuplicateType(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);
 
+    /// <summary>File too large</summary>
+    public static string ProtoFileTooLarge => Localizer.Pick("File too large", "Fichier trop volumineux");
+
+    /// <summary>Invalid escape sequence {0}</summary>
+    public static string ProtoInvalidEscape(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid escape sequence {0}", "Séquence d’échappement invalide {0}"), a0);
+
+    /// <summary>Invalid number {0}</summary>
+    public static string ProtoInvalidNumber(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid number {0}", "Nombre invalide {0}"), a0);
+
+    /// <summary>Unexpected character {0}</summary>
+    public static string ProtoUnexpectedCharacter(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unexpected character {0}", "Caractère inattendu {0}"), a0);
+
     /// <summary>Unknown type {0} in {1}</summary>
     public static string ProtoUnknownType(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown type {0} in {1}", "Type inconnu {0} dans {1}"), a0, a1);
+
+    /// <summary>Unterminated comment</summary>
+    public static string ProtoUnterminatedComment => Localizer.Pick("Unterminated comment", "Commentaire non terminé");
+
+    /// <summary>Unterminated string</summary>
+    public static string ProtoUnterminatedString => Localizer.Pick("Unterminated string", "Chaîne non terminée");
 
     /// <summary>Digest authentication is not supported for {0} requests.</summary>
     public static string ProtocolDigestUnsupported(object? a0) =>

@@ -1,6 +1,6 @@
 # M7-29: Core: `.proto` tokenizer
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-05
 
@@ -28,10 +28,10 @@ Grammar (M7-30).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: a small message definition tokenized with exact kinds, texts and positions; full and leading-dot
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: a small message definition tokenized with exact kinds, texts and positions; full and leading-dot
   identifiers; the three integer forms and floats; every escape; both comment forms and an unterminated one; an invalid character with its
   position in the message; CRLF line counting.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
