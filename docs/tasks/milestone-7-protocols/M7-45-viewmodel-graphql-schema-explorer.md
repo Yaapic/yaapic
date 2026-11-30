@@ -1,6 +1,6 @@
 # M7-45: ViewModel: GraphQL schema explorer
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-13, M7-44
 
@@ -36,10 +36,10 @@ Autocompletion, inserting fields into the query, views (M7-58, M7-65).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/GraphQl/` with a fake transport returning the M7-13 fixture: fetch sends a POST with the introspection
+- [x] Tests in `Yaapic.ViewModels.Tests/GraphQl/` with a fake transport returning the M7-13 fixture: fetch sends a POST with the introspection
   body, the request headers and auth; roots and types listed; search; field rows text; navigation to a field type and back; HTTP error,
   invalid answer and transport failure messages; `Sent` not raised; cancel.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

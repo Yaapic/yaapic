@@ -743,6 +743,15 @@ public static class Strings
     /// <summary>Kind</summary>
     public static string FormdataKind => Localizer.Pick("Kind", "Type");
 
+    /// <summary>Back</summary>
+    public static string GraphQlBack => Localizer.Pick("Back", "Retour");
+
+    /// <summary>Deprecated</summary>
+    public static string GraphQlDeprecated => Localizer.Pick("Deprecated", "Obsolète");
+
+    /// <summary>Fetch schema</summary>
+    public static string GraphQlFetchSchema => Localizer.Pick("Fetch schema", "Récupérer le schéma");
+
     /// <summary>Operation name</summary>
     public static string GraphQlOperationName => Localizer.Pick("Operation name", "Nom de l'opération");
 
@@ -752,8 +761,26 @@ public static class Strings
     /// <summary>Query</summary>
     public static string GraphQlQuery => Localizer.Pick("Query", "Requête");
 
+    /// <summary>Schema</summary>
+    public static string GraphQlSchema => Localizer.Pick("Schema", "Schéma");
+
+    /// <summary>Could not load the schema: {0}</summary>
+    public static string GraphQlSchemaError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not load the schema: {0}", "Impossible de charger le schéma : {0}"), a0);
+
+    /// <summary>Could not load the schema: the server answered {0}.</summary>
+    public static string GraphQlSchemaHttpError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not load the schema: the server answered {0}.", "Impossible de charger le schéma : le serveur a répondu {0}."), a0);
+
     /// <summary>The answer is not a GraphQL introspection result.</summary>
     public static string GraphQlSchemaInvalid => Localizer.Pick("The answer is not a GraphQL introspection result.", "La réponse n'est pas un résultat d'introspection GraphQL.");
+
+    /// <summary>{0} types</summary>
+    public static string GraphQlSchemaSummary(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} types", "{0} types"), a0);
+
+    /// <summary>Search types</summary>
+    public static string GraphQlSearchTypes => Localizer.Pick("Search types", "Rechercher un type");
 
     /// <summary>Variables</summary>
     public static string GraphQlVariables => Localizer.Pick("Variables", "Variables");

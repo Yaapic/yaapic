@@ -11,6 +11,7 @@ using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Editing;
+using Yaapic.ViewModels.GraphQl;
 using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Responses;
 using Yaapic.ViewModels.Scripting;
@@ -24,6 +25,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
 
     private readonly RequestSender _sender;
     private readonly IVariableScopeProvider _scopes;
+    private GraphQlSchemaViewModel? _graphQlSchema;
     private readonly IDialogService? _dialogs;
     private readonly ScriptSendServices? _scripting;
     private readonly CodeGenerationServices? _codeGeneration;
@@ -224,6 +226,11 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
 
     /// <summary>Gets the body kinds offered by the editor.</summary>
     public static IReadOnlyList<BodyKind> BodyKinds { get; } = [BodyKind.None, BodyKind.Raw, BodyKind.GraphQl, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary];
+
+    /// <summary>Gets the GraphQL schema explorer, created on first use; null until the body kind is GraphQL.</summary>
+    public GraphQlSchemaViewModel? GraphQlSchema => IsGraphQlBody
+        ? _graphQlSchema ??= new GraphQlSchemaViewModel(ToDefinition, () => _scopes.GetScopes(Id), _sender)
+        : null;
 
     /// <summary>Gets a value indicating whether the body is a GraphQL body.</summary>
     public bool IsGraphQlBody => BodyKind == BodyKind.GraphQl;
@@ -596,6 +603,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     partial void OnBodyKindChanged(BodyKind value)
     {
         OnPropertyChanged(nameof(IsGraphQlBody));
+        OnPropertyChanged(nameof(GraphQlSchema));
         Refresh();
     }
 
