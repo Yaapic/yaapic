@@ -107,6 +107,10 @@
               </Button.Flyout>
             </Button>
           </Border>
+          <Border Grid.Column="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}" BorderThickness="0,0,1,0"
+                  Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsGrpc), Mode=OneWay}">
+            <ContentControl x:Name="GrpcPicker" VerticalAlignment="Stretch" VerticalContentAlignment="Center"/>
+          </Border>
           <v:VariableTextBox x:Name="UrlBox" Grid.Column="2" PlaceholderText="{x:Bind loc:Strings.RequestUrlPlaceholder}" VerticalAlignment="Center"
                              InputName="URL" Height="32"
                              Context="{x:Bind ViewModel.Variables, Mode=OneWay}"
@@ -177,6 +181,9 @@
         <ToggleButton x:Name="ConnectionTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
           <TextBlock Text="{x:Bind loc:Strings.MqttConnection}" VerticalAlignment="Center"/>
         </ToggleButton>
+        <ToggleButton x:Name="ServiceTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
+          <TextBlock Text="{x:Bind loc:Strings.GrpcService}" VerticalAlignment="Center"/>
+        </ToggleButton>
         <ToggleButton x:Name="ParamsTab" Style="{StaticResource YaapicPanelToggleTabStyle}" IsChecked="True"
                       Click="OnTabClick">
           <StackPanel Orientation="Horizontal" Spacing="5">
@@ -189,7 +196,7 @@
         </ToggleButton>
         <ToggleButton x:Name="HeadersTab" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
           <StackPanel Orientation="Horizontal" Spacing="5">
-            <TextBlock Text="{x:Bind loc:Strings.RequestTabHeaders}" VerticalAlignment="Center"/>
+            <TextBlock x:Name="HeadersTabLabel" Text="{x:Bind loc:Strings.RequestTabHeaders}" VerticalAlignment="Center"/>
             <TextBlock x:Name="HeadersBadge" VerticalAlignment="Center"
                        Style="{StaticResource YaapicCountBadgeTextStyle}"
                        Text="{x:Bind ViewModel.Headers.ActiveCount, Mode=OneWay}"
@@ -397,6 +404,7 @@
 
     <Grid x:Name="ResponseHost" Grid.Row="5" Grid.ColumnSpan="3">
       <v:ResponsePanelView x:Name="ResponseView" ViewModel="{x:Bind ViewModel.Response, Mode=OneWay}"/>
+      <ContentControl x:Name="GrpcResponse" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
       <v:MessageLogView x:Name="LogView" Visibility="Collapsed" ViewModel="{x:Bind ViewModel.Session.Log, Mode=OneWay}"/>
       <TextBlock x:Name="UnavailableText" Visibility="Collapsed" Margin="16,12" Text="{x:Bind loc:Strings.ProtocolUnavailable}"
                  Style="{StaticResource YaapicBodySmallTextStyle}"/>

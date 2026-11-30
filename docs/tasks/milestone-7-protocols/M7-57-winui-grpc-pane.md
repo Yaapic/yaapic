@@ -1,6 +1,6 @@
 # M7-57: WinUI: gRPC pane and response
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-53, M7-54
 
@@ -28,12 +28,19 @@ GraphQL and SOAP (M7-58, M7-59).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Runtime check against a local gRPC server with reflection (for example the M7-39 test server run for the check and stopped after):
   load by reflection, pick a unary method, Example, Invoke, see the response, status and trailers; a server-streaming method fills the
   log; load the same service from its `.proto` file. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the gRPC pane`
+
+## Notes
+
+- `GrpcPane` (Message and Service sections, tabs next to Metadata), `GrpcMethodPicker` (service and method combo boxes and the kind badge in the URL bar) and `GrpcResponseView` (status line, Response/Headers/Trailers tabs or the message log) are hosted by `RequestEditorView`. The Headers tab reads "Metadata" for gRPC (`request.tabMetadata`). Ctrl+Enter invokes.
+- Deviation: the service and method combo boxes are not `IsEditable` (editable combo boxes do not bind a selected item to a view model row cleanly); they are plain drop-downs.
+- AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
+- Runtime check against a local gRPC server was not run (no UI automation of the WinUI window in this session): reflection load, unary invoke, server streaming log and `.proto` loading are not verified in the running app. The session is covered by the M7-50 and M7-51 view model tests.

@@ -104,6 +104,11 @@ public static class BrushMap
     /// <returns>The success brush when it runs, else a muted one.</returns>
     public static Brush RunningDot(bool isRunning) => Get(isRunning ? "YaapicSuccessBrush" : "YaapicTextDisabledBrush");
 
+    /// <summary>Gets the brush of a gRPC status.</summary>
+    /// <param name="ok">Whether the status is OK.</param>
+    /// <returns>The success brush for OK, else the danger brush.</returns>
+    public static Brush GrpcStatus(bool ok) => Get(ok ? "YaapicSuccessBrush" : "YaapicDangerBrush");
+
     /// <summary>Gets the background brush of the status chip; informational statuses have none.</summary>
     /// <param name="category">The class of the status code.</param>
     /// <returns>The brush from the application resources, or a transparent brush.</returns>

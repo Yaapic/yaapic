@@ -2463,6 +2463,9 @@ public static class Strings
     /// <summary>Message</summary>
     public static string RequestTabMessage => Localizer.Pick("Message", "Message");
 
+    /// <summary>Metadata</summary>
+    public static string RequestTabMetadata => Localizer.Pick("Metadata", "Métadonnées");
+
     /// <summary>Params</summary>
     public static string RequestTabParams => Localizer.Pick("Params", "Params");
 

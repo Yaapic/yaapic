@@ -234,6 +234,7 @@
   "request.protocol": "Protocol",
   "request.tabMessage": "Message",
   "request.tabPublish": "Publish",
+  "request.tabMetadata": "Metadata",
   "request.variableChangesNotSaved": "Could not save variable changes: {0}",
   "request.vaultLockedWarning": "Vault is locked: secret variables are not available.",
 

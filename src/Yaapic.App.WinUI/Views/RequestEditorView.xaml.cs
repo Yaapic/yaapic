@@ -185,6 +185,9 @@ public sealed partial class RequestEditorView : UserControl
     /// <summary>Gets the MQTT session of the request, or null.</summary>
     public MqttSessionViewModel? MqttSession => ViewModel?.Session as MqttSessionViewModel;
 
+    /// <summary>Gets the gRPC session of the request, or null.</summary>
+    public GrpcSessionViewModel? GrpcSession => ViewModel?.Session as GrpcSessionViewModel;
+
     /// <summary>Gets the SSE session of the request, or null.</summary>
     public SseSessionViewModel? SseSession => ViewModel?.Session as SseSessionViewModel;
 
@@ -197,6 +200,9 @@ public sealed partial class RequestEditorView : UserControl
             WebSocketPane.Content = WebSocketSession is { } ws ? new WebSocketPane(ws) : null;
             SocketIoPane.Content = SocketIoSession is { } sio ? new SocketIoPane(sio) : null;
             MqttPane.Content = MqttSession is { } mqtt ? new MqttPane(mqtt) : null;
+            GrpcPane.Content = GrpcSession is { } grpc ? new GrpcPane(grpc) : null;
+            GrpcPicker.Content = GrpcSession is { } picker ? new GrpcMethodPicker(picker) : null;
+            GrpcResponse.Content = GrpcSession is { } response ? new GrpcResponseView(response) : null;
             Bindings?.Update();
         }
 
@@ -241,6 +247,8 @@ public sealed partial class RequestEditorView : UserControl
         ProtocolTabLabel.Text = vm.IsMqtt ? Strings.RequestTabPublish : Strings.RequestTabMessage;
         SubscriptionsTab.Visibility = Show(vm.IsMqtt);
         ConnectionTab.Visibility = Show(vm.IsMqtt);
+        ServiceTab.Visibility = Show(vm.IsGrpc);
+        HeadersTabLabel.Text = vm.IsGrpc ? Strings.RequestTabMetadata : Strings.RequestTabHeaders;
         ParamsTab.Visibility = Show(vm.ShowsParams);
         HeadersTab.Visibility = Show(vm.ShowsHeaders);
         BodyTab.Visibility = Show(vm.ShowsBody);
@@ -249,7 +257,8 @@ public sealed partial class RequestEditorView : UserControl
 
         ApplySessionPanes(vm);
         ResponseView.Visibility = Show(vm.IsHttp);
-        LogView.Visibility = Show(vm.Protocol.IsSessionBased() && vm.Session is not null);
+        LogView.Visibility = Show(vm.Protocol.IsSessionBased() && vm.Session is not null && !vm.IsGrpc);
+        GrpcResponse.Visibility = Show(vm.IsGrpc && vm.Session is not null);
         UnavailableText.Visibility = Show(vm.ProtocolUnavailable);
 
         // A tab that is no longer offered gives way to the first one that is; a new protocol opens on its own tab.
@@ -371,6 +380,7 @@ public sealed partial class RequestEditorView : UserControl
         System.Windows.Input.ICommand? command = WebSocketSession?.SendCommand;
         command ??= SocketIoSession?.EmitCommand;
         command ??= MqttSession?.PublishCommand;
+        command ??= GrpcSession?.PrimaryCommand;
         command ??= ViewModel?.SendCommand;
         if (command?.CanExecute(null) == true)
         {
@@ -391,6 +401,7 @@ public sealed partial class RequestEditorView : UserControl
         ProtocolTab.IsChecked = ReferenceEquals(sender, ProtocolTab);
         SubscriptionsTab.IsChecked = ReferenceEquals(sender, SubscriptionsTab);
         ConnectionTab.IsChecked = ReferenceEquals(sender, ConnectionTab);
+        ServiceTab.IsChecked = ReferenceEquals(sender, ServiceTab);
         var protocol = ViewModel?.Protocol;
         if (MqttPane.Content is MqttPane mqtt)
         {
@@ -402,7 +413,12 @@ public sealed partial class RequestEditorView : UserControl
         SocketIoPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.SocketIo);
         MqttPane.Visibility = Show((ProtocolTab.IsChecked == true || SubscriptionsTab.IsChecked == true || ConnectionTab.IsChecked == true)
             && protocol == RequestProtocol.Mqtt);
-        GrpcPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.Grpc);
+        if (GrpcPane.Content is GrpcPane grpc)
+        {
+            grpc.ShowSection(ServiceTab.IsChecked == true ? GrpcPaneSection.Service : GrpcPaneSection.Message);
+        }
+
+        GrpcPane.Visibility = Show((ProtocolTab.IsChecked == true || ServiceTab.IsChecked == true) && protocol == RequestProtocol.Grpc);
         ScriptsPane.Visibility = ScriptsTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ScriptsBadge.Style = BadgeStyle(ScriptsTab);
         AuthPane.Visibility = AuthTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -426,8 +442,9 @@ public sealed partial class RequestEditorView : UserControl
         (ProtocolTab, ProtocolTabLabel.Text, null),
         (SubscriptionsTab, Strings.MqttSubscriptions, null),
         (ConnectionTab, Strings.MqttConnection, null),
+        (ServiceTab, Strings.GrpcService, null),
         (ParamsTab, Strings.RequestTabParams, ParamsBadge),
-        (HeadersTab, Strings.RequestTabHeaders, HeadersBadge),
+        (HeadersTab, HeadersTabLabel.Text, HeadersBadge),
         (BodyTab, Strings.RequestTabBody, BodyBadge),
         (AuthTab, Strings.RequestTabAuth, AuthBadge),
         (ScriptsTab, Strings.RequestTabScripts, ScriptsBadge),

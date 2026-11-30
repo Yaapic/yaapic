@@ -831,7 +831,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-54](milestone-7-protocols/M7-54-winui-protocol-requests-in-editor-and-tree.md) | WinUI: protocol picker, new-request menus, badges and editor layout | windows | M7-52 | done |
 | [M7-55](milestone-7-protocols/M7-55-winui-websocket-sse-socketio-panes.md) | WinUI: WebSocket, SSE and Socket.IO panes | windows | M7-53, M7-54 | done |
 | [M7-56](milestone-7-protocols/M7-56-winui-mqtt-pane.md) | WinUI: MQTT pane | windows | M7-53, M7-54 | done |
-| [M7-57](milestone-7-protocols/M7-57-winui-grpc-pane.md) | WinUI: gRPC pane and response | windows | M7-53, M7-54 | todo |
+| [M7-57](milestone-7-protocols/M7-57-winui-grpc-pane.md) | WinUI: gRPC pane and response | windows | M7-53, M7-54 | done |
 | [M7-58](milestone-7-protocols/M7-58-winui-graphql-body-and-schema.md) | WinUI: GraphQL body and schema explorer | windows | M7-52 | todo |
 | [M7-59](milestone-7-protocols/M7-59-winui-soap-fault-banner.md) | WinUI: SOAP fault banner | windows | M7-52 | todo |
 | [M7-60](milestone-7-protocols/M7-60-avalonia-message-log-view.md) | Avalonia: message log view | unix | M7-52, M7-53 | todo |

@@ -234,6 +234,7 @@
   "request.protocol": "Protocole",
   "request.tabMessage": "Message",
   "request.tabPublish": "Publier",
+  "request.tabMetadata": "Métadonnées",
   "request.variableChangesNotSaved": "Impossible d'enregistrer les modifications des variables : {0}",
   "request.vaultLockedWarning": "Le coffre est verrouillé : les variables secrètes ne sont pas disponibles.",
 
