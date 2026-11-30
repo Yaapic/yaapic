@@ -1,6 +1,6 @@
 # M7-69: End-to-end tests: gRPC
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-52
 
@@ -29,8 +29,8 @@ Other protocols, UI tests.
 
 ## Acceptance criteria
 
-- [ ] The test class passes locally and in the CI configuration (loopback only); no port left open afterwards.
-- [ ] Architecture tests green, 0 warnings, all tests green.
+- [x] The test class passes locally and in the CI configuration (loopback only); no port left open afterwards.
+- [x] Architecture tests green, 0 warnings, all tests green.
 
 ## Suggested commit message
 

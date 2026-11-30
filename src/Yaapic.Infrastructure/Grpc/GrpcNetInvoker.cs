@@ -88,6 +88,8 @@ public sealed class GrpcNetInvoker : IGrpcInvoker
         private Status _failure = global::Grpc.Core.Status.DefaultSuccess;
         private Metadata _failureTrailers = [];
         private bool _failed;
+        // Unary and server-streaming calls start on the first write; a read loop started earlier waits for it.
+        private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Call(GrpcChannel channel, Method<byte[], byte[]> method, CallOptions options, MethodKind kind)
         {
@@ -129,6 +131,11 @@ public sealed class GrpcNetInvoker : IGrpcInvoker
                     _read = ct => ReadStreamAsync(duplex.ResponseStream, ct);
                     break;
             }
+
+            if (_kind is MethodKind.ClientStreaming or MethodKind.Bidi)
+            {
+                _ready.TrySetResult();
+            }
         }
 
         public async Task WriteAsync(byte[] message, CancellationToken ct)
@@ -159,6 +166,10 @@ public sealed class GrpcNetInvoker : IGrpcInvoker
             {
                 // The status surfaces through ReadAsync.
             }
+            finally
+            {
+                _ready.TrySetResult();
+            }
         }
 
         public async Task CompleteAsync()
@@ -178,6 +189,7 @@ public sealed class GrpcNetInvoker : IGrpcInvoker
 
         public async Task<byte[]?> ReadAsync(CancellationToken ct)
         {
+            await _ready.Task.WaitAsync(ct).ConfigureAwait(false);
             if (_read is null)
             {
                 return null;
@@ -185,7 +197,8 @@ public sealed class GrpcNetInvoker : IGrpcInvoker
 
             try
             {
-                return await _read(ct).ConfigureAwait(false);
+                // A unary response does not observe the token itself; the call is cancelled when the caller disposes it.
+                return await _read(ct).WaitAsync(ct).ConfigureAwait(false);
             }
             catch (RpcException e)
             {

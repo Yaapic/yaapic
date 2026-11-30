@@ -283,7 +283,8 @@ public sealed class GrpcSession(IGrpcInvoker invoker, MessageLog log, TimeProvid
         IReadOnlyList<KeyValueEntry> headers = [];
         try
         {
-            headers = await call.ResponseHeadersAsync().ConfigureAwait(false);
+            // A cancelled call may never receive headers, so waiting for them would hang.
+            headers = ct.IsCancellationRequested ? [] : await call.ResponseHeadersAsync().ConfigureAwait(false);
         }
         catch (Exception e) when (e is IOException or InvalidOperationException or OperationCanceledException)
         {
