@@ -1627,6 +1627,21 @@ public static class Strings
     /// <summary>Monitors</summary>
     public static string MonitorTitle => Localizer.Pick("Monitors", "Monitors");
 
+    /// <summary>Connected to {0} in {1} ms (client id {2})</summary>
+    public static string MqttConnected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (client id {2})", "Connecté à {0} en {1} ms (identifiant client {2})"), a0, a1, a2);
+
+    /// <summary>Subscribed to {0} (QoS {1})</summary>
+    public static string MqttSubscribed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Subscribed to {0} (QoS {1})", "Abonné à {0} (QoS {1})"), a0, a1);
+
+    /// <summary>Subscription to {0} was refused</summary>
+    public static string MqttSubscriptionRefused(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Subscription to {0} was refused", "L’abonnement à {0} a été refusé"), a0);
+
+    /// <summary>Enter a topic without wildcards.</summary>
+    public static string MqttTopicInvalid => Localizer.Pick("Enter a topic without wildcards.", "Saisissez un sujet sans caractère générique.");
+
     /// <summary>No redirect was received within 3 minutes. Try again.</summary>
     public static string Oauth2AuthorizationTimeout => Localizer.Pick("No redirect was received within 3 minutes. Try again.", "Aucune redirection reçue en 3 minutes. Réessayez.");
 

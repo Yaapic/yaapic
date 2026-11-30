@@ -1,6 +1,6 @@
 # M7-25: Core: MQTT port and session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-08, M7-09
 
@@ -44,11 +44,11 @@ The MQTTnet adapter (M7-26), the view model (M7-49).
 
 ## Acceptance criteria
 
-- [ ] Tests with a `FakeMqttConnector` (in `Yaapic.TestDoubles`): `MqttTarget.Resolve` for each scheme, default ports, variables, generated
+- [x] Tests with a `FakeMqttConnector` (in `Yaapic.TestDoubles`): `MqttTarget.Resolve` for each scheme, default ports, variables, generated
   client id format, invalid URL; connect success and refusal; enabled subscriptions subscribed, disabled ones not; refused subscription line;
   toggling while connected; incoming text and binary with details; publish validation (empty topic, wildcard, invalid JSON) and success;
   connection lost; disconnect; dispose.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

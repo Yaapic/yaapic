@@ -799,7 +799,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-22](milestone-7-protocols/M7-22-infra-sse-connector.md) | Infrastructure: SSE connector | any | M7-19, M7-21 | done |
 | [M7-23](milestone-7-protocols/M7-23-core-socketio-packet-codec.md) | Core: Engine.IO and Socket.IO packet codec | any | M7-04 | done |
 | [M7-24](milestone-7-protocols/M7-24-core-socketio-session.md) | Core: Socket.IO session | any | M7-18, M7-23 | done |
-| [M7-25](milestone-7-protocols/M7-25-core-mqtt-port-and-session.md) | Core: MQTT port and session | any | M7-08, M7-09 | todo |
+| [M7-25](milestone-7-protocols/M7-25-core-mqtt-port-and-session.md) | Core: MQTT port and session | any | M7-08, M7-09 | done |
 | [M7-26](milestone-7-protocols/M7-26-infra-mqtt-connector.md) | Infrastructure: MQTT connector (MQTTnet) | any | M7-02, M7-25 | todo |
 | [M7-27](milestone-7-protocols/M7-27-core-protobuf-wire-reader-writer.md) | Core: protobuf wire reader and writer | any | M7-05 | todo |
 | [M7-28](milestone-7-protocols/M7-28-core-proto-schema-model.md) | Core: protobuf schema model and type resolution | any | M7-05 | todo |
