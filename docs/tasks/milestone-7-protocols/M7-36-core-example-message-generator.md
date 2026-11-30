@@ -1,6 +1,6 @@
 # M7-36: Core: example message generator
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-35
 
@@ -28,9 +28,9 @@ The view model button (M7-50).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Json/`: exact JSON for a message with every scalar, an enum, a nested message, a recursive message, a
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Json/`: exact JSON for a message with every scalar, an enum, a nested message, a recursive message, a
   repeated field, a map, a oneof and well-known types; depth limit; every generated example encodes without error.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
