@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Yaapic.App.WinUI.Presentation;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.App.WinUI.Views;
@@ -175,6 +176,32 @@ public sealed partial class RequestEditorView : UserControl
 
     private bool _syncingProtocol;
 
+    /// <summary>Gets the WebSocket session of the request, or null.</summary>
+    public WebSocketSessionViewModel? WebSocketSession => ViewModel?.Session as WebSocketSessionViewModel;
+
+    /// <summary>Gets the Socket.IO session of the request, or null.</summary>
+    public SocketIoSessionViewModel? SocketIoSession => ViewModel?.Session as SocketIoSessionViewModel;
+
+    /// <summary>Gets the SSE session of the request, or null.</summary>
+    public SseSessionViewModel? SseSession => ViewModel?.Session as SseSessionViewModel;
+
+    // Builds the panes of the current session (once per session) and shows the protocol fields of the Settings tab.
+    private void ApplySessionPanes(RequestEditorViewModel vm)
+    {
+        if (!ReferenceEquals(_panesSession, vm.Session))
+        {
+            _panesSession = vm.Session;
+            WebSocketPane.Content = WebSocketSession is { } ws ? new WebSocketPane(ws) : null;
+            SocketIoPane.Content = SocketIoSession is { } sio ? new SocketIoPane(sio) : null;
+            Bindings?.Update();
+        }
+
+        WebSocketSettings.Visibility = Show(WebSocketSession is not null);
+        SocketIoSettings.Visibility = Show(SocketIoSession is not null);
+    }
+
+    private ProtocolSessionViewModel? _panesSession;
+
     private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(RequestEditorViewModel.Protocol) or nameof(RequestEditorViewModel.Session))
@@ -214,6 +241,7 @@ public sealed partial class RequestEditorView : UserControl
         AuthTab.Visibility = Show(vm.ShowsAuth);
         ScriptsTab.Visibility = Show(vm.ShowsScripts);
 
+        ApplySessionPanes(vm);
         ResponseView.Visibility = Show(vm.IsHttp);
         LogView.Visibility = Show(vm.Protocol.IsSessionBased() && vm.Session is not null);
         UnavailableText.Visibility = Show(vm.ProtocolUnavailable);
@@ -333,9 +361,13 @@ public sealed partial class RequestEditorView : UserControl
 
     private void OnSendAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (ViewModel?.SendCommand.CanExecute(null) == true)
+        // Non-HTTP requests have no Send: Ctrl+Enter sends the WebSocket message or emits the Socket.IO event.
+        System.Windows.Input.ICommand? command = WebSocketSession?.SendCommand;
+        command ??= SocketIoSession?.EmitCommand;
+        command ??= ViewModel?.SendCommand;
+        if (command?.CanExecute(null) == true)
         {
-            ViewModel.SendCommand.Execute(null);
+            command.Execute(null);
         }
 
         args.Handled = true;

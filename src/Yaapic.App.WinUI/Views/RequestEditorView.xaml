@@ -117,6 +117,9 @@
         <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicBodySmallTextStyle}"
                    Text="{x:Bind ViewModel.Session.StateText, Mode=OneWay}"
                    Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsHttp), Mode=OneWay}"/>
+        <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicBodySmallTextStyle}"
+                   Text="{x:Bind SseSession.LastEventIdText, Mode=OneWay, FallbackValue=''}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenText(SseSession.LastEventIdText), Mode=OneWay}"/>
         <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}">
           <Button Style="{StaticResource AccentButtonStyle}" Height="36" Padding="16,0" AutomationProperties.Name="{x:Bind loc:Strings.RequestSend}"
                   Command="{x:Bind ViewModel.SendCommand, Mode=OneWay}"
@@ -239,6 +242,41 @@
       <StackPanel Margin="16,12,16,12" Spacing="16">
         <ToggleSwitch Header="{x:Bind loc:Strings.RequestFollowRedirects}" IsOn="{x:Bind ViewModel.FollowRedirects, Mode=TwoWay}"
                       Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsHttp), Mode=OneWay}"/>
+        <StackPanel x:Name="WebSocketSettings" Spacing="4" Visibility="Collapsed">
+          <TextBlock Text="{x:Bind loc:Strings.WsSubprotocols}"/>
+          <Border Background="{ThemeResource YaapicSurfaceSunkenBrush}" BorderBrush="{ThemeResource YaapicBorderControlBrush}"
+                  BorderThickness="1" CornerRadius="{StaticResource YaapicRadiusControl}" HorizontalAlignment="Left" Width="420">
+            <TextBox AutomationProperties.Name="{x:Bind loc:Strings.WsSubprotocols}" FontFamily="{StaticResource YaapicMonoFont}"
+                     Text="{x:Bind WebSocketSession.Subprotocols, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
+          </Border>
+          <TextBlock Text="{x:Bind loc:Strings.WsSubprotocolsHint}" TextWrapping="Wrap" Style="{StaticResource YaapicBodySmallTextStyle}"/>
+        </StackPanel>
+        <StackPanel x:Name="SocketIoSettings" Spacing="12" Visibility="Collapsed">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{x:Bind loc:Strings.SioPath}"/>
+            <Border Background="{ThemeResource YaapicSurfaceSunkenBrush}" BorderBrush="{ThemeResource YaapicBorderControlBrush}"
+                    BorderThickness="1" CornerRadius="{StaticResource YaapicRadiusControl}" HorizontalAlignment="Left" Width="420">
+              <TextBox AutomationProperties.Name="{x:Bind loc:Strings.SioPath}" FontFamily="{StaticResource YaapicMonoFont}"
+                       Text="{x:Bind SocketIoSession.Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
+            </Border>
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{x:Bind loc:Strings.SioNamespace}"/>
+            <Border Background="{ThemeResource YaapicSurfaceSunkenBrush}" BorderBrush="{ThemeResource YaapicBorderControlBrush}"
+                    BorderThickness="1" CornerRadius="{StaticResource YaapicRadiusControl}" HorizontalAlignment="Left" Width="420">
+              <TextBox AutomationProperties.Name="{x:Bind loc:Strings.SioNamespace}" FontFamily="{StaticResource YaapicMonoFont}"
+                       Text="{x:Bind SocketIoSession.Namespace, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
+            </Border>
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{x:Bind loc:Strings.SioAuth}"/>
+            <Border Height="132" Padding="0,6" Background="{ThemeResource YaapicSurfaceSunkenBrush}"
+                    BorderBrush="{ThemeResource YaapicBorderControlBrush}" BorderThickness="1" HorizontalAlignment="Left" Width="420">
+              <v:CodeEditorView EditorLanguage="json" AutomationProperties.Name="{x:Bind loc:Strings.SioAuth}"
+                                Text="{x:Bind SocketIoSession.Auth, Mode=TwoWay, FallbackValue=''}"/>
+            </Border>
+          </StackPanel>
+        </StackPanel>
         <NumberBox x:Name="TimeoutBox" Header="{x:Bind loc:Strings.RequestTimeout}" Minimum="0" Width="260"
                    HorizontalAlignment="Left" SpinButtonPlacementMode="Inline" SmallChange="1" LargeChange="10"
                    ValueChanged="OnTimeoutChanged"/>

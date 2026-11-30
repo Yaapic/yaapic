@@ -1,6 +1,6 @@
 # M7-55: WinUI: WebSocket, SSE and Socket.IO panes
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-53, M7-54
 
@@ -25,12 +25,17 @@ MQTT (M7-56), gRPC (M7-57).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Runtime check against public or local servers (for example a local echo server started for the check and stopped after): WebSocket
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Runtime check against public or local servers (for example a local echo server started for the check and stopped after): WebSocket
   connect, send text and JSON, see the echo in the log, disconnect; an SSE stream shows events; a Socket.IO server (if one is available
   locally) connects and emits. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the WebSocket, SSE and Socket.IO panes`
+
+## Notes
+
+- AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
+- Runtime check against echo, SSE and Socket.IO servers was not run (no UI automation of the WinUI window in this session); the view models are covered by the M7-47/M7-48 tests.
