@@ -1,6 +1,6 @@
 # M7-38: Core: gRPC server reflection client
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-32, M7-37
 
@@ -33,10 +33,10 @@ Caching (the view model keeps the schema, M7-50).
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeGrpcInvoker` answering reflection requests from descriptor bytes written with `ProtoWireWriter` (helper from M7-32):
+- [x] Tests with `FakeGrpcInvoker` answering reflection requests from descriptor bytes written with `ProtoWireWriter` (helper from M7-32):
   services listed and resolved across two files with a dependency; reflection service filtered out; v1alpha fallback on `UNIMPLEMENTED`;
   error response; final error status; exact request bytes for the three request kinds.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

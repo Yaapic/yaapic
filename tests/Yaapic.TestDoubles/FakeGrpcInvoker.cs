@@ -11,6 +11,9 @@ public sealed class FakeGrpcInvoker : IGrpcInvoker
     /// <summary>Gets the call every successful start returns; the test scripts it.</summary>
     public FakeGrpcCall Call { get; } = new();
 
+    /// <summary>Gets the calls handed out before <see cref="Call"/>, one per start.</summary>
+    public Queue<FakeGrpcCall> NextCalls { get; } = new();
+
     /// <summary>Gets or sets the error the next start throws.</summary>
     public RealtimeConnectException? StartError { get; set; }
 
@@ -21,7 +24,7 @@ public sealed class FakeGrpcInvoker : IGrpcInvoker
     public Task<IGrpcCall> StartAsync(GrpcCallTarget target, CancellationToken ct)
     {
         Targets.Add(target);
-        return StartError is { } error ? Task.FromException<IGrpcCall>(error) : Task.FromResult<IGrpcCall>(Call);
+        return StartError is { } error ? Task.FromException<IGrpcCall>(error) : Task.FromResult<IGrpcCall>(NextCalls.TryDequeue(out var next) ? next : Call);
     }
 }
 
@@ -38,6 +41,9 @@ public sealed class FakeGrpcCall : IGrpcCall
 
     /// <summary>Gets or sets the response headers.</summary>
     public IReadOnlyList<KeyValueEntry> Headers { get; set; } = [];
+
+    /// <summary>Gets or sets a function answering each written message; a non-null result is pushed as a response.</summary>
+    public Func<byte[], byte[]?>? Responder { get; set; }
 
     /// <summary>Gets the messages the client wrote.</summary>
     public List<byte[]> Written { get; } = [];
@@ -66,6 +72,11 @@ public sealed class FakeGrpcCall : IGrpcCall
     public Task WriteAsync(byte[] message, CancellationToken ct)
     {
         Written.Add(message);
+        if (Responder?.Invoke(message) is { } reply)
+        {
+            Push(reply);
+        }
+
         return Task.CompletedTask;
     }
 

@@ -765,6 +765,22 @@ public static class Strings
     /// <summary>No request stream is open.</summary>
     public static string GrpcNotStreaming => Localizer.Pick("No request stream is open.", "Aucun flux de requêtes n’est ouvert.");
 
+    /// <summary>Server reflection failed: {0}: {1}</summary>
+    public static string GrpcReflectionFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Server reflection failed: {0}: {1}", "La réflexion du serveur a échoué : {0} : {1}"), a0, a1);
+
+    /// <summary>The server could not send {0}: {1}</summary>
+    public static string GrpcReflectionFile(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server could not send {0}: {1}", "Le serveur n’a pas pu envoyer {0} : {1}"), a0, a1);
+
+    /// <summary>The server sent an invalid reflection answer: {0}</summary>
+    public static string GrpcReflectionInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server sent an invalid reflection answer: {0}", "Le serveur a envoyé une réponse de réflexion invalide : {0}"), a0);
+
+    /// <summary>The server reflection answer needs more than {0} files.</summary>
+    public static string GrpcReflectionTooMany(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server reflection answer needs more than {0} files.", "La réponse de réflexion du serveur nécessite plus de {0} fichiers."), a0);
+
     /// <summary>Status {0} ({1})</summary>
     public static string GrpcStatus(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1})", "Statut {0} ({1})"), a0, a1);
