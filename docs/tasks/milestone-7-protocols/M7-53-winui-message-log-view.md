@@ -1,6 +1,6 @@
 # M7-53: WinUI: message log view
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-52
 
@@ -27,11 +27,16 @@ Placing it in the editor (M7-54).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Runtime check with a debug-only sample (or after M7-55): 6 000 messages scroll smoothly, filters and search work, the detail shows JSON,
   hex and the truncated note; record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the message log view`
+
+## Notes
+
+- AOT publish of `Yaapic.App.WinUI` (win-x64): no IL2xxx/IL3xxx warnings, the exe started and stayed alive for 8 s.
+- Not run: the 6 000-message runtime check (no sample host yet; to do with M7-55 or M7-72). The view is not placed in the editor yet (M7-54).

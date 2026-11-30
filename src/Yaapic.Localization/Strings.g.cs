@@ -1654,6 +1654,12 @@ public static class Strings
     /// <summary>System</summary>
     public static string MessageFilterSystem => Localizer.Pick("System", "Système");
 
+    /// <summary>Messages</summary>
+    public static string MessageList => Localizer.Pick("Messages", "Messages");
+
+    /// <summary>Resize the message list</summary>
+    public static string MessageResize => Localizer.Pick("Resize the message list", "Redimensionner la liste des messages");
+
     /// <summary>Search messages</summary>
     public static string MessageSearch => Localizer.Pick("Search messages", "Rechercher dans les messages");
 

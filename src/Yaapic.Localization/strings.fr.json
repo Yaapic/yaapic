@@ -1028,5 +1028,7 @@
   "message.filterSystem": "Système",
   "message.clear": "Effacer",
   "message.copy": "Copier",
-  "message.search": "Rechercher dans les messages"
+  "message.search": "Rechercher dans les messages",
+  "message.resize": "Redimensionner la liste des messages",
+  "message.list": "Messages"
 }
