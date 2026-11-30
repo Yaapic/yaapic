@@ -1,6 +1,6 @@
 # M7-11: Domain and YAML: GraphQL body
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-03
 
@@ -29,9 +29,9 @@ Sending (M7-12), the editor (M7-44).
 
 ## Acceptance criteria
 
-- [ ] Tests: domain equality including the two new members; YAML round trip of a GraphQL body with and without variables and operation
+- [x] Tests: domain equality including the two new members; YAML round trip of a GraphQL body with and without variables and operation
   name (exact YAML text for one case); existing request fixtures unchanged.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -41,7 +41,7 @@ headers:
     value: application/json
     enabled: true
 body:
-  type: none           # none | raw | urlencoded | form-data | binary
+  type: none           # none | raw | urlencoded | form-data | binary | graphql
   contentType: json    # text | json | xml | html | javascript
   text: ""
   fields:              # urlencoded and form-data
@@ -50,6 +50,8 @@ body:
       enabled: true
       kind: text       # text | file
   file: ""             # binary: path of the file to send
+  variables: ""        # graphql: variables as JSON text; omitted when empty
+  operationName: ""    # graphql: operation to run; omitted when empty
 auth:
   type: none           # none | basic | bearer | apikey | oauth2 | jwt | digest | awsv4
   username: ""         # basic, digest
@@ -80,6 +82,21 @@ Keys added in milestone 2 or later (including `scripts`) are optional on read (m
 The stored `url` never contains the query of the `params` table. The editor shows the URL with the enabled params
 appended and keeps both in sync. A legacy URL that already contains `?a=b` is read as is; the editor moves that inline
 query to the front of the params list on load.
+
+### GraphQL body (milestone 7)
+
+```yaml
+body:
+  type: graphql
+  text: |
+    query Q($id: ID!) { user(id: $id) { name } }
+  variables: |
+    { "id": "1" }
+  operationName: Q
+```
+
+`text` is the query; `variables` (JSON text) and `operationName` are written only for GraphQL bodies and only when not empty
+(ADR 0025).
 
 ## Protocol requests (milestone 7)
 

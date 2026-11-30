@@ -13,6 +13,12 @@ public sealed record RequestBody(
     IReadOnlyList<FormField> Fields,
     string FilePath)
 {
+    /// <summary>Gets the GraphQL variables as JSON text; empty when there are none.</summary>
+    public string GraphQlVariables { get; init; } = "";
+
+    /// <summary>Gets the GraphQL operation name; empty when not set.</summary>
+    public string GraphQlOperationName { get; init; } = "";
+
     /// <summary>Initializes a body with no form fields and no file.</summary>
     /// <param name="kind">The kind of body.</param>
     /// <param name="contentType">The raw content type.</param>
@@ -48,6 +54,18 @@ public sealed record RequestBody(
     /// <returns>A binary <see cref="RequestBody"/>.</returns>
     public static RequestBody Binary(string path) => new(BodyKind.Binary, RawContentType.Text, "", [], path);
 
+    /// <summary>Creates a GraphQL body.</summary>
+    /// <param name="query">The GraphQL query text.</param>
+    /// <param name="variables">The variables as JSON text.</param>
+    /// <param name="operationName">The name of the operation to run.</param>
+    /// <returns>A GraphQL <see cref="RequestBody"/>.</returns>
+    public static RequestBody GraphQl(string query, string variables = "", string operationName = "") =>
+        new(BodyKind.GraphQl, RawContentType.Json, query)
+        {
+            GraphQlVariables = variables,
+            GraphQlOperationName = operationName,
+        };
+
     /// <summary>Compares two bodies by value, including the contents of <see cref="Fields"/>.</summary>
     /// <param name="other">The body to compare with.</param>
     /// <returns><see langword="true"/> when every member is equal.</returns>
@@ -57,6 +75,8 @@ public sealed record RequestBody(
         && ContentType == other.ContentType
         && Text == other.Text
         && FilePath == other.FilePath
+        && GraphQlVariables == other.GraphQlVariables
+        && GraphQlOperationName == other.GraphQlOperationName
         && Fields.SequenceEqual(other.Fields);
 
     /// <summary>Gets a hash code consistent with <see cref="Equals(RequestBody?)"/>.</summary>
@@ -68,6 +88,8 @@ public sealed record RequestBody(
         hash.Add(ContentType);
         hash.Add(Text);
         hash.Add(FilePath);
+        hash.Add(GraphQlVariables);
+        hash.Add(GraphQlOperationName);
         foreach (var field in Fields)
         {
             hash.Add(field);

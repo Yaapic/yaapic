@@ -44,6 +44,8 @@ public static partial class RequestYamlSerializer
                     Kind = f.Kind == FormFieldKind.File ? "file" : "text",
                 })],
                 File = request.Body.FilePath,
+                Variables = request.Body.GraphQlVariables is { Length: > 0 } v ? v : null,
+                OperationName = request.Body.GraphQlOperationName is { Length: > 0 } o ? o : null,
             },
             Auth = new AuthDto
             {
@@ -142,7 +144,7 @@ public static partial class RequestYamlSerializer
     }
 
     // Drops the null keys VYaml writes for omitted protocol keys: top-level ones and those one level down.
-    [GeneratedRegex(@"^(?:  )?(?:protocol|method|body|websocket|socketio|mqtt|grpc|followRedirects|subprotocols|message|messageFormat|path|namespace|auth|event|args|ack|clientId|username|password|version|keepAliveSeconds|cleanSession|subscriptions|topic|payload|payloadFormat|qos|retain|source|protoFiles|importPaths): null$
+    [GeneratedRegex(@"^(?:  )?(?:protocol|method|body|websocket|socketio|mqtt|grpc|followRedirects|subprotocols|message|messageFormat|path|namespace|auth|event|args|ack|clientId|username|password|version|keepAliveSeconds|cleanSession|subscriptions|topic|payload|payloadFormat|qos|retain|source|protoFiles|importPaths|variables|operationName): null$
 ?", RegexOptions.Multiline)]
     private static partial Regex NullOptionLine();
 
@@ -152,6 +154,7 @@ public static partial class RequestYamlSerializer
         BodyKind.UrlEncoded => "urlencoded",
         BodyKind.FormData => "form-data",
         BodyKind.Binary => "binary",
+        BodyKind.GraphQl => "graphql",
         _ => "none",
     };
 
@@ -190,6 +193,7 @@ public static partial class RequestYamlSerializer
             "urlencoded" => BodyKind.UrlEncoded,
             "form-data" => BodyKind.FormData,
             "binary" => BodyKind.Binary,
+            "graphql" => BodyKind.GraphQl,
             _ => throw new StorageException($"Unknown body type: '{dto.Type}'"),
         };
         var contentType = dto.ContentType switch
@@ -211,6 +215,11 @@ public static partial class RequestYamlSerializer
                 "file" => FormFieldKind.File,
                 _ => throw new StorageException($"Unknown field kind: '{f.Kind}'"),
             }));
+        if (kind == BodyKind.GraphQl)
+        {
+            return RequestBody.GraphQl(dto.Text ?? "", dto.Variables ?? "", dto.OperationName ?? "");
+        }
+
         return new RequestBody(kind, contentType, dto.Text ?? "", [.. fields], dto.File ?? "");
     }
 

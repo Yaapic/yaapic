@@ -140,6 +140,10 @@ internal partial class BodyDto
     public List<FormFieldDto>? Fields { get; set; }
 
     public string? File { get; set; }
+
+    public string? Variables { get; set; }
+
+    public string? OperationName { get; set; }
 }
 
 [YamlObject(NamingConvention.LowerCamelCase)]

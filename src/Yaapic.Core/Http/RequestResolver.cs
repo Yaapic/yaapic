@@ -53,6 +53,7 @@ public static class RequestResolver
         switch (body?.Kind)
         {
             case BodyKind.Raw:
+            case BodyKind.GraphQl: // M7-12 builds the JSON envelope; until then the query text is sent
                 bodyText = Sub(body.Text);
                 contentType = body.ContentType switch
                 {

@@ -58,6 +58,27 @@ public class RequestBodyTests
     }
 
     [Fact]
+    public void GraphQl_factory_sets_kind_json_and_members()
+    {
+        var b = RequestBody.GraphQl("{ a }", "{\"x\":1}", "Op");
+        Assert.Equal(BodyKind.GraphQl, b.Kind);
+        Assert.Equal(RawContentType.Json, b.ContentType);
+        Assert.Equal("{ a }", b.Text);
+        Assert.Equal("{\"x\":1}", b.GraphQlVariables);
+        Assert.Equal("Op", b.GraphQlOperationName);
+    }
+
+    [Fact]
+    public void GraphQl_members_take_part_in_equality()
+    {
+        var a = RequestBody.GraphQl("q", "{}", "Op");
+        Assert.Equal(a, RequestBody.GraphQl("q", "{}", "Op"));
+        Assert.Equal(a.GetHashCode(), RequestBody.GraphQl("q", "{}", "Op").GetHashCode());
+        Assert.NotEqual(a, RequestBody.GraphQl("q", "{\"a\":1}", "Op"));
+        Assert.NotEqual(a, RequestBody.GraphQl("q", "{}", "Other"));
+    }
+
+    [Fact]
     public void IsEquivalentTo_compares_form_fields_by_value()
     {
         var a = HttpRequestDefinition.Create("a") with { Body = Form() };

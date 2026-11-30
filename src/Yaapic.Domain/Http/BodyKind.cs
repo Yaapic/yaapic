@@ -17,4 +17,7 @@ public enum BodyKind
 
     /// <summary>The body is the content of a file.</summary>
     Binary,
+
+    /// <summary>The body is a GraphQL query with variables and an operation name.</summary>
+    GraphQl,
 }

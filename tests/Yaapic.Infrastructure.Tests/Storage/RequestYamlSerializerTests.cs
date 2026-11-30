@@ -38,6 +38,8 @@ public sealed class RequestYamlSerializerTests
         RequestBody.Binary(@"C:\datalob.bin"),
         RequestBody.Raw(RawContentType.Html, "<p>é</p>"),
         RequestBody.Raw(RawContentType.JavaScript, "x()"),
+        RequestBody.GraphQl("query { a }"),
+        RequestBody.GraphQl("query Q($id: ID!) {\n  a(id: $id)\n}", "{\n  \"id\": \"1\"\n}", "Q"),
     };
 
     public static TheoryData<RequestAuth> Auths() => new()
@@ -54,6 +56,19 @@ public sealed class RequestYamlSerializerTests
     {
         var request = With(body);
         Assert.True(request.IsEquivalentTo(RequestYamlSerializer.Deserialize(RequestYamlSerializer.Serialize(request))));
+    }
+
+    [Fact]
+    public void GraphQlBodyWritesTypeVariablesAndOperationName()
+    {
+        var yaml = RequestYamlSerializer.Serialize(With(RequestBody.GraphQl("query Q { a }", "{\"id\":1}", "Q")));
+        Assert.Contains("  type: graphql", yaml);
+        Assert.Contains("  variables: ", yaml);
+        Assert.Contains("  operationName: Q", yaml);
+        var plain = RequestYamlSerializer.Serialize(With(RequestBody.GraphQl("{ a }")));
+        Assert.DoesNotContain("variables", plain);
+        Assert.DoesNotContain("operationName", plain);
+        Assert.DoesNotContain("variables", RequestYamlSerializer.Serialize(With(RequestBody.None)));
     }
 
     [Theory]
