@@ -15,6 +15,7 @@ Yaapic is a layered solution. Dependencies only point downwards; `tests/Yaapic.A
 | `Yaapic.Design.Tokens` | nothing |
 | `Yaapic.ViewModels` | `Core`, `UI.Abstractions` (never `Infrastructure`) |
 | `Yaapic.Composition` | `Core`, `Domain`, `Infrastructure`, `Scripting`, `UI.Abstractions`, `ViewModels` |
+| `Yaapic.Cli` | `Composition`, `Core`, `Domain`, `Infrastructure`, `Localization`; never an App project or `ViewModels` directly |
 | `Yaapic.App.*` (WinUI, Avalonia) | `Composition`, `UI.Abstractions`, `ViewModels`; no business logic |
 
 No library references an App project.

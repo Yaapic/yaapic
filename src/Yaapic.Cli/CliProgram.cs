@@ -1,0 +1,61 @@
+using Yaapic.Composition;
+using Yaapic.Localization;
+
+namespace Yaapic.Cli;
+
+/// <summary>Entry logic of <c>yaapic-cli</c>, free of process state so tests can drive it.</summary>
+internal static class CliProgram
+{
+    /// <summary>Runs the command line.</summary>
+    /// <param name="args">The command-line arguments.</param>
+    /// <param name="stdout">Standard output.</param>
+    /// <param name="stderr">Standard error.</param>
+    /// <param name="environment">The process environment variables.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The process exit code.</returns>
+    public static Task<int> RunAsync(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct)
+    {
+        Localizer.Use(UiLanguage.English);
+        var parsed = CliArgumentParser.Parse(args);
+        var version = AppComposition.CreateAppInfo().Version;
+        switch (parsed.Kind)
+        {
+            case CliCommandKind.Help:
+                stdout.Write(HelpText(version.ToString()));
+                return Task.FromResult((int)CliExitCode.Success);
+            case CliCommandKind.Version:
+                stdout.WriteLine($"yaapic-cli {version}");
+                return Task.FromResult((int)CliExitCode.Success);
+            case CliCommandKind.Error:
+                stderr.WriteLine($"error: {parsed.Error}");
+                stderr.WriteLine("Run 'yaapic-cli --help' for usage.");
+                return Task.FromResult((int)CliExitCode.Usage);
+            default:
+                stderr.WriteLine("error: the run command is not implemented yet");
+                return Task.FromResult((int)CliExitCode.Internal);
+        }
+    }
+
+    internal static string HelpText(string version) => $"""
+        yaapic-cli {version}: run Yaapic folders from the command line.
+
+        Usage:
+          yaapic-cli run <workspace> --folder <path> [options]
+          yaapic-cli --help | --version
+
+        Options:
+          --folder <path>        Folder to run, e.g. "Collection/Sub" (required)
+          --environment <name>   Environment to use (default: none)
+          --iterations <n>       1 to 10000 (default: the data row count, else 1)
+          --data <file>          CSV or JSON iteration data file
+          --delay <ms>           Delay between two requests, 0 to 60000 (default: 0)
+          --stop-on-failure      Stop at the first failed or errored request
+          --reporter <kind>      junit or json
+          --output <file>        Report file (needs --reporter; default: a generated name in the current directory)
+
+        Secrets are not read from the vault: set YAAPIC_VAR_<name> to give variable <name> a value.
+
+        Exit codes: 0 passed, 1 failures, 2 usage error, 3 input or I/O error, 4 unexpected error, 130 canceled.
+
+        """.ReplaceLineEndings("\n");
+}

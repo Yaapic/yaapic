@@ -64,6 +64,7 @@ failure.
 | `src/Yaapic.UI.Abstractions` | UI-facing interfaces (dialogs, code editor) |
 | `src/Yaapic.ViewModels` | MVVM view models, shared by both front-ends |
 | `src/Yaapic.Composition` | Wires the object graph for the App projects |
+| `src/Yaapic.Cli` | The `yaapic-cli` command-line runner, ADR 0022 |
 | `src/Yaapic.Design.Tokens` | Design token generator shared by the front-ends |
 | `src/Yaapic.App.WinUI`, `src/Yaapic.App.Avalonia` | Front-ends: views only, no business logic |
 | `tests/` | One test project per library, plus `Yaapic.Architecture.Tests` |

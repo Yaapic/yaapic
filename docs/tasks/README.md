@@ -699,7 +699,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-66](milestone-6-automation/M6-66-core-read-only-run-sources.md) | Core: read-only run sources and folder lookup | any | M6-65 | done |
 | [M6-67](milestone-6-automation/M6-67-core-variable-overrides-and-redactor.md) | Core: `YAAPIC_VAR_` variable overrides and a fixed-value redactor | any | M6-65 | done |
 | [M6-68](milestone-6-automation/M6-68-composition-headless-runner.md) | Composition: headless runner services | any | M6-66, M6-67 | done |
-| [M6-69](milestone-6-automation/M6-69-cli-project-and-arguments.md) | CLI: `Yaapic.Cli` project and argument parser | any | M6-65 | todo |
+| [M6-69](milestone-6-automation/M6-69-cli-project-and-arguments.md) | CLI: `Yaapic.Cli` project and argument parser | any | M6-65 | done |
 | [M6-70](milestone-6-automation/M6-70-cli-run-command.md) | CLI: the run command | any | M6-68, M6-69 | todo |
 | [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | todo |
 | [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | todo |

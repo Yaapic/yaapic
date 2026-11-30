@@ -1,6 +1,6 @@
 # M6-69: CLI: `Yaapic.Cli` project and argument parser
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-65
 
@@ -77,20 +77,24 @@ The run (M6-70), output and reports (M6-71), packaging (M6-73), docs (M6-74).
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Cli.Tests/CliArgumentParserTests.cs`: a full valid line (every option, both `--x v` and `--x=v` forms, options before
+- [x] `tests/Yaapic.Cli.Tests/CliArgumentParserTests.cs`: a full valid line (every option, both `--x v` and `--x=v` forms, options before
   and after the workspace); each error text above (one test case each, `[Theory]`); `-h` with otherwise invalid arguments gives `Help`;
   `--version`; `--iterations 0`, `10001`, `-1`, `1e3`, `abc`; `--delay 60001`; `--reporter JUNIT` (error: values are lower case);
   `--output` without `--reporter`.
-- [ ] `tests/Yaapic.Cli.Tests/CliProgramTests.cs` with `StringWriter`s: `--help` text and exit 0; `--version` exit 0; a usage error writes
+- [x] `tests/Yaapic.Cli.Tests/CliProgramTests.cs` with `StringWriter`s: `--help` text and exit 0; `--version` exit 0; a usage error writes
   the two stderr lines and returns 2; nothing is written to stdout on an error.
-- [ ] `dotnet publish src/Yaapic.Cli -c Release -r <host rid> -p:PublishAot=true -o artifacts/cli`: 0 IL2xxx/IL3xxx warnings; the published
+- [x] `dotnet publish src/Yaapic.Cli -c Release -r <host rid> -p:PublishAot=true -o artifacts/cli`: 0 IL2xxx/IL3xxx warnings; the published
   `yaapic-cli --version` prints the version and exits 0; the folder holds the QuickJS-NG and Lua native libraries (they come from
   `Yaapic.Scripting`); write the RID used in the card's Notes.
-- [ ] Architecture tests green (the new rule included), 0 warnings, all tests green.
-- [ ] Docs: `docs/architecture.md`, table "Projects and allowed references": add the row
+- [x] Architecture tests green (the new rule included), 0 warnings, all tests green.
+- [x] Docs: `docs/architecture.md`, table "Projects and allowed references": add the row
   `| Yaapic.Cli | Composition, Core, Domain, Infrastructure, Localization; never an App project or ViewModels directly |`. README "Repository layout": add
   `src/Yaapic.Cli` with one line ("the `yaapic-cli` command-line runner, ADR 0022") if that section lists the src projects.
 
 ## Suggested commit message
 
 `feat(cli): add the yaapic-cli project and argument parser`
+
+## Notes
+
+Published and smoke-tested with RID `win-x64` (0 IL2xxx/IL3xxx warnings; `lua54.dll` and `quickjs-ng.dll` are in the output folder).
