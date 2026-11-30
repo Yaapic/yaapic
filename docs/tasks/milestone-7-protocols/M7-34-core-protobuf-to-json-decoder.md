@@ -1,6 +1,6 @@
 # M7-34: Core: protobuf to JSON decoder
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-27, M7-28
 
@@ -32,10 +32,10 @@ Encoding (M7-33), well-known types (M7-35).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Json/`: exact JSON for messages built from the hex of M7-33's tests (round trip encode then decode
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Json/`: exact JSON for messages built from the hex of M7-33's tests (round trip encode then decode
   gives the same JSON for every case, with defaults added); unknown fields skipped; merged sub-messages; packed and unpacked input; unknown
   enum number; absent message omitted and absent scalar emitted as default; wrong wire type error; deep nesting error.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

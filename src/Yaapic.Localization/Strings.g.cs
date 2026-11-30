@@ -762,9 +762,16 @@ public static class Strings
     public static string GrpcJsonSameOneof(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Fields {0} and {1} are in the same oneof", "Les champs {0} et {1} sont dans le même oneof"), a0, a1);
 
+    /// <summary>Message nested too deeply</summary>
+    public static string GrpcJsonTooDeep => Localizer.Pick("Message nested too deeply", "Message imbriqué trop profondément");
+
     /// <summary>Unknown field {0}</summary>
     public static string GrpcJsonUnknownField(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown field {0}", "Champ inconnu {0}"), a0);
+
+    /// <summary>Field {0}: unexpected wire type {1}</summary>
+    public static string GrpcJsonWireType(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Field {0}: unexpected wire type {1}", "Champ {0} : type de fil inattendu {1}"), a0, a1);
 
     /// <summary>the whole history</summary>
     public static string HistoryDeleteAllTarget => Localizer.Pick("the whole history", "tout l'historique");

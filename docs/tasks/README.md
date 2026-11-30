@@ -808,7 +808,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-31](milestone-7-protocols/M7-31-core-proto-imports-and-well-known-types.md) | Core: `.proto` imports and well-known types | any | M7-30 | done |
 | [M7-32](milestone-7-protocols/M7-32-core-descriptor-decoding.md) | Core: file descriptor decoding | any | M7-27, M7-28, M7-31 | done |
 | [M7-33](milestone-7-protocols/M7-33-core-json-to-protobuf-encoder.md) | Core: JSON to protobuf encoder | any | M7-27, M7-28 | done |
-| [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | todo |
+| [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | done |
 | [M7-35](milestone-7-protocols/M7-35-core-well-known-types-json.md) | Core: well-known types in the JSON mapping | any | M7-31, M7-33, M7-34 | todo |
 | [M7-36](milestone-7-protocols/M7-36-core-example-message-generator.md) | Core: example message generator | any | M7-35 | todo |
 | [M7-37](milestone-7-protocols/M7-37-core-grpc-invoker-port-and-session.md) | Core: gRPC invoker port and call session | any | M7-08, M7-09, M7-35 | todo |
