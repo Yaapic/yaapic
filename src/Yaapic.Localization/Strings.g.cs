@@ -758,6 +758,10 @@ public static class Strings
     public static string GrpcJsonInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid JSON: {0}", "JSON invalide : {0}"), a0);
 
+    /// <summary>{0} is out of range</summary>
+    public static string GrpcJsonOutOfRange(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is out of range", "{0} est hors limites"), a0);
+
     /// <summary>Fields {0} and {1} are in the same oneof</summary>
     public static string GrpcJsonSameOneof(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Fields {0} and {1} are in the same oneof", "Les champs {0} et {1} sont dans le même oneof"), a0, a1);

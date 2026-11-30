@@ -101,6 +101,7 @@
   "grpcJson.expected": "{0}: expected {1}, found {2}",
   "grpcJson.groupUnsupported": "Group fields are not supported",
   "grpcJson.invalidJson": "Invalid JSON: {0}",
+  "grpcJson.outOfRange": "{0} is out of range",
   "grpcJson.sameOneof": "Fields {0} and {1} are in the same oneof",
   "grpcJson.tooDeep": "Message nested too deeply",
   "grpcJson.unknownField": "Unknown field {0}",

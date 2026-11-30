@@ -46,6 +46,10 @@ public static class ProtoJsonDecoder
         {
             return new ProtoDecodeResult(null, ex.Message);
         }
+        catch (WellKnownJsonException ex)
+        {
+            return new ProtoDecodeResult(null, ex.Message);
+        }
         catch (DecodeException ex)
         {
             return new ProtoDecodeResult(null, ex.Message);
@@ -136,7 +140,20 @@ public static class ProtoJsonDecoder
             throw new DecodeException(Strings.GrpcJsonTooDeep);
         }
 
+        if (WellKnownJson.Handles(type))
+        {
+            WellKnownJson.Decode(w, type, bytes, depth);
+            return;
+        }
+
         var present = Parse(type, bytes);
+        if (WellKnownJson.IsWrapper(type))
+        {
+            present.TryGetValue(1, out var wrapped);
+            WriteSingular(w, type.FieldByNumber(1)!, wrapped, depth);
+            return;
+        }
+
         w.WriteStartObject();
         foreach (var field in type.Fields.Where(f => f.Type != ProtoFieldType.Group).OrderBy(f => f.Number))
         {

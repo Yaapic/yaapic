@@ -43,6 +43,10 @@ public static class ProtoJsonEncoder
         {
             return new ProtoEncodeResult(null, Strings.GrpcJsonInvalidJson(ex.Message));
         }
+        catch (WellKnownJsonException ex)
+        {
+            return new ProtoEncodeResult(null, ex.Message);
+        }
         catch (EncodeException ex)
         {
             return new ProtoEncodeResult(null, ex.Message);
@@ -63,6 +67,23 @@ public static class ProtoJsonEncoder
 
     private static void WriteMessage(ProtoMessage type, JsonElement obj, string path, ProtoWireWriter w)
     {
+        if (WellKnownJson.Handles(type))
+        {
+            WellKnownJson.Encode(type, obj, path, w);
+            return;
+        }
+
+        if (WellKnownJson.IsWrapper(type))
+        {
+            var value = type.FieldByNumber(1)!;
+            if (!IsDefault(value, obj, path))
+            {
+                WriteSingle(value, obj, path, w);
+            }
+
+            return;
+        }
+
         if (obj.ValueKind != JsonValueKind.Object)
         {
             throw Expected(path, "object", obj);
@@ -74,7 +95,7 @@ public static class ProtoJsonEncoder
         {
             var memberPath = path + "." + member.Name;
             var field = type.FieldByName(member.Name) ?? throw new EncodeException(Strings.GrpcJsonUnknownField(memberPath));
-            if (member.Value.ValueKind == JsonValueKind.Null)
+            if (member.Value.ValueKind == JsonValueKind.Null && !(field.MessageType is { } nullable && WellKnownJson.AcceptsNull(nullable)))
             {
                 continue;
             }
@@ -309,7 +330,7 @@ public static class ProtoJsonEncoder
         return double.IsFinite(d) && Math.Abs(d) > float.MaxValue ? throw Expected(path, "float", el) : (float)d;
     }
 
-    private static byte[] Base64(JsonElement el, string path)
+    internal static byte[] Base64(JsonElement el, string path)
     {
         if (el.ValueKind == JsonValueKind.String)
         {

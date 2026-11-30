@@ -1,6 +1,6 @@
 # M7-35: Core: well-known types in the JSON mapping
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-31, M7-33, M7-34
 
@@ -31,11 +31,11 @@ Embedding the message of an `Any` by its type URL.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Json/` with a schema loaded through `ProtoSchemaLoader` (in-memory reader) importing the well-known
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Json/` with a schema loaded through `ProtoSchemaLoader` (in-memory reader) importing the well-known
   files: each type both ways with exact JSON and bytes (timestamps with 0/3/6/9 digits and an offset input, negative durations, every
   wrapper, nested `Struct`/`ListValue`/`null`, field masks, `Any`); invalid inputs give errors with paths; wrappers as repeated elements and
   map values.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
