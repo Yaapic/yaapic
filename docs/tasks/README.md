@@ -775,7 +775,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 
 | Card | Title | Platform | Depends on | Status |
 |---|---|---|---|---|
-| [M7-01](milestone-7-protocols/M7-01-adr-protocol-requests.md) | ADR 0024: protocol requests | any | none | todo |
+| [M7-01](milestone-7-protocols/M7-01-adr-protocol-requests.md) | ADR 0024: protocol requests | any | none | done |
 | [M7-02](milestone-7-protocols/M7-02-spike-grpc-and-mqtt-under-aot.md) | Spike: Grpc.Net.Client and MQTTnet under Native AOT | any | none | todo |
 | [M7-03](milestone-7-protocols/M7-03-adr-graphql-and-soap.md) | ADR 0025: GraphQL and SOAP over HTTP | any | M7-01 | todo |
 | [M7-04](milestone-7-protocols/M7-04-adr-realtime-protocols.md) | ADR 0026: WebSocket, SSE, Socket.IO and MQTT | any | M7-01, M7-02 | todo |

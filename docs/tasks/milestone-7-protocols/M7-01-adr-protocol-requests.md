@@ -1,6 +1,6 @@
 # M7-01: ADR 0024: protocol requests
 
-Status: todo
+Status: done
 Platform: any
 Depends on: none
 
@@ -79,9 +79,9 @@ Code, UI.
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0024-protocol-requests.md` contains every decision above (status Accepted, the three options considered, Native AOT
+- [x] `docs/adr/0024-protocol-requests.md` contains every decision above (status Accepted, the three options considered, Native AOT
   notes: no reflection, framework WebSocket and HTTP APIs); `docs/adr/README.md` lists it.
-- [ ] No code changed; the build still has 0 warnings.
+- [x] No code changed; the build still has 0 warnings.
 
 ## Suggested commit message
 
