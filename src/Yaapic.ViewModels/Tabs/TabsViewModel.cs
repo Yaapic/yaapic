@@ -210,6 +210,7 @@ public sealed partial class TabsViewModel : ObservableObject
         var index = Tabs.IndexOf(tab);
         var wasActive = ActiveTab == tab;
         Tabs.RemoveAt(index);
+        _ = tab.DisposeAsync().AsTask();
         if (wasActive)
         {
             ActiveTab = Tabs.Count == 0 ? null : Tabs[Math.Min(index, Tabs.Count - 1)];

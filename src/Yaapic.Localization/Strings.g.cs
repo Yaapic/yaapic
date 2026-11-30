@@ -2121,6 +2121,9 @@ public static class Strings
     public static string ProtocolInvalidUrl(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid {1} URL.", "{0} n’est pas une URL {1} valide."), a0, a1);
 
+    /// <summary>This protocol is not available in this build.</summary>
+    public static string ProtocolUnavailable => Localizer.Pick("This protocol is not available in this build.", "Ce protocole n’est pas disponible dans cette version.");
+
     /// <summary>Closed by the server: {0} {1}</summary>
     public static string RealtimeClosedByServer(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Closed by the server: {0} {1}", "Fermé par le serveur : {0} {1}"), a0, a1);

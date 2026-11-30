@@ -1,6 +1,6 @@
 # M7-42: ViewModel: request editor protocol switch
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-07, M7-08, M7-10, M7-18, M7-21, M7-25, M7-31, M7-37, M7-41
 
@@ -47,11 +47,11 @@ Creating protocol requests and badges in the tree (M7-43), each session (M7-47 t
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Requests/` with a fake factory returning a stub session: protocol switch creates and disposes
+- [x] Tests in `Yaapic.ViewModels.Tests/Requests/` with a fake factory returning a stub session: protocol switch creates and disposes
   sessions; refused while active; load and save round trip of a WebSocket request through the stub's `ApplyTo`/`Load`; dirty on protocol
   change and on session `Changed`; visible-tab flags per protocol; send and code generation disabled for non-HTTP; `ResolveTargetAsync`
   with the scopes; `ProtocolUnavailable` without a factory; closing a tab disposes its session; existing editor tests green.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -109,6 +109,7 @@
   "grpcJson.wireType": "Champ {0} : type de fil inattendu {1}",
   "protocol.digestUnsupported": "L’authentification Digest n’est pas prise en charge pour les requêtes {0}.",
   "protocol.invalidUrl": "{0} n’est pas une URL {1} valide.",
+  "protocol.unavailable": "Ce protocole n’est pas disponible dans cette version.",
   "realtime.unresolved": "Variables non résolues : {0}",
   "realtime.connected": "Connecté à {0} en {1} ms",
   "realtime.connectedSubprotocol": "Connecté à {0} en {1} ms (sous-protocole {2})",

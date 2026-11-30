@@ -109,6 +109,7 @@
   "grpcJson.wireType": "Field {0}: unexpected wire type {1}",
   "protocol.digestUnsupported": "Digest authentication is not supported for {0} requests.",
   "protocol.invalidUrl": "{0} is not a valid {1} URL.",
+  "protocol.unavailable": "This protocol is not available in this build.",
   "realtime.unresolved": "Unresolved variables: {0}",
   "realtime.connected": "Connected to {0} in {1} ms",
   "realtime.connectedSubprotocol": "Connected to {0} in {1} ms (subprotocol {2})",
