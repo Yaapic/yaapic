@@ -58,6 +58,15 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     private string _binaryFilePath = "";
 
     [ObservableProperty]
+    private string _graphQlQuery = "";
+
+    [ObservableProperty]
+    private string _graphQlVariables = "";
+
+    [ObservableProperty]
+    private string _graphQlOperationName = "";
+
+    [ObservableProperty]
     private bool _followRedirects = true;
 
     [ObservableProperty]
@@ -214,7 +223,33 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     ];
 
     /// <summary>Gets the body kinds offered by the editor.</summary>
-    public static IReadOnlyList<BodyKind> BodyKinds { get; } = [BodyKind.None, BodyKind.Raw, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary];
+    public static IReadOnlyList<BodyKind> BodyKinds { get; } = [BodyKind.None, BodyKind.Raw, BodyKind.GraphQl, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary];
+
+    /// <summary>Gets a value indicating whether the body is a GraphQL body.</summary>
+    public bool IsGraphQlBody => BodyKind == BodyKind.GraphQl;
+
+    /// <summary>Gets the error of the GraphQL variables, or null when they are blank, a JSON object or <c>null</c>.</summary>
+    public string? GraphQlVariablesError => GraphQlBody.Build("", GraphQlVariables, "").Error;
+
+    /// <summary>Indents the GraphQL variables when they are valid JSON; leaves them untouched otherwise.</summary>
+    [RelayCommand]
+    private void PrettifyGraphQlVariables()
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(GraphQlVariables);
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream, new System.Text.Json.JsonWriterOptions { Indented = true }))
+            {
+                doc.RootElement.WriteTo(writer);
+            }
+
+            GraphQlVariables = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+    }
 
     /// <summary>Gets the raw content types offered by the editor.</summary>
     public static IReadOnlyList<RawContentType> ContentTypes { get; } = [RawContentType.Json, RawContentType.Text, RawContentType.Xml, RawContentType.Html, RawContentType.JavaScript];
@@ -306,7 +341,10 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
             Method = definition.Method,
             BodyKind = definition.Body.Kind,
             BodyContentType = definition.Body.ContentType,
-            BodyText = definition.Body.Text,
+            BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text,
+            GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "",
+            GraphQlVariables = definition.Body.GraphQlVariables,
+            GraphQlOperationName = definition.Body.GraphQlOperationName,
             BinaryFilePath = definition.Body.FilePath,
             FollowRedirects = definition.Settings.FollowRedirects,
             TimeoutSeconds = definition.Settings.TimeoutSeconds,
@@ -401,7 +439,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         QueryStringSync.Compose(UrlPartsOfCurrent() with { Params = [] }),
         QueryParams.ToEntries(),
         Headers.ToEntries(),
-        new RequestBody(BodyKind, BodyContentType, BodyText, BodyFields(), BodyKind == BodyKind.Binary ? BinaryFilePath : ""),
+        BodyKind == BodyKind.GraphQl
+            ? RequestBody.GraphQl(GraphQlQuery, GraphQlVariables, GraphQlOperationName)
+            : new RequestBody(BodyKind, BodyContentType, BodyText, BodyFields(), BodyKind == BodyKind.Binary ? BinaryFilePath : ""),
         Auth.ToAuth(),
         new RequestSettings(FollowRedirects, TimeoutSeconds, HttpVersion),
         Scripts.ToSet());
@@ -553,11 +593,25 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
 
     partial void OnIsActiveChanged(bool value) => Variables.IsActive = value;
 
-    partial void OnBodyKindChanged(BodyKind value) => Refresh();
+    partial void OnBodyKindChanged(BodyKind value)
+    {
+        OnPropertyChanged(nameof(IsGraphQlBody));
+        Refresh();
+    }
 
     partial void OnBodyContentTypeChanged(RawContentType value) => Refresh();
 
     partial void OnBodyTextChanged(string value) => Refresh();
+
+    partial void OnGraphQlQueryChanged(string value) => Refresh();
+
+    partial void OnGraphQlVariablesChanged(string value)
+    {
+        OnPropertyChanged(nameof(GraphQlVariablesError));
+        Refresh();
+    }
+
+    partial void OnGraphQlOperationNameChanged(string value) => Refresh();
 
     partial void OnBinaryFilePathChanged(string value) => Refresh();
 

@@ -118,6 +118,9 @@ public static class Strings
     /// <summary>Content type</summary>
     public static string BodyContentType => Localizer.Pick("Content type", "Type de contenu");
 
+    /// <summary>GraphQL</summary>
+    public static string BodyGraphQl => Localizer.Pick("GraphQL", "GraphQL");
+
     /// <summary>No file selected</summary>
     public static string BodyNoFile => Localizer.Pick("No file selected", "Aucun fichier sélectionné");
 
@@ -740,8 +743,20 @@ public static class Strings
     /// <summary>Kind</summary>
     public static string FormdataKind => Localizer.Pick("Kind", "Type");
 
+    /// <summary>Operation name</summary>
+    public static string GraphQlOperationName => Localizer.Pick("Operation name", "Nom de l'opération");
+
+    /// <summary>Format</summary>
+    public static string GraphQlPrettify => Localizer.Pick("Format", "Formater");
+
+    /// <summary>Query</summary>
+    public static string GraphQlQuery => Localizer.Pick("Query", "Requête");
+
     /// <summary>The answer is not a GraphQL introspection result.</summary>
     public static string GraphQlSchemaInvalid => Localizer.Pick("The answer is not a GraphQL introspection result.", "La réponse n'est pas un résultat d'introspection GraphQL.");
+
+    /// <summary>Variables</summary>
+    public static string GraphQlVariables => Localizer.Pick("Variables", "Variables");
 
     /// <summary>GraphQL variables must be a JSON object: {0}</summary>
     public static string GraphQlVariablesInvalid(object? a0) =>

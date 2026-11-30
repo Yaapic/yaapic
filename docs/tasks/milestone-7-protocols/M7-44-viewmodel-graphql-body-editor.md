@@ -1,6 +1,6 @@
 # M7-44: ViewModel: GraphQL body editor
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-12
 
@@ -29,10 +29,10 @@ The schema explorer (M7-45), views (M7-58, M7-65).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Requests/`: load a GraphQL request, edit, save round trip; variables validation for blank, object,
+- [x] Tests in `Yaapic.ViewModels.Tests/Requests/`: load a GraphQL request, edit, save round trip; variables validation for blank, object,
   `null`, array and invalid JSON; prettify; kind switch keeps texts; dirty flag; sending with invalid variables shows the failure (fake
   transport not called).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
