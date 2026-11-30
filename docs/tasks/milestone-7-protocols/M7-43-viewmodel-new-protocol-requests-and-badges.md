@@ -1,6 +1,6 @@
 # M7-43: ViewModel: new protocol requests, badges and palette entries
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-16, M7-42
 
@@ -36,10 +36,10 @@ Views (M7-54, M7-61).
 
 ## Acceptance criteria
 
-- [ ] Tests: the factory for each choice (method, body, protocol, options, SOAP headers); tree command saves in the chosen folder and opens it
+- [x] Tests: the factory for each choice (method, body, protocol, options, SOAP headers); tree command saves in the chosen folder and opens it
   (fake dialog answers the name, cancel creates nothing); `NewTab(choice)`; palette lists and runs the seven commands; badges in the tree
   and palette for each protocol and unchanged for HTTP, GraphQL and SOAP.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

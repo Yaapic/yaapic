@@ -6,6 +6,7 @@ using Yaapic.Domain.Collections;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Tabs;
 using Yaapic.ViewModels.Vault;
 
@@ -228,6 +229,26 @@ public sealed partial class CollectionTreeViewModel : ObservableObject
     {
         var folderId = parent is { IsFolder: true } ? parent.Id : (Guid?)null;
         var definition = HttpRequestDefinition.Create(Strings.RequestNewName);
+        await RunAsync(
+            async () =>
+            {
+                await Requests.SaveAsync(definition, CancellationToken.None);
+                if (folderId is { } id) await _collections.MoveAsync(definition.Id, id, CancellationToken.None);
+            },
+            () =>
+            {
+                if (folderId is { } id) _expanded.Add(id);
+                _tabs.Open(definition);
+            });
+    }
+
+    [RelayCommand]
+    private async Task NewRequestOfKindAsync(NewRequestArgs args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        if (await PromptNameAsync(NewRequestFactory.Title(args.Kind), Strings.RequestNewName) is not { } name) return;
+        var folderId = args.Parent is { IsFolder: true } ? args.Parent.Id : (Guid?)null;
+        var definition = NewRequestFactory.Create(args.Kind, name);
         await RunAsync(
             async () =>
             {

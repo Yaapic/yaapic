@@ -15,7 +15,7 @@ namespace Yaapic.ViewModels.Tests;
 
 public sealed class CommandsPaletteSourceTests
 {
-    private static readonly string[] Always = ["New request", "New collection", "Manage environments", "Show collections", "Show history", "Toggle request layout (side by side or stacked)", "Toggle console", "Clear console", "Decode JWT", "Client certificates...", "Set up the secret vault...", "Settings", "Change language", "Change accent colour"];
+    private static readonly string[] Always = ["New request", "New GraphQL request", "New SOAP request", "New WebSocket request", "New Socket.IO request", "New SSE request", "New MQTT request", "New gRPC request", "New collection", "Manage environments", "Show collections", "Show history", "Toggle request layout (side by side or stacked)", "Toggle console", "Clear console", "Decode JWT", "Client certificates...", "Set up the secret vault...", "Settings", "Change language", "Change accent colour"];
 
     private static readonly HttpResponseData Ok = new(200, "OK", [], [], TimeSpan.FromMilliseconds(5), "https://x.test");
 
@@ -58,6 +58,26 @@ public sealed class CommandsPaletteSourceTests
     [Fact]
     public void EmptyShellListsOnlyTheAlwaysAvailableCommands() =>
         AssertSameTitles(Expected(), Titles(CreateShell()));
+
+    [Theory]
+    [InlineData("newGraphQl", Domain.Http.RequestProtocol.Http, "New GraphQL request")]
+    [InlineData("newSoap", Domain.Http.RequestProtocol.Http, "New SOAP request")]
+    [InlineData("newWebSocket", Domain.Http.RequestProtocol.WebSocket, "New WebSocket request")]
+    [InlineData("newSocketIo", Domain.Http.RequestProtocol.SocketIo, "New Socket.IO request")]
+    [InlineData("newSse", Domain.Http.RequestProtocol.Sse, "New SSE request")]
+    [InlineData("newMqtt", Domain.Http.RequestProtocol.Mqtt, "New MQTT request")]
+    [InlineData("newGrpc", Domain.Http.RequestProtocol.Grpc, "New gRPC request")]
+    public async Task NewRequestCommandsOpenATabOfTheKind(string slug, Domain.Http.RequestProtocol protocol, string title)
+    {
+        var shell = CreateShell();
+        var item = new CommandsPaletteSource(shell).GetItems().Single(i => i.Id == $"command:{slug}");
+
+        await item.Execute();
+
+        Assert.Equal(title, item.Title);
+        Assert.Equal(protocol, shell.Tabs.ActiveTab!.Protocol);
+        Assert.True(shell.Tabs.ActiveTab.IsNew);
+    }
 
     [Fact]
     public void OneTabAddsSaveAndClose()

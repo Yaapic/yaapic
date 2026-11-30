@@ -1955,8 +1955,29 @@ public static class Strings
     /// <summary>New collection</summary>
     public static string PaletteNewCollection => Localizer.Pick("New collection", "Nouvelle collection");
 
+    /// <summary>New GraphQL request</summary>
+    public static string PaletteNewGraphQl => Localizer.Pick("New GraphQL request", "Nouvelle requête GraphQL");
+
+    /// <summary>New gRPC request</summary>
+    public static string PaletteNewGrpc => Localizer.Pick("New gRPC request", "Nouvelle requête gRPC");
+
+    /// <summary>New MQTT request</summary>
+    public static string PaletteNewMqtt => Localizer.Pick("New MQTT request", "Nouvelle requête MQTT");
+
     /// <summary>New request</summary>
     public static string PaletteNewRequest => Localizer.Pick("New request", "Nouvelle requête");
+
+    /// <summary>New SOAP request</summary>
+    public static string PaletteNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
+
+    /// <summary>New Socket.IO request</summary>
+    public static string PaletteNewSocketIo => Localizer.Pick("New Socket.IO request", "Nouvelle requête Socket.IO");
+
+    /// <summary>New SSE request</summary>
+    public static string PaletteNewSse => Localizer.Pick("New SSE request", "Nouvelle requête SSE");
+
+    /// <summary>New WebSocket request</summary>
+    public static string PaletteNewWebSocket => Localizer.Pick("New WebSocket request", "Nouvelle requête WebSocket");
 
     /// <summary>Next tab</summary>
     public static string PaletteNextTab => Localizer.Pick("Next tab", "Onglet suivant");
@@ -2211,8 +2232,32 @@ public static class Strings
     /// <summary>Request name</summary>
     public static string RequestName => Localizer.Pick("Request name", "Nom de la requête");
 
+    /// <summary>New GraphQL request</summary>
+    public static string RequestNewGraphQl => Localizer.Pick("New GraphQL request", "Nouvelle requête GraphQL");
+
+    /// <summary>New gRPC request</summary>
+    public static string RequestNewGrpc => Localizer.Pick("New gRPC request", "Nouvelle requête gRPC");
+
+    /// <summary>New...</summary>
+    public static string RequestNewMenu => Localizer.Pick("New...", "Nouvelle...");
+
+    /// <summary>New MQTT request</summary>
+    public static string RequestNewMqtt => Localizer.Pick("New MQTT request", "Nouvelle requête MQTT");
+
     /// <summary>New Request</summary>
     public static string RequestNewName => Localizer.Pick("New Request", "Nouvelle requête");
+
+    /// <summary>New SOAP request</summary>
+    public static string RequestNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
+
+    /// <summary>New Socket.IO request</summary>
+    public static string RequestNewSocketIo => Localizer.Pick("New Socket.IO request", "Nouvelle requête Socket.IO");
+
+    /// <summary>New SSE request</summary>
+    public static string RequestNewSse => Localizer.Pick("New SSE request", "Nouvelle requête SSE");
+
+    /// <summary>New WebSocket request</summary>
+    public static string RequestNewWebSocket => Localizer.Pick("New WebSocket request", "Nouvelle requête WebSocket");
 
     /// <summary>{0} requests are sent without a body</summary>
     public static string RequestNoBodyHint(object? a0) =>

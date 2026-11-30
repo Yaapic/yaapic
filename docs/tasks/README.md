@@ -817,7 +817,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-40](milestone-7-protocols/M7-40-infra-proto-file-reader.md) | Infrastructure: `.proto` file reader | any | M7-31 | done |
 | [M7-41](milestone-7-protocols/M7-41-viewmodel-message-log.md) | ViewModel: message log | any | M7-09 | done |
 | [M7-42](milestone-7-protocols/M7-42-viewmodel-request-editor-protocol-switch.md) | ViewModel: request editor protocol switch | any | M7-07, M7-08, M7-10, M7-18, M7-21, M7-25, M7-31, M7-37, M7-41 | done |
-| [M7-43](milestone-7-protocols/M7-43-viewmodel-new-protocol-requests-and-badges.md) | ViewModel: new protocol requests, badges and palette entries | any | M7-16, M7-42 | todo |
+| [M7-43](milestone-7-protocols/M7-43-viewmodel-new-protocol-requests-and-badges.md) | ViewModel: new protocol requests, badges and palette entries | any | M7-16, M7-42 | done |
 | [M7-44](milestone-7-protocols/M7-44-viewmodel-graphql-body-editor.md) | ViewModel: GraphQL body editor | any | M7-12 | todo |
 | [M7-45](milestone-7-protocols/M7-45-viewmodel-graphql-schema-explorer.md) | ViewModel: GraphQL schema explorer | any | M7-13, M7-44 | todo |
 | [M7-46](milestone-7-protocols/M7-46-viewmodel-soap-fault-banner.md) | ViewModel: SOAP fault in the response panel | any | M7-16 | todo |

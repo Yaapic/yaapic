@@ -265,7 +265,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     public string Title => DisplayName + (IsDirty ? " •" : "");
 
     /// <summary>Gets the upper-case method label shown in the tab header.</summary>
-    public string MethodText => Method.ToText();
+    public string MethodText => Protocol == RequestProtocol.Http ? Method.ToText() : Protocol.Badge();
 
     /// <summary>Gets the variable tokeniser and popup factory of this tab.</summary>
     public VariableContext Variables { get; }
@@ -634,6 +634,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         OnPropertyChanged(nameof(ShowsScripts));
         OnPropertyChanged(nameof(ShowsAuth));
         OnPropertyChanged(nameof(ProtocolBadge));
+        OnPropertyChanged(nameof(MethodText));
         OnPropertyChanged(nameof(ProtocolPickerEnabled));
         OnPropertyChanged(nameof(ProtocolUnavailable));
         SendCommand.NotifyCanExecuteChanged();
