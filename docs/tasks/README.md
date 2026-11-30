@@ -815,7 +815,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-38](milestone-7-protocols/M7-38-core-grpc-server-reflection-client.md) | Core: gRPC server reflection client | any | M7-32, M7-37 | done |
 | [M7-39](milestone-7-protocols/M7-39-infra-grpc-net-client-invoker.md) | Infrastructure: Grpc.Net.Client invoker | any | M7-02, M7-19, M7-37 | done |
 | [M7-40](milestone-7-protocols/M7-40-infra-proto-file-reader.md) | Infrastructure: `.proto` file reader | any | M7-31 | done |
-| [M7-41](milestone-7-protocols/M7-41-viewmodel-message-log.md) | ViewModel: message log | any | M7-09 | todo |
+| [M7-41](milestone-7-protocols/M7-41-viewmodel-message-log.md) | ViewModel: message log | any | M7-09 | done |
 | [M7-42](milestone-7-protocols/M7-42-viewmodel-request-editor-protocol-switch.md) | ViewModel: request editor protocol switch | any | M7-07, M7-08, M7-10, M7-18, M7-21, M7-25, M7-31, M7-37, M7-41 | todo |
 | [M7-43](milestone-7-protocols/M7-43-viewmodel-new-protocol-requests-and-badges.md) | ViewModel: new protocol requests, badges and palette entries | any | M7-16, M7-42 | todo |
 | [M7-44](milestone-7-protocols/M7-44-viewmodel-graphql-body-editor.md) | ViewModel: GraphQL body editor | any | M7-12 | todo |

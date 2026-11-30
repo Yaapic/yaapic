@@ -1502,6 +1502,43 @@ public static class Strings
     public static string LoadUsersRange(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Virtual users must be between 1 and {0}.", "Les utilisateurs virtuels doivent être entre 1 et {0}."), a0);
 
+    /// <summary>Binary, {0} bytes</summary>
+    public static string MessageBinary(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Binary, {0} bytes", "Binaire, {0} octets"), a0);
+
+    /// <summary>Clear</summary>
+    public static string MessageClear => Localizer.Pick("Clear", "Effacer");
+
+    /// <summary>Copy</summary>
+    public static string MessageCopy => Localizer.Pick("Copy", "Copier");
+
+    /// <summary>{0} of {1} messages</summary>
+    public static string MessageCount(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} of {1} messages", "{0} messages sur {1}"), a0, a1);
+
+    /// <summary>{0} older messages were removed.</summary>
+    public static string MessageDropped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} older messages were removed.", "{0} anciens messages ont été supprimés."), a0);
+
+    /// <summary>All</summary>
+    public static string MessageFilterAll => Localizer.Pick("All", "Tous");
+
+    /// <summary>Received</summary>
+    public static string MessageFilterReceived => Localizer.Pick("Received", "Reçus");
+
+    /// <summary>Sent</summary>
+    public static string MessageFilterSent => Localizer.Pick("Sent", "Envoyés");
+
+    /// <summary>System</summary>
+    public static string MessageFilterSystem => Localizer.Pick("System", "Système");
+
+    /// <summary>Search messages</summary>
+    public static string MessageSearch => Localizer.Pick("Search messages", "Rechercher dans les messages");
+
+    /// <summary>Only the first 1 MiB of {0} is shown.</summary>
+    public static string MessageTruncated(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only the first 1 MiB of {0} is shown.", "Seul le premier 1 Mio de {0} est affiché."), a0);
+
     /// <summary>Add route</summary>
     public static string MockAddRoute => Localizer.Pick("Add route", "Ajouter une route");
 

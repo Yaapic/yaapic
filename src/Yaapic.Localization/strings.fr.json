@@ -924,5 +924,16 @@
   "mock.issueRouteDelayOutOfRange": "Le délai de la route doit être compris entre 0 et 60000 ms.",
   "mock.issueRouteHeaderNameInvalid": "Le nom d'un en-tête de réponse n'est pas valide.",
   "mock.newRoute": "Nouvelle route",
-  "mock.revert": "Rétablir"
+  "mock.revert": "Rétablir",
+  "message.binary": "Binaire, {0} octets",
+  "message.truncated": "Seul le premier 1 Mio de {0} est affiché.",
+  "message.count": "{0} messages sur {1}",
+  "message.dropped": "{0} anciens messages ont été supprimés.",
+  "message.filterAll": "Tous",
+  "message.filterSent": "Envoyés",
+  "message.filterReceived": "Reçus",
+  "message.filterSystem": "Système",
+  "message.clear": "Effacer",
+  "message.copy": "Copier",
+  "message.search": "Rechercher dans les messages"
 }

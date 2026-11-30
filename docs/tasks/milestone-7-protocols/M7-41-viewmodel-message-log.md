@@ -1,6 +1,6 @@
 # M7-41: ViewModel: message log
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-09
 
@@ -36,10 +36,10 @@ Protocol sessions (M7-47 onward), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Protocols/`: rows follow log adds and clears; filters; search; detail for text, JSON (pretty),
+- [x] Tests in `Yaapic.ViewModels.Tests/Protocols/`: rows follow log adds and clears; filters; search; detail for text, JSON (pretty),
   binary (hex) and truncated messages; details pairs; count and dropped texts; copy text and binary (base64) through `FakeDialogService`;
   adds from a background thread are posted to a test `SynchronizationContext`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

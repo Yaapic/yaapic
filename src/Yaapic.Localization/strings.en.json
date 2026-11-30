@@ -924,5 +924,16 @@
   "mock.issueRouteDelayOutOfRange": "The route delay must be between 0 and 60000 ms.",
   "mock.issueRouteHeaderNameInvalid": "A response header name is not valid.",
   "mock.newRoute": "New route",
-  "mock.revert": "Revert"
+  "mock.revert": "Revert",
+  "message.binary": "Binary, {0} bytes",
+  "message.truncated": "Only the first 1 MiB of {0} is shown.",
+  "message.count": "{0} of {1} messages",
+  "message.dropped": "{0} older messages were removed.",
+  "message.filterAll": "All",
+  "message.filterSent": "Sent",
+  "message.filterReceived": "Received",
+  "message.filterSystem": "System",
+  "message.clear": "Clear",
+  "message.copy": "Copy",
+  "message.search": "Search messages"
 }
