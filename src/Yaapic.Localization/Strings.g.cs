@@ -1778,6 +1778,18 @@ public static class Strings
     /// <summary>Monitors</summary>
     public static string MonitorTitle => Localizer.Pick("Monitors", "Monitors");
 
+    /// <summary>Add subscription</summary>
+    public static string MqttAddSubscription => Localizer.Pick("Add subscription", "Ajouter un abonnement");
+
+    /// <summary>Clean session</summary>
+    public static string MqttCleanSession => Localizer.Pick("Clean session", "Session propre");
+
+    /// <summary>Client id</summary>
+    public static string MqttClientId => Localizer.Pick("Client id", "Identifiant client");
+
+    /// <summary>Leave empty for a random id</summary>
+    public static string MqttClientIdHint => Localizer.Pick("Leave empty for a random id", "Laisser vide pour un identifiant aléatoire");
+
     /// <summary>The broker refused the connection: {0} {1}</summary>
     public static string MqttConnectRefused(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The broker refused the connection: {0} {1}", "Le courtier a refusé la connexion : {0} {1}"), a0, a1);
@@ -1785,6 +1797,27 @@ public static class Strings
     /// <summary>Connected to {0} in {1} ms (client id {2})</summary>
     public static string MqttConnected(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (client id {2})", "Connecté à {0} en {1} ms (identifiant client {2})"), a0, a1, a2);
+
+    /// <summary>Connection</summary>
+    public static string MqttConnection => Localizer.Pick("Connection", "Connexion");
+
+    /// <summary>Keep alive (s)</summary>
+    public static string MqttKeepAlive => Localizer.Pick("Keep alive (s)", "Keep-alive (s)");
+
+    /// <summary>Password</summary>
+    public static string MqttPassword => Localizer.Pick("Password", "Mot de passe");
+
+    /// <summary>Payload</summary>
+    public static string MqttPayload => Localizer.Pick("Payload", "Charge utile");
+
+    /// <summary>Publish</summary>
+    public static string MqttPublish => Localizer.Pick("Publish", "Publier");
+
+    /// <summary>QoS</summary>
+    public static string MqttQos => Localizer.Pick("QoS", "QoS");
+
+    /// <summary>Retain</summary>
+    public static string MqttRetain => Localizer.Pick("Retain", "Conserver");
 
     /// <summary>Subscribed to {0} (QoS {1})</summary>
     public static string MqttSubscribed(object? a0, object? a1) =>
@@ -1794,8 +1827,20 @@ public static class Strings
     public static string MqttSubscriptionRefused(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Subscription to {0} was refused", "L’abonnement à {0} a été refusé"), a0);
 
+    /// <summary>Subscriptions</summary>
+    public static string MqttSubscriptions => Localizer.Pick("Subscriptions", "Abonnements");
+
+    /// <summary>Topic</summary>
+    public static string MqttTopic => Localizer.Pick("Topic", "Sujet");
+
     /// <summary>Enter a topic without wildcards.</summary>
     public static string MqttTopicInvalid => Localizer.Pick("Enter a topic without wildcards.", "Saisissez un sujet sans caractère générique.");
+
+    /// <summary>Username</summary>
+    public static string MqttUsername => Localizer.Pick("Username", "Nom d’utilisateur");
+
+    /// <summary>MQTT version</summary>
+    public static string MqttVersion => Localizer.Pick("MQTT version", "Version MQTT");
 
     /// <summary>No redirect was received within 3 minutes. Try again.</summary>
     public static string Oauth2AuthorizationTimeout => Localizer.Pick("No redirect was received within 3 minutes. Try again.", "Aucune redirection reçue en 3 minutes. Réessayez.");

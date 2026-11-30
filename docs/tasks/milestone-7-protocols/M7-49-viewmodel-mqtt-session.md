@@ -1,6 +1,6 @@
 # M7-49: ViewModel: MQTT session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-25, M7-47
 
@@ -34,10 +34,10 @@ Views (M7-56, M7-63).
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeMqttConnector`: connect with the resolved request (client id, credentials, version); enabled subscriptions subscribed;
+- [x] Tests with `FakeMqttConnector`: connect with the resolved request (client id, credentials, version); enabled subscriptions subscribed;
   add, remove and toggle while connected; topic change resubscribes; publish validation and success; options round trip; incoming messages
   in `Log`; invalid URL logged.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

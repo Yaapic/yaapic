@@ -823,7 +823,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-46](milestone-7-protocols/M7-46-viewmodel-soap-fault-banner.md) | ViewModel: SOAP fault in the response panel | any | M7-16 | done |
 | [M7-47](milestone-7-protocols/M7-47-viewmodel-websocket-and-sse-sessions.md) | ViewModel: WebSocket and SSE sessions | any | M7-21, M7-42 | done |
 | [M7-48](milestone-7-protocols/M7-48-viewmodel-socketio-session.md) | ViewModel: Socket.IO session | any | M7-24, M7-47 | done |
-| [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | todo |
+| [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | done |
 | [M7-50](milestone-7-protocols/M7-50-viewmodel-grpc-service-and-method.md) | ViewModel: gRPC service definition and method picker | any | M7-36, M7-38, M7-42 | todo |
 | [M7-51](milestone-7-protocols/M7-51-viewmodel-grpc-call-and-streams.md) | ViewModel: gRPC call and streams | any | M7-50 | todo |
 | [M7-52](milestone-7-protocols/M7-52-composition-m7-wiring.md) | Composition: wire the M7 services | any | M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51 | todo |

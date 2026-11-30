@@ -25,7 +25,8 @@ public sealed class ProtocolSessionFactory(ProtocolServices services, IDialogSer
             RequestProtocol.WebSocket => new WebSocketSessionViewModel(editor, _services.WebSockets, _services.Time, _dialogs),
             RequestProtocol.Sse => new SseSessionViewModel(editor, _services.Sse, _services.Time, _dialogs),
             RequestProtocol.SocketIo => new SocketIoSessionViewModel(editor, _services.WebSockets, _services.Time, _dialogs),
-            // shortcut: MQTT and gRPC land in M7-49 to M7-51.
+            RequestProtocol.Mqtt => new MqttSessionViewModel(editor, _services.Mqtt, _services.Time, _dialogs),
+            // shortcut: gRPC lands in M7-50 and M7-51.
             _ => null,
         };
     }
