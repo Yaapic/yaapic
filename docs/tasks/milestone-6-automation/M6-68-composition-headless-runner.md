@@ -1,6 +1,6 @@
 # M6-68: Composition: headless runner services
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-66, M6-67
 
@@ -59,7 +59,7 @@ The CLI project (M6-69), argument handling and output (M6-70, M6-71).
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Infrastructure.Tests/Composition/HeadlessCompositionTests.cs` (or next to the existing composition tests), with
+- [x] `tests/Yaapic.Infrastructure.Tests/Composition/HeadlessCompositionTests.cs` (or next to the existing composition tests), with
   `TempWorkspace` and `LoopbackServer`, real engines (skip rules of the milestone 3 end-to-end tests):
   1. a collection with two requests (`GET {{baseUrl}}/echo`, `POST .../echo`) and an environment `local` holding `baseUrl`: `CreateRunner` +
      `RunAsync` gives two `Passed` results;
@@ -71,8 +71,8 @@ The CLI project (M6-69), argument handling and output (M6-70, M6-71).
   4. without an environment (`null`), an override `baseUrl` alone makes the two requests pass (the unnamed in-memory environment);
   5. a request with OAuth 2.0 authorization code ends as `Error` with the ADR 0022 browser message and the run goes on to the next request;
   6. `Dispose` twice does not throw.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
-- [ ] Docs: none in this card (M6-74).
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Docs: none in this card (M6-74).
 
 ## Suggested commit message
 
