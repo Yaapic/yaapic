@@ -2484,12 +2484,35 @@ public static class Strings
     public static string SoapFaultBanner(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);
 
+    /// <summary>Acknowledged {0} #{1}</summary>
+    public static string SocketioAcknowledged(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Acknowledged {0} #{1}", "Acquittement de {0} #{1}"), a0, a1);
+
+    /// <summary>Could not connect: the auth payload must be a JSON object.</summary>
+    public static string SocketioAuthNotObject => Localizer.Pick("Could not connect: the auth payload must be a JSON object.", "Connexion impossible : l'authentification doit être un objet JSON.");
+
+    /// <summary>Binary Socket.IO packets are not supported.</summary>
+    public static string SocketioBinaryUnsupported => Localizer.Pick("Binary Socket.IO packets are not supported.", "Les paquets Socket.IO binaires ne sont pas pris en charge.");
+
+    /// <summary>Connected to {0} in {1} ms (sid {2})</summary>
+    public static string SocketioConnected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (sid {2})", "Connecté à {0} en {1} ms (sid {2})"), a0, a1, a2);
+
+    /// <summary>Disconnected by the server</summary>
+    public static string SocketioDisconnectedByServer => Localizer.Pick("Disconnected by the server", "Déconnecté par le serveur");
+
+    /// <summary>Enter an event name.</summary>
+    public static string SocketioEventNameRequired => Localizer.Pick("Enter an event name.", "Saisissez un nom d'événement.");
+
     /// <summary>The arguments are not valid JSON: {0}</summary>
     public static string SocketioInvalidArgs(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The arguments are not valid JSON: {0}", "Les arguments ne sont pas du JSON valide : {0}"), a0);
 
     /// <summary>Not a valid Socket.IO packet.</summary>
     public static string SocketioInvalidPacket => Localizer.Pick("Not a valid Socket.IO packet.", "Paquet Socket.IO invalide.");
+
+    /// <summary>Connection lost: ping timeout</summary>
+    public static string SocketioPingTimeout => Localizer.Pick("Connection lost: ping timeout", "Connexion perdue : délai de ping dépassé");
 
     /// <summary>Errors</summary>
     public static string StatusErrors => Localizer.Pick("Errors", "Erreurs");

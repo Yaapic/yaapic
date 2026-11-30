@@ -1,6 +1,6 @@
 # M7-24: Core: Socket.IO session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-18, M7-23
 
@@ -40,11 +40,11 @@ The view model (M7-48), HTTP long-polling.
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeWebSocketConnector` scripting the server packets: default and custom namespace handshake (exact packets sent); auth
+- [x] Tests with `FakeWebSocketConnector` scripting the server packets: default and custom namespace handshake (exact packets sent); auth
   payload sent and an invalid one refused; connect error message; ping answered; heartbeat timeout with a manual `TimeProvider`; events
   with and without server ack id; emit with and without ack and the ack answer logged; binary packet ignored; other namespace ignored;
   server disconnect; user disconnect sends `41`/`41/admin,` then close 1000.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
