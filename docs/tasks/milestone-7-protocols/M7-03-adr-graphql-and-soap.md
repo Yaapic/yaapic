@@ -1,6 +1,6 @@
 # M7-03: ADR 0025: GraphQL and SOAP over HTTP
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-01
 
@@ -63,10 +63,10 @@ Code, UI.
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0025-graphql-and-soap.md` contains every decision above (status Accepted; options considered: GraphQL as a separate
+- [x] `docs/adr/0025-graphql-and-soap.md` contains every decision above (status Accepted; options considered: GraphQL as a separate
   protocol versus an HTTP body kind; SOAP as a body kind versus a template on a raw XML body; Native AOT notes: `Utf8JsonWriter`,
   `JsonDocument`, `XmlReader`, no reflection); `docs/adr/README.md` lists it.
-- [ ] No code changed; the build still has 0 warnings.
+- [x] No code changed; the build still has 0 warnings.
 
 ## Suggested commit message
 

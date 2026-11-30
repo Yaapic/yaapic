@@ -26,6 +26,7 @@
 | [0022](0022-command-line-runner.md) | Command-line runner | Accepted |
 | [0023](0023-automation-views-in-main-window.md) | Automation views in the main window | Accepted |
 | [0024](0024-protocol-requests.md) | Protocol requests | Accepted |
+| [0025](0025-graphql-and-soap.md) | GraphQL and SOAP over HTTP | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.
