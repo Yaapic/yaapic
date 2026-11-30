@@ -12,10 +12,22 @@
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
-    <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Margin="16,8,16,0"
-             Style="{StaticResource YaapicInfoBarStyle}"
-             Message="{x:Bind ViewModel.UnresolvedWarning, Mode=OneWay}"
-             Visibility="{x:Bind p:VisibilityMap.WhenWarning(ViewModel.UnresolvedWarning, ViewModel.State), Mode=OneWay}"/>
+    <StackPanel>
+      <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Margin="16,8,16,0"
+               Style="{StaticResource YaapicInfoBarStyle}"
+               Message="{x:Bind ViewModel.UnresolvedWarning, Mode=OneWay}"
+               Visibility="{x:Bind p:VisibilityMap.WhenWarning(ViewModel.UnresolvedWarning, ViewModel.State), Mode=OneWay}"/>
+      <InfoBar Severity="Error" IsOpen="True" IsClosable="False" Margin="16,8,16,0"
+               Style="{StaticResource YaapicInfoBarStyle}"
+               Title="{x:Bind ViewModel.SoapFaultText, Mode=OneWay}"
+               Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasSoapFault), Mode=OneWay}">
+        <Expander Header="{x:Bind loc:Strings.SoapFaultDetail}" HorizontalAlignment="Stretch"
+                  Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SoapFaultDetail), Mode=OneWay}">
+          <TextBlock Text="{x:Bind ViewModel.SoapFaultDetail, Mode=OneWay}" IsTextSelectionEnabled="True" TextWrapping="Wrap"
+                     Style="{StaticResource YaapicCodeSmallTextStyle}"/>
+        </Expander>
+      </InfoBar>
+    </StackPanel>
     <Grid Grid.Row="1">
       <!-- Empty -->
       <Grid Background="{ThemeResource YaapicSurfaceSunkenBrush}"

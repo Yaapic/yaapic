@@ -1,6 +1,6 @@
 # M7-59: WinUI: SOAP fault banner
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-52
 
@@ -20,11 +20,16 @@ WSDL (M7-17).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Runtime check: "New SOAP request" creates the template; a response with a fault (for example from a local mock server route returning a
   fault envelope with status 500) shows the banner and its detail; a normal response shows none. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): show SOAP faults`
+
+## Notes
+
+- Added the `soap.faultDetail` string (expander header). The runtime check (New SOAP request template, fault from a mock route, banner shown)
+  was not run: the app was not driven through its UI in this session.

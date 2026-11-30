@@ -2971,6 +2971,9 @@ public static class Strings
     public static string SoapFaultBanner(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);
 
+    /// <summary>Fault detail</summary>
+    public static string SoapFaultDetail => Localizer.Pick("Fault detail", "Détail de l’erreur");
+
     /// <summary>Acknowledged {0} #{1}</summary>
     public static string SocketioAcknowledged(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Acknowledged {0} #{1}", "Acquittement de {0} #{1}"), a0, a1);
