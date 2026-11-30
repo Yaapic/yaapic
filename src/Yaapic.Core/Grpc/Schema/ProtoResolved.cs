@@ -76,6 +76,9 @@ public sealed class ProtoField
     /// <summary>Name of the containing oneof, if any.</summary>
     public string? OneofName { get; }
 
+    /// <summary>Whether setting the field to its default value is observable (proto2, <c>optional</c> or oneof member).</summary>
+    public bool HasPresence { get; internal init; }
+
     /// <summary>Whether this is a map field.</summary>
     public bool IsMap => Repeated && MessageType is { IsMapEntry: true };
 

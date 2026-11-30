@@ -747,6 +747,25 @@ public static class Strings
     public static string GraphQlVariablesInvalid(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);
 
+    /// <summary>{0}: expected {1}, found {2}</summary>
+    public static string GrpcJsonExpected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: expected {1}, found {2}", "{0} : {1} attendu, trouvé {2}"), a0, a1, a2);
+
+    /// <summary>Group fields are not supported</summary>
+    public static string GrpcJsonGroupUnsupported => Localizer.Pick("Group fields are not supported", "Les champs group ne sont pas pris en charge");
+
+    /// <summary>Invalid JSON: {0}</summary>
+    public static string GrpcJsonInvalidJson(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid JSON: {0}", "JSON invalide : {0}"), a0);
+
+    /// <summary>Fields {0} and {1} are in the same oneof</summary>
+    public static string GrpcJsonSameOneof(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Fields {0} and {1} are in the same oneof", "Les champs {0} et {1} sont dans le même oneof"), a0, a1);
+
+    /// <summary>Unknown field {0}</summary>
+    public static string GrpcJsonUnknownField(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown field {0}", "Champ inconnu {0}"), a0);
+
     /// <summary>the whole history</summary>
     public static string HistoryDeleteAllTarget => Localizer.Pick("the whole history", "tout l'historique");
 

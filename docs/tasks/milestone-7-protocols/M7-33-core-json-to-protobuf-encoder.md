@@ -1,6 +1,6 @@
 # M7-33: Core: JSON to protobuf encoder
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-27, M7-28
 
@@ -35,11 +35,11 @@ Decoding (M7-34), well-known types (M7-35).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Json/` against expected bytes (hex) for: every scalar type including negative and 64-bit string
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Json/` against expected bytes (hex) for: every scalar type including negative and 64-bit string
   values, defaults skipped in proto3 and kept for `optional`, proto2 written, enums by name and number, nested messages, repeated packed and
   unpacked, maps with string, int and bool keys, oneof; errors with paths: unknown field, type mismatch, int32 overflow, bad base64,
   unknown enum name, two oneof members, root not an object.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
