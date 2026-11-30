@@ -1,6 +1,6 @@
 # M7-13: Core: GraphQL introspection and schema model
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-03
 
@@ -35,11 +35,11 @@ Sending the query and the view model (M7-45).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/GraphQl/` with a fixture introspection result (a small schema: `Query`, `Mutation`, an object, an input,
+- [x] Tests in `Yaapic.Core.Tests/GraphQl/` with a fixture introspection result (a small schema: `Query`, `Mutation`, an object, an input,
   an enum, an interface and a union, non-null and list wrappers, deprecated fields, default values): every member read; `Display()` for
   `String`, `String!`, `[Int]`, `[User!]!`; `__` types removed; `errors` answer; invalid JSON; the query constant parses as text (contains
   `__schema` and 7 `ofType` levels).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

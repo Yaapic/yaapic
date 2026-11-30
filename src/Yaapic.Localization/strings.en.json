@@ -71,6 +71,7 @@
   "palette.vaultUnlock": "Unlock the vault...",
 
   "auth.notAvailable": "This authentication type is not available.",
+  "graphQl.schemaInvalid": "The answer is not a GraphQL introspection result.",
   "graphQl.variablesInvalid": "GraphQL variables must be a JSON object: {0}",
   "payload.invalidBase64": "The message is not valid Base64.",
   "payload.invalidJson": "The message is not valid JSON: {0}",

@@ -737,6 +737,9 @@ public static class Strings
     /// <summary>Kind</summary>
     public static string FormdataKind => Localizer.Pick("Kind", "Type");
 
+    /// <summary>The answer is not a GraphQL introspection result.</summary>
+    public static string GraphQlSchemaInvalid => Localizer.Pick("The answer is not a GraphQL introspection result.", "La réponse n'est pas un résultat d'introspection GraphQL.");
+
     /// <summary>GraphQL variables must be a JSON object: {0}</summary>
     public static string GraphQlVariablesInvalid(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);

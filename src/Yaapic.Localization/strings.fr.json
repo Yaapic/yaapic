@@ -71,6 +71,7 @@
   "palette.vaultUnlock": "Déverrouiller le coffre...",
 
   "auth.notAvailable": "Ce type d’authentification n’est pas disponible.",
+  "graphQl.schemaInvalid": "La réponse n'est pas un résultat d'introspection GraphQL.",
   "graphQl.variablesInvalid": "Les variables GraphQL doivent être un objet JSON : {0}",
   "payload.invalidBase64": "Le message n’est pas du Base64 valide.",
   "payload.invalidJson": "Le message n’est pas du JSON valide : {0}",
