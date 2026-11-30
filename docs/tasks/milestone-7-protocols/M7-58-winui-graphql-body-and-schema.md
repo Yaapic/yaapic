@@ -1,6 +1,6 @@
 # M7-58: WinUI: GraphQL body and schema explorer
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-52
 
@@ -24,10 +24,15 @@ SOAP (M7-59).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Runtime check against a public GraphQL endpoint (for example `https://countries.trevorblades.com/`) or a local one: send a query with
   variables, fetch the schema, browse a type and back; invalid variables show the error. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
+
+## Notes
+
+- LoomEditor 0.6.0 ships no GraphQL grammar: the query editor uses plain text (`CodeEditorView` maps unknown languages to `plaintext`); variables use JSON.
+- Not run: the runtime check against a GraphQL endpoint (send with variables, fetch schema, browse a type and back, invalid variables error). Only the AOT publish, the exe start and the test suite were run.
 
 ## Suggested commit message
 

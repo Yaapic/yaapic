@@ -321,6 +321,8 @@
                            FontSize="{StaticResource YaapicFontSizeBodySm}" Checked="OnBodyKindChecked"/>
               <RadioButton x:Name="BodyRaw" Content="{x:Bind loc:Strings.BodyRaw}" MinWidth="0" MinHeight="24" Padding="6,0,0,0"
                            FontSize="{StaticResource YaapicFontSizeBodySm}" Checked="OnBodyKindChecked"/>
+              <RadioButton x:Name="BodyGraphQl" Content="{x:Bind loc:Strings.BodyGraphQl}" MinWidth="0" MinHeight="24" Padding="6,0,0,0"
+                           FontSize="{StaticResource YaapicFontSizeBodySm}" Checked="OnBodyKindChecked"/>
               <RadioButton x:Name="BodyUrlEncoded" Content="x-www-form-urlencoded" MinWidth="0" MinHeight="24" Padding="6,0,0,0"
                            FontSize="{StaticResource YaapicFontSizeBodySm}" Checked="OnBodyKindChecked"/>
               <RadioButton x:Name="BodyFormData" Content="form-data" MinWidth="0" MinHeight="24" Padding="6,0,0,0"
@@ -360,6 +362,9 @@
                                 Visibility="{x:Bind p:VisibilityMap.WhenRaw(ViewModel.BodyKind), Mode=OneWay}"
                                 EditorLanguage="{x:Bind p:TextMap.Language(ViewModel.BodyContentType), Mode=OneWay}"
                                 Text="{x:Bind ViewModel.BodyText, Mode=TwoWay}"/>
+              <v:GraphQlBodyView Margin="0,-6"
+                                 Visibility="{x:Bind p:VisibilityMap.WhenGraphQl(ViewModel.BodyKind), Mode=OneWay}"
+                                 ViewModel="{x:Bind ViewModel, Mode=OneWay}"/>
               <v:KeyValueEditorView Margin="16,6" VerticalAlignment="Top"
                                     Visibility="{x:Bind p:VisibilityMap.WhenUrlEncoded(ViewModel.BodyKind), Mode=OneWay}"
                                     VariableContext="{x:Bind ViewModel.Variables, Mode=OneWay}"

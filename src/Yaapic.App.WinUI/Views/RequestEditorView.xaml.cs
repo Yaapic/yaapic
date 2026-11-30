@@ -156,6 +156,7 @@ public sealed partial class RequestEditorView : UserControl
         // The pickers are index based: boxed managed enums cannot cross into XAML under Native AOT.
         BodyNone.IsChecked = vm.BodyKind == BodyKind.None;
         BodyRaw.IsChecked = vm.BodyKind == BodyKind.Raw;
+        BodyGraphQl.IsChecked = vm.BodyKind == BodyKind.GraphQl;
         BodyUrlEncoded.IsChecked = vm.BodyKind == BodyKind.UrlEncoded;
         BodyFormData.IsChecked = vm.BodyKind == BodyKind.FormData;
         BodyBinary.IsChecked = vm.BodyKind == BodyKind.Binary;
@@ -367,6 +368,7 @@ public sealed partial class RequestEditorView : UserControl
         if (ViewModel is not null)
         {
             ViewModel.BodyKind = ReferenceEquals(sender, BodyRaw) ? BodyKind.Raw
+                : ReferenceEquals(sender, BodyGraphQl) ? BodyKind.GraphQl
                 : ReferenceEquals(sender, BodyUrlEncoded) ? BodyKind.UrlEncoded
                 : ReferenceEquals(sender, BodyFormData) ? BodyKind.FormData
                 : ReferenceEquals(sender, BodyBinary) ? BodyKind.Binary
