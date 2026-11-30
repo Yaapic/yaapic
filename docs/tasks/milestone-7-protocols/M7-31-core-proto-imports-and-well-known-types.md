@@ -1,6 +1,6 @@
 # M7-31: Core: `.proto` imports and well-known types
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-30
 
@@ -34,10 +34,10 @@ The disk reader (M7-40), reflection (M7-38).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: a two-file schema with a relative import; import found through an import path; a message
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: a two-file schema with a relative import; import found through an import path; a message
   using `google.protobuf.Timestamp` and `Empty` resolves; missing import; cycle; a parse error reported with its position; a file imported
   twice parsed once; each embedded well-known file parses without error.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -805,7 +805,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-28](milestone-7-protocols/M7-28-core-proto-schema-model.md) | Core: protobuf schema model and type resolution | any | M7-05 | done |
 | [M7-29](milestone-7-protocols/M7-29-core-proto-tokenizer.md) | Core: `.proto` tokenizer | any | M7-05 | done |
 | [M7-30](milestone-7-protocols/M7-30-core-proto-parser.md) | Core: `.proto` parser | any | M7-28, M7-29 | done |
-| [M7-31](milestone-7-protocols/M7-31-core-proto-imports-and-well-known-types.md) | Core: `.proto` imports and well-known types | any | M7-30 | todo |
+| [M7-31](milestone-7-protocols/M7-31-core-proto-imports-and-well-known-types.md) | Core: `.proto` imports and well-known types | any | M7-30 | done |
 | [M7-32](milestone-7-protocols/M7-32-core-descriptor-decoding.md) | Core: file descriptor decoding | any | M7-27, M7-28, M7-31 | todo |
 | [M7-33](milestone-7-protocols/M7-33-core-json-to-protobuf-encoder.md) | Core: JSON to protobuf encoder | any | M7-27, M7-28 | todo |
 | [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | todo |

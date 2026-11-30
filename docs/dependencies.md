@@ -117,3 +117,9 @@ decision outside the card. The AOT and runtime checks were not run for that reas
 
 `FileHistoryStore` writes `.yaapic/history.jsonl` with source-generated `System.Text.Json` (`HistoryJsonContext`, no
 reflection). `System.Text.Json` is part of the framework: no new package.
+
+## Protobuf well-known types (M7-31)
+
+`WellKnownProtos` embeds trimmed copies of `google/protobuf/{any,duration,empty,field_mask,struct,timestamp,wrappers}.proto`
+from the protobuf repository so imports resolve offline. Copyright 2008 Google Inc. All rights reserved. BSD-3-Clause
+(https://developers.google.com/open-source/licenses/bsd). The license header is kept in each embedded file. No package.

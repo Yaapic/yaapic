@@ -1934,8 +1934,20 @@ public static class Strings
     public static string ProtoExpected(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Expected {0} but found {1}", "{0} attendu mais {1} trouvé"), a0, a1);
 
+    /// <summary>Proto file not found: {0}</summary>
+    public static string ProtoFileNotFound(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proto file not found: {0}", "Fichier proto introuvable : {0}"), a0);
+
     /// <summary>File too large</summary>
     public static string ProtoFileTooLarge => Localizer.Pick("File too large", "Fichier trop volumineux");
+
+    /// <summary>Import cycle: {0}</summary>
+    public static string ProtoImportCycle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Import cycle: {0}", "Cycle d'imports : {0}"), a0);
+
+    /// <summary>Import not found: {0} (imported by {1})</summary>
+    public static string ProtoImportNotFound(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Import not found: {0} (imported by {1})", "Import introuvable : {0} (importé par {1})"), a0, a1);
 
     /// <summary>Invalid escape sequence {0}</summary>
     public static string ProtoInvalidEscape(object? a0) =>
@@ -1961,6 +1973,10 @@ public static class Strings
 
     /// <summary>a string</summary>
     public static string ProtoStringWord => Localizer.Pick("a string", "une chaîne");
+
+    /// <summary>Too many proto files (more than {0})</summary>
+    public static string ProtoTooManyFiles(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Too many proto files (more than {0})", "Trop de fichiers proto (plus de {0})"), a0);
 
     /// <summary>Unexpected character {0}</summary>
     public static string ProtoUnexpectedCharacter(object? a0) =>
