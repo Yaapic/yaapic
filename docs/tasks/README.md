@@ -779,7 +779,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-02](milestone-7-protocols/M7-02-spike-grpc-and-mqtt-under-aot.md) | Spike: Grpc.Net.Client and MQTTnet under Native AOT | any | none | done |
 | [M7-03](milestone-7-protocols/M7-03-adr-graphql-and-soap.md) | ADR 0025: GraphQL and SOAP over HTTP | any | M7-01 | done |
 | [M7-04](milestone-7-protocols/M7-04-adr-realtime-protocols.md) | ADR 0026: WebSocket, SSE, Socket.IO and MQTT | any | M7-01, M7-02 | done |
-| [M7-05](milestone-7-protocols/M7-05-adr-grpc.md) | ADR 0027: gRPC | any | M7-01, M7-02 | todo |
+| [M7-05](milestone-7-protocols/M7-05-adr-grpc.md) | ADR 0027: gRPC | any | M7-01, M7-02 | done |
 | [M7-06](milestone-7-protocols/M7-06-domain-request-protocol-and-options.md) | Domain: request protocol and protocol options | any | M7-01 | todo |
 | [M7-07](milestone-7-protocols/M7-07-yaml-request-protocol-sections.md) | YAML request serializer: protocol sections | any | M7-06 | todo |
 | [M7-08](milestone-7-protocols/M7-08-core-protocol-target-resolution.md) | Core: protocol target resolution | any | M7-06 | todo |

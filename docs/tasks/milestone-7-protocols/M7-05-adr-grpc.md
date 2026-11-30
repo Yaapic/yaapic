@@ -1,6 +1,6 @@
 # M7-05: ADR 0027: gRPC
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-01, M7-02
 
@@ -62,10 +62,10 @@ Code, UI.
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0027-grpc.md` contains every decision above (status Accepted; options considered from ADR 0003 plus, for `.proto`
+- [x] `docs/adr/0027-grpc.md` contains every decision above (status Accepted; options considered from ADR 0003 plus, for `.proto`
   files: an in-house parser, shelling out to `protoc`, reflection only; Native AOT notes); ADR 0003 status becomes
   "Accepted, detailed by ADR 0027"; `docs/adr/README.md` lists both.
-- [ ] No code changed; the build still has 0 warnings.
+- [x] No code changed; the build still has 0 warnings.
 
 ## Suggested commit message
 
