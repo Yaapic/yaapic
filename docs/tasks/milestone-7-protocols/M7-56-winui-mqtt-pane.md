@@ -40,3 +40,4 @@ gRPC (M7-57).
 - The pane lives in `MqttPane` (Publish, Subscriptions and Connection sections); the editor strip shows a Subscriptions and a Connection tab next to Publish for MQTT requests. The Settings tab keeps the timeout only. Ctrl+Enter publishes. Topic and QoS fields of a subscription call `CommitSubscriptionCommand(row)` on `LostFocus`.
 - AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
 - Runtime check against a local broker was not run (no UI automation of the WinUI window in this session): connect, subscribe `test/#`, publish, log and toggle are not verified in the running app. The session is covered by the M7-49 view model tests.
+- M7-72 ran the MQTT pane against a local broker: connect, subscription, publish with QoS 1 and the received message work; the Subscriptions and Connection tabs render. Open: the payload editor does not paint and is a sliver (O1, O2 in `docs/screenshots/m7/README.md`).

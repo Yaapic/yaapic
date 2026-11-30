@@ -67,7 +67,7 @@ public static class Win32 {
 $Exe = (Resolve-Path $Exe).Path
 $Out = [IO.Path]::GetFullPath($Out, (Get-Location).Path)
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("yaapic-shot-" + [Guid]::NewGuid().ToString('N'))
-$proc = $null; $stub = $null; $ps = $null
+$proc = $null; $stub = $null; $ps = $null; $serversProc = $null
 try {
     Copy-Item (Join-Path $PSScriptRoot 'workspace') $temp -Recurse
     $ids = @{ 'list-users' = '11111111-0000-0000-0000-000000000001'; 'create-user' = '11111111-0000-0000-0000-000000000002'
@@ -100,8 +100,30 @@ try {
         New-Demo '04' 'Ping' 'GET' '/users' @(,@('Status is 200', 'yaapic.response.to.have.status(200)')) '' $health
         [IO.File]::WriteAllText((Join-Path $temp 'users.csv'), "name,team`nAda,platform`nGrace,compilers`nLinus,kernel`n", [Text.UTF8Encoding]::new($false))
     }
+    if ($Seed -contains 'm7' -or $Seed -contains 'm7one') {
+        # Milestone 7 "Protocols" folder: one request per protocol, all pointing at tools/screenshots/ProtocolServers (loopback ports 5201 to 5204).
+        $proto = Join-Path $temp 'requests\protocols'; New-Item -ItemType Directory $proto | Out-Null
+        [IO.File]::WriteAllText((Join-Path $proto 'folder.yaml'), "version: 1`nid: 55555555-0000-0000-0000-000000000001`nname: Protocols`nvariables: []`n", [Text.UTF8Encoding]::new($false))
+        $m7 = [ordered]@{
+            'echo-socket' = "name: Echo socket`nprotocol: websocket`nurl: ws://127.0.0.1:5202/ws/echo`nwebsocket:`n  subprotocols: json`n  message: |`n    {`"hello`": `"world`"}`n  messageFormat: json`n"
+            'event-stream' = "name: Event stream`nprotocol: sse`nurl: http://127.0.0.1:5202/sse`n"
+            'admin-socket' = "name: Admin socket`nprotocol: socketio`nurl: http://127.0.0.1:5202`nsocketio:`n  namespace: /admin`n  auth: '{`"token`":`"secret`"}'`n  event: chat`n  args: '[`"hi`"]'`n  ack: true`n"
+            'sensors' = "name: Sensors`nprotocol: mqtt`nurl: mqtt://127.0.0.1:5203`nmqtt:`n  clientId: yaapic-demo`n  subscriptions:`n    - topic: sensors/#`n      qos: 1`n      enabled: true`n  topic: sensors/led`n  payload: `"on`"`n  qos: 1`n"
+            'lab' = "name: Lab`nprotocol: grpc`nurl: http://127.0.0.1:5204`ngrpc:`n  method: lab.Lab/Echo`n  message: |`n    {`"text`": `"hello`", `"tags`": [`"a`", `"b`"]}`n"
+            'count-stream' = "name: Count stream`nprotocol: grpc`nurl: http://127.0.0.1:5204`ngrpc:`n  method: lab.Lab/Count`n  message: |`n    {`"value`": 5}`n"
+            'users-query' = "name: Users query`nmethod: POST`nurl: http://127.0.0.1:5201/graphql`nparams: []`nheaders: []`nbody:`n  type: graphql`n  text: |`n    query Q(`$id: ID!) { user(id: `$id) { name } }`n  variables: |`n    { `"id`": `"1`" }`n  operationName: Q`n"
+            'ping' = "name: Ping`nmethod: POST`nurl: http://127.0.0.1:5201/soap`nparams: []`nheaders:`n  - key: Content-Type`n    value: text/xml; charset=utf-8`n    enabled: true`n  - key: SOAPAction`n    value: '`"fail`"'`n    enabled: true`nbody:`n  type: raw`n  contentType: xml`n  text: '<soap:Envelope xmlns:soap=`"http://schemas.xmlsoap.org/soap/envelope/`"><soap:Header/><soap:Body><Ping/></soap:Body></soap:Envelope>'`n"
+        }
+        $n = 0
+        foreach ($k in $m7.Keys) { $n++; $id = '55555555-0000-0000-0001-{0:d12}' -f $n; $ids[$k] = $id
+            [IO.File]::WriteAllText("$proto\$k.request.yaml", "version: 1`nid: $id`n" + $m7[$k], [Text.UTF8Encoding]::new($false)) }
+        $m7Servers = Join-Path $PSScriptRoot 'ProtocolServers\bin\Release\net11.0\ProtocolServers.exe'
+        $serversProc = Start-Process $m7Servers -PassThru -WindowStyle Hidden
+        $deadline = [DateTime]::UtcNow.AddSeconds(20)
+        while ([DateTime]::UtcNow -lt $deadline -and -not (Test-NetConnection 127.0.0.1 -Port 5204 -InformationLevel Quiet -WarningAction SilentlyContinue)) { Start-Sleep -Milliseconds 300 }
+    }
     $session = Join-Path $temp '.yaapic\session.yaml'
-    $open = if ($NoTabs) { 'openRequests: []' } else { "openRequests:`n  - $($ids[$Request])" }
+    $open = if ($NoTabs) { 'openRequests: []' } elseif ($Seed -contains 'm7one') { "openRequests:`n  - $($ids[$Request])" } elseif ($Seed -contains 'm7') { "openRequests:`n" + ((@('echo-socket','event-stream','admin-socket','sensors','lab','users-query','ping') + @($(if ($Request -eq 'count-stream') { 'count-stream' })) | ForEach-Object { "  - $($ids[$_])" }) -join "`n") } else { "openRequests:`n  - $($ids[$Request])" }
     [IO.File]::WriteAllText($session, "version: 1`n$open`nactiveRequest: $($ids[$Request])`nactiveEnvironment: 22222222-0000-0000-0000-000000000001`n", [Text.UTF8Encoding]::new($false))
 
     # A few history entries with timestamps relative to now (history.jsonl is per-user state, so it is generated here).
@@ -217,20 +239,32 @@ try {
             (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id))) | Where-Object { $_.Current.NativeWindowHandle -ne [int]$h })
         $roots = @($roots | Sort-Object { if ($_.Current.NativeWindowHandle -eq [int]$focusH) { 0 } else { 1 } }) # the window brought to the front by front: is searched first
         $findAny = { param($prop, $n) foreach ($r in $roots) { $e = $r.FindFirst([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition($prop, $n))); if ($e) { return $e } } }
-        $byName = { param($n) & $findAny ([Windows.Automation.AutomationElement]::NameProperty) $n }
+        # "Name#2" is the third element with that name in tree order (e.g. the Publish button after the Publish tab).
+        $byName = { param($n) $skip = 0; if ($n -match '^(.*)#(\d+)$') { $n = $Matches[1]; $skip = [int]$Matches[2] }
+            if (-not $skip) { return (& $findAny ([Windows.Automation.AutomationElement]::NameProperty) $n) }
+            $all = @(); foreach ($r in $roots) { $all += @($r.FindAll([Windows.Automation.TreeScope]::Descendants, (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty, $n)))) }
+            if ($all.Count -gt $skip) { return $all[$skip] } }
         $byId = { param($n) & $findAny ([Windows.Automation.AutomationElement]::AutomationIdProperty) $n }
         switch ($kind) {
             'wait' { Start-Sleep -Milliseconds ([int]$arg) }
+            'value' { # value:<name or AutomationId>: prints the ValuePattern value or the TextPattern text of the element and its bounding rectangle (debug aid).
+                $el = & $byId $arg; if (-not $el) { $el = & $byName $arg }; if (-not $el) { throw "Step '$step': element not found." }
+                $pat = $null; $v = if ($el.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pat)) { $pat.Current.Value } elseif ($el.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern, [ref]$pat)) { $pat.DocumentRange.GetText(200) } else { '(no value pattern)' }
+                Write-Host "VALUE $arg = [$v] at $($el.Current.BoundingRectangle)" }
             'openpath' { # openpath:<file>: types a path into the system Open dialog (it owns the foreground and its file name box has the focus) and presses Enter.
                 if ([Win32]::GetForegroundWindow() -eq $focusH) { throw "Step '$step': the Open dialog is not in front; input not sent." }
                 [Windows.Forms.SendKeys]::SendWait('^a' + [regex]::Replace($arg, '[+^%~(){}\[\]]', '{$0}')); Start-Sleep -Milliseconds 300
                 [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1500
             }
             'clickitem' { # clickitem:<name part>:<index>: clicks the centre of the nth element whose name contains the text (rows of a list).
-                $part, $idx = $arg -split ':', 2
-                $all = @(); foreach ($r in $roots) { $all += @($r.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "*$part*" }) }
-                if ($all.Count -le [int]$idx) { throw "Step '$step': only $($all.Count) element(s)." }
-                $br = $all[[int]$idx].Current.BoundingRectangle
+                # "@<AutomationId>" as the name part selects the list items of that list (their names are the row texts); a negative index counts from the end.
+                $null = $arg -match '^(.*):(-?\d+)$'; $part = $Matches[1]; $idx = [int]$Matches[2]
+                $all = @()
+                if ($part.StartsWith('@')) { $list = & $byId $part.Substring(1); if ($list) { $all = @($list.FindAll([Windows.Automation.TreeScope]::Children, [Windows.Automation.Condition]::TrueCondition)) } }
+                else { foreach ($r in $roots) { $all += @($r.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "*$part*" }) } }
+                if ($idx -lt 0) { $idx += $all.Count }
+                if ($idx -lt 0 -or $all.Count -le $idx) { throw "Step '$step': only $($all.Count) element(s)." }
+                $br = $all[$idx].Current.BoundingRectangle
                 & $guard; [void][Win32]::SetCursorPos([int]($br.X + $br.Width / 2) - 6, [int]($br.Y + $br.Height / 2)); Start-Sleep -Milliseconds 200
                 [Win32]::mouse_event(1, 6, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200; [Win32]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win32]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
             }
@@ -398,6 +432,7 @@ finally {
     if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
     # GetContext blocks inside the runspace: do not wait for it, the process exit ends it.
     if ($ps) { [void]$ps.BeginStop($null, $null) }
+    if ($serversProc -and -not $serversProc.HasExited) { Stop-Process -Id $serversProc.Id -Force }
     foreach ($d in $temp, "$temp-data", (Join-Path $env:SystemDrive 'yaapic-shot-certs')) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } } # the data dir holds the throw-away vault: the real %APPDATA%\Yaapic is never touched
 }
 # The blocked stub-server runspace would keep the host alive for minutes: leave explicitly.

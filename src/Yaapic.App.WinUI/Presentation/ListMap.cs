@@ -6,6 +6,7 @@ using Yaapic.Localization;
 using Yaapic.ViewModels.Import;
 using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Monitors;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Responses;
 using Yaapic.ViewModels.Runner;
@@ -64,6 +65,11 @@ public static class ListMap
     /// <param name="items">The rows to show.</param>
     /// <returns>An observable collection of the rows.</returns>
     public static ObservableCollection<JwtClaimRow> Claims(IReadOnlyList<JwtClaimRow> items) => new(items);
+
+    /// <summary>Copies the message format choices into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The formats to offer.</param>
+    /// <returns>An observable collection of the choices.</returns>
+    public static ObservableCollection<MessageFormatOption> MessageFormats(IReadOnlyList<MessageFormatOption> items) => new(items);
 
     /// <summary>Copies text lines into an observable collection (see <see cref="Entries"/> for why).</summary>
     /// <param name="items">The lines to show, or <see langword="null"/> when nothing is selected.</param>

@@ -1,6 +1,6 @@
 # M7-72: WinUI visual verification of the milestone 7 views
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-55, M7-56, M7-57, M7-58, M7-59
 
@@ -25,9 +25,14 @@ Avalonia screenshots (the Avalonia cards carry their own runtime checks).
 
 ## Acceptance criteria
 
-- [ ] Screenshots and README committed; every defect fixed or listed.
-- [ ] No process left running; 0 warnings, all tests green.
+- [x] Screenshots and README committed; every defect fixed or listed.
+- [x] No process left running; 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `docs: add the milestone 7 WinUI screenshots`
+
+## Notes
+
+- 26 PNGs under `docs/screenshots/m7/` (24 English dark and light, 2 French), captured by `tools/screenshots/Capture-M7.ps1` against `tools/screenshots/ProtocolServers` (loopback HTTP, WebSocket, SSE, Socket.IO, MQTT and gRPC servers started for the check and stopped after). The app was driven through UI Automation.
+- Real defect found and fixed: every protocol tab opened as the HTTP editor under Native AOT (`ItemsSource` with `IReadOnlyList` threw inside a dependency property callback). Also fixed: clipped Clear button, class-name row names. Open defects O1 to O9 and everything not driven are listed in `docs/screenshots/m7/README.md`; the runtime boxes of M7-53, M7-57, M7-58 and M7-59 stay unticked.

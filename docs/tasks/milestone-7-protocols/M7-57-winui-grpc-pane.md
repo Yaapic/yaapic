@@ -44,3 +44,4 @@ GraphQL and SOAP (M7-58, M7-59).
 - Deviation: the service and method combo boxes are not `IsEditable` (editable combo boxes do not bind a selected item to a view model row cleanly); they are plain drop-downs.
 - AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
 - Runtime check against a local gRPC server was not run (no UI automation of the WinUI window in this session): reflection load, unary invoke, server streaming log and `.proto` loading are not verified in the running app. The session is covered by the M7-50 and M7-51 view model tests.
+- M7-72 verified load by reflection, the unary `Echo` call with its JSON response and a server-streaming `Count` call against a local server. Not driven: loading from a `.proto` file, cancel, trailers, so the box stays open. Open: the message editor does not paint and the URL box collapses in the header row (O1, O3).

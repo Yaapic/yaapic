@@ -39,3 +39,4 @@ MQTT (M7-56), gRPC (M7-57).
 
 - AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
 - Runtime check against echo, SSE and Socket.IO servers was not run (no UI automation of the WinUI window in this session); the view models are covered by the M7-47/M7-48 tests.
+- M7-72 ran the check that was skipped here: WebSocket connect, JSON send and echo, SSE events and Socket.IO emit with acknowledgement all work against local servers. It also found that every protocol tab opened as the HTTP editor under Native AOT (`ItemsSource` with `IReadOnlyList`), now fixed, so the first runtime check of these panes is M7-72's. Open: the code editors of the panes do not paint (O1 in `docs/screenshots/m7/README.md`).

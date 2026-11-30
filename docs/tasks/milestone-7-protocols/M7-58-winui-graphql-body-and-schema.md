@@ -37,3 +37,4 @@ SOAP (M7-59).
 ## Suggested commit message
 
 `feat(winui): add the GraphQL body and schema explorer`
+- M7-72 fetched the schema of a local GraphQL server by introspection and showed the explorer. Not driven: sending the query with variables, invalid variables, browsing a type and back, so the box stays open. Layout findings O6 in `docs/screenshots/m7/README.md`.

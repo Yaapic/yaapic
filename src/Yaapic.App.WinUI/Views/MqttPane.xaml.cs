@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Yaapic.Domain.Http;
+using Yaapic.App.WinUI.Presentation;
 using Yaapic.ViewModels.Protocols;
 
 namespace Yaapic.App.WinUI.Views;
@@ -30,8 +31,8 @@ public sealed partial class MqttPane : UserControl
     {
         ViewModel = viewModel;
         InitializeComponent();
-        FormatBox.ItemsSource = WebSocketSessionViewModel.MessageFormats;
-        VersionBox.ItemsSource = MqttSessionViewModel.Versions;
+        FormatBox.ItemsSource = ListMap.MessageFormats(WebSocketSessionViewModel.MessageFormats);
+        VersionBox.ItemsSource = ListMap.Lines(MqttSessionViewModel.Versions);
         SyncFields();
         viewModel.PropertyChanged += OnViewModelChanged;
         Unloaded += (_, _) => viewModel.PropertyChanged -= OnViewModelChanged;

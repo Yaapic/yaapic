@@ -33,3 +33,4 @@ WSDL (M7-17).
 
 - Added the `soap.faultDetail` string (expander header). The runtime check (New SOAP request template, fault from a mock route, banner shown)
   was not run: the app was not driven through its UI in this session.
+- M7-72 showed the SOAP fault banner (code, reason, collapsible detail) for a 500 answer from a local server. Not driven: the "New SOAP request" template and a normal answer without a banner, so the box stays open. Layout finding O7 in `docs/screenshots/m7/README.md`.

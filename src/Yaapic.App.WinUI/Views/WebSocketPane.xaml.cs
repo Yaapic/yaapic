@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Controls;
+using Yaapic.App.WinUI.Presentation;
 using Yaapic.ViewModels.Protocols;
 
 namespace Yaapic.App.WinUI.Views;
@@ -15,7 +16,7 @@ public sealed partial class WebSocketPane : UserControl
     {
         ViewModel = viewModel;
         InitializeComponent();
-        FormatBox.ItemsSource = WebSocketSessionViewModel.MessageFormats;
+        FormatBox.ItemsSource = ListMap.MessageFormats(WebSocketSessionViewModel.MessageFormats);
         SyncFormat();
         viewModel.PropertyChanged += OnViewModelChanged;
         Unloaded += (_, _) => viewModel.PropertyChanged -= OnViewModelChanged;

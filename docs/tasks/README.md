@@ -846,7 +846,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-69](milestone-7-protocols/M7-69-end-to-end-grpc.md) | End-to-end tests: gRPC | any | M7-52 | done |
 | [M7-70](milestone-7-protocols/M7-70-end-to-end-graphql-and-soap.md) | End-to-end tests: GraphQL and SOAP | any | M7-14, M7-15, M7-52 | done |
 | [M7-71](milestone-7-protocols/M7-71-milestone-docs.md) | Milestone 7 docs | any | M7-67, M7-68, M7-69, M7-70, M7-55, M7-56, M7-57, M7-58, M7-59, M7-62, M7-63, M7-64, M7-65, M7-66 | todo |
-| [M7-72](milestone-7-protocols/M7-72-winui-visual-verification.md) | WinUI visual verification of the milestone 7 views | windows | M7-55, M7-56, M7-57, M7-58, M7-59 | todo |
+| [M7-72](milestone-7-protocols/M7-72-winui-visual-verification.md) | WinUI visual verification of the milestone 7 views | windows | M7-55, M7-56, M7-57, M7-58, M7-59 | done |
 | [M7-73](milestone-7-protocols/M7-73-scripts-and-runner-for-protocol-requests.md) | Scripts, tests and the Runner for protocol requests | any | M7-52 | blocked |
 | [M7-74](milestone-7-protocols/M7-74-graphql-subscriptions.md) | GraphQL subscriptions | any | M7-47 | blocked |
 

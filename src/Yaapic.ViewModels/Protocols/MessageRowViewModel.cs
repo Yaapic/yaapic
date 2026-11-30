@@ -38,6 +38,10 @@ public sealed class MessageRowViewModel
     /// <summary>Gets the one-line preview of the payload.</summary>
     public string Preview { get; }
 
+    /// <inheritdoc/>
+    /// <remarks>The text screen readers announce for the row (the list item takes its name from it).</remarks>
+    public override string ToString() => $"{Time} {Preview}";
+
     /// <summary>Gets the display text of the original payload size.</summary>
     public string SizeText { get; }
 
