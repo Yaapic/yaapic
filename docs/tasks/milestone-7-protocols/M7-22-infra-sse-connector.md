@@ -1,6 +1,6 @@
 # M7-22: Infrastructure: SSE connector
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-19, M7-21
 
@@ -29,11 +29,11 @@ The session (M7-21).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against a loopback `HttpListener` that writes `text/event-stream` chunks with flushes
+- [x] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against a loopback `HttpListener` that writes `text/event-stream` chunks with flushes
   and pauses: events arrive before the response ends (read through `SseReader`); headers `Accept`, `Cache-Control`, a custom header and
   `Last-Event-ID` reach the server; a 404 with a body gives the status and excerpt; a `text/plain` answer is refused; connect timeout on a
   listener that never answers; disposing closes the server side connection.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
 
 ## Suggested commit message
 

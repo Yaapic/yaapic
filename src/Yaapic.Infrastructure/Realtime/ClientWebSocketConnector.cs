@@ -1,5 +1,4 @@
 using System.Buffers;
-using System.Net.Security;
 using System.Net.WebSockets;
 using Yaapic.Core.Certificates;
 using Yaapic.Core.Realtime;
@@ -39,11 +38,7 @@ public sealed class ClientWebSocketConnector : IWebSocketConnector
             throw new RealtimeConnectException(lookup.Error ?? "The client certificate could not be loaded");
         }
 
-        var handler = new SocketsHttpHandler { ConnectTimeout = request.ConnectTimeout };
-        if (lookup.Certificate is { } certificate)
-        {
-            handler.SslOptions = new SslClientAuthenticationOptions { ClientCertificates = [certificate] };
-        }
+        var handler = RealtimeHandlerFactory.Create(request.ConnectTimeout, lookup.Certificate);
 
         var invoker = new HttpMessageInvoker(handler, disposeHandler: true);
         var socket = new ClientWebSocket();
