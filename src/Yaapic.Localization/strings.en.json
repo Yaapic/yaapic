@@ -621,6 +621,8 @@
   "import.bruno.secretsEmpty": "{0} secret variables were created empty: Bruno does not export their values.",
   "export.collectionNotFound": "The collection to export no longer exists.",
   "export.secretsOmitted": "{0} secret values were not exported (secret values never leave the vault).",
+  "export.protocolRequestsSkipped": "{0} WebSocket, SSE, Socket.IO, MQTT or gRPC requests were not exported.",
+  "run.protocolNotRun": "{0} requests are not run by the Runner.",
   "export.fileReference": "{0} requests reference local files by path; the paths are exported as they are.",
   "export.postman.displayName": "Postman collection (v2.1)",
   "export.postman.luaScript": "{0}: a Lua script cannot be exported to Postman and was left out.",

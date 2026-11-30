@@ -1,6 +1,6 @@
 # M7-10: Core: protocol requests in the Runner, mock generation and export
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-06
 
@@ -28,10 +28,10 @@ Code generation and the editor (M7-42), history (protocol sessions never reach `
 
 ## Acceptance criteria
 
-- [ ] Tests: `RunStepExecutor` skips a WebSocket request without calling the sender (fake) and reports the message; a run mixing HTTP and
+- [x] Tests: `RunStepExecutor` skips a WebSocket request without calling the sender (fake) and reports the message; a run mixing HTTP and
   gRPC requests sends only the HTTP ones; `MockGenerator` skips an MQTT request and counts it; `ExportSourceReader` leaves out an SSE
   request and reports the warning once; an HTTP-only export has no new warning.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

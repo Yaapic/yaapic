@@ -28,6 +28,12 @@ public static class MockGenerator
         foreach (var item in RunPlanBuilder.ListRequests(folder))
         {
             var request = item.Request;
+            if (request.Protocol != RequestProtocol.Http)
+            {
+                skipped++;
+                continue;
+            }
+
             var method = request.Method.ToText();
             var path = PathOf(request.Url);
             if (!seen.Add((method, path)))

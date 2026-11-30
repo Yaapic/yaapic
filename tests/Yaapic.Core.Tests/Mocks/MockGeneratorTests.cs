@@ -25,6 +25,21 @@ public class MockGeneratorTests
         CollectionNode.ForRequest(HttpRequestDefinition.Create(name) with { Method = method, Url = url });
 
     [Fact]
+    public void FromFolder_skips_and_counts_protocol_requests()
+    {
+        var folder = CollectionNode.ForFolder(FolderDefinition.Create("Shop"),
+        [
+            CollectionNode.ForRequest(HttpRequestDefinition.Create("Broker", RequestProtocol.Mqtt)),
+            Req("List", HttpMethodKind.Get, "{{baseUrl}}/items"),
+        ]);
+
+        var result = MockGenerator.FromFolder(folder);
+
+        Assert.Equal(1, result.Skipped);
+        Assert.Equal("List", Assert.Single(result.Server.Routes).Name);
+    }
+
+    [Fact]
     public void FromFolder_lists_routes_in_run_order_skips_duplicates_and_validates()
     {
         var folder = CollectionNode.ForFolder(FolderDefinition.Create("Shop"),

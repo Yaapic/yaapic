@@ -784,7 +784,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-07](milestone-7-protocols/M7-07-yaml-request-protocol-sections.md) | YAML request serializer: protocol sections | any | M7-06 | done |
 | [M7-08](milestone-7-protocols/M7-08-core-protocol-target-resolution.md) | Core: protocol target resolution | any | M7-06 | done |
 | [M7-09](milestone-7-protocols/M7-09-core-message-log-and-payloads.md) | Core: session message log and payload formats | any | M7-01 | done |
-| [M7-10](milestone-7-protocols/M7-10-core-protocol-requests-in-runner-mocks-export.md) | Core: protocol requests in the Runner, mock generation and export | any | M7-06 | todo |
+| [M7-10](milestone-7-protocols/M7-10-core-protocol-requests-in-runner-mocks-export.md) | Core: protocol requests in the Runner, mock generation and export | any | M7-06 | done |
 | [M7-11](milestone-7-protocols/M7-11-domain-yaml-graphql-body.md) | Domain and YAML: GraphQL body | any | M7-03 | todo |
 | [M7-12](milestone-7-protocols/M7-12-core-graphql-body-resolution.md) | Core: GraphQL body resolution | any | M7-11 | todo |
 | [M7-13](milestone-7-protocols/M7-13-core-graphql-introspection-and-schema.md) | Core: GraphQL introspection and schema model | any | M7-03 | todo |

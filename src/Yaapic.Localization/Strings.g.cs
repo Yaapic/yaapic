@@ -703,6 +703,10 @@ public static class Strings
     /// <summary>Postman environment</summary>
     public static string ExportPostmanEnvironmentDisplayName => Localizer.Pick("Postman environment", "Environnement Postman");
 
+    /// <summary>{0} WebSocket, SSE, Socket.IO, MQTT or gRPC requests were not exported.</summary>
+    public static string ExportProtocolRequestsSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} WebSocket, SSE, Socket.IO, MQTT or gRPC requests were not exported.", "{0} requêtes WebSocket, SSE, Socket.IO, MQTT ou gRPC n'ont pas été exportées."), a0);
+
     /// <summary>Saved {0}</summary>
     public static string ExportSaved(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Saved {0}", "{0} enregistré"), a0);
@@ -2034,6 +2038,10 @@ public static class Strings
 
     /// <summary>to send</summary>
     public static string ResponseToSend => Localizer.Pick("to send", "pour envoyer");
+
+    /// <summary>{0} requests are not run by the Runner.</summary>
+    public static string RunProtocolNotRun(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests are not run by the Runner.", "Les requêtes {0} ne sont pas exécutées par le Runner."), a0);
 
     /// <summary>Choose a CSV or JSON file...</summary>
     public static string RunnerChooseData => Localizer.Pick("Choose a CSV or JSON file...", "Choisir un fichier CSV ou JSON...");
