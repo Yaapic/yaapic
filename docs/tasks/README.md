@@ -794,7 +794,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-17](milestone-7-protocols/M7-17-wsdl-import.md) | WSDL import | any | M7-16 | blocked |
 | [M7-18](milestone-7-protocols/M7-18-core-websocket-port-and-session.md) | Core: WebSocket port and session | any | M7-08, M7-09 | done |
 | [M7-19](milestone-7-protocols/M7-19-infra-client-websocket-connector.md) | Infrastructure: ClientWebSocket connector | any | M7-18 | done |
-| [M7-20](milestone-7-protocols/M7-20-core-sse-parser.md) | Core: Server-Sent Events parser | any | M7-04 | todo |
+| [M7-20](milestone-7-protocols/M7-20-core-sse-parser.md) | Core: Server-Sent Events parser | any | M7-04 | done |
 | [M7-21](milestone-7-protocols/M7-21-core-sse-port-and-session.md) | Core: SSE port and session | any | M7-08, M7-09, M7-20 | todo |
 | [M7-22](milestone-7-protocols/M7-22-infra-sse-connector.md) | Infrastructure: SSE connector | any | M7-19, M7-21 | todo |
 | [M7-23](milestone-7-protocols/M7-23-core-socketio-packet-codec.md) | Core: Engine.IO and Socket.IO packet codec | any | M7-04 | todo |

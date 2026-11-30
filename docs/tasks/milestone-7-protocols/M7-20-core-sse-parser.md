@@ -1,6 +1,6 @@
 # M7-20: Core: Server-Sent Events parser
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-04
 
@@ -30,11 +30,11 @@ The connector and session (M7-21, M7-22).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Realtime/Sse/` (a `MemoryStream` and a stream returning one byte per read): the spec examples (multi-line
+- [x] Tests in `Yaapic.Core.Tests/Realtime/Sse/` (a `MemoryStream` and a stream returning one byte per read): the spec examples (multi-line
   data, `event`, `id`, comments, a field without colon, `data:` with and without the space), CRLF, lone CR, CR split across reads, BOM,
   retry digits and non-digits, id with U+0000 ignored, blank event not dispatched, last id carried to later events, undispatched event at
   end dropped, truncation of a huge event and a huge line, cancellation.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
