@@ -841,7 +841,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-64](milestone-7-protocols/M7-64-avalonia-grpc-pane.md) | Avalonia: gRPC pane and response | unix | M7-57, M7-61 | todo |
 | [M7-65](milestone-7-protocols/M7-65-avalonia-graphql-body-and-schema.md) | Avalonia: GraphQL body and schema explorer | unix | M7-52, M7-58 | todo |
 | [M7-66](milestone-7-protocols/M7-66-avalonia-soap-fault-banner.md) | Avalonia: SOAP fault banner | unix | M7-52, M7-59 | todo |
-| [M7-67](milestone-7-protocols/M7-67-end-to-end-websocket-sse-socketio.md) | End-to-end tests: WebSocket, SSE and Socket.IO | any | M7-52 | todo |
+| [M7-67](milestone-7-protocols/M7-67-end-to-end-websocket-sse-socketio.md) | End-to-end tests: WebSocket, SSE and Socket.IO | any | M7-52 | done |
 | [M7-68](milestone-7-protocols/M7-68-end-to-end-mqtt.md) | End-to-end tests: MQTT | any | M7-52 | todo |
 | [M7-69](milestone-7-protocols/M7-69-end-to-end-grpc.md) | End-to-end tests: gRPC | any | M7-52 | todo |
 | [M7-70](milestone-7-protocols/M7-70-end-to-end-graphql-and-soap.md) | End-to-end tests: GraphQL and SOAP | any | M7-14, M7-15, M7-52 | todo |
