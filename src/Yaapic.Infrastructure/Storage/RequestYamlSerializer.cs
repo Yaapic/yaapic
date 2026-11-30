@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 using VYaml.Parser;
 using VYaml.Serialization;
 using Yaapic.Core.Storage;
@@ -8,7 +9,7 @@ using Yaapic.Domain.Scripting;
 namespace Yaapic.Infrastructure.Storage;
 
 /// <summary>Reads and writes request files in the format described in <c>docs/file-format.md</c>.</summary>
-public static class RequestYamlSerializer
+public static partial class RequestYamlSerializer
 {
     private const int CurrentVersion = 1;
 
@@ -18,16 +19,19 @@ public static class RequestYamlSerializer
     public static string Serialize(HttpRequestDefinition request)
     {
         ArgumentNullException.ThrowIfNull(request);
+        request = request.Normalized();
+        var http = request.Protocol == RequestProtocol.Http;
         var dto = new RequestFileDto
         {
             Version = CurrentVersion,
             Id = request.Id.ToString("D"),
             Name = request.Name,
-            Method = request.Method.ToText(),
+            Protocol = ProtocolMapper.ProtocolText(request.Protocol),
+            Method = http ? request.Method.ToText() : null,
             Url = request.Url,
             Params = [.. request.QueryParams.Select(e => KeyValueMapper.ToDto(e, false))],
             Headers = [.. request.Headers.Select(e => KeyValueMapper.ToDto(e, false))],
-            Body = new BodyDto
+            Body = !http ? null : new BodyDto
             {
                 Type = BodyTypeText(request.Body.Kind),
                 ContentType = ContentTypeText(request.Body.ContentType),
@@ -56,9 +60,9 @@ public static class RequestYamlSerializer
             },
             Settings = new SettingsDto
             {
-                FollowRedirects = request.Settings.FollowRedirects,
+                FollowRedirects = http ? request.Settings.FollowRedirects : null,
                 TimeoutSeconds = request.Settings.TimeoutSeconds,
-                HttpVersion = request.Settings.HttpVersion switch
+                HttpVersion = !http ? null : request.Settings.HttpVersion switch
                 {
                     HttpVersionPreference.Http1 => "http1",
                     HttpVersionPreference.Http2 => "http2",
@@ -67,8 +71,13 @@ public static class RequestYamlSerializer
                 },
             },
             Scripts = ScriptsMapper.ToDto(request.Scripts),
+            Websocket = ProtocolMapper.ToDto(request.WebSocket),
+            Socketio = ProtocolMapper.ToDto(request.SocketIo),
+            Mqtt = ProtocolMapper.ToDto(request.Mqtt),
+            Grpc = ProtocolMapper.ToDto(request.Grpc),
         };
         var yaml = YamlSerializer.SerializeToString(dto, ScriptSourceFormatter.Options).Replace("\r\n", "\n");
+        yaml = NullOptionLine().Replace(yaml, "");
         return KeyValueMapper.StripNullSecret(yaml).Replace("\n  oauth2: null", "").Replace("\n  jwt: null", "").Replace("\n  awsv4: null", "").Replace("\n  httpVersion: null", "").TrimEnd('\n') + "\n";
     }
 
@@ -104,11 +113,14 @@ public static class RequestYamlSerializer
             throw new StorageException($"Invalid request id: '{dto.Id}'");
         }
 
-        if (!HttpMethodKindExtensions.TryParse(dto.Method, out var method))
+        var protocol = ProtocolMapper.ReadProtocol(dto.Protocol);
+        var method = HttpMethodKind.Get;
+        if (protocol == RequestProtocol.Http && !HttpMethodKindExtensions.TryParse(dto.Method, out method))
         {
             throw new StorageException($"Unknown method: '{dto.Method}'");
         }
 
+        var http = protocol == RequestProtocol.Http;
         return new HttpRequestDefinition(
             id,
             string.IsNullOrWhiteSpace(dto.Name) ? "Untitled" : dto.Name,
@@ -116,11 +128,23 @@ public static class RequestYamlSerializer
             dto.Url ?? "",
             [.. (dto.Params ?? []).Select(d => KeyValueMapper.FromDto(d, false))],
             [.. (dto.Headers ?? []).Select(d => KeyValueMapper.FromDto(d, false))],
-            ReadBody(dto.Body),
+            http ? ReadBody(dto.Body) : RequestBody.None,
             ReadAuth(dto.Auth),
-            ReadSettings(dto.Settings),
-            ScriptsMapper.FromDto(dto.Scripts));
+            ReadSettings(dto.Settings, http),
+            ScriptsMapper.FromDto(dto.Scripts))
+        {
+            Protocol = protocol,
+            WebSocket = protocol == RequestProtocol.WebSocket ? ProtocolMapper.FromDto(dto.Websocket) : null,
+            SocketIo = protocol == RequestProtocol.SocketIo ? ProtocolMapper.FromDto(dto.Socketio) : null,
+            Mqtt = protocol == RequestProtocol.Mqtt ? ProtocolMapper.FromDto(dto.Mqtt) : null,
+            Grpc = protocol == RequestProtocol.Grpc ? ProtocolMapper.FromDto(dto.Grpc) : null,
+        };
     }
+
+    // Drops the null keys VYaml writes for omitted protocol keys: top-level ones and those one level down.
+    [GeneratedRegex(@"^(?:  )?(?:protocol|method|body|websocket|socketio|mqtt|grpc|followRedirects|subprotocols|message|messageFormat|path|namespace|auth|event|args|ack|clientId|username|password|version|keepAliveSeconds|cleanSession|subscriptions|topic|payload|payloadFormat|qos|retain|source|protoFiles|importPaths): null$
+?", RegexOptions.Multiline)]
+    private static partial Regex NullOptionLine();
 
     private static string BodyTypeText(BodyKind kind) => kind switch
     {
@@ -224,7 +248,7 @@ public static class RequestYamlSerializer
         };
     }
 
-    private static RequestSettings ReadSettings(SettingsDto? dto)
+    private static RequestSettings ReadSettings(SettingsDto? dto, bool http)
     {
         var timeout = dto?.TimeoutSeconds ?? 0;
         if (timeout < 0)
@@ -232,13 +256,13 @@ public static class RequestYamlSerializer
             throw new StorageException($"Invalid timeoutSeconds: {timeout}");
         }
 
-        var version = dto?.HttpVersion switch
+        var version = !http ? HttpVersionPreference.Default : dto?.HttpVersion switch
         {
             "http1" => HttpVersionPreference.Http1,
             "http2" => HttpVersionPreference.Http2,
             "http3" => HttpVersionPreference.Http3,
             _ => HttpVersionPreference.Default,
         };
-        return new RequestSettings(dto?.FollowRedirects ?? true, timeout, version);
+        return new RequestSettings(!http || (dto?.FollowRedirects ?? true), timeout, version);
     }
 }

@@ -1,6 +1,6 @@
 # M7-07: YAML request serializer: protocol sections
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-06
 
@@ -34,10 +34,10 @@ The GraphQL body (M7-11), the history file (protocol sessions are not recorded).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Storage/`: round trip of each protocol with non-default options; defaults omitted (exact YAML
+- [x] Tests in `Yaapic.Infrastructure.Tests/Storage/`: round trip of each protocol with non-default options; defaults omitted (exact YAML
   text for a WebSocket request); HTTP files byte-identical to before (existing fixtures unchanged); unknown protocol loads as HTTP;
   clamping; multi-line texts as literal blocks; the other protocols' options are not written.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

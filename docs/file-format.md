@@ -81,6 +81,69 @@ The stored `url` never contains the query of the `params` table. The editor show
 appended and keeps both in sync. A legacy URL that already contains `?a=b` is read as is; the editor moves that inline
 query to the front of the params list on load.
 
+## Protocol requests (milestone 7)
+
+Same file, still `version: 1`. `protocol:` (after `name`) is written only when the request is not HTTP:
+`websocket | sse | socketio | mqtt | grpc`; a missing or unknown value reads as HTTP. For a non-HTTP request `method`, `body`,
+`settings.followRedirects` and `settings.httpVersion` are not written and read back as their defaults. Only the section of the
+request's protocol is written, after `scripts`, and only the keys that differ from the default; a section with no such key is omitted.
+Out-of-range numbers are clamped on read.
+
+```yaml
+protocol: websocket
+websocket:
+  subprotocols: chat, json   # default empty
+  message: |                 # default empty
+    {"hello": "world"}
+  messageFormat: json        # text (default) | json | base64
+```
+
+```yaml
+protocol: sse                # no options section
+```
+
+```yaml
+protocol: socketio
+socketio:
+  path: /io/                 # default /socket.io/
+  namespace: /admin          # default /
+  auth: '{"token":"t"}'      # default empty
+  event: chat
+  args: '["hi"]'
+  ack: true                  # default false
+```
+
+```yaml
+protocol: mqtt
+mqtt:
+  clientId: cid
+  username: u
+  password: "{{mqttPassword}}"
+  version: "5.0"             # 3.1.1 (default) | 5.0
+  keepAliveSeconds: 30       # 0 to 65535, default 60
+  cleanSession: false        # default true
+  subscriptions:
+    - topic: sensors/#
+      qos: 1                 # 0 to 2
+      enabled: true
+  topic: sensors/led
+  payload: "on"
+  payloadFormat: text        # text (default) | json | base64
+  qos: 1                     # default 0
+  retain: true               # default false
+```
+
+```yaml
+protocol: grpc
+grpc:
+  source: files              # reflection (default, omitted) | files
+  protoFiles: [protos/greet.proto]
+  importPaths: [protos]
+  method: greet.Greeter/SayHello
+  message: |
+    {"name": "Yaapic"}
+```
+
 ## Folder file
 
 Keys, in order: `version: 1`, `id`, `name`, `description`, `variables` (same list shape as `params`), `scripts` (same
