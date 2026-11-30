@@ -203,6 +203,11 @@ MonitorsViewModel -> MonitorScheduler  (Core.Monitors: TimeProvider + PeriodicTi
   `-- IMonitorRunStore                  FileMonitorRunStore: .yaapic/monitor-runs.jsonl (200 runs per monitor)
 ```
 
+Headless runs ([ADR 0022](adr/0022-command-line-runner.md)): `yaapic-cli` (`src/Yaapic.Cli`) builds its services with
+`HeadlessComposition`, which reuses `CollectionRunner` over read-only sources: `StaticRunScopeSource` (fixed scopes),
+`TreeScriptChainProvider` (script chain from the loaded tree), `VariableOverrides` (`YAAPIC_VAR_<name>` environment variables as an
+unnamed environment layer) and `FixedSecretRedactor` (masks the override values). No vault, no history, nothing persisted.
+
 The data layer is the new `VariableScopeKind.Data` (fifth optional parameter of `VariableScopes`): local, data, environment,
 collection, globals, dynamic; scripts read it through `yaapic.iterationData` and never write it. `ShellViewModel.Section` (`ShellSection`: `Requests`,
 `Runner`, `LoadTest`, `MockServers`, `Monitors`) says what the main area shows; the rail commands (`ShowRunnerCommand`...), the folder

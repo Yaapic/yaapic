@@ -704,7 +704,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | done |
 | [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | done |
 | [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | done |
-| [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | todo |
+| [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | done |
 
 ### Milestone 6 summary
 
@@ -715,7 +715,7 @@ report; 1 to 100 users over 10 to 3 600 s); local mock servers on `127.0.0.1` (a
 `mocks/*.mock.yaml`, templating, CORS, a 500-entry request log, generation from a folder); monitors (scheduled folder runs while the app
 is open, `monitors/*.monitor.yaml`, per-user history in `.yaapic/monitor-runs.jsonl`); the four views in the main window with rail entries, folder menu, palette and status
 bar entries on both front-ends (ADR 0023, refactor M6-75 to M6-83). End-to-end tests: `Milestone6RunnerEndToEndTests`, `Milestone6MocksAndLoadEndToEndTests` and
-`Milestone6MonitorsEndToEndTests`. Documentation: [automation.md](../automation.md), [architecture.md](../architecture.md),
+`Milestone6MonitorsEndToEndTests`; the command-line runner `yaapic-cli` (ADR 0022, M6-65 to M6-74: run a folder headless, `YAAPIC_VAR_<name>` secrets, JUnit and JSON reports, exit codes, a zip per OS on the release; end-to-end tests: `CliEndToEndTests`). Documentation: [automation.md](../automation.md), [architecture.md](../architecture.md),
 [file-format.md](../file-format.md), [scripting-compatibility.md](../scripting-compatibility.md), ADRs
 [0018](../adr/0018-collection-runner.md), [0019](../adr/0019-load-tests.md), [0020](../adr/0020-mock-servers.md),
 [0021](../adr/0021-monitors.md), [0023](../adr/0023-automation-views-in-main-window.md) and the [load spike](../spikes/m6-load.md). No new dependency (see [dependencies.md](../dependencies.md)).
@@ -723,7 +723,7 @@ bar entries on both front-ends (ADR 0023, refactor M6-75 to M6-83). End-to-end t
 Deferred: HTML reports, saved runner and load-test configurations, spike and peak load profiles, thresholds, HTTPS mocks, mock matching
 on query, headers or body, operating-system notifications, cron schedules, running unfiled requests, parallel runs.
 
-Open: the command-line runner `yaapic-cli` (decided in M6-62, cards M6-65 to M6-74 `todo`); M6-63 (monitors while Yaapic is closed)
+Open: how secrets reach a headless run may be revisited (M6-62: a vault-based option); M6-63 (monitors while Yaapic is closed)
 and M6-64 (mock servers reachable from other devices) were answered "not now" and need no work; M6-61 (WinUI visual verification) is `in progress`: the screenshots and the runtime checks are done, a design comparison and a human review remain.
 
 Refactor: automation views in the main window (requested 2026-11-27, cards M6-75 to M6-83 `todo`). The Runner, Load test, Mock servers

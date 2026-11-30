@@ -6,7 +6,7 @@ core: **WinUI 3** (Windows) and **Avalonia** (Windows, macOS, Linux).
 ## Install
 
 Download the installer for your system from the [Releases](https://github.com/Yaapic/yaapic/releases) page (when a release is
-published): `Yaapic-win-Setup.exe` on Windows, the macOS package, or the Linux AppImage. Each release lists SHA-256 checksums.
+published): `Yaapic-win-Setup.exe` on Windows, the macOS package, or the Linux AppImage. Each release lists SHA-256 checksums. The command-line runner is a separate `yaapic-cli-<version>-<rid>.zip` on the same page.
 Builds are not code-signed unless the release notes say so, so Windows SmartScreen or macOS Gatekeeper may ask you to confirm.
 
 The installed app updates itself: it checks GitHub Releases at every launch, then every hour while it runs, downloads a newer version in
@@ -111,8 +111,8 @@ The **Runner** sends every request of a folder in order, for several iterations,
 (`{{column}}` variables, `yaapic.iterationData`, `setNextRequest`, `skipRequest`), and exports JSON or JUnit reports. **Load tests**
 run virtual users (fixed or ramp-up) against a folder with live metrics, charts and a JSON report. **Mock servers** answer with
 canned, templated responses on `127.0.0.1` (routes kept in `mocks/*.mock.yaml`, CORS, request log, generation from a folder).
-**Monitors** run a folder on a schedule while Yaapic is open and keep a per-user history. See
-[docs/automation.md](docs/automation.md).
+**Monitors** run a folder on a schedule while Yaapic is open and keep a per-user history. **`yaapic-cli`** runs a folder from the command line for CI and writes a JUnit or JSON report
+([command line](docs/automation.md#command-line-yaapic-cli)). See [docs/automation.md](docs/automation.md).
 
 ## Language and accent colour
 
