@@ -1,6 +1,6 @@
 # M7-39: Infrastructure: Grpc.Net.Client invoker
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-02, M7-19, M7-37
 
@@ -35,12 +35,12 @@ The session (M7-37), composition (M7-52).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Grpc/` against a Kestrel test server on a free loopback port (test-only references:
+- [x] Tests in `Yaapic.Infrastructure.Tests/Grpc/` against a Kestrel test server on a free loopback port (test-only references:
   `Microsoft.AspNetCore.App` framework reference, `Grpc.AspNetCore`, `Grpc.Tools` with a test `.proto` compiled for the server only): unary,
   server streaming, client streaming and bidi with bytes encoded by `ProtoJsonEncoder`; metadata text and `-bin` received by the server;
   error status and trailers; deadline exceeded; cancel; connection refused gives `UNAVAILABLE`; AOT publish of `Yaapic.App.WinUI` still 0
   IL2xxx/IL3xxx warnings.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
 
 ## Suggested commit message
 
