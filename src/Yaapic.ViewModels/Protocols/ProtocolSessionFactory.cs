@@ -20,8 +20,12 @@ public sealed class ProtocolSessionFactory(ProtocolServices services, IDialogSer
     public ProtocolSessionViewModel? Create(RequestProtocol protocol, RequestEditorViewModel editor)
     {
         ArgumentNullException.ThrowIfNull(editor);
-        // shortcut: no session yet; M7-47 to M7-51 add a switch on the protocol that uses _services and _dialogs.
-        _ = _dialogs;
-        return null;
+        return protocol switch
+        {
+            RequestProtocol.WebSocket => new WebSocketSessionViewModel(editor, _services.WebSockets, _services.Time, _dialogs),
+            RequestProtocol.Sse => new SseSessionViewModel(editor, _services.Sse, _services.Time, _dialogs),
+            // shortcut: Socket.IO, MQTT and gRPC land in M7-48 to M7-50.
+            _ => null,
+        };
     }
 }

@@ -1,6 +1,6 @@
 # M7-47: ViewModel: WebSocket and SSE sessions
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-21, M7-42
 
@@ -38,11 +38,11 @@ Socket.IO (M7-48), MQTT (M7-49), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Protocols/` with `FakeWebSocketConnector` and `FakeSseConnector`: connect and disconnect states and
+- [x] Tests in `Yaapic.ViewModels.Tests/Protocols/` with `FakeWebSocketConnector` and `FakeSseConnector`: connect and disconnect states and
   texts; a resolve failure (Digest) logged; subprotocols passed; send with a resolved variable and an unresolved one; JSON and Base64 errors
   in `ComposerError`; send disabled while disconnected; options round trip through the editor's save; received messages appear in `Log`;
   SSE last event id text; the protocol picker is disabled while connected.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

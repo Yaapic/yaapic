@@ -821,7 +821,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-44](milestone-7-protocols/M7-44-viewmodel-graphql-body-editor.md) | ViewModel: GraphQL body editor | any | M7-12 | done |
 | [M7-45](milestone-7-protocols/M7-45-viewmodel-graphql-schema-explorer.md) | ViewModel: GraphQL schema explorer | any | M7-13, M7-44 | done |
 | [M7-46](milestone-7-protocols/M7-46-viewmodel-soap-fault-banner.md) | ViewModel: SOAP fault in the response panel | any | M7-16 | done |
-| [M7-47](milestone-7-protocols/M7-47-viewmodel-websocket-and-sse-sessions.md) | ViewModel: WebSocket and SSE sessions | any | M7-21, M7-42 | todo |
+| [M7-47](milestone-7-protocols/M7-47-viewmodel-websocket-and-sse-sessions.md) | ViewModel: WebSocket and SSE sessions | any | M7-21, M7-42 | done |
 | [M7-48](milestone-7-protocols/M7-48-viewmodel-socketio-session.md) | ViewModel: Socket.IO session | any | M7-24, M7-47 | todo |
 | [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | todo |
 | [M7-50](milestone-7-protocols/M7-50-viewmodel-grpc-service-and-method.md) | ViewModel: gRPC service definition and method picker | any | M7-36, M7-38, M7-42 | todo |

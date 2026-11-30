@@ -2700,6 +2700,24 @@ public static class Strings
     /// <summary>The request body is not valid.</summary>
     public static string SendFailureInvalidBody => Localizer.Pick("The request body is not valid.", "Le corps de la requête n’est pas valide.");
 
+    /// <summary>Connect</summary>
+    public static string SessionConnect => Localizer.Pick("Connect", "Se connecter");
+
+    /// <summary>Connected</summary>
+    public static string SessionConnected => Localizer.Pick("Connected", "Connecté");
+
+    /// <summary>Connecting...</summary>
+    public static string SessionConnecting => Localizer.Pick("Connecting...", "Connexion...");
+
+    /// <summary>Disconnect</summary>
+    public static string SessionDisconnect => Localizer.Pick("Disconnect", "Se déconnecter");
+
+    /// <summary>Disconnected</summary>
+    public static string SessionDisconnected => Localizer.Pick("Disconnected", "Déconnecté");
+
+    /// <summary>Disconnecting...</summary>
+    public static string SessionDisconnecting => Localizer.Pick("Disconnecting...", "Déconnexion...");
+
     /// <summary>Accent colour</summary>
     public static string SettingsAccent => Localizer.Pick("Accent colour", "Couleur d'accentuation");
 
@@ -2815,6 +2833,10 @@ public static class Strings
 
     /// <summary>Connection lost: ping timeout</summary>
     public static string SocketioPingTimeout => Localizer.Pick("Connection lost: ping timeout", "Connexion perdue : délai de ping dépassé");
+
+    /// <summary>Last event id: {0}</summary>
+    public static string SseLastEventId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Last event id: {0}", "Dernier identifiant d'événement : {0}"), a0);
 
     /// <summary>Errors</summary>
     public static string StatusErrors => Localizer.Pick("Errors", "Erreurs");
@@ -3069,4 +3091,28 @@ public static class Strings
     /// <summary>Header {0} was not sent: the WebSocket handshake sets it.</summary>
     public static string WebsocketHeaderSkipped(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Header {0} was not sent: the WebSocket handshake sets it.", "L’en-tête {0} n’a pas été envoyé : la poignée de main WebSocket le définit."), a0);
+
+    /// <summary>Format</summary>
+    public static string WsFormat => Localizer.Pick("Format", "Format");
+
+    /// <summary>Base64</summary>
+    public static string WsFormatBase64 => Localizer.Pick("Base64", "Base64");
+
+    /// <summary>JSON</summary>
+    public static string WsFormatJson => Localizer.Pick("JSON", "JSON");
+
+    /// <summary>Text</summary>
+    public static string WsFormatText => Localizer.Pick("Text", "Texte");
+
+    /// <summary>Message</summary>
+    public static string WsMessage => Localizer.Pick("Message", "Message");
+
+    /// <summary>Send</summary>
+    public static string WsSend => Localizer.Pick("Send", "Envoyer");
+
+    /// <summary>Subprotocols</summary>
+    public static string WsSubprotocols => Localizer.Pick("Subprotocols", "Sous-protocoles");
+
+    /// <summary>Comma-separated, for example graphql-transport-ws, json</summary>
+    public static string WsSubprotocolsHint => Localizer.Pick("Comma-separated, for example graphql-transport-ws, json", "Séparés par des virgules, par exemple graphql-transport-ws, json");
 }
