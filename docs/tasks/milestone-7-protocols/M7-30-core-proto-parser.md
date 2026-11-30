@@ -1,6 +1,6 @@
 # M7-30: Core: `.proto` parser
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-28, M7-29
 
@@ -34,11 +34,11 @@ Imports and type resolution across files (M7-31).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: the `greet.proto` sample; a proto3 file using every scalar type, `repeated`, `optional`,
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Proto/`: the `greet.proto` sample; a proto3 file using every scalar type, `repeated`, `optional`,
   `map<string, Inner>`, `oneof`, nested messages and enums, `reserved`, options with aggregate values, field options; a proto2 file with
   `required`, defaults and `extend` (warning); services with the four streaming combinations; `import public`; error positions for a missing
   `;`, a bad field number and editions.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

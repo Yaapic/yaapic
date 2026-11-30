@@ -1924,6 +1924,16 @@ public static class Strings
     public static string ProtoDuplicateType(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);
 
+    /// <summary>Protobuf editions are not supported</summary>
+    public static string ProtoEditionsUnsupported => Localizer.Pick("Protobuf editions are not supported", "Les éditions Protobuf ne sont pas prises en charge");
+
+    /// <summary>end of file</summary>
+    public static string ProtoEndOfFile => Localizer.Pick("end of file", "fin de fichier");
+
+    /// <summary>Expected {0} but found {1}</summary>
+    public static string ProtoExpected(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Expected {0} but found {1}", "{0} attendu mais {1} trouvé"), a0, a1);
+
     /// <summary>File too large</summary>
     public static string ProtoFileTooLarge => Localizer.Pick("File too large", "Fichier trop volumineux");
 
@@ -1931,17 +1941,42 @@ public static class Strings
     public static string ProtoInvalidEscape(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid escape sequence {0}", "Séquence d’échappement invalide {0}"), a0);
 
+    /// <summary>Invalid field number {0}</summary>
+    public static string ProtoInvalidFieldNumber(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid field number {0}", "Numéro de champ invalide {0}"), a0);
+
     /// <summary>Invalid number {0}</summary>
     public static string ProtoInvalidNumber(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid number {0}", "Nombre invalide {0}"), a0);
+
+    /// <summary>a name</summary>
+    public static string ProtoNameWord => Localizer.Pick("a name", "un nom");
+
+    /// <summary>a number</summary>
+    public static string ProtoNumberWord => Localizer.Pick("a number", "un nombre");
+
+    /// <summary>{0}:{1}: {2} is not supported and was skipped</summary>
+    public static string ProtoSkipped(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}:{1}: {2} is not supported and was skipped", "{0}:{1} : {2} n’est pas pris en charge et a été ignoré"), a0, a1, a2);
+
+    /// <summary>a string</summary>
+    public static string ProtoStringWord => Localizer.Pick("a string", "une chaîne");
 
     /// <summary>Unexpected character {0}</summary>
     public static string ProtoUnexpectedCharacter(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unexpected character {0}", "Caractère inattendu {0}"), a0);
 
+    /// <summary>Unexpected {0}</summary>
+    public static string ProtoUnexpectedToken(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unexpected {0}", "{0} inattendu"), a0);
+
     /// <summary>Unknown type {0} in {1}</summary>
     public static string ProtoUnknownType(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown type {0} in {1}", "Type inconnu {0} dans {1}"), a0, a1);
+
+    /// <summary>Unsupported syntax {0}</summary>
+    public static string ProtoUnsupportedSyntax(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported syntax {0}", "Syntaxe non prise en charge {0}"), a0);
 
     /// <summary>Unterminated comment</summary>
     public static string ProtoUnterminatedComment => Localizer.Pick("Unterminated comment", "Commentaire non terminé");
