@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- -p:Mode=none|grpc|mqtt|both selects the packages, to measure the exe size per package. -->
+    <Mode Condition="'$(Mode)' == ''">both</Mode>
+    <DefineConstants Condition="'$(Mode)' == 'grpc' or '$(Mode)' == 'both'">$(DefineConstants);GRPC</DefineConstants>
+    <DefineConstants Condition="'$(Mode)' == 'mqtt' or '$(Mode)' == 'both'">$(DefineConstants);MQTT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Mode)' == 'grpc' or '$(Mode)' == 'both'">
+    <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Mode)' == 'mqtt' or '$(Mode)' == 'both'">
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+  </ItemGroup>
+</Project>

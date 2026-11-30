@@ -1,6 +1,6 @@
 # M7-02: Spike: Grpc.Net.Client and MQTTnet under Native AOT
 
-Status: todo
+Status: done
 Platform: any
 Depends on: none
 
@@ -39,9 +39,9 @@ Yaapic production code, adding the packages to `Directory.Packages.props` (M7-26
 
 ## Acceptance criteria
 
-- [ ] The spike programs and `docs/spikes/m7-protocols.md` committed; the document gives the warnings, sizes, run results and the three
+- [x] The spike programs and `docs/spikes/m7-protocols.md` committed; the document gives the warnings, sizes, run results and the three
   decisions.
-- [ ] `Yaapic.sln` unchanged, build still 0 warnings; no process left running (the spike, its server and broker are stopped).
+- [x] `Yaapic.sln` unchanged, build still 0 warnings; no process left running (the spike, its server and broker are stopped).
 
 ## Suggested commit message
 
