@@ -1,6 +1,6 @@
 # M7-06: Domain: request protocol and protocol options
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-01
 
@@ -45,10 +45,10 @@ YAML (M7-07), view models.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Http/`: defaults; `Create(name, protocol)` for each protocol; range checks; `IsEquivalentTo` true for
+- [x] Tests in `Yaapic.Domain.Tests/Http/`: defaults; `Create(name, protocol)` for each protocol; range checks; `IsEquivalentTo` true for
   equal copies with distinct list instances and false for each changed option; `Normalized()` drops the other protocols' options and
   fills missing ones; `Badge`; existing domain tests unchanged and green.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
