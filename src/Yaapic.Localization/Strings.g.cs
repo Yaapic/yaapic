@@ -1627,6 +1627,10 @@ public static class Strings
     /// <summary>Monitors</summary>
     public static string MonitorTitle => Localizer.Pick("Monitors", "Monitors");
 
+    /// <summary>The broker refused the connection: {0} {1}</summary>
+    public static string MqttConnectRefused(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The broker refused the connection: {0} {1}", "Le courtier a refusé la connexion : {0} {1}"), a0, a1);
+
     /// <summary>Connected to {0} in {1} ms (client id {2})</summary>
     public static string MqttConnected(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (client id {2})", "Connecté à {0} en {1} ms (identifiant client {2})"), a0, a1, a2);

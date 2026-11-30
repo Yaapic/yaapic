@@ -103,6 +103,7 @@
   "mqtt.subscribed": "Subscribed to {0} (QoS {1})",
   "mqtt.subscriptionRefused": "Subscription to {0} was refused",
   "mqtt.topicInvalid": "Enter a topic without wildcards.",
+  "mqtt.connectRefused": "The broker refused the connection: {0} {1}",
   "websocket.headerSkipped": "Header {0} was not sent: the WebSocket handshake sets it.",
   "sendFailure.invalidBody": "The request body is not valid.",
   "request.canceled": "Request canceled",

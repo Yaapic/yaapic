@@ -1,6 +1,6 @@
 # M7-26: Infrastructure: MQTT connector (MQTTnet)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-02, M7-25
 
@@ -32,11 +32,11 @@ The session (M7-25), composition (M7-52).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against an in-process `MQTTnet.Server` broker on a free loopback port (test-only
+- [x] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against an in-process `MQTTnet.Server` broker on a free loopback port (test-only
   package reference): connect 3.1.1 and 5.0, credentials accepted and refused (broker validation callback), subscribe and receive own
   publish QoS 0 and 1, retained message received on subscribe, unsubscribe stops delivery, broker stop raises `Disconnected`, connect to a
   closed port fails; AOT publish of `Yaapic.App.WinUI` still has 0 IL2xxx/IL3xxx warnings.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
 
 ## Suggested commit message
 
