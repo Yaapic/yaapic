@@ -1942,6 +1942,10 @@ public static class Strings
     /// <summary>Not connected.</summary>
     public static string RealtimeNotConnected => Localizer.Pick("Not connected.", "Non connecté.");
 
+    /// <summary>Timed out after {0} s</summary>
+    public static string RealtimeTimedOut(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Timed out after {0} s", "Délai dépassé après {0} s"), a0);
+
     /// <summary>Unresolved variables: {0}</summary>
     public static string RealtimeUnresolved(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unresolved variables: {0}", "Variables non résolues : {0}"), a0);

@@ -1,6 +1,6 @@
 # M7-19: Infrastructure: ClientWebSocket connector
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-18
 
@@ -33,12 +33,12 @@ The session (M7-18), composition (M7-52).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against a loopback `HttpListener` WebSocket echo server on a free port: connect,
+- [x] Tests in `Yaapic.Infrastructure.Tests/Realtime/` against a loopback `HttpListener` WebSocket echo server on a free port: connect,
   text and binary echo, a 70 KiB message assembled from fragments, a message over the cap reports `TooBig` (cap made injectable through an
   internal constructor for the test), subprotocol negotiation, a custom header received by the server, a reserved header skipped, a
   refused handshake (the server answers 403) gives status 403, server close code and reason, connect timeout to a listener that never
   answers.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no port left open.
 
 ## Suggested commit message
 

@@ -88,6 +88,7 @@
   "realtime.connectionLost": "Connexion perdue : {0}",
   "realtime.disconnected": "Déconnecté",
   "realtime.notConnected": "Non connecté.",
+  "realtime.timedOut": "Délai dépassé après {0} s",
   "websocket.headerSkipped": "L’en-tête {0} n’a pas été envoyé : la poignée de main WebSocket le définit.",
   "sendFailure.invalidBody": "Le corps de la requête n’est pas valide.",
   "request.canceled": "Requête annulée",
