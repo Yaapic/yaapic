@@ -1942,6 +1942,9 @@ public static class Strings
     /// <summary>Not connected.</summary>
     public static string RealtimeNotConnected => Localizer.Pick("Not connected.", "Non connecté.");
 
+    /// <summary>Stream ended by the server</summary>
+    public static string RealtimeStreamEnded => Localizer.Pick("Stream ended by the server", "Flux terminé par le serveur");
+
     /// <summary>Timed out after {0} s</summary>
     public static string RealtimeTimedOut(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Timed out after {0} s", "Délai dépassé après {0} s"), a0);

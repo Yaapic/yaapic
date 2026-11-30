@@ -87,6 +87,7 @@
   "realtime.messageTooBig": "Message trop volumineux",
   "realtime.connectionLost": "Connexion perdue : {0}",
   "realtime.disconnected": "Déconnecté",
+  "realtime.streamEnded": "Flux terminé par le serveur",
   "realtime.notConnected": "Non connecté.",
   "realtime.timedOut": "Délai dépassé après {0} s",
   "websocket.headerSkipped": "L’en-tête {0} n’a pas été envoyé : la poignée de main WebSocket le définit.",

@@ -87,6 +87,7 @@
   "realtime.messageTooBig": "Message too big",
   "realtime.connectionLost": "Connection lost: {0}",
   "realtime.disconnected": "Disconnected",
+  "realtime.streamEnded": "Stream ended by the server",
   "realtime.notConnected": "Not connected.",
   "realtime.timedOut": "Timed out after {0} s",
   "websocket.headerSkipped": "Header {0} was not sent: the WebSocket handshake sets it.",

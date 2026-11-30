@@ -1,6 +1,6 @@
 # M7-21: Core: SSE port and session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-08, M7-09, M7-20
 
@@ -31,10 +31,10 @@ The `HttpClient` adapter (M7-22), the view model (M7-47).
 
 ## Acceptance criteria
 
-- [ ] Tests with a `FakeSseConnector` (in `Yaapic.TestDoubles`, a stream fed by the test): connect lines and states; events logged with
+- [x] Tests with a `FakeSseConnector` (in `Yaapic.TestDoubles`, a stream fed by the test): connect lines and states; events logged with
   label, data and details; `LastEventId` sent on the next connect; failure with status and body excerpt; end of stream; exception;
   disconnect stops the loop; dispose.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
