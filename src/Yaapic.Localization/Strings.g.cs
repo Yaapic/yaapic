@@ -1883,6 +1883,13 @@ public static class Strings
     /// <summary>Unlock the vault...</summary>
     public static string PaletteVaultUnlock => Localizer.Pick("Unlock the vault...", "Déverrouiller le coffre...");
 
+    /// <summary>The message is not valid Base64.</summary>
+    public static string PayloadInvalidBase64 => Localizer.Pick("The message is not valid Base64.", "Le message n’est pas du Base64 valide.");
+
+    /// <summary>The message is not valid JSON: {0}</summary>
+    public static string PayloadInvalidJson(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
+
     /// <summary>Digest authentication is not supported for {0} requests.</summary>
     public static string ProtocolDigestUnsupported(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Digest authentication is not supported for {0} requests.", "L’authentification Digest n’est pas prise en charge pour les requêtes {0}."), a0);

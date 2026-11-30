@@ -1,6 +1,6 @@
 # M7-09: Core: session message log and payload formats
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-01
 
@@ -40,10 +40,10 @@ Sessions and the view model (M7-41).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Realtime/`: sequence numbers; capacity drops the oldest and counts them; truncation of text (multi-byte
+- [x] Tests in `Yaapic.Core.Tests/Realtime/`: sequence numbers; capacity drops the oldest and counts them; truncation of text (multi-byte
   character not split) and binary; `Clear`; `Changed` raised for add and clear; concurrent adds from 8 threads keep a consistent
   count; `Encode` for the three formats and both errors; `Pretty`; `HexDump` exact text for 20 bytes; strict UTF-8 decoding.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -71,6 +71,8 @@
   "palette.vaultUnlock": "Unlock the vault...",
 
   "auth.notAvailable": "This authentication type is not available.",
+  "payload.invalidBase64": "The message is not valid Base64.",
+  "payload.invalidJson": "The message is not valid JSON: {0}",
   "protocol.digestUnsupported": "Digest authentication is not supported for {0} requests.",
   "protocol.invalidUrl": "{0} is not a valid {1} URL.",
   "request.canceled": "Request canceled",
