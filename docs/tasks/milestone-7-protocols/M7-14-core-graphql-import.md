@@ -1,6 +1,6 @@
 # M7-14: Core: GraphQL bodies in Postman, Insomnia and Bruno imports
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-11
 
@@ -27,9 +27,9 @@ Export (M7-15).
 
 ## Acceptance criteria
 
-- [ ] The importer tests that expected JSON bodies for GraphQL now expect `RequestBody.GraphQl` with the right query, variables and (for
+- [x] The importer tests that expected JSON bodies for GraphQL now expect `RequestBody.GraphQl` with the right query, variables and (for
   Insomnia) operation name; string and object Postman variables; unreadable Insomnia text; no info line for GraphQL any more.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

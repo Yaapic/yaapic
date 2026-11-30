@@ -1,6 +1,3 @@
-using System.Text;
-using System.Text.Encodings.Web;
-using System.Text.Json;
 using Yaapic.Domain.Collections;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
@@ -150,9 +147,7 @@ internal static class BrunoRequests
                 AddContentType(headers, "application/sparql-query");
                 return RequestBody.Raw(RawContentType.Text, Text("body:sparql"));
             case "graphql":
-                AddContentType(headers, "application/json");
-                report.AddOnce(ImportSeverity.Info, path, Strings.ImportBrunoGraphQl);
-                return RequestBody.Raw(RawContentType.Json, GraphQl(Text("body:graphql"), Text("body:graphql:vars")));
+                return RequestBody.GraphQl(Text("body:graphql"), Text("body:graphql:vars"));
             case "formUrlEncoded":
                 return RequestBody.UrlEncoded(Fields(file.Get("body:form-urlencoded")));
             case "multipartForm":
@@ -197,51 +192,5 @@ internal static class BrunoRequests
         }
 
         return fields;
-    }
-
-    private static string GraphQl(string query, string variables)
-    {
-        using MemoryStream stream = new();
-        using (Utf8JsonWriter writer = new(stream, new JsonWriterOptions { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
-        {
-            writer.WriteStartObject();
-            writer.WriteString("query", query);
-            writer.WritePropertyName("variables");
-            if (!TryParseJson(variables, out var parsed))
-            {
-                writer.WriteStartObject();
-                writer.WriteEndObject();
-            }
-            else
-            {
-                using (parsed)
-                {
-                    parsed!.RootElement.WriteTo(writer);
-                }
-            }
-
-            writer.WriteEndObject();
-        }
-
-        return Encoding.UTF8.GetString(stream.ToArray());
-    }
-
-    private static bool TryParseJson(string text, out JsonDocument? document)
-    {
-        document = null;
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return false;
-        }
-
-        try
-        {
-            document = JsonDocument.Parse(text);
-            return true;
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
     }
 }

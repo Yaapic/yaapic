@@ -104,7 +104,6 @@ public class InsomniaImporterTests
     [InlineData("text/html", RawContentType.Html)]
     [InlineData("text/plain", RawContentType.Text)]
     [InlineData("application/javascript", RawContentType.JavaScript)]
-    [InlineData("application/graphql", RawContentType.Json)]
     public void Raw_bodies(string mime, RawContentType expected)
     {
         var r = One("\"method\":\"POST\",\"url\":\"http://a\",\"body\":{\"mimeType\":\"" + mime + "\",\"text\":\"{}\"}", out _);
@@ -112,6 +111,23 @@ public class InsomniaImporterTests
         Assert.Equal(expected, r.Body.ContentType);
         Assert.Equal("{}", r.Body.Text);
         Assert.Empty(r.Headers);
+    }
+
+    [Fact]
+    public void Graphql_body_reads_query_variables_and_operation_name()
+    {
+        var r = One("\"method\":\"POST\",\"url\":\"http://a\",\"body\":{\"mimeType\":\"application/graphql\",\"text\":\"{\\\"query\\\":\\\"{ a }\\\",\\\"variables\\\":{\\\"x\\\": 1},\\\"operationName\\\":\\\"Op\\\"}\"}", out var ctx);
+        Assert.Equal(RequestBody.GraphQl("{ a }", """{"x":1}""", "Op"), r.Body);
+        Assert.Empty(r.Headers);
+        Assert.DoesNotContain(ctx.Report.Entries, e => e.Severity == ImportSeverity.Warning);
+    }
+
+    [Fact]
+    public void Unreadable_graphql_text_is_the_query_with_a_warning()
+    {
+        var r = One("\"method\":\"POST\",\"url\":\"http://a\",\"body\":{\"mimeType\":\"application/graphql\",\"text\":\"{ a }\"}", out var ctx);
+        Assert.Equal(RequestBody.GraphQl("{ a }"), r.Body);
+        Assert.Single(ctx.Report.Entries, e => e.Severity == ImportSeverity.Warning);
     }
 
     [Fact]

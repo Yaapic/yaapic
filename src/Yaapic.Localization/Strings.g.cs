@@ -799,9 +799,6 @@ public static class Strings
     /// <summary>Bruno collection</summary>
     public static string ImportBrunoDisplayName => Localizer.Pick("Bruno collection", "Collection Bruno");
 
-    /// <summary>A GraphQL body was converted to a JSON body.</summary>
-    public static string ImportBrunoGraphQl => Localizer.Pick("A GraphQL body was converted to a JSON body.", "Un corps GraphQL a été converti en corps JSON.");
-
     /// <summary>{0} requests got the headers of their folder or collection copied onto them.</summary>
     public static string ImportBrunoHeadersInherited(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests got the headers of their folder or collection copied onto them.", "{0} requêtes ont reçu une copie des en-têtes de leur dossier ou de leur collection."), a0);
@@ -916,6 +913,9 @@ public static class Strings
     /// <summary>{0} global variables already exist and were left unchanged.</summary>
     public static string ImportGlobalsSkipped(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} global variables already exist and were left unchanged.", "{0} variables globales existent déjà et n'ont pas été modifiées."), a0);
+
+    /// <summary>The GraphQL body could not be read; it was imported as the query text.</summary>
+    public static string ImportGraphQlUnreadable => Localizer.Pick("The GraphQL body could not be read; it was imported as the query text.", "Le corps GraphQL n'a pas pu être lu ; il a été importé comme texte de requête.");
 
     /// <summary>{0}: the body is base64-encoded and was dropped.</summary>
     public static string ImportHarBase64Body(object? a0) =>
@@ -1115,9 +1115,6 @@ public static class Strings
     /// <summary>The file field "{1}" has no path and was dropped.</summary>
     public static string ImportPostmanFileMissing(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The file field \"{1}\" has no path and was dropped.", "Le champ fichier \"{1}\" n'a pas de chemin et a été ignoré."), a0, a1);
-
-    /// <summary>The GraphQL body was converted to a JSON body.</summary>
-    public static string ImportPostmanGraphQl => Localizer.Pick("The GraphQL body was converted to a JSON body.", "Le corps GraphQL a été converti en corps JSON.");
 
     /// <summary>"{0}" is neither a folder nor a request and was skipped.</summary>
     public static string ImportPostmanItemUnknown(object? a0) =>

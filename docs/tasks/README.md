@@ -788,7 +788,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-11](milestone-7-protocols/M7-11-domain-yaml-graphql-body.md) | Domain and YAML: GraphQL body | any | M7-03 | done |
 | [M7-12](milestone-7-protocols/M7-12-core-graphql-body-resolution.md) | Core: GraphQL body resolution | any | M7-11 | done |
 | [M7-13](milestone-7-protocols/M7-13-core-graphql-introspection-and-schema.md) | Core: GraphQL introspection and schema model | any | M7-03 | done |
-| [M7-14](milestone-7-protocols/M7-14-core-graphql-import.md) | Core: GraphQL bodies in Postman, Insomnia and Bruno imports | any | M7-11 | todo |
+| [M7-14](milestone-7-protocols/M7-14-core-graphql-import.md) | Core: GraphQL bodies in Postman, Insomnia and Bruno imports | any | M7-11 | done |
 | [M7-15](milestone-7-protocols/M7-15-core-graphql-export.md) | Core: GraphQL bodies in Postman, Insomnia, Bruno and OpenAPI exports | any | M7-11, M7-12 | todo |
 | [M7-16](milestone-7-protocols/M7-16-core-soap-template-and-fault.md) | Core: SOAP request template and fault reader | any | M7-03 | todo |
 | [M7-17](milestone-7-protocols/M7-17-wsdl-import.md) | WSDL import | any | M7-16 | blocked |

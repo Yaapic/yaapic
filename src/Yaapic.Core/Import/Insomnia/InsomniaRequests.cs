@@ -185,7 +185,7 @@ internal sealed class InsomniaRequests
             case "application/json" or "application/xml" or "text/xml" or "text/html" or "text/plain" or "application/javascript":
                 return RequestBody.Raw(ImportHelpers.ContentTypeFromMime(mime), text);
             case "application/graphql":
-                return RequestBody.Raw(RawContentType.Json, text);
+                return GraphQl(text, path);
             case "":
                 return RequestBody.Raw(RawContentType.Text, text);
             default:
@@ -196,6 +196,28 @@ internal sealed class InsomniaRequests
 
                 return RequestBody.Raw(RawContentType.Text, text);
         }
+    }
+
+    private RequestBody GraphQl(string text, string path)
+    {
+        try
+        {
+            if (DataNodeJson.Parse(text) is { IsObject: true } node)
+            {
+                var variables = node["variables"];
+                return RequestBody.GraphQl(
+                    node.GetString("query") ?? "",
+                    variables is { IsObject: true } or { IsArray: true } ? DataNodeJson.Write(variables, indented: false) : variables?.AsString() ?? "",
+                    node.GetString("operationName") ?? "");
+            }
+        }
+        catch (FormatException)
+        {
+            // Falls through to the unreadable-text path.
+        }
+
+        _context.Report.Warning(path, Strings.ImportGraphQlUnreadable);
+        return RequestBody.GraphQl(text);
     }
 
     private List<FormField> FormData(DataNode? parameters, string path)

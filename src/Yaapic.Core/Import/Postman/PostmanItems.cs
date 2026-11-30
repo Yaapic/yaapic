@@ -153,11 +153,7 @@ internal sealed class PostmanItems(ImportContext context)
 
         var headers = ReadHeaders(request["header"], path);
         var contentType = headers.Find(h => h.Enabled && h.Key.Equals("Content-Type", StringComparison.OrdinalIgnoreCase))?.Value;
-        var (body, addedContentType) = PostmanBodies.Map(request["body"], path, context.Report, contentType);
-        if (addedContentType is not null)
-        {
-            headers.Add(new KeyValueEntry("Content-Type", addedContentType));
-        }
+        var body = PostmanBodies.Map(request["body"], path, context.Report, contentType);
 
         var auth = PostmanAuth.Map(request["auth"], path, context.Report);
         if (auth is null)
