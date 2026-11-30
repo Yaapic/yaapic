@@ -182,6 +182,9 @@ public sealed partial class RequestEditorView : UserControl
     /// <summary>Gets the Socket.IO session of the request, or null.</summary>
     public SocketIoSessionViewModel? SocketIoSession => ViewModel?.Session as SocketIoSessionViewModel;
 
+    /// <summary>Gets the MQTT session of the request, or null.</summary>
+    public MqttSessionViewModel? MqttSession => ViewModel?.Session as MqttSessionViewModel;
+
     /// <summary>Gets the SSE session of the request, or null.</summary>
     public SseSessionViewModel? SseSession => ViewModel?.Session as SseSessionViewModel;
 
@@ -193,6 +196,7 @@ public sealed partial class RequestEditorView : UserControl
             _panesSession = vm.Session;
             WebSocketPane.Content = WebSocketSession is { } ws ? new WebSocketPane(ws) : null;
             SocketIoPane.Content = SocketIoSession is { } sio ? new SocketIoPane(sio) : null;
+            MqttPane.Content = MqttSession is { } mqtt ? new MqttPane(mqtt) : null;
             Bindings?.Update();
         }
 
@@ -235,6 +239,8 @@ public sealed partial class RequestEditorView : UserControl
         ProtocolTab.Visibility = vm.Protocol is RequestProtocol.WebSocket or RequestProtocol.SocketIo or RequestProtocol.Mqtt or RequestProtocol.Grpc
             ? Visibility.Visible : Visibility.Collapsed;
         ProtocolTabLabel.Text = vm.IsMqtt ? Strings.RequestTabPublish : Strings.RequestTabMessage;
+        SubscriptionsTab.Visibility = Show(vm.IsMqtt);
+        ConnectionTab.Visibility = Show(vm.IsMqtt);
         ParamsTab.Visibility = Show(vm.ShowsParams);
         HeadersTab.Visibility = Show(vm.ShowsHeaders);
         BodyTab.Visibility = Show(vm.ShowsBody);
@@ -364,6 +370,7 @@ public sealed partial class RequestEditorView : UserControl
         // Non-HTTP requests have no Send: Ctrl+Enter sends the WebSocket message or emits the Socket.IO event.
         System.Windows.Input.ICommand? command = WebSocketSession?.SendCommand;
         command ??= SocketIoSession?.EmitCommand;
+        command ??= MqttSession?.PublishCommand;
         command ??= ViewModel?.SendCommand;
         if (command?.CanExecute(null) == true)
         {
@@ -382,10 +389,19 @@ public sealed partial class RequestEditorView : UserControl
         SettingsTab.IsChecked = ReferenceEquals(sender, SettingsTab);
         ScriptsTab.IsChecked = ReferenceEquals(sender, ScriptsTab);
         ProtocolTab.IsChecked = ReferenceEquals(sender, ProtocolTab);
+        SubscriptionsTab.IsChecked = ReferenceEquals(sender, SubscriptionsTab);
+        ConnectionTab.IsChecked = ReferenceEquals(sender, ConnectionTab);
         var protocol = ViewModel?.Protocol;
+        if (MqttPane.Content is MqttPane mqtt)
+        {
+            mqtt.ShowSection(SubscriptionsTab.IsChecked == true ? MqttPaneSection.Subscriptions
+                : ConnectionTab.IsChecked == true ? MqttPaneSection.Connection : MqttPaneSection.Publish);
+        }
+
         WebSocketPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.WebSocket);
         SocketIoPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.SocketIo);
-        MqttPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.Mqtt);
+        MqttPane.Visibility = Show((ProtocolTab.IsChecked == true || SubscriptionsTab.IsChecked == true || ConnectionTab.IsChecked == true)
+            && protocol == RequestProtocol.Mqtt);
         GrpcPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.Grpc);
         ScriptsPane.Visibility = ScriptsTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ScriptsBadge.Style = BadgeStyle(ScriptsTab);
@@ -408,6 +424,8 @@ public sealed partial class RequestEditorView : UserControl
     private (ToggleButton Tab, string Label, TextBlock? Badge)[] Sections =>
     [
         (ProtocolTab, ProtocolTabLabel.Text, null),
+        (SubscriptionsTab, Strings.MqttSubscriptions, null),
+        (ConnectionTab, Strings.MqttConnection, null),
         (ParamsTab, Strings.RequestTabParams, ParamsBadge),
         (HeadersTab, Strings.RequestTabHeaders, HeadersBadge),
         (BodyTab, Strings.RequestTabBody, BodyBadge),

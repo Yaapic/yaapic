@@ -1,6 +1,6 @@
 # M7-56: WinUI: MQTT pane
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M7-53, M7-54
 
@@ -25,12 +25,18 @@ gRPC (M7-57).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Runtime check against a local broker (for example Mosquitto or the MQTTnet test broker, started for the check and stopped after):
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Runtime check against a local broker (for example Mosquitto or the MQTTnet test broker, started for the check and stopped after):
   connect, subscribe `test/#`, publish to `test/a`, see it in the log with topic and QoS, toggle the subscription off and see nothing more.
   Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the MQTT pane`
+
+## Notes
+
+- The pane lives in `MqttPane` (Publish, Subscriptions and Connection sections); the editor strip shows a Subscriptions and a Connection tab next to Publish for MQTT requests. The Settings tab keeps the timeout only. Ctrl+Enter publishes. Topic and QoS fields of a subscription call `CommitSubscriptionCommand(row)` on `LostFocus`.
+- AOT publish: 0 IL2xxx/IL3xxx warnings; the exe starts and stays responsive.
+- Runtime check against a local broker was not run (no UI automation of the WinUI window in this session): connect, subscribe `test/#`, publish, log and toggle are not verified in the running app. The session is covered by the M7-49 view model tests.

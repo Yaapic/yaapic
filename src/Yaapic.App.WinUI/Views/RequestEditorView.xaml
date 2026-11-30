@@ -171,6 +171,12 @@
         <ToggleButton x:Name="ProtocolTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
           <TextBlock x:Name="ProtocolTabLabel" VerticalAlignment="Center"/>
         </ToggleButton>
+        <ToggleButton x:Name="SubscriptionsTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
+          <TextBlock Text="{x:Bind loc:Strings.MqttSubscriptions}" VerticalAlignment="Center"/>
+        </ToggleButton>
+        <ToggleButton x:Name="ConnectionTab" Visibility="Collapsed" Style="{StaticResource YaapicPanelToggleTabStyle}" Click="OnTabClick">
+          <TextBlock Text="{x:Bind loc:Strings.MqttConnection}" VerticalAlignment="Center"/>
+        </ToggleButton>
         <ToggleButton x:Name="ParamsTab" Style="{StaticResource YaapicPanelToggleTabStyle}" IsChecked="True"
                       Click="OnTabClick">
           <StackPanel Orientation="Horizontal" Spacing="5">
