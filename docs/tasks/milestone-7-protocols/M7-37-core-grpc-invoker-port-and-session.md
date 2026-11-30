@@ -1,6 +1,6 @@
 # M7-37: Core: gRPC invoker port and call session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-08, M7-09, M7-35
 
@@ -46,11 +46,11 @@ Reflection (M7-38), the `Grpc.Net.Client` adapter (M7-39), the view model (M7-51
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Calls/` with a `FakeGrpcInvoker` (in `Yaapic.TestDoubles`, scripted responses and status): metadata
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Calls/` with a `FakeGrpcInvoker` (in `Yaapic.TestDoubles`, scripted responses and status): metadata
   mapping (lower-case, `-bin`, skipped keys); status names; unary success (result JSON, headers, trailers, duration with a manual
   `TimeProvider`); unary error status; server streaming logs each response then the status; client streaming sends several messages then
   `EndStreamAsync` gives the result; bidi interleaving; encode error returned; cancel gives `CANCELLED`; deadline passed through.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -811,7 +811,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | done |
 | [M7-35](milestone-7-protocols/M7-35-core-well-known-types-json.md) | Core: well-known types in the JSON mapping | any | M7-31, M7-33, M7-34 | done |
 | [M7-36](milestone-7-protocols/M7-36-core-example-message-generator.md) | Core: example message generator | any | M7-35 | done |
-| [M7-37](milestone-7-protocols/M7-37-core-grpc-invoker-port-and-session.md) | Core: gRPC invoker port and call session | any | M7-08, M7-09, M7-35 | todo |
+| [M7-37](milestone-7-protocols/M7-37-core-grpc-invoker-port-and-session.md) | Core: gRPC invoker port and call session | any | M7-08, M7-09, M7-35 | done |
 | [M7-38](milestone-7-protocols/M7-38-core-grpc-server-reflection-client.md) | Core: gRPC server reflection client | any | M7-32, M7-37 | todo |
 | [M7-39](milestone-7-protocols/M7-39-infra-grpc-net-client-invoker.md) | Infrastructure: Grpc.Net.Client invoker | any | M7-02, M7-19, M7-37 | todo |
 | [M7-40](milestone-7-protocols/M7-40-infra-proto-file-reader.md) | Infrastructure: `.proto` file reader | any | M7-31 | todo |

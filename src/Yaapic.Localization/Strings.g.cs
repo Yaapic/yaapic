@@ -747,6 +747,32 @@ public static class Strings
     public static string GraphQlVariablesInvalid(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);
 
+    /// <summary>A call is already running.</summary>
+    public static string GrpcBusy => Localizer.Pick("A call is already running.", "Un appel est déjà en cours.");
+
+    /// <summary>A response could not be decoded: {0}</summary>
+    public static string GrpcDecodeFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A response could not be decoded: {0}", "Une réponse n’a pas pu être décodée : {0}"), a0);
+
+    /// <summary>Finished in {0} ms</summary>
+    public static string GrpcFinished(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Finished in {0} ms", "Terminé en {0} ms"), a0);
+
+    /// <summary>Metadata {0} was not sent: it is reserved or not valid.</summary>
+    public static string GrpcMetadataSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Metadata {0} was not sent: it is reserved or not valid.", "La métadonnée {0} n’a pas été envoyée : elle est réservée ou invalide."), a0);
+
+    /// <summary>No request stream is open.</summary>
+    public static string GrpcNotStreaming => Localizer.Pick("No request stream is open.", "Aucun flux de requêtes n’est ouvert.");
+
+    /// <summary>Status {0} ({1})</summary>
+    public static string GrpcStatus(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1})", "Statut {0} ({1})"), a0, a1);
+
+    /// <summary>Status {0} ({1}): {2}</summary>
+    public static string GrpcStatusDetail(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1}): {2}", "Statut {0} ({1}) : {2}"), a0, a1, a2);
+
     /// <summary>{0}: expected {1}, found {2}</summary>
     public static string GrpcJsonExpected(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: expected {1}, found {2}", "{0} : {1} attendu, trouvé {2}"), a0, a1, a2);
