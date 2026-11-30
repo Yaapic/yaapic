@@ -1,6 +1,6 @@
 # M7-23: Core: Engine.IO and Socket.IO packet codec
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-04
 
@@ -37,12 +37,12 @@ The session (M7-24).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Realtime/SocketIo/`: Engine.IO parse and format for each type; the open packet; Socket.IO decode and
+- [x] Tests in `Yaapic.Core.Tests/Realtime/SocketIo/`: Engine.IO parse and format for each type; the open packet; Socket.IO decode and
   encode of the protocol document examples (`0`, `0/admin,{"token":"x"}`, `2["hello",1]`, `2/admin,12["a"]`, `3/admin,12["b"]`,
   `4{"message":"Not authorized"}`, `51-["upload",{"_placeholder":true,"num":0}]`), invalid packets rejected with an error;
   `EventName`/`EventArgs`; `BuildEventData` for empty, array, object, string and invalid args; URL building for the four schemes, custom
   path, existing query.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

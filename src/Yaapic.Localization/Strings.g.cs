@@ -2484,6 +2484,13 @@ public static class Strings
     public static string SoapFaultBanner(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);
 
+    /// <summary>The arguments are not valid JSON: {0}</summary>
+    public static string SocketioInvalidArgs(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The arguments are not valid JSON: {0}", "Les arguments ne sont pas du JSON valide : {0}"), a0);
+
+    /// <summary>Not a valid Socket.IO packet.</summary>
+    public static string SocketioInvalidPacket => Localizer.Pick("Not a valid Socket.IO packet.", "Paquet Socket.IO invalide.");
+
     /// <summary>Errors</summary>
     public static string StatusErrors => Localizer.Pick("Errors", "Erreurs");
 
