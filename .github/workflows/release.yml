@@ -113,10 +113,30 @@ jobs:
           echo "The ${{ runner.os }} build is unsigned (no notarization): Gatekeeper or the package manager may warn."
           vpk pack --packId Yaapic --packTitle Yaapic --packVersion ${{ steps.version.outputs.version }} --packDir publish --mainExe ${{ matrix.exe }} --releaseNotes RELEASE_NOTES.md
 
+      - name: Publish yaapic-cli
+        shell: pwsh
+        run: |
+          dotnet publish src/Yaapic.Cli -c Release -r ${{ matrix.rid }} -p:PublishAot=true -p:YaapicVersion=${{ steps.version.outputs.version }} -o cli
+          if ($LASTEXITCODE -ne 0) { throw 'The yaapic-cli publish failed.' }
+          Get-ChildItem cli -File | Where-Object { $_.Extension -in '.pdb', '.dbg' } | Remove-Item
+          Copy-Item LICENSE cli/
+
+      - name: Zip yaapic-cli
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory cli-out | Out-Null
+          $zip = Join-Path $PWD 'cli-out/yaapic-cli-${{ steps.version.outputs.version }}-${{ matrix.rid }}.zip'
+          if ($IsWindows) { Compress-Archive -Path cli/* -DestinationPath $zip }
+          else {
+            # Compress-Archive would drop the executable bit.
+            Push-Location cli; zip -r $zip .; Pop-Location
+          }
+          if (-not (Test-Path $zip)) { throw 'The yaapic-cli zip was not created.' }
+
       - name: Checksums
         shell: pwsh
         run: |
-          $sums = Get-ChildItem Releases -File | Where-Object { $_.Name -notlike '*.json' -and $_.Name -ne 'RELEASES' } |
+          $sums = @(Get-ChildItem Releases -File | Where-Object { $_.Name -notlike '*.json' -and $_.Name -ne 'RELEASES' }) + @(Get-ChildItem cli-out -File) |
             ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" }
           $sums | Set-Content "Releases/SHA256SUMS-${{ matrix.rid }}.txt"
           $sums
@@ -128,6 +148,10 @@ jobs:
           --tag ${{ github.ref_name }} --releaseName "Yaapic ${{ steps.version.outputs.version }}" --merge --publish
           ${{ steps.version.outputs.prerelease == 'true' && '--pre' || '' }}
 
+      - name: Upload yaapic-cli
+        if: env.IS_RELEASE == 'true'
+        run: gh release upload ${{ github.ref_name }} cli-out/yaapic-cli-${{ steps.version.outputs.version }}-${{ matrix.rid }}.zip --clobber
+
       - name: Upload the checksums
         if: env.IS_RELEASE == 'true'
         run: gh release upload ${{ github.ref_name }} Releases/SHA256SUMS-${{ matrix.rid }}.txt --clobber
@@ -137,6 +161,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dry-run-${{ matrix.rid }}
-          path: Releases
+          path: |
+            Releases
+            cli-out
           retention-days: 3
           if-no-files-found: error

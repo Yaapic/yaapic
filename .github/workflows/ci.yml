@@ -87,6 +87,25 @@ jobs:
           $out = & $smoke
           if ($LASTEXITCODE -ne 0 -or ($out -join '') -ne 'OK') { throw "NativeSmoke failed (exit $LASTEXITCODE): $out" }
 
+      - name: Publish and smoke test yaapic-cli (Native AOT)
+        shell: pwsh
+        run: |
+          dotnet publish src/Yaapic.Cli -c Release -r ${{ matrix.rid }} -p:PublishAot=true -o cli
+          if ($LASTEXITCODE -ne 0) { throw 'The yaapic-cli publish failed.' }
+          $cli = Join-Path cli ($IsWindows ? 'yaapic-cli.exe' : 'yaapic-cli')
+          if (-not $IsWindows) { chmod +x $cli }
+          $out = & $cli --version
+          if ($LASTEXITCODE -ne 0 -or -not ($out -join '').StartsWith('yaapic-cli ')) { throw "--version failed (exit $LASTEXITCODE): $out" }
+          & $cli --help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "--help exited with $LASTEXITCODE." }
+          & $cli run (Join-Path $PWD 'no-such-directory') --folder X | Out-Null
+          if ($LASTEXITCODE -ne 3) { throw "run on a missing directory exited with $LASTEXITCODE, expected 3." }
+          & $cli run | Out-Null
+          if ($LASTEXITCODE -ne 2) { throw "run without a folder exited with $LASTEXITCODE, expected 2." }
+          foreach ($lib in 'quickjs-ng', 'lua54') {
+            if (-not (Get-ChildItem cli -File | Where-Object Name -like "*$lib*")) { throw "The $lib library is missing from cli/." }
+          }
+
       - name: Smoke test the published binary
         shell: pwsh
         run: |

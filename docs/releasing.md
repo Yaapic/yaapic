@@ -22,8 +22,9 @@ Decisions: [ADR 0011](adr/0011-distribution-and-updates.md). The workflow is `.g
 3. The workflow runs on Windows, Linux and macOS, one after the other. Each one builds the native script engines, publishes the
    app with Native AOT (`-p:YaapicVersion=<tag without v>`), packs it with `vpk` and uploads the packages to a release, published at once (a pre-release when the tag has a `-preview` suffix)
    named `Yaapic <version>`: Windows `Setup.exe` and portable zip, the macOS bundle package, the Linux AppImage, the full and delta
-   packages, the `releases.<os>.json` feed files and `SHA256SUMS-<rid>.txt`.
-4. Open the release, check the assets (three `SHA256SUMS`, one `releases.*.json` per OS) (the notes come from `RELEASE_NOTES.md`). Installed
+   packages, the `releases.<os>.json` feed files and `SHA256SUMS-<rid>.txt`. It also publishes the command-line runner
+   ([ADR 0022](adr/0022-command-line-runner.md)) with Native AOT and attaches `yaapic-cli-<version>-<rid>.zip` (no Velopack, unsigned).
+4. Open the release, check the assets (three `SHA256SUMS`, one `releases.*.json` per OS, one `yaapic-cli-*.zip` per OS) (the notes come from `RELEASE_NOTES.md`). Installed
    apps find it on their next check (at launch, every hour while they run, or "Check for updates"). The `preview` channel sees pre-releases and stable
    releases, the `stable` channel only stable ones.
 
@@ -56,3 +57,4 @@ run the workflow as a dry run, then publish a `-preview` tag and check an instal
   the packed (installed) layout, with the version in its title, and stayed responsive.
 - Not checked until the first tag: the upload and `--merge` across the three jobs, delta packages from a previous release, a real
   update from one published version to the next, and packing on Linux and macOS.
+- The `yaapic-cli` zips were checked only in a dry run until the first real tag.

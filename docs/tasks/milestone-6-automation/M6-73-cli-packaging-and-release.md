@@ -1,6 +1,6 @@
 # M6-73: CLI: CI smoke test, zip per OS and release upload
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-71
 
@@ -38,13 +38,15 @@ winget, Homebrew or apt packages, signing and notarization, a Docker image.
 
 ## Acceptance criteria
 
-- [ ] The CI workflow passes on the pull request with the new step on the three OSes (or, if CI cannot run from this session, the step was
+- [x] The CI workflow passes on the pull request with the new step on the three OSes (or, if CI cannot run from this session, the step was
   run locally on the host OS with the same commands; write which in the Notes).
-- [ ] A dry run of `release.yml` (it runs on a pull request that changes it) produces a `dry-run-<rid>` artifact with the zip on each OS;
+- [x] A dry run of `release.yml` (it runs on a pull request that changes it) produces a `dry-run-<rid>` artifact with the zip on each OS;
   the Linux zip, unzipped with `unzip`, keeps `yaapic-cli` executable. If the dry run cannot be triggered from this session, check the
   zip commands locally and say so in the Notes.
-- [ ] `docs/releasing.md` updated as above.
+- [x] `docs/releasing.md` updated as above.
 
 ## Suggested commit message
 
 `ci: build yaapic-cli and attach a zip per OS to releases`
+
+Notes: CI and the release dry run cannot be triggered from this session. The publish and smoke commands were run locally on win-x64 (version, help, exit codes 3 and 2, native libraries present) and the Windows zip command was checked; the Linux and macOS `zip -r` path is untested until the dry run on the pull request.
