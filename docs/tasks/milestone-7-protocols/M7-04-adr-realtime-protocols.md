@@ -1,6 +1,6 @@
 # M7-04: ADR 0026: WebSocket, SSE, Socket.IO and MQTT
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-01, M7-02
 
@@ -63,10 +63,10 @@ Code, UI.
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0026-realtime-protocols.md` contains every decision above (status Accepted; options considered: `ClientWebSocket`
+- [x] `docs/adr/0026-realtime-protocols.md` contains every decision above (status Accepted; options considered: `ClientWebSocket`
   versus a third-party WebSocket library, an existing Socket.IO client package versus an in-house codec (reflection-based JSON
   rejected for AOT), MQTTnet versus an in-house codec with the spike result; Native AOT notes); `docs/adr/README.md` lists it.
-- [ ] No code changed; the build still has 0 warnings.
+- [x] No code changed; the build still has 0 warnings.
 
 ## Suggested commit message
 

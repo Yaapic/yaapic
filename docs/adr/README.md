@@ -27,6 +27,7 @@
 | [0023](0023-automation-views-in-main-window.md) | Automation views in the main window | Accepted |
 | [0024](0024-protocol-requests.md) | Protocol requests | Accepted |
 | [0025](0025-graphql-and-soap.md) | GraphQL and SOAP over HTTP | Accepted |
+| [0026](0026-realtime-protocols.md) | WebSocket, SSE, Socket.IO and MQTT | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.
