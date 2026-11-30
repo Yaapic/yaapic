@@ -801,12 +801,18 @@ public static class Strings
     /// <summary>A call is already running.</summary>
     public static string GrpcBusy => Localizer.Pick("A call is already running.", "Un appel est déjà en cours.");
 
+    /// <summary>Cancel</summary>
+    public static string GrpcCancel => Localizer.Pick("Cancel", "Annuler");
+
     /// <summary>Client streaming</summary>
     public static string GrpcClientStreaming => Localizer.Pick("Client streaming", "Flux client");
 
     /// <summary>A response could not be decoded: {0}</summary>
     public static string GrpcDecodeFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A response could not be decoded: {0}", "Une réponse n’a pas pu être décodée : {0}"), a0);
+
+    /// <summary>End stream</summary>
+    public static string GrpcEndStream => Localizer.Pick("End stream", "Terminer le flux");
 
     /// <summary>Example</summary>
     public static string GrpcExample => Localizer.Pick("Example", "Exemple");
@@ -815,8 +821,14 @@ public static class Strings
     public static string GrpcFinished(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Finished in {0} ms", "Terminé en {0} ms"), a0);
 
+    /// <summary>Headers</summary>
+    public static string GrpcHeaders => Localizer.Pick("Headers", "En-têtes");
+
     /// <summary>Import paths</summary>
     public static string GrpcImportPaths => Localizer.Pick("Import paths", "Chemins d’import");
+
+    /// <summary>Invoke</summary>
+    public static string GrpcInvoke => Localizer.Pick("Invoke", "Invoquer");
 
     /// <summary>Load</summary>
     public static string GrpcLoadSchema => Localizer.Pick("Load", "Charger");
@@ -827,6 +839,10 @@ public static class Strings
 
     /// <summary>Method</summary>
     public static string GrpcMethod => Localizer.Pick("Method", "Méthode");
+
+    /// <summary>Method {0} was not found in the schema.</summary>
+    public static string GrpcMethodNotFound(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Method {0} was not found in the schema.", "La méthode {0} est introuvable dans le schéma."), a0);
 
     /// <summary>Add a .proto file or use server reflection.</summary>
     public static string GrpcNoProtoFiles => Localizer.Pick("Add a .proto file or use server reflection.", "Ajoutez un fichier .proto ou utilisez la réflexion du serveur.");
@@ -862,6 +878,9 @@ public static class Strings
     /// <summary>Replace the message with an example?</summary>
     public static string GrpcReplaceMessage => Localizer.Pick("Replace the message with an example?", "Remplacer le message par un exemple ?");
 
+    /// <summary>Response</summary>
+    public static string GrpcResponse => Localizer.Pick("Response", "Réponse");
+
     /// <summary>{0} services, {1} methods</summary>
     public static string GrpcSchemaStatus(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} services, {1} methods", "{0} services, {1} méthodes"), a0, a1);
@@ -882,6 +901,12 @@ public static class Strings
     /// <summary>Status {0} ({1}): {2}</summary>
     public static string GrpcStatusDetail(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1}): {2}", "Statut {0} ({1}) : {2}"), a0, a1, a2);
+
+    /// <summary>Status</summary>
+    public static string GrpcStatusLabel => Localizer.Pick("Status", "Statut");
+
+    /// <summary>Trailers</summary>
+    public static string GrpcTrailers => Localizer.Pick("Trailers", "Trailers");
 
     /// <summary>Unary</summary>
     public static string GrpcUnary => Localizer.Pick("Unary", "Unaire");

@@ -1,6 +1,6 @@
 # M7-51: ViewModel: gRPC call and streams
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-50
 
@@ -30,10 +30,10 @@ Views (M7-57, M7-64).
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeGrpcInvoker`: unary success fills the result; error status; auto schema load before the first invoke; method not found;
+- [x] Tests with `FakeGrpcInvoker`: unary success fills the result; error status; auto schema load before the first invoke; method not found;
   server streaming fills `Log`; client streaming send and end stream; bidi; cancel; deadline from the settings; encode error in
   `ComposerError`; variables resolved in the message; the protocol picker disabled while calling.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

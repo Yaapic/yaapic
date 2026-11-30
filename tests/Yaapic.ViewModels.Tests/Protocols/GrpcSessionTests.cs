@@ -1,5 +1,10 @@
+using Yaapic.Core.Grpc.Calls;
+using Yaapic.Core.Grpc.Json;
 using Yaapic.Core.Grpc.Wire;
 using Yaapic.Core.Http;
+using Yaapic.Core.Realtime;
+using Yaapic.Core.Variables;
+using Yaapic.Domain.Environments;
 using Yaapic.Domain.Http;
 using Yaapic.TestDoubles;
 using Yaapic.ViewModels.Protocols;
@@ -26,6 +31,7 @@ public sealed class GrpcSessionTests
     private readonly FakeGrpcInvoker _invoker = new();
     private readonly InMemoryProtoSourceReader _protos = new();
     private readonly FakeDialogService _dialogs = new();
+    private readonly FakeVariableScopeProvider _scopes = new();
 
     private (RequestEditorViewModel Editor, GrpcSessionViewModel Session) Create(GrpcOptions? options = null, string root = "")
     {
@@ -35,7 +41,7 @@ public sealed class GrpcSessionTests
         var editor = RequestEditorViewModel.FromDefinition(
             HttpRequestDefinition.Create("g", RequestProtocol.Grpc) with { Url = "http://localhost:5000", Grpc = options ?? GrpcOptions.Default },
             new RequestSender(new FakeHttpTransport((_, _) => throw new NotSupportedException())),
-            new FakeVariableScopeProvider(),
+            _scopes,
             protocols: new ProtocolSessionFactory(services, _dialogs));
         return (editor, Assert.IsType<GrpcSessionViewModel>(editor.Session));
     }
@@ -254,10 +260,214 @@ public sealed class GrpcSessionTests
     }
 
     [Fact]
-    public void The_call_button_is_disabled_until_the_call_half_exists()
+    public void Sources_are_offered_and_the_call_button_reads_invoke()
     {
         var (_, session) = Create();
-        Assert.False(session.PrimaryCommand.CanExecute(null));
+        Assert.True(session.PrimaryCommand.CanExecute(null));
+        Assert.Equal("Invoke", session.PrimaryText);
         Assert.Equal(GrpcSessionViewModel.Sources, new[] { GrpcSchemaSource.Reflection, GrpcSchemaSource.Files });
+    }
+
+    private static async Task WaitAsync(Func<bool> condition)
+    {
+        for (var i = 0; i < 500 && !condition(); i++)
+        {
+            await Task.Delay(10);
+        }
+
+        Assert.True(condition());
+    }
+
+    private (RequestEditorViewModel Editor, GrpcSessionViewModel Session) Ready(string method, string message = "")
+    {
+        _protos.Add("a.proto", Proto);
+        return Create(Files("a.proto") with { Method = method, Message = message });
+    }
+
+    private static byte[] Reply(GrpcSessionViewModel session, string method, string json) =>
+        ProtoJsonEncoder.Encode(session.Schema!.Services.SelectMany(s => s.Methods).First(m => m.FullName == method).Output, json).Bytes!;
+
+    [Fact]
+    public async Task Unary_call_loads_the_schema_first_and_fills_the_result()
+    {
+        var (_, session) = Ready("t.Svc/Get", "{\"name\":\"x\"}");
+        _invoker.Call.Responder = _ => Reply(session, "t.Svc/Get", "{\"n\":7}");
+        _invoker.Call.Headers = [new KeyValueEntry("h", "1")];
+        Assert.Null(session.Schema);
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        _invoker.Call.Finish(new GrpcStatus(0, ""), [new KeyValueEntry("t", "2")]);
+        await WaitAsync(() => session.StatusText.Length > 0);
+
+        Assert.NotNull(session.Schema);
+        Assert.Contains("7", session.ResponseJson);
+        Assert.Equal("OK (0)", session.StatusText);
+        Assert.True(session.StatusIsOk);
+        Assert.Equal(("h", "1"), (session.ResponseHeaders[0].Key, session.ResponseHeaders[0].Value));
+        Assert.Equal("t", session.Trailers[0].Key);
+        Assert.NotEqual("", session.TimeText);
+        Assert.NotEqual("", session.SizeText);
+        Assert.True(session.ShowsResponse);
+        Assert.False(session.ShowsLog);
+        Assert.False(session.IsActive);
+        Assert.Equal("Invoke", session.PrimaryText);
+        Assert.Contains(session.Log.Rows, r => r.Message.Text is { } t && t.Contains("OK"));
+        Assert.Single(_invoker.Call.Written);
+    }
+
+    [Fact]
+    public async Task Error_status_is_shown_and_a_new_invoke_clears_the_previous_result()
+    {
+        var (_, session) = Ready("t.Svc/Get", "{}");
+        var first = new FakeGrpcCall();
+        first.Finish(new GrpcStatus(5, "nope"));
+        _invoker.NextCalls.Enqueue(first);
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => session.StatusText.Length > 0);
+
+        Assert.Equal("NOT_FOUND (5)", session.StatusText);
+        Assert.False(session.StatusIsOk);
+        Assert.Equal("nope", session.StatusDetail);
+
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => session.StatusText == "OK (0)");
+        Assert.Equal("", session.StatusDetail);
+    }
+
+    [Fact]
+    public async Task A_schema_failure_stops_the_invoke_and_an_unknown_method_is_reported()
+    {
+        var (_, none) = Create(Files());
+        await none.PrimaryCommand.ExecuteAsync(null);
+        Assert.NotEqual("", none.SchemaError);
+        Assert.Empty(_invoker.Targets);
+
+        var (_, session) = Ready("x.Other/Nope");
+        await session.PrimaryCommand.ExecuteAsync(null);
+        Assert.Equal("Method x.Other/Nope was not found in the schema.", session.ComposerError);
+        Assert.Empty(_invoker.Targets);
+    }
+
+    [Fact]
+    public async Task Server_streaming_fills_the_log()
+    {
+        var (_, session) = Ready("t.Svc/Watch", "{}");
+        await session.LoadSchemaCommand.ExecuteAsync(null);
+        await session.PrimaryCommand.ExecuteAsync(null);
+        Assert.True(session.IsActive);
+        Assert.Equal("Cancel", session.PrimaryText);
+        Assert.True(session.ShowsLog);
+        Assert.False(session.ShowsResponse);
+
+        _invoker.Call.Push(Reply(session, "t.Svc/Watch", "{\"n\":1}"));
+        _invoker.Call.Push(Reply(session, "t.Svc/Watch", "{\"n\":2}"));
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+        await WaitAsync(() => !session.IsActive);
+
+        Assert.Equal(2, session.Log.Rows.Count(r => r.Message.Direction == MessageDirection.Received));
+        Assert.Equal("", session.ResponseJson);
+        Assert.Equal("OK (0)", session.StatusText);
+    }
+
+    [Fact]
+    public async Task Client_streaming_sends_messages_and_ends_the_stream()
+    {
+        var (_, session) = Ready("t.Svc/Upload");
+        await session.LoadSchemaCommand.ExecuteAsync(null);
+        Assert.False(session.SendCommand.CanExecute(null));
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        Assert.True(session.CanSend);
+        session.Message = "{\"name\":\"a\"}";
+        await session.SendCommand.ExecuteAsync(null);
+        await session.EndStreamCommand.ExecuteAsync(null);
+        Assert.Single(_invoker.Call.Written);
+        Assert.True(_invoker.Call.RequestsCompleted);
+        Assert.False(session.CanSend);
+
+        _invoker.Call.Push(Reply(session, "t.Svc/Upload", "{\"n\":3}"));
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+        await WaitAsync(() => session.StatusText.Length > 0);
+        Assert.Contains("3", session.ResponseJson);
+        Assert.True(session.ShowsResponse);
+    }
+
+    [Fact]
+    public async Task Bidi_echoes_and_cancel_ends_the_call_as_cancelled()
+    {
+        var (_, session) = Ready("t.Svc/Chat");
+        await session.LoadSchemaCommand.ExecuteAsync(null);
+        _invoker.Call.Responder = _ => Reply(session, "t.Svc/Chat", "{\"n\":9}");
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        session.Message = "{\"name\":\"a\"}";
+        await session.SendCommand.ExecuteAsync(null);
+        await WaitAsync(() => session.Log.Rows.Any(r => r.Message.Direction == MessageDirection.Received));
+        Assert.True(session.ShowsLog);
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => !session.IsActive);
+        Assert.Equal("CANCELLED (1)", session.StatusText);
+    }
+
+    [Fact]
+    public async Task The_deadline_comes_from_the_request_timeout()
+    {
+        var (editor, session) = Ready("t.Svc/Get", "{}");
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+        editor.TimeoutSeconds = 5;
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => !session.IsActive);
+        Assert.Equal(TimeSpan.FromSeconds(5), _invoker.Targets[0].Deadline);
+
+        editor.TimeoutSeconds = 0;
+        var second = new FakeGrpcCall();
+        second.Finish(new GrpcStatus(0, ""));
+        _invoker.NextCalls.Enqueue(second);
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => !session.IsActive);
+        Assert.Null(_invoker.Targets[1].Deadline);
+    }
+
+    [Fact]
+    public async Task An_encode_error_goes_to_the_composer_error()
+    {
+        var (_, session) = Ready("t.Svc/Get", "not json");
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+
+        Assert.NotEqual("", session.ComposerError);
+        Assert.False(session.IsActive);
+        Assert.Empty(_invoker.Call.Written);
+    }
+
+    [Fact]
+    public async Task Variables_are_resolved_in_the_message()
+    {
+        var (_, session) = Ready("t.Svc/Get", "{\"name\":\"{{who}}\"}");
+        _scopes.Scopes = new VariableScopes(new EnvironmentDefinition(Guid.NewGuid(), "dev", [new KeyValueEntry("who", "bob")]), [], []);
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        await WaitAsync(() => !session.IsActive);
+
+        Assert.True(_invoker.Call.Written[0].AsSpan().IndexOf("bob"u8) >= 0);
+    }
+
+    [Fact]
+    public async Task The_protocol_picker_is_disabled_while_calling()
+    {
+        var (editor, session) = Ready("t.Svc/Watch", "{}");
+        await session.LoadSchemaCommand.ExecuteAsync(null);
+        Assert.True(editor.ProtocolPickerEnabled);
+
+        await session.PrimaryCommand.ExecuteAsync(null);
+        Assert.False(editor.ProtocolPickerEnabled);
+
+        _invoker.Call.Finish(new GrpcStatus(0, ""));
+        await WaitAsync(() => !session.IsActive);
+        Assert.True(editor.ProtocolPickerEnabled);
     }
 }

@@ -8,6 +8,8 @@ using Yaapic.Core.Grpc.Proto;
 using Yaapic.Core.Grpc.Reflection;
 using Yaapic.Core.Grpc.Schema;
 using Yaapic.Core.Realtime;
+using Yaapic.Core.Responses;
+using Yaapic.Core.Variables;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
@@ -15,12 +17,15 @@ using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.ViewModels.Protocols;
 
-/// <summary>The session of a gRPC request: schema source, method picker and request message (the call half comes later).</summary>
+/// <summary>The session of a gRPC request: schema source, method picker and request message and the call: invoke, stream, cancel and the final result.</summary>
 public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
 {
     private readonly RequestEditorViewModel _editor;
     private readonly ProtocolServices _services;
     private readonly IDialogService _dialogs;
+    private readonly MessageLog _log;
+    private readonly GrpcSession _session;
+    private ProtoMethod? _called;
     private bool _loading;
 
     [ObservableProperty]
@@ -52,19 +57,52 @@ public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
     [ObservableProperty]
     private string _message = "";
 
+    [ObservableProperty]
+    private string _composerError = "";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(EndStreamCommand))]
+    private bool _canSend;
+
+    [ObservableProperty]
+    private string _responseJson = "";
+
+    [ObservableProperty]
+    private string _statusText = "";
+
+    [ObservableProperty]
+    private bool _statusIsOk;
+
+    [ObservableProperty]
+    private string _statusDetail = "";
+
+    [ObservableProperty]
+    private string _timeText = "";
+
+    [ObservableProperty]
+    private string _sizeText = "";
+
     /// <summary>Initializes a new instance of the <see cref="GrpcSessionViewModel"/> class.</summary>
     /// <param name="editor">The editor that owns the session.</param>
     /// <param name="services">The services used to load schemas.</param>
     /// <param name="dialogs">The dialog service.</param>
     public GrpcSessionViewModel(RequestEditorViewModel editor, ProtocolServices services, IDialogService dialogs)
-        : base(RequestProtocol.Grpc, new MessageLogViewModel(new MessageLog(services.Time), dialogs))
+        : this(editor, services, dialogs, new MessageLog(services.Time))
+    {
+    }
+
+    private GrpcSessionViewModel(RequestEditorViewModel editor, ProtocolServices services, IDialogService dialogs, MessageLog log)
+        : base(RequestProtocol.Grpc, new MessageLogViewModel(log, dialogs))
     {
         ArgumentNullException.ThrowIfNull(editor);
         _editor = editor;
         _services = services;
         _dialogs = dialogs;
-        // shortcut: the call half (invoke, streams) lands in M7-51, so the main button does nothing until then.
-        PrimaryCommand = new AsyncRelayCommand(() => Task.CompletedTask, () => false);
+        _log = log;
+        _session = new GrpcSession(services.Grpc, log, services.Time);
+        _session.StateChanged += (_, _) => PostToUi(ApplyState);
+        _session.Completed += (_, result) => PostToUi(() => ShowResult(result));
+        PrimaryCommand = new AsyncRelayCommand(ToggleAsync);
         ProtoFiles.CollectionChanged += OnPathsChanged;
         ImportPaths.CollectionChanged += OnPathsChanged;
     }
@@ -90,8 +128,23 @@ public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
     /// <inheritdoc/>
     public override IAsyncRelayCommand PrimaryCommand { get; }
 
+    /// <summary>Gets the response headers of the last call.</summary>
+    public ObservableCollection<KeyValueEntry> ResponseHeaders { get; } = [];
+
+    /// <summary>Gets the trailers of the last call.</summary>
+    public ObservableCollection<KeyValueEntry> Trailers { get; } = [];
+
+    /// <summary>Gets a value indicating whether the message log is shown: server streaming and bidirectional methods.</summary>
+    public bool ShowsLog => (_called ?? SelectedMethod?.Method) is { ServerStreaming: true };
+
+    /// <summary>Gets a value indicating whether the unary response is shown: unary and client streaming methods.</summary>
+    public bool ShowsResponse => (_called ?? SelectedMethod?.Method) is { ServerStreaming: false };
+
     /// <inheritdoc/>
-    public override string PrimaryText => "";
+    public override string PrimaryText => IsActive ? Strings.GrpcCancel : Strings.GrpcInvoke;
+
+    /// <inheritdoc/>
+    public override ValueTask DisposeAsync() => _session.DisposeAsync();
 
     /// <inheritdoc/>
     public override HttpRequestDefinition ApplyTo(HttpRequestDefinition definition)
@@ -130,7 +183,11 @@ public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
 
     partial void OnMethodNameChanged(string value) => RaiseChangedUnlessLoading();
 
-    partial void OnMessageChanged(string value) => RaiseChangedUnlessLoading();
+    partial void OnMessageChanged(string value)
+    {
+        ComposerError = "";
+        RaiseChangedUnlessLoading();
+    }
 
     partial void OnSchemaChanged(ProtoSchema? value)
     {
@@ -171,6 +228,8 @@ public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
     partial void OnSelectedMethodChanged(GrpcMethodRowViewModel? value)
     {
         OnPropertyChanged(nameof(MethodKindText));
+        OnPropertyChanged(nameof(ShowsLog));
+        OnPropertyChanged(nameof(ShowsResponse));
         if (value is not null)
         {
             MethodName = value.FullName;
@@ -219,6 +278,114 @@ public sealed partial class GrpcSessionViewModel : ProtocolSessionViewModel
     }
 
     private bool CanLoadSchema() => !IsLoadingSchema;
+
+    [RelayCommand(CanExecute = nameof(CanSend))]
+    private async Task SendAsync()
+    {
+        ComposerError = await _session.SendAsync(Resolved(Message), CancellationToken.None) ?? "";
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSend))]
+    private Task EndStreamAsync() => _session.EndStreamAsync();
+
+    private async Task ToggleAsync()
+    {
+        if (IsActive)
+        {
+            await _session.CancelAsync();
+            return;
+        }
+
+        ComposerError = "";
+        ClearResult();
+        if (Schema is null)
+        {
+            await LoadSchemaAsync();
+            if (Schema is null)
+            {
+                return;
+            }
+        }
+
+        var method = Schema.Services.SelectMany(s => s.Methods).FirstOrDefault(m => m.FullName == MethodName);
+        if (method is null)
+        {
+            ComposerError = Strings.GrpcMethodNotFound(MethodName);
+            return;
+        }
+
+        if (await ResolveTargetOrLogAsync(_editor, _log) is not { } target)
+        {
+            return;
+        }
+
+        var message = VariableResolver.Resolve(Message, _editor.CurrentVariables());
+        target = target with { Unresolved = [.. target.Unresolved.Union(message.Unresolved)] };
+        var seconds = _editor.ToDefinition().Settings.TimeoutSeconds;
+        _called = method;
+        OnPropertyChanged(nameof(ShowsLog));
+        OnPropertyChanged(nameof(ShowsResponse));
+        ComposerError = await _session.StartAsync(target, method, message.Text, seconds > 0 ? TimeSpan.FromSeconds(seconds) : null, CancellationToken.None) ?? "";
+    }
+
+    private string Resolved(string text)
+    {
+        var resolved = VariableResolver.Resolve(text, _editor.CurrentVariables());
+        if (resolved.Unresolved.Count > 0)
+        {
+            _log.AddSystem(Strings.RealtimeUnresolved(string.Join(", ", resolved.Unresolved)));
+        }
+
+        return resolved.Text;
+    }
+
+    private void ApplyState()
+    {
+        IsActive = _session.IsCalling;
+        CanSend = _session.CanSend;
+        StateText = IsActive ? Strings.GrpcInvoke : "";
+        if (!IsActive)
+        {
+            _called = null;
+            OnPropertyChanged(nameof(ShowsLog));
+            OnPropertyChanged(nameof(ShowsResponse));
+        }
+
+        OnPropertyChanged(nameof(PrimaryText));
+    }
+
+    private void ClearResult()
+    {
+        ResponseJson = "";
+        StatusText = "";
+        StatusIsOk = false;
+        StatusDetail = "";
+        TimeText = "";
+        SizeText = "";
+        ResponseHeaders.Clear();
+        Trailers.Clear();
+    }
+
+    private void ShowResult(GrpcCallResult result)
+    {
+        ResponseJson = result.ResponseJson ?? "";
+        StatusText = $"{result.Status.Name} ({result.Status.Code})";
+        StatusIsOk = result.Status.Code == 0;
+        StatusDetail = result.Status.Detail;
+        TimeText = ResponseText.FormatDuration(result.Duration);
+        SizeText = ResponseText.FormatSize(result.ResponseBytes);
+        Replace(ResponseHeaders, result.Headers);
+        Replace(Trailers, result.Trailers);
+    }
+
+    private static void Replace(ObservableCollection<KeyValueEntry> target, IReadOnlyList<KeyValueEntry> values)
+    {
+        target.Clear();
+        foreach (var value in values)
+        {
+            target.Add(value);
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(HasSelectedMethod))]
     private async Task ExampleAsync()
