@@ -20,7 +20,17 @@ public sealed class ProtoSchemaLoader(IProtoSourceReader reader)
         var state = new LoadState();
         foreach (var file in files)
         {
-            var source = await reader.ReadAsync(file, [], ct).ConfigureAwait(false);
+            ProtoSource? source;
+            try
+            {
+                source = await reader.ReadAsync(file, [], ct).ConfigureAwait(false);
+            }
+            catch (IOException ex)
+            {
+                state.Errors.Add(ex.Message);
+                continue;
+            }
+
             if (source is null)
                 state.Errors.Add(Strings.ProtoFileNotFound(file));
             else
@@ -78,7 +88,15 @@ public sealed class ProtoSchemaLoader(IProtoSourceReader reader)
                 if (Path.GetDirectoryName(source.ResolvedPath) is { Length: > 0 } dir)
                     dirs.Add(dir);
                 dirs.AddRange(importPaths);
-                dep = await reader.ReadAsync(import, dirs, ct).ConfigureAwait(false);
+                try
+                {
+                    dep = await reader.ReadAsync(import, dirs, ct).ConfigureAwait(false);
+                }
+                catch (IOException ex)
+                {
+                    state.Errors.Add(ex.Message);
+                    continue;
+                }
             }
 
             if (dep is null)

@@ -1,6 +1,6 @@
 # M7-40: Infrastructure: `.proto` file reader
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-31
 
@@ -26,10 +26,10 @@ Watching files for changes (the user presses Reload).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests/Grpc/` on a temporary folder: relative and absolute root files; import found in the importing
+- [x] Tests in `Yaapic.Infrastructure.Tests/Grpc/` on a temporary folder: relative and absolute root files; import found in the importing
   file's folder and in an import path; first search directory wins; missing file null; a 5 MiB file reported as an error through
   `ProtoSchemaLoader`; BOM removed.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

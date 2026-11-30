@@ -94,6 +94,7 @@
   "proto.unexpectedToken": "{0} inattendu",
   "proto.unsupportedSyntax": "Syntaxe non prise en charge {0}",
   "proto.unknownType": "Type inconnu {0} dans {1}",
+  "proto.fileLargerThanLimit": "{0} dépasse 4 Mio",
   "proto.fileNotFound": "Fichier proto introuvable : {0}",
   "proto.importCycle": "Cycle d'imports : {0}",
   "proto.importNotFound": "Import introuvable : {0} (importé par {1})",

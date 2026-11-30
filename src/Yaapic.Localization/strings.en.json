@@ -94,6 +94,7 @@
   "proto.unexpectedToken": "Unexpected {0}",
   "proto.unsupportedSyntax": "Unsupported syntax {0}",
   "proto.unknownType": "Unknown type {0} in {1}",
+  "proto.fileLargerThanLimit": "{0} is larger than 4 MiB",
   "proto.fileNotFound": "Proto file not found: {0}",
   "proto.importCycle": "Import cycle: {0}",
   "proto.importNotFound": "Import not found: {0} (imported by {1})",

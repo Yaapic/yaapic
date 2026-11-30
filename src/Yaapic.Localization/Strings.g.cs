@@ -2006,6 +2006,10 @@ public static class Strings
     public static string ProtoExpected(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Expected {0} but found {1}", "{0} attendu mais {1} trouvé"), a0, a1);
 
+    /// <summary>{0} is larger than 4 MiB</summary>
+    public static string ProtoFileLargerThanLimit(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is larger than 4 MiB", "{0} dépasse 4 Mio"), a0);
+
     /// <summary>Proto file not found: {0}</summary>
     public static string ProtoFileNotFound(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proto file not found: {0}", "Fichier proto introuvable : {0}"), a0);
