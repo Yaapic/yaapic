@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\LoopbackServer.cs" Link="Shared\LoopbackServer.cs" />
+    <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\AuthStubServer.cs" Link="Shared\AuthStubServer.cs" />
     <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\TempWorkspace.cs" Link="Shared\TempWorkspace.cs" />
     <Compile Include="..\Yaapic.Infrastructure.Tests\TestPorts.cs" Link="Shared\TestPorts.cs" />
   </ItemGroup>

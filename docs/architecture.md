@@ -231,3 +231,5 @@ engines and vault on a temporary workspace through `ScriptedShellFixture`; they 
 (`pwsh native/Build-Natives.ps1`, run automatically by the first build of `Yaapic.Scripting`).
 Milestone 6 adds `Milestone6RunnerEndToEndTests`, `Milestone6MocksAndLoadEndToEndTests` (mock servers, the Runner and load tests
 against a mock) and `Milestone6MonitorsEndToEndTests` (a manual `TimeProvider` drives the scheduler).
+`tests/Yaapic.Cli.Tests/EndToEnd/CliEndToEndTests` runs `CliProgram.RunAsync` on written workspaces with the real engines (script chains, CSV data, variables,
+flow control, `--stop-on-failure`, `--delay`, `YAAPIC_VAR_` secrets and masked reports, OAuth 2.0) and checks that the workspace stays unchanged.

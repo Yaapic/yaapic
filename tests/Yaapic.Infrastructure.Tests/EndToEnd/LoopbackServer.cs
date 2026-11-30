@@ -13,6 +13,7 @@ public sealed class LoopbackServer : IDisposable
 
     private readonly HttpListener _listener = new();
     private readonly ConcurrentQueue<string> _hits = new();
+    private readonly ConcurrentQueue<DateTimeOffset> _hitTimes = new();
 
     public LoopbackServer()
     {
@@ -26,6 +27,9 @@ public sealed class LoopbackServer : IDisposable
 
     /// <summary>Gets the raw URLs received so far, in arrival order.</summary>
     public IReadOnlyCollection<string> Hits => _hits;
+
+    /// <summary>Gets the arrival time of each hit, in the same order as <see cref="Hits"/>.</summary>
+    public IReadOnlyCollection<DateTimeOffset> HitTimes => _hitTimes;
 
     public void Dispose() => _listener.Close();
 
@@ -52,6 +56,7 @@ public sealed class LoopbackServer : IDisposable
         try
         {
             var path = context.Request.Url!.AbsolutePath;
+            _hitTimes.Enqueue(DateTimeOffset.UtcNow);
             _hits.Enqueue(context.Request.RawUrl!);
             if (await TryAnswerFixedAsync(context, path))
             {
