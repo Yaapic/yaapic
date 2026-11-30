@@ -31,8 +31,7 @@ internal static class CliProgram
                 stderr.WriteLine("Run 'yaapic-cli --help' for usage.");
                 return Task.FromResult((int)CliExitCode.Usage);
             default:
-                stderr.WriteLine("error: the run command is not implemented yet");
-                return Task.FromResult((int)CliExitCode.Internal);
+                return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, ct);
         }
     }
 
