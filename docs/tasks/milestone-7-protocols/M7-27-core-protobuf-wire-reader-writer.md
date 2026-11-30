@@ -1,6 +1,6 @@
 # M7-27: Core: protobuf wire reader and writer
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-05
 
@@ -32,11 +32,11 @@ Schemas and JSON (M7-28 onward).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Wire/`: the documentation examples (`08 96 01` for field 1 = 150, a string field, a nested message);
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Wire/`: the documentation examples (`08 96 01` for field 1 = 150, a string field, a nested message);
   varint boundaries (0, 127, 128, `ulong.MaxValue`), negative int32 as 10 bytes; zigzag both ways for 0, -1, 1, `int.MinValue`,
   `long.MaxValue`; fixed32/64; skip of each wire type including a nested group; malformed varint, truncated length, field 0 and wire
   type 7 throw; nested `BeginLengthDelimited` round trip.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
