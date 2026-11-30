@@ -1,6 +1,6 @@
 # M7-32: Core: file descriptor decoding
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-27, M7-28, M7-31
 
@@ -30,11 +30,11 @@ The reflection protocol (M7-38).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Grpc/Schema/` with descriptor bytes for a test `.proto` written by a test helper with `ProtoWireWriter`
+- [x] Tests in `Yaapic.Core.Tests/Grpc/Schema/` with descriptor bytes for a test `.proto` written by a test helper with `ProtoWireWriter`
   (field by field, following `descriptor.proto`; no `protoc` needed): every member decoded;
   `ProtoSchema.Build` over the decoded files equals (field by field) the schema built from the same `.proto` through `ProtoSchemaLoader`;
   truncated bytes throw.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
