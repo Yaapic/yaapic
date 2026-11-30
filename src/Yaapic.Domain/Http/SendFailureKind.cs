@@ -26,4 +26,7 @@ public enum SendFailureKind
 
     /// <summary>The client certificate to present could not be loaded.</summary>
     ClientCertificateError,
+
+    /// <summary>The request body could not be built, such as invalid GraphQL variables.</summary>
+    InvalidBody,
 }

@@ -1,6 +1,6 @@
 # M7-12: Core: GraphQL body resolution
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-11
 
@@ -35,11 +35,11 @@ The editor (M7-44), schema introspection (M7-13).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Http/`: `Build` with query only, with variables (object, `null`, whitespace), with operation name, exact
+- [x] Tests in `Yaapic.Core.Tests/Http/`: `Build` with query only, with variables (object, `null`, whitespace), with operation name, exact
   JSON text; invalid JSON and an array as variables give the error; resolver substitutes `{{x}}` in query and variables and records
   unresolved names; `Content-Type` default and override; GET sends no body; `RequestSender` returns `InvalidBody` without calling the
   transport (fake); the script snapshot sees the JSON body.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

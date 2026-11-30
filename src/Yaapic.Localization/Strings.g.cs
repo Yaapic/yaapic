@@ -737,6 +737,10 @@ public static class Strings
     /// <summary>Kind</summary>
     public static string FormdataKind => Localizer.Pick("Kind", "Type");
 
+    /// <summary>GraphQL variables must be a JSON object: {0}</summary>
+    public static string GraphQlVariablesInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);
+
     /// <summary>the whole history</summary>
     public static string HistoryDeleteAllTarget => Localizer.Pick("the whole history", "tout l'historique");
 
@@ -2343,6 +2347,9 @@ public static class Strings
     /// <summary>Unlock the vault to mark '{0}' as secret</summary>
     public static string SecretsVaultLocked(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unlock the vault to mark '{0}' as secret", "Déverrouillez le coffre pour marquer '{0}' comme secret"), a0);
+
+    /// <summary>The request body is not valid.</summary>
+    public static string SendFailureInvalidBody => Localizer.Pick("The request body is not valid.", "Le corps de la requête n’est pas valide.");
 
     /// <summary>Accent colour</summary>
     public static string SettingsAccent => Localizer.Pick("Accent colour", "Couleur d'accentuation");

@@ -49,11 +49,17 @@ public static class RequestResolver
         string? bodyText = null;
         string? contentType = null;
         string? filePath = null;
+        string? bodyError = null;
         List<ResolvedPart>? parts = null;
         switch (body?.Kind)
         {
+            case BodyKind.GraphQl:
+                var built = GraphQlBody.Build(Sub(body.Text), Sub(body.GraphQlVariables), Sub(body.GraphQlOperationName));
+                bodyText = built.Json;
+                bodyError = built.Error;
+                contentType = "application/json";
+                break;
             case BodyKind.Raw:
-            case BodyKind.GraphQl: // M7-12 builds the JSON envelope; until then the query text is sent
                 bodyText = Sub(body.Text);
                 contentType = body.ContentType switch
                 {
@@ -107,7 +113,7 @@ public static class RequestResolver
         }
 
         return new(request.Method, url, headers, bodyText, contentType, unresolved, parts, filePath,
-            request.Settings.FollowRedirects, request.Settings.TimeoutSeconds, ResolveAdvancedAuth(request.Auth, Sub), request.Settings.HttpVersion);
+            request.Settings.FollowRedirects, request.Settings.TimeoutSeconds, ResolveAdvancedAuth(request.Auth, Sub), request.Settings.HttpVersion, bodyError);
     }
 
     static void ApplyAuth(RequestAuth auth, Func<string?, string> sub, List<KeyValueEntry> headers, List<KeyValueEntry> query)

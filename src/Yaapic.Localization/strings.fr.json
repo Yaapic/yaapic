@@ -71,10 +71,12 @@
   "palette.vaultUnlock": "Déverrouiller le coffre...",
 
   "auth.notAvailable": "Ce type d’authentification n’est pas disponible.",
+  "graphQl.variablesInvalid": "Les variables GraphQL doivent être un objet JSON : {0}",
   "payload.invalidBase64": "Le message n’est pas du Base64 valide.",
   "payload.invalidJson": "Le message n’est pas du JSON valide : {0}",
   "protocol.digestUnsupported": "L’authentification Digest n’est pas prise en charge pour les requêtes {0}.",
   "protocol.invalidUrl": "{0} n’est pas une URL {1} valide.",
+  "sendFailure.invalidBody": "Le corps de la requête n’est pas valide.",
   "request.canceled": "Requête annulée",
   "request.failed": "La requête a échoué.",
   "request.newName": "Nouvelle requête",

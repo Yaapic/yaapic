@@ -64,13 +64,13 @@ public sealed class ScriptRequest
             _url = QueryStringSync.Compose(parts.Prefix, query, parts.Fragment),
             _bodyMode = body.Kind switch
             {
-                BodyKind.Raw => "raw",
+                BodyKind.Raw or BodyKind.GraphQl => "raw",
                 BodyKind.UrlEncoded => "urlencoded",
                 BodyKind.FormData => "formdata",
                 BodyKind.Binary => "binary",
                 _ => "none",
             },
-            _bodyText = body.Text,
+            _bodyText = GraphQlText(body) ?? body.Text,
             _bodyContentType = body.ContentType.ToString().ToLowerInvariant(),
             _disabledParams = [.. definition.QueryParams.Where(p => !p.Enabled)],
         };
@@ -110,7 +110,7 @@ public sealed class ScriptRequest
 
         var parts = QueryStringSync.Parse(Url);
         var body = original.Body;
-        if (BodyMode == "raw")
+        if (BodyMode == "raw" && !(body.Kind == BodyKind.GraphQl && BodyText == GraphQlText(body)))
         {
             var type = Enum.TryParse<RawContentType>(BodyContentType, true, out var t) ? t : body.ContentType;
             body = RequestBody.Raw(type, BodyText);
@@ -129,6 +129,12 @@ public sealed class ScriptRequest
             Body = body,
         };
     }
+
+    // Scripts see the built envelope; with unparsable variables the unresolved texts are used so they still see something.
+    private static string? GraphQlText(RequestBody body) => body.Kind == BodyKind.GraphQl
+        ? GraphQlBody.Build(body.Text, body.GraphQlVariables, body.GraphQlOperationName).Json
+            ?? GraphQlBody.Build(body.Text, "", body.GraphQlOperationName).Json
+        : null;
 
     private void Set(out string field, string value)
     {
