@@ -73,6 +73,7 @@
   "auth.notAvailable": "Ce type d’authentification n’est pas disponible.",
   "graphQl.schemaInvalid": "La réponse n'est pas un résultat d'introspection GraphQL.",
   "graphQl.variablesInvalid": "Les variables GraphQL doivent être un objet JSON : {0}",
+  "soap.faultBanner": "Erreur SOAP : {0} : {1}",
   "payload.invalidBase64": "Le message n’est pas du Base64 valide.",
   "payload.invalidJson": "Le message n’est pas du JSON valide : {0}",
   "protocol.digestUnsupported": "L’authentification Digest n’est pas prise en charge pour les requêtes {0}.",

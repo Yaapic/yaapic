@@ -1,6 +1,6 @@
 # M7-16: Core: SOAP request template and fault reader
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-03
 
@@ -31,10 +31,10 @@ The tree command and the response panel (M7-46), WSDL (M7-17).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Soap/`: template (method, exact body text, headers); 1.1 fault with detail; 1.2 fault with subcode; a
+- [x] Tests in `Yaapic.Core.Tests/Soap/`: template (method, exact body text, headers); 1.1 fault with detail; 1.2 fault with subcode; a
   normal SOAP response (no fault) -> false; non-XML body -> false; malformed XML -> false; a DTD in the body -> false (no expansion); a
   body over 10 MiB is not parsed.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

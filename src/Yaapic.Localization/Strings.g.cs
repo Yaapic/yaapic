@@ -2436,6 +2436,10 @@ public static class Strings
     /// <summary>Resize the sidebar</summary>
     public static string ShellResizeSidebar => Localizer.Pick("Resize the sidebar", "Redimensionner le panneau latéral");
 
+    /// <summary>SOAP fault: {0}: {1}</summary>
+    public static string SoapFaultBanner(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);
+
     /// <summary>Errors</summary>
     public static string StatusErrors => Localizer.Pick("Errors", "Erreurs");
 
