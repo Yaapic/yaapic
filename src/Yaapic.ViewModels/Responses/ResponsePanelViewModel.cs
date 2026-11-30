@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Http;
 using Yaapic.Core.Responses;
 using Yaapic.Core.Scripting;
+using Yaapic.Core.Soap;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
@@ -14,6 +15,7 @@ namespace Yaapic.ViewModels.Responses;
 public sealed partial class ResponsePanelViewModel : ObservableObject
 {
     private const double MinimumVisibleFraction = 0.005;
+    private const int LargeSoapBody = 1024 * 1024;
 
     private readonly IDialogService? _dialogs;
     private readonly TimeProvider _time;
@@ -38,6 +40,7 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
     private string _protocolText = "";
     private string _connectionText = "";
     private string _totalText = "";
+    private SoapFault? _soapFault;
 
     /// <summary>Initializes a new instance of the <see cref="ResponsePanelViewModel"/> class.</summary>
     /// <param name="dialogs">Used to copy and save the body; <see langword="null"/> makes both commands do nothing.</param>
@@ -118,6 +121,15 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
     /// <summary>Gets the total elapsed time the timing bars are relative to; empty when there are no timings.</summary>
     public string TotalText { get => _totalText; private set => SetProperty(ref _totalText, value); }
 
+    /// <summary>Gets the SOAP fault banner, or <see langword="null"/> when the response is not a SOAP fault.</summary>
+    public string? SoapFaultText => _soapFault?.Banner;
+
+    /// <summary>Gets the SOAP fault detail, or <see langword="null"/> when there is none.</summary>
+    public string? SoapFaultDetail => _soapFault?.Detail;
+
+    /// <summary>Gets a value indicating whether the response is a SOAP fault.</summary>
+    public bool HasSoapFault => _soapFault is not null;
+
     /// <summary>Gets the unresolved-variables warning, or <see langword="null"/> when every variable resolved.</summary>
     public string? UnresolvedWarning { get => _unresolvedWarning; private set => SetProperty(ref _unresolvedWarning, value); }
 
@@ -169,6 +181,7 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
         ProtocolText = response.Protocol;
         ApplyTimings(response);
         ApplyBody();
+        ApplySoapFault(response);
         Diff.Record(response, _time.GetLocalNow());
     }
 
@@ -227,7 +240,36 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
         ConnectionText = "";
         TotalText = "";
         Tests.Clear();
+        SetSoapFault(null);
         RefreshCommands();
+    }
+
+    private void SetSoapFault(SoapFault? fault)
+    {
+        _soapFault = fault;
+        OnPropertyChanged(nameof(SoapFaultText));
+        OnPropertyChanged(nameof(SoapFaultDetail));
+        OnPropertyChanged(nameof(HasSoapFault));
+    }
+
+    private void ApplySoapFault(HttpResponseData response)
+    {
+        if (response.Body.Length <= LargeSoapBody)
+        {
+            SetSoapFault(SoapFaultReader.TryRead(response, out var fault) ? fault : null);
+            return;
+        }
+
+        _ = ApplySoapFaultAsync(response);
+    }
+
+    private async Task ApplySoapFaultAsync(HttpResponseData response)
+    {
+        var fault = await Task.Run(() => SoapFaultReader.TryRead(response, out var f) ? f : null);
+        if (ReferenceEquals(_response, response))
+        {
+            SetSoapFault(fault);
+        }
     }
 
     private void RefreshCommands()

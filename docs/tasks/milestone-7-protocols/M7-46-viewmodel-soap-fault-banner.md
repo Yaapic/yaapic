@@ -1,6 +1,6 @@
 # M7-46: ViewModel: SOAP fault in the response panel
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-16
 
@@ -22,9 +22,9 @@ Creating SOAP requests (M7-43), views (M7-59, M7-66).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Responses/`: a SOAP 1.1 fault response sets the banner and detail; a 1.2 fault; a normal XML response
+- [x] Tests in `Yaapic.ViewModels.Tests/Responses/`: a SOAP 1.1 fault response sets the banner and detail; a 1.2 fault; a normal XML response
   and a JSON response leave it null; a new response clears it.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
