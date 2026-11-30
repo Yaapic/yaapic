@@ -1909,6 +1909,43 @@ public static class Strings
     public static string ProtocolInvalidUrl(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid {1} URL.", "{0} n’est pas une URL {1} valide."), a0, a1);
 
+    /// <summary>Closed by the server: {0} {1}</summary>
+    public static string RealtimeClosedByServer(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Closed by the server: {0} {1}", "Fermé par le serveur : {0} {1}"), a0, a1);
+
+    /// <summary>Could not connect: {0}</summary>
+    public static string RealtimeConnectFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not connect: {0}", "Connexion impossible : {0}"), a0);
+
+    /// <summary>Could not connect: {0} (HTTP {1})</summary>
+    public static string RealtimeConnectFailedHttp(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not connect: {0} (HTTP {1})", "Connexion impossible : {0} (HTTP {1})"), a0, a1);
+
+    /// <summary>Connected to {0} in {1} ms</summary>
+    public static string RealtimeConnected(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms", "Connecté à {0} en {1} ms"), a0, a1);
+
+    /// <summary>Connected to {0} in {1} ms (subprotocol {2})</summary>
+    public static string RealtimeConnectedSubprotocol(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (subprotocol {2})", "Connecté à {0} en {1} ms (sous-protocole {2})"), a0, a1, a2);
+
+    /// <summary>Connection lost: {0}</summary>
+    public static string RealtimeConnectionLost(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connection lost: {0}", "Connexion perdue : {0}"), a0);
+
+    /// <summary>Disconnected</summary>
+    public static string RealtimeDisconnected => Localizer.Pick("Disconnected", "Déconnecté");
+
+    /// <summary>Message too big</summary>
+    public static string RealtimeMessageTooBig => Localizer.Pick("Message too big", "Message trop volumineux");
+
+    /// <summary>Not connected.</summary>
+    public static string RealtimeNotConnected => Localizer.Pick("Not connected.", "Non connecté.");
+
+    /// <summary>Unresolved variables: {0}</summary>
+    public static string RealtimeUnresolved(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unresolved variables: {0}", "Variables non résolues : {0}"), a0);
+
     /// <summary>{0} day</summary>
     public static string RelativeDay(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} day", "{0} jour"), a0);
@@ -2689,4 +2726,8 @@ public static class Strings
 
     /// <summary>Secret variables are not protected yet</summary>
     public static string VaultUnprotected => Localizer.Pick("Secret variables are not protected yet", "Les variables secrètes ne sont pas encore protégées");
+
+    /// <summary>Header {0} was not sent: the WebSocket handshake sets it.</summary>
+    public static string WebsocketHeaderSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Header {0} was not sent: the WebSocket handshake sets it.", "L’en-tête {0} n’a pas été envoyé : la poignée de main WebSocket le définit."), a0);
 }

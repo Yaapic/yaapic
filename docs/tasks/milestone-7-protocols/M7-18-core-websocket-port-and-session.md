@@ -1,6 +1,6 @@
 # M7-18: Core: WebSocket port and session
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M7-08, M7-09
 
@@ -43,11 +43,11 @@ The `ClientWebSocket` adapter (M7-19), the view model (M7-47).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Realtime/` with a `FakeWebSocketConnector` (in `Yaapic.TestDoubles`, scripted frames and closes): connect
+- [x] Tests in `Yaapic.Core.Tests/Realtime/` with a `FakeWebSocketConnector` (in `Yaapic.TestDoubles`, scripted frames and closes): connect
   success and failure lines and states; subprotocol parsing and display; skipped headers logged; text, binary and invalid-UTF-8 frames;
   send in each format and an invalid JSON send returning the error; send while disconnected refused; server close; too-big; exception in
   receive; user disconnect sends 1000; dispose while connected; `StateChanged` order.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
