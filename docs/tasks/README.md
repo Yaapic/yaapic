@@ -714,10 +714,14 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-90](milestone-6-automation/M6-90-winui-mock-route-conditions.md) | WinUI: route conditions in the Mock servers view | windows | M6-89 | done |
 | [M6-91](milestone-6-automation/M6-91-avalonia-mock-route-conditions.md) | Avalonia: route conditions in the Mock servers view | unix | M6-89, M6-90 | todo |
 | [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | done |
-| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91, M6-94, M6-95, M6-96 | todo |
+| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91, M6-94, M6-95, M6-96, M6-98, M6-99, M6-100 | todo |
 | [M6-94](milestone-6-automation/M6-94-viewmodel-mock-unsaved-state.md) | ViewModel: unsaved state of mock servers and routes | any | M6-89 | done |
 | [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | done |
 | [M6-96](milestone-6-automation/M6-96-avalonia-mock-save-bar-and-unsaved-indicators.md) | Avalonia: always-visible Save bar and unsaved indicators in the Mock servers view | unix | M6-91, M6-94, M6-95 | todo |
+| [M6-97](milestone-6-automation/M6-97-adr-detachable-automation-views.md) | ADR 0029: detachable automation views (Monitors first) | any | M6-81 | done |
+| [M6-98](milestone-6-automation/M6-98-viewmodel-detachable-monitors.md) | ViewModel: detach and re-dock state for the Monitors view | any | M6-97 | todo |
+| [M6-99](milestone-6-automation/M6-99-winui-detached-monitors-window.md) | WinUI: detached Monitors window | windows | M6-98 | todo |
+| [M6-100](milestone-6-automation/M6-100-avalonia-detached-monitors-window.md) | Avalonia: detached Monitors window | unix | M6-98, M6-99 | todo |
 
 ### Milestone 6 summary
 
@@ -767,6 +771,15 @@ changes" next to them and a dot on the server and on each new or changed route, 
 `IsEquivalentTo` (M6-94 view model, M6-95 WinUI, M6-96 Avalonia). Selecting another server already asked about unsaved edits (kept);
 closing Yaapic now asks too; switching rail sections does not ask, since the view model and its edits live for the session. The
 docs change is folded into M6-93. The Monitors view shares the Save model and is not changed.
+
+Detached Monitors window (requested 2026-12-02, cards M6-97 to M6-100). "Open in a separate window" moves the Monitors view into its
+own window, which stays open while the main window shows the requests or another tool; the rail entry, palette, folder menu and status
+bar item bring that window to the front; "Back to the main window" or closing it docks it again; it closes with Yaapic, whose close now
+also asks about unsaved monitor edits (over the detached window when detached). One `MonitorsViewModel`, a second view in a generic
+`DetachedViewWindow`; nothing is persisted across launches. Decision in ADR 0029 (M6-97, written with the cards, hence `done`). Order:
+view model (M6-98), WinUI (M6-99), Avalonia (M6-100); the docs change is folded into M6-93. The mechanism is generic over
+`ShellSection`, but only Monitors is detachable: Runner, Load test and Mock servers are later cards. No separate test card: the view
+model tests are in M6-98 and the runtime checks in M6-99/M6-100.
 
 Runtime checks not run: the Avalonia views (M6-50 to M6-56) were never run on macOS or Linux; on Windows only the build, the AOT publish
 and a UI Automation smoke of the Runner window (M6-56) were done. The WinUI views (M6-43 to M6-49) were checked on the Native AOT build by
@@ -890,7 +903,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | M3 | Scripting (JS + Lua), pm.*, console, test results, secret vault | detailed (68 cards, see above) |
 | M4 | Advanced auth and response (OAuth 2.0, JWT, mTLS, timings, diff, code generation) | detailed (81 cards, see above) |
 | M5 | Import/export (Postman, OpenAPI, cURL, HAR, Insomnia, Bruno) | detailed (68 cards, see above) |
-| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (96 cards, see above) |
+| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (100 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
 | M9 | Flows, plugins, optional AI assistant | planned |

@@ -2,7 +2,7 @@
 
 Status: todo
 Platform: any
-Depends on: M6-92, M6-90, M6-91, M6-94, M6-95, M6-96
+Depends on: M6-92, M6-90, M6-91, M6-94, M6-95, M6-96, M6-98, M6-99, M6-100
 
 ## Goal
 
@@ -36,6 +36,20 @@ is not supported.
     at the bottom of the editor and are enabled only while there are unsaved edits; a dot marks the server and each new or changed
     route, and "Unsaved changes" shows next to Save. A running server keeps answering with the saved routes until you save.
     Selecting another server or closing Yaapic with unsaved edits asks first."
+- Detached Monitors window (ADR 0029, M6-97 to M6-100, added 2026-12-02), `docs/automation.md`:
+  - In the intro on the views in the main window, add: "The Monitors view can also be detached into its own window with **Open in a
+    separate window** (top right of the view): the main window goes back to the requests and the Monitors window stays open beside it.
+    While it is detached, the rail entry, the palette, the folder menu and the status bar item bring that window to the front. **Back to
+    the main window**, or closing that window, docks it again. Closing Yaapic closes it too. Yaapic always starts with Monitors docked."
+    Link ADR 0029 next to ADR 0023.
+  - "Monitors": add "Monitors keep running while the view is detached." and, under unsaved edits or at the end of the section,
+    "Closing Yaapic with unsaved monitor edits asks first."
+- `docs/architecture.md`: in the M6 paragraph that describes `ShellViewModel.Section`, add one sentence: "A detachable section (only
+  `Monitors`, ADR 0029) can be moved to a secondary window: `ShellViewModel.Detach`/`Redock` keep the detached set, a detached section is
+  never `Section`, and `DetachedWindowRequested`/`Redocked` tell the front-end to open, activate or close its `DetachedViewWindow`, which
+  hosts a second view bound to the same view model."
+- `docs/tasks/README.md`, Milestone 6 summary, "Delivered": after the ADR 0023 mention add "the Monitors view can be detached into its own
+  window (ADR 0029, M6-97 to M6-100)"; add ADR [0029](../adr/0029-detachable-automation-views.md) to the documentation list.
 - `docs/architecture.md`: in the mock paragraph, mention that `MockRouteMatcher.Select` evaluates `MockConditionEvaluator` over a
   lazily parsed `MockRequestBody` (one sentence); no diagram change.
 - `docs/tasks/README.md`, Milestone 6 summary: in "Deferred" remove "mock matching on query, headers or body, "; in "Delivered", after
@@ -52,6 +66,8 @@ ADR text (M6-84), code.
 - [ ] `rtk grep -n -i "not supported\|query, headers or body" docs/automation.md docs/tasks/README.md` finds no statement that mock
   matching on query, headers or body is missing.
 - [ ] The conditions paragraph covers every rule listed above; Markdown links resolve.
+- [ ] `docs/automation.md` and `docs/architecture.md` describe the detached Monitors window as above, matching the Notes of M6-99 and
+  M6-100 (anything not verified there is not claimed).
 
 ## Suggested commit message
 
