@@ -19,6 +19,12 @@ $pages = [ordered]@{
         '03-getting-started-new-request' = @('-Steps', 'wait:1500|keys:^t|wait:1000|click:1000,213|type:{{baseUrl}}/api/books/1|wait:800', '-Crop', '490,70,1420,260')
         '03-getting-started-side-by-side' = @('-Steps', 'wait:1500|invoke:Send|wait:2500|invoke:Switch request layout|wait:1000')
     }
+    'collections-folders-and-history' = [ordered]@{
+        '08-collections-tree' = @('-Steps', 'wait:1500|click:119,211|wait:800', '-Crop', '12,76,700,420')
+        '08-collections-folder-menu' = @('-Screen', '-Steps', 'wait:1500|click:119,211|wait:800|rclick:260,307|wait:800', '-Crop', '12,76,720,760')
+        '08-collections-folder-settings' = @('-Steps', 'wait:1500|rclick:260,211|wait:800|click:300,377|wait:1200', '-Crop', '482,87,956,1016')
+        '08-collections-history' = @('-Steps', 'wait:1500|click:46,172|wait:1000', '-Crop', '12,76,700,820')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
