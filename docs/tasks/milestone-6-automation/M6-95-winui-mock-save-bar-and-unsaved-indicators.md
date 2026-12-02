@@ -1,6 +1,6 @@
 # M6-95: WinUI: always-visible Save bar and unsaved indicators in the Mock servers view
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M6-94
 
@@ -38,15 +38,20 @@ Avalonia (M6-96), docs (M6-93), Ctrl+S.
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI` (`win-x64`): 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI` (`win-x64`): 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Manual smoke on the published exe at 900 x 600 (record each item PASS / not run in Notes): select a server with several routes;
   Save and Revert are visible without scrolling, both disabled; change a route status: the bar shows the dot and "Unsaved changes",
   Save and Revert enable, the server row and that route row show a dot, other routes do not; add a route: it shows a dot; Save: all dots
   and the text disappear, both buttons disable; edit again and Revert: same; a save with an invalid path shows the error in the bar
   without scrolling; select another server while dirty: the existing prompt appears; close Yaapic while dirty: the prompt appears on the
   Mock servers view; dark and light look right.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): keep mock Save visible and show unsaved edits`
+
+## Notes
+
+- AOT publish: no IL2xxx/IL3xxx warnings; the exe starts and stays alive.
+- Manual smoke at 900 x 600 (selection, dirty dots, Save/Revert, error bar, prompts, themes): not run (no UI automation).

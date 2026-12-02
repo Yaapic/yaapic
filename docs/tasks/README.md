@@ -716,7 +716,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | done |
 | [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91, M6-94, M6-95, M6-96 | todo |
 | [M6-94](milestone-6-automation/M6-94-viewmodel-mock-unsaved-state.md) | ViewModel: unsaved state of mock servers and routes | any | M6-89 | done |
-| [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | todo |
+| [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | done |
 | [M6-96](milestone-6-automation/M6-96-avalonia-mock-save-bar-and-unsaved-indicators.md) | Avalonia: always-visible Save bar and unsaved indicators in the Mock servers view | unix | M6-91, M6-94, M6-95 | todo |
 
 ### Milestone 6 summary
