@@ -147,9 +147,10 @@ public class GrpcSessionTests
         Assert.Null(await _session.SendAsync("""{"name":"2"}""", CancellationToken.None));
         Assert.False(_invoker.Call.RequestsCompleted);
 
+        // End the stream first: once the call finished the session no longer accepts messages, so ending it would be a no-op.
+        await _session.EndStreamAsync();
         _invoker.Call.Push(Rep("done"));
         _invoker.Call.Finish(new(0, string.Empty));
-        await _session.EndStreamAsync();
         var result = await Result;
 
         Assert.Equal(2, _invoker.Call.Written.Count);
