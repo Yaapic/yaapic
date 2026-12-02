@@ -1,5 +1,6 @@
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
@@ -24,6 +25,7 @@ public sealed partial class MainWindow : Window
     private bool _closeConfirmed;
     private bool _closePending;
     private bool _dialogOpen;
+    private Views.DetachedViewWindow? _monitorsWindow;
     private const double ConsoleReservedHeight = 300;
     private const VirtualKey ConsoleToggleKey = (VirtualKey)0xC0;
 
@@ -45,6 +47,13 @@ public sealed partial class MainWindow : Window
         }
 
         AppWindow.Closing += OnClosing;
+        Activated += (_, e) =>
+        {
+            if (e.WindowActivationState != WindowActivationState.Deactivated)
+            {
+                ((App)Application.Current).DialogOwner = this;
+            }
+        };
         Root.ActualThemeChanged += (_, _) => ApplyCaptionButtonColors();
         ApplyCaptionButtonColors();
         // Ctrl+` (the OEM 3 key, 0xC0 on a US layout) has no named VirtualKey and no KeyboardAccelerator match: handle the key.
@@ -81,6 +90,8 @@ public sealed partial class MainWindow : Window
                 _viewModel.Vault.SetupRequested -= OnVaultRequested;
                 _viewModel.Vault.UnlockRequested -= OnVaultRequested;
                 _viewModel.Updates.SettingsRequested -= OnUpdatesRequested;
+                _viewModel.DetachedWindowRequested -= OnDetachedWindowRequested;
+                _viewModel.Redocked -= OnRedocked;
             }
 
             _viewModel = value;
@@ -96,6 +107,8 @@ public sealed partial class MainWindow : Window
                 _viewModel.Vault.SetupRequested += OnVaultRequested;
                 _viewModel.Vault.UnlockRequested += OnVaultRequested;
                 _viewModel.Updates.SettingsRequested += OnUpdatesRequested;
+                _viewModel.DetachedWindowRequested += OnDetachedWindowRequested;
+                _viewModel.Redocked += OnRedocked;
             }
         }
     }
@@ -121,12 +134,67 @@ public sealed partial class MainWindow : Window
             if (await _viewModel.RequestCloseAsync())
             {
                 _closeConfirmed = true;
+                if (_monitorsWindow is { } detached)
+                {
+                    _monitorsWindow = null;
+                    detached.ClosingForShutdown = true;
+                    detached.Close();
+                }
+
                 Close();
             }
         }
         finally
         {
             _closePending = false;
+        }
+    }
+
+    private void OnDetachedWindowRequested(object? sender, ShellSection section)
+    {
+        if (section != ShellSection.Monitors || _viewModel is not { } shell)
+        {
+            return;
+        }
+
+        if (_monitorsWindow is null)
+        {
+            var view = new Views.MonitorsView { ViewModel = shell.Monitors, FocusListOnLoad = true };
+            AutomationProperties.SetName(view, Strings.MonitorTitle);
+            var window = new Views.DetachedViewWindow($"{Strings.MonitorTitle} - Yaapic", view, shell.RedockMonitorsCommand, Root.RequestedTheme);
+            window.Activated += (_, e) =>
+            {
+                if (e.WindowActivationState != WindowActivationState.Deactivated)
+                {
+                    ((App)Application.Current).DialogOwner = window;
+                }
+            };
+            window.Closed += (_, _) =>
+            {
+                ((App)Application.Current).DialogOwner = this;
+                if (ReferenceEquals(_monitorsWindow, window))
+                {
+                    _monitorsWindow = null;
+                    if (!window.ClosingForShutdown)
+                    {
+                        shell.Redock(ShellSection.Monitors, show: false);
+                    }
+                }
+            };
+            _monitorsWindow = window;
+        }
+
+        // Set before Activate(): the Activated event may arrive after a dialog (the close prompt) is already requested.
+        ((App)Application.Current).DialogOwner = _monitorsWindow;
+        _monitorsWindow.Activate();
+    }
+
+    private void OnRedocked(object? sender, ShellSection section)
+    {
+        if (section == ShellSection.Monitors && _monitorsWindow is { } window)
+        {
+            _monitorsWindow = null;
+            window.Close();
         }
     }
 
@@ -479,7 +547,7 @@ public sealed partial class MainWindow : Window
             var certificates = shell.CreateCertificates();
             await certificates.LoadAsync();
             await Views.CertificatesDialog.RunAsync(
-                certificates, new Services.WinUIDialogService(this, () => Root.XamlRoot), () => ShowVaultDialogAsync(shell), Root.XamlRoot, Root.RequestedTheme);
+                certificates, new Services.WinUIDialogService(() => this), () => ShowVaultDialogAsync(shell), Root.XamlRoot, Root.RequestedTheme);
         }
         finally
         {
@@ -574,5 +642,9 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Applies a theme, shared by the Settings menu and the <c>--theme</c> command-line option.</summary>
     /// <param name="theme">The element theme to apply.</param>
-    internal void SetTheme(ElementTheme theme) => Root.RequestedTheme = theme;
+    internal void SetTheme(ElementTheme theme)
+    {
+        Root.RequestedTheme = theme;
+        _monitorsWindow?.SetTheme(theme);
+    }
 }

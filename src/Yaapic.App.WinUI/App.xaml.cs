@@ -14,6 +14,9 @@ public partial class App : Application
 {
     private MainWindow? _window;
 
+    /// <summary>Gets the Yaapic window the user last activated (the main or a detached window); dialogs and pickers belong to it.</summary>
+    internal Window DialogOwner { get; set; } = null!;
+
     /// <summary>Gets the language and accent settings; their accent choices are applied to the running app as they are made.</summary>
     internal SettingsViewModel Settings { get; private set; } = null!;
 
@@ -78,6 +81,7 @@ public partial class App : Application
         Panes = new PaneLayoutSettings(AppPreferences.CreateStore(dataDirectory), preferences.Panes);
         var window = new MainWindow();
         _window = window;
+        DialogOwner = window;
         if (requestedTheme is { } theme)
         {
             window.SetTheme(theme);
@@ -89,7 +93,7 @@ public partial class App : Application
         await Settings.InitializeAsync();
         var shell = AppComposition.CreateShell(
             workspace,
-            new WinUIDialogService(window, () => window.Content?.XamlRoot),
+            new WinUIDialogService(() => DialogOwner),
             new DpapiKeyProtectorFactory(),
             dataDirectory,
             updateDemo);

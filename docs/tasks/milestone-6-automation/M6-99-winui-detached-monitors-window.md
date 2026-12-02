@@ -1,6 +1,6 @@
 # M6-99: WinUI: detached Monitors window
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M6-98
 
@@ -71,8 +71,8 @@ Avalonia (M6-100), docs (M6-93), detaching the other tools, persisting the detac
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI` (`win-x64`): 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Runtime check on the published exe (UI Automation through the `AutomationId`s above, or by hand; record each item PASS / not run in
+- [x] AOT publish of `Yaapic.App.WinUI` (`win-x64`): 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Runtime check (partial, see Notes) on the published exe (UI Automation through the `AutomationId`s above, or by hand; record each item PASS / not run in
   Notes, with screenshots in `docs/screenshots/m6/` named `detached-monitors-*.png` when taken):
   1. Monitors section, "Open in a separate window": a second window "Monitors - Yaapic" opens with the monitor list focused; the main
      window shows the request tabs; the rail Monitors entry is not selected and its name is "Monitors (separate window)".
@@ -88,7 +88,19 @@ Avalonia (M6-100), docs (M6-93), detaching the other tools, persisting the detac
   7. With Monitors detached and a monitor name edited, close the main window: the detached window is activated and the unsaved prompt
      shows over it; Cancel keeps both windows; Discard closes both and the process exits.
   8. Switch the theme in the Settings menu: the detached window follows (title bar, caption buttons, content). Dark and light screenshots.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
+
+## Notes
+
+Runtime check on the published exe through UI Automation (empty workspace, no monitor, no screenshots taken):
+
+- 1: PASS (partial): the detach button opens "Monitors - Yaapic" and the rail name becomes "Monitors (separate window)". Not run:
+  focus of the monitor list with a monitor present (with an empty list the re-dock button holds the focus), request tabs check.
+- 2, 3, 4: not run (need a monitor and a folder).
+- 5: PASS for re-dock and re-detach; the last size and position were not compared.
+- 6: PASS: the caption close leaves the main window open and the rail name is back to "Monitors".
+- 7: PASS only without edits: closing the main window with the detached window open exits the process. The unsaved prompt was not run.
+- 8: not run (theme switch, screenshots).
 
 ## Suggested commit message
 

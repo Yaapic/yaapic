@@ -230,7 +230,7 @@
                         Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}"/>
                 <Button Style="{StaticResource YaapicRailButtonStyle}" HorizontalAlignment="Center"
                         AutomationProperties.AutomationId="RailMonitors"
-                        AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}" ToolTipService.ToolTip="{x:Bind loc:Strings.MonitorTitle}"
+                        AutomationProperties.Name="{x:Bind ViewModel.MonitorsRailText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.MonitorsRailText, Mode=OneWay}"
                         Command="{x:Bind ViewModel.ShowMonitorsCommand, Mode=OneWay}">
                   <Viewbox Width="20" Height="20">
                     <Canvas Width="24" Height="24">
@@ -439,8 +439,21 @@
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadTestSection), Mode=OneWay}"/>
       <v:MockServersView ViewModel="{x:Bind ViewModel.Mocks, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MockTitle}"
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMockServersSection), Mode=OneWay}"/>
-      <v:MonitorsView ViewModel="{x:Bind ViewModel.Monitors, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}"
-             Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}"/>
+      <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Height="40" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}" BorderThickness="0,0,0,1">
+          <Button Style="{StaticResource YaapicIconButtonStyle}" Width="32" Height="32" HorizontalAlignment="Right"
+                  VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.AutomationId="DetachMonitors"
+                  AutomationProperties.Name="{x:Bind loc:Strings.ShellDetachView}" ToolTipService.ToolTip="{x:Bind loc:Strings.ShellDetachView}"
+                  Command="{x:Bind ViewModel.DetachMonitorsCommand, Mode=OneWay}">
+            <FontIcon Glyph="&#xE8A7;" FontSize="16"/>
+          </Button>
+        </Border>
+        <v:MonitorsView Grid.Row="1" ViewModel="{x:Bind ViewModel.Monitors, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}"/>
+      </Grid>
       </Grid>
     </Grid>
     <v:ConsolePanelView x:Name="ConsolePanel" Grid.Row="3" Shell="{x:Bind ViewModel, Mode=OneWay}"/>
