@@ -22,7 +22,7 @@ public static class MockResponder
     /// <returns>The response and the matched route name.</returns>
     public static MockResult Respond(MockServerDefinition server, MockHttpRequest request)
     {
-        var match = MockRouteMatcher.Match(server.Routes, request.Method, request.Path);
+        var match = MockRouteMatcher.Match(server.Routes, request);
         if (match is null && server.Cors && IsPreflight(request))
         {
             return new MockResult(Preflight(request), null);

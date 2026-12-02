@@ -1,6 +1,6 @@
 # M6-87: Core: mock condition evaluator and conditional route matching
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-85
 
@@ -47,16 +47,16 @@ Selection headers and the 404 hint (M6-88), file format (M6-86), UI.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Mocks/MockConditionEvaluatorTests.cs`: each operator on each source; header name case-insensitive,
+- [x] Tests in `Yaapic.Core.Tests/Mocks/MockConditionEvaluatorTests.cs`: each operator on each source; header name case-insensitive,
   value case-sensitive; repeated query keys and repeated headers (any value matches; `notEquals` false when one value equals); a query key
   without `=`; `+` and `%20` decoded; `param` captured by `:id` and `*`; body text (empty name) on a non-JSON body; JSON paths to a string,
   number (`1.50` stays `1.50`), `true`, `null`, object (compact text), array index, missing property, index out of range; invalid JSON and
   empty body give no value (`missing` met, `notEquals` met, `equals` not met); a catastrophic pattern `^(a+)+$` on 30 `a` plus `!`
   returns false within 1 s instead of hanging; disabled conditions ignored; `AllMet` with none is true.
-- [ ] `MockRouteMatcherTests`: existing cases still pass through the new signature; the auth scenario (conditional 200 route before an
+- [x] `MockRouteMatcherTests`: existing cases still pass through the new signature; the auth scenario (conditional 200 route before an
   unconditional 403 route: right token -> first route, wrong or missing token -> second); a route whose conditions fail falls through
   to the next; `MatchPath` lists every candidate in order; `MockRequestBody.Root` returns the same document on a second read.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
 
 ## Suggested commit message
 

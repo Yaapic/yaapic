@@ -5,15 +5,27 @@ namespace Yaapic.Core.Mocks;
 /// <summary>Finds the mock route answering a request.</summary>
 public static class MockRouteMatcher
 {
-    /// <summary>Returns the first enabled route matching the method and the decoded path.</summary>
+    /// <summary>Returns the first enabled route matching the request, conditions included.</summary>
+    /// <param name="routes">The routes, in priority order.</param>
+    /// <param name="request">The request.</param>
+    /// <returns>The match, or <see langword="null"/> when no route matches.</returns>
+    public static MockMatch? Match(IReadOnlyList<MockRoute> routes, MockHttpRequest request)
+    {
+        using var body = new MockRequestBody(request.Body);
+        return MatchPath(routes, request.Method, request.Path)
+            .FirstOrDefault(m => MockConditionEvaluator.AllMet(m.Route.Conditions, request, m.Params, body));
+    }
+
+    /// <summary>Lists every enabled route matching the method and the decoded path, ignoring conditions.</summary>
     /// <param name="routes">The routes, in priority order.</param>
     /// <param name="method">The request method.</param>
     /// <param name="path">The percent-decoded request path, without the query.</param>
-    /// <returns>The match, or <see langword="null"/> when no route matches.</returns>
-    public static MockMatch? Match(IReadOnlyList<MockRoute> routes, string method, string path)
+    /// <returns>The candidates, in list order.</returns>
+    public static IReadOnlyList<MockMatch> MatchPath(IReadOnlyList<MockRoute> routes, string method, string path)
     {
         var upper = method.ToUpperInvariant();
         var segments = Split(path);
+        var found = new List<MockMatch>();
         foreach (var route in routes)
         {
             if (!route.Enabled || !MethodMatches(route.Method, upper))
@@ -24,11 +36,11 @@ public static class MockRouteMatcher
             var captured = new Dictionary<string, string>(StringComparer.Ordinal);
             if (PathMatches(Split(route.Path), segments, captured))
             {
-                return new MockMatch(route, captured);
+                found.Add(new MockMatch(route, captured));
             }
         }
 
-        return null;
+        return found;
     }
 
     private static bool MethodMatches(string routeMethod, string method) =>
