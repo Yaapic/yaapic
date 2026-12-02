@@ -125,12 +125,14 @@ public sealed class GrpcSession(IGrpcInvoker invoker, MessageLog log, TimeProvid
             _canSend = streamsRequests;
         }
 
+        // Read before the loop starts: a fast call ends and disposes the source before the first write.
+        var token = cts.Token;
         StateChanged?.Invoke(this, EventArgs.Empty);
         // The read loop starts first so a slow first write cannot hold back the responses.
-        _loop = Task.Run(() => ReadLoopAsync(call, method, started, cts.Token), CancellationToken.None);
+        _loop = Task.Run(() => ReadLoopAsync(call, method, started, token), CancellationToken.None);
         if (first is not null)
         {
-            await WriteAsync(call, first, messageJson, cts.Token).ConfigureAwait(false);
+            await WriteAsync(call, first, messageJson, token).ConfigureAwait(false);
         }
 
         if (!streamsRequests)
