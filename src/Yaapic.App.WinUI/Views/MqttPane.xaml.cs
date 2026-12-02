@@ -1,8 +1,8 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Yaapic.Domain.Http;
 using Yaapic.App.WinUI.Presentation;
+using Yaapic.Domain.Http;
 using Yaapic.ViewModels.Protocols;
 
 namespace Yaapic.App.WinUI.Views;

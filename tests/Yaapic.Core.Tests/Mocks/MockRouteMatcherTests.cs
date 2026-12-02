@@ -1,5 +1,5 @@
-using Yaapic.Domain.Http;
 using Yaapic.Core.Mocks;
+using Yaapic.Domain.Http;
 using Yaapic.Domain.Mocks;
 
 namespace Yaapic.Core.Tests.Mocks;

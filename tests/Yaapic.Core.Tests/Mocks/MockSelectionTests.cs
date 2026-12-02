@@ -13,7 +13,10 @@ public class MockSelectionTests
     private static MockRoute R(string name, int status = 200, string method = "GET", bool enabled = true, bool never = false, string path = "/p") =>
         MockRoute.Create(name) with
         {
-            Path = path, Method = method, Status = status, Enabled = enabled,
+            Path = path,
+            Method = method,
+            Status = status,
+            Enabled = enabled,
             Conditions = never ? [Never] : [],
         };
 

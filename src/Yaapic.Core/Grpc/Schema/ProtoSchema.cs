@@ -1,5 +1,5 @@
-using Yaapic.Localization;
 using System.Text;
+using Yaapic.Localization;
 
 namespace Yaapic.Core.Grpc.Schema;
 
@@ -190,7 +190,8 @@ public sealed class ProtoSchema
                 t is not (ProtoFieldType.String or ProtoFieldType.Bytes or ProtoFieldType.Message or ProtoFieldType.Group));
             var oneof = f.OneofIndex is { } i && i >= 0 && i < def.Oneofs.Count ? def.Oneofs[i] : null;
             fields.Add(new ProtoField(f.Name, f.JsonName ?? CamelCase(f.Name), f.Number, t, f.Repeated, packed,
-                f.OneofIndex, oneof) { MessageType = mt, EnumType = et, HasPresence = !proto3 || f.Proto3Optional || f.OneofIndex is not null });
+                f.OneofIndex, oneof)
+            { MessageType = mt, EnumType = et, HasPresence = !proto3 || f.Proto3Optional || f.OneofIndex is not null });
         }
 
         msg.Fields = fields;

@@ -1,5 +1,5 @@
-using Yaapic.Domain.Http;
 using Yaapic.Core.Realtime.SocketIo;
+using Yaapic.Domain.Http;
 
 namespace Yaapic.Core.Tests.Realtime.SocketIo;
 
