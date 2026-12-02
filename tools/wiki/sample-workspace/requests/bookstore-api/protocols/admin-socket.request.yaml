@@ -1,0 +1,11 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000031
+name: Admin socket
+protocol: socketio
+url: http://127.0.0.1:5202
+socketio:
+  namespace: /admin
+  auth: '{"token":"secret"}'
+  event: chat
+  args: '["hi"]'
+  ack: true

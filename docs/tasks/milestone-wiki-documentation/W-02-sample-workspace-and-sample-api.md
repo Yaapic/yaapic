@@ -1,6 +1,6 @@
 # W-02: Sample workspace, sample API and the English launcher
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: W-01
 
@@ -86,18 +86,51 @@ The capture script and the link checker (W-03), wiki pages, any product code cha
 
 ## Acceptance criteria
 
-- [ ] `dotnet build tools/screenshots/ProtocolServers -c Release` has 0 warnings; with it running, `curl` checks of each route of the
+- [x] `dotnet build tools/screenshots/ProtocolServers -c Release` has 0 warnings; with it running, `curl` checks of each route of the
   table (including the 401/404 cases, Digest and the three OAuth grants) give the expected answers; the commands are in the Notes.
-- [ ] `pwsh tools/wiki/Start-WikiApp.ps1` opens the published app in English and the light theme on the sample workspace: the tree shows
+- [x] `pwsh tools/wiki/Start-WikiApp.ps1` opens the published app in English and the light theme on the sample workspace: the tree shows
   the Bookstore API folders, both environments load, `List books` sends and returns 6 books, one request of each auth type succeeds,
   the mock server starts on port 3000 and `GET http://127.0.0.1:3000/books/2` without the token answers 403, each protocol request
   connects. Closing the app leaves no `Yaapic*` or `ProtocolServers` process and no temp folder.
-- [ ] No real personal data, host or secret anywhere in `tools/wiki/` (search for `@`, `http`, user names of the machine).
-- [ ] `Capture-M7.ps1 -Only websocket` still works (the protocol servers changed).
-- [ ] 0 warnings, all tests green.
+- [x] No real personal data, host or secret anywhere in `tools/wiki/` (search for `@`, `http`, user names of the machine).
+- [x] `Capture-M7.ps1 -Only websocket` still works (the protocol servers changed).
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `docs: add the wiki sample workspace, sample API and English launcher`
 
 ## Notes
+
+**Sample API checks** (server started with `tools/screenshots/ProtocolServers/bin/Release/net11.0/ProtocolServers.exe`, `B=http://127.0.0.1:5200`):
+`curl $B/api/books` (6 books), `?authorId=2` (2), `?page=2&pageSize=4` (2), `/api/books/1` (200), `/api/books/999` (404 with the error body),
+`curl -X POST $B/api/books -H 'Content-Type: application/json' -d '{"title":"X"}'` (201, `id` 101, `Location: /api/books/101`), PUT (200), DELETE (204),
+`/api/authors`, `/api/books.xml`, `POST /api/orders` without token (401) and with `Authorization: Bearer demo-token` (201), `POST /api/uploads` with
+`-F title=Cover -F cover=@file` and with `--data-binary`, `/api/slow?ms=1500` (1.5 s) and `ms=99999` (capped at 10 s), `/api/status/418` and `/204`,
+four `/api/stock` calls (12, 9, 7, 12), `/auth/basic` (401 with `WWW-Authenticate: Basic`, then 200 and 401 for a wrong password), `/auth/apikey`
+(401 then 200), `/auth/echo`, `POST /oauth/token` with `client_credentials` (client id and secret in the body, then as Basic), a wrong secret (400
+`invalid_client`), `password` and `refresh_token`, then `POST /api/orders` with the issued access token (201). Digest: the Windows `curl --digest` uses
+SSPI and cannot do SHA-256, so the two challenges (SHA-256 first, MD5 second) were answered with hand-computed `Authorization` headers: both give 200,
+a wrong `response` gives 401. The app's own Digest request also got 200.
+
+**Launcher run** (published Native AOT exe, rebuilt first: the exe on disk dated from before the route conditions were merged, so the mock ignored
+them): `pwsh tools/wiki/Start-WikiApp.ps1` opened the app in English and the light theme (1920 x 1200) on the sample workspace. Driven through UI
+Automation: the tree shows `Bookstore API` with Auth demos, Books, Health, Orders, Protocols; `List books` returned `200 OK`, 622 B (6 books); each of the
+8 auth requests (API key, AWS Signature v4, Basic, Bearer, Digest, JWT HS256, OAuth client credentials, OAuth password) returned `200 OK`; the `Bookstore`
+mock started on 3000: `GET /books/2` and `/books/1` without a token answer 403, `/books/1` with `Bearer demo-token` 200, `/books/2` with the token 403 (the
+card's "else" route), `/books` 200, `POST /orders` 201; WebSocket, SSE, Socket.IO and MQTT connected, the gRPC `Invoke` returned `OK (0)`, the GraphQL
+query 200, the SOAP request 500 with its fault (as intended). Closing the window left no `Yaapic*` or `ProtocolServers` process and no temp folder.
+`yaapic-cli run <copy> --folder "Bookstore API/<Books|Orders|Auth demos|Health>" --environment local` gave 10, 2, 8 and 2 sent; Health has one failing test
+as designed; Orders ran 3 passing tests (JavaScript and Lua). The environment picker is `local`; the `staging` environment was only checked by
+loading (it is listed by the CLI), not selected in the window.
+
+**Not verified:** the WebSocket send, the SSE and Socket.IO message logs and the Socket.IO acknowledgement were not inspected (only the connection);
+the Runner, load test and monitor against the Health folder were not run in the window (the CLI ran it); the History sidebar entries and the
+`apiKey` secret row were not looked at; no screenshot of the sample was taken (W-03). `-Language french` and `-Theme dark` were not run. Sonar: the public
+issue list has 0 open issues, but the branch analysis of these (non-product) files runs after the push.
+
+**Changes to the card's design:** `SampleApi.cs` is a separate file in the `ProtocolServers` project, called from `Program.cs` (a top-level-statements file
+cannot hold the routes cleanly); the project and port layout is as specified. The launcher has an extra `-TempRoot` parameter and a `__WORKSPACE__`
+placeholder in `upload-cover-form-data.request.yaml` (request file paths must be absolute, so it is replaced by the temp path at launch; a page that
+shows that field must crop the path or use `-TempRoot C:\`). `Capture-M7.ps1 -Only websocket` and `Capture-M6.ps1 -Only runner-setup` both still work
+(run with `-Out` in a scratch folder so the committed screenshots stay untouched).

@@ -1,0 +1,19 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000009
+name: Get missing book
+method: GET
+url: "{{baseUrl}}/api/books/999"
+params: []
+headers: 
+  - key: Accept
+    value: "application/json"
+    enabled: true
+  - key: User-Agent
+    value: "{{userAgent}}"
+    enabled: true
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: none

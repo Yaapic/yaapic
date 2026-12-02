@@ -912,7 +912,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | Card | Title | Platform | Depends on | Status |
 |---|---|---|---|---|
 | [W-01](milestone-wiki-documentation/W-01-adr-wiki-structure-and-style-guide.md) | ADR 0030 and the wiki style guide | any | none | done |
-| [W-02](milestone-wiki-documentation/W-02-sample-workspace-and-sample-api.md) | Sample workspace, sample API and the English launcher | windows | W-01 | todo |
+| [W-02](milestone-wiki-documentation/W-02-sample-workspace-and-sample-api.md) | Sample workspace, sample API and the English launcher | windows | W-01 | done |
 | [W-03](milestone-wiki-documentation/W-03-wiki-capture-script-and-link-checker.md) | Wiki capture script and link checker | windows | W-02 | todo |
 | [W-04](milestone-wiki-documentation/W-04-pages-installation-and-getting-started.md) | Pages: Installation and updates, Getting started | windows | W-03 | todo |
 | [W-05](milestone-wiki-documentation/W-05-pages-workspace-collections-history.md) | Pages: Workspace and files, Collections, folders and history | windows | W-03 | todo |

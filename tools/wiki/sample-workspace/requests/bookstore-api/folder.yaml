@@ -1,0 +1,16 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000001
+name: Bookstore API
+description: "A fictional bookstore used by the Yaapic wiki."
+variables: 
+  - key: apiVersion
+    value: "v1"
+    enabled: true
+scripts:
+  preRequest:
+    language: javascript
+    source: |
+      console.log("Bookstore API: sending a request");
+  postResponse:
+    language: javascript
+    source: ""

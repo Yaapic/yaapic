@@ -1,6 +1,6 @@
 // Starts the local servers the milestone 7 screenshots talk to, then waits until the process is killed:
 // 5201 HTTP (/graphql with introspection, /soap), 5202 realtime (/ws/echo, /sse, /socket.io/ with the /admin namespace),
-// 5203 MQTT broker, 5204 gRPC (h2c, reflection). The first two classes come from the end-to-end tests.
+// 5203 MQTT broker, 5204 gRPC (h2c, reflection), 5200 the "Bookstore API" of the wiki sample workspace (SampleApi.cs). The first two classes come from the end-to-end tests.
 using System.Net;
 using Grpc.Core;
 using Microsoft.AspNetCore.Builder;
@@ -25,6 +25,7 @@ var grpc = builder.Build();
 grpc.MapGrpcService<LabService>();
 grpc.MapGrpcReflectionService();
 await grpc.StartAsync();
+await SampleApi.StartAsync();
 Console.WriteLine("READY");
 await Task.Delay(Timeout.Infinite);
 

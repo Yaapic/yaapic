@@ -1,0 +1,26 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000010
+name: Create book
+method: POST
+url: "{{baseUrl}}/api/books"
+params: []
+headers: 
+  - key: Accept
+    value: "application/json"
+    enabled: true
+  - key: User-Agent
+    value: "{{userAgent}}"
+    enabled: true
+body:
+  type: raw
+  contentType: json
+  text: |
+    {
+      "title": "The Sample Workspace",
+      "authorId": 1,
+      "year": 2026,
+      "price": 15.5,
+      "tags": ["demo"]
+    }
+auth:
+  type: none

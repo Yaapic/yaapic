@@ -1,0 +1,26 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000011
+name: Update book
+method: PUT
+url: "{{baseUrl}}/api/books/{{bookId}}"
+params: []
+headers: 
+  - key: Accept
+    value: "application/json"
+    enabled: true
+  - key: User-Agent
+    value: "{{userAgent}}"
+    enabled: true
+body:
+  type: raw
+  contentType: json
+  text: |
+    {
+      "title": "The Example Engine, 2nd edition",
+      "authorId": 1,
+      "year": 2026,
+      "price": 21.0,
+      "tags": ["fiction", "science"]
+    }
+auth:
+  type: none

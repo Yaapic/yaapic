@@ -1,0 +1,14 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000021
+name: Bearer
+method: GET
+url: "{{baseUrl}}/auth/echo"
+params: []
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: bearer
+  token: "{{token}}"

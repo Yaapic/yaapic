@@ -1,0 +1,14 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000034
+name: Users query
+method: POST
+url: http://127.0.0.1:5201/graphql
+params: []
+headers: []
+body:
+  type: graphql
+  text: |
+    query Q($id: ID!) { user(id: $id) { name } }
+  variables: |
+    { "id": "1" }
+  operationName: Q

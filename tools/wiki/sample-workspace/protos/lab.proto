@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+
+option csharp_namespace = "Yaapic.Infrastructure.Tests.EndToEnd.Lab";
+
+package lab;
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  RED = 1;
+  GREEN = 2;
+}
+
+message Inner {
+  string label = 1;
+  repeated int32 numbers = 2;
+}
+
+message Note {
+  string text = 1;
+  Inner inner = 2;
+  repeated string tags = 3;
+  map<string, int32> scores = 4;
+  Color color = 5;
+  google.protobuf.Timestamp at = 6;
+  google.protobuf.StringValue nickname = 7;
+}
+
+message Number { int32 value = 1; }
+
+message Total { int32 total = 1; }
+
+service Lab {
+  rpc Echo (Note) returns (Note);
+  rpc Count (Number) returns (stream Number);
+  rpc Sum (stream Number) returns (Total);
+  rpc Chat (stream Note) returns (stream Note);
+  rpc Slow (Note) returns (Note);
+}

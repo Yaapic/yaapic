@@ -1,0 +1,16 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000020
+name: API key
+method: GET
+url: "{{baseUrl}}/auth/apikey"
+params: []
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: apikey
+  key: X-Api-Key
+  value: demo-key
+  in: header

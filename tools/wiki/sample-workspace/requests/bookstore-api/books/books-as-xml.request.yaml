@@ -1,0 +1,16 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000014
+name: Books as XML
+method: GET
+url: "{{baseUrl}}/api/books.xml"
+params: []
+headers: 
+  - key: Accept
+    value: "application/xml"
+    enabled: true
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: none

@@ -1,0 +1,5 @@
+version: 1
+openRequests:
+  - aaaaaaaa-0000-0000-0000-000000000007
+activeRequest: aaaaaaaa-0000-0000-0000-000000000007
+activeEnvironment: aaaaaaaa-0000-0000-0000-000000000036

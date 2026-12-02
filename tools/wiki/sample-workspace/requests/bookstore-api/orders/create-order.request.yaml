@@ -1,0 +1,27 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000017
+name: Create order
+method: POST
+url: "{{baseUrl}}/api/orders"
+params: []
+headers: []
+body:
+  type: raw
+  contentType: json
+  text: |
+    {
+      "bookId": 1,
+      "quantity": 2
+    }
+auth:
+  type: bearer
+  token: "{{token}}"
+scripts:
+  preRequest:
+    language: javascript
+    source: ""
+  postResponse:
+    language: javascript
+    source: |
+      yaapic.test("Status is 201", () => yaapic.response.to.have.status(201));
+      yaapic.test("Order has an id", () => yaapic.expect(yaapic.response.json().orderId).to.equal(5001));

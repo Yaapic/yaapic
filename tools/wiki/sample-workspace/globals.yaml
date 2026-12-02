@@ -1,0 +1,8 @@
+version: 1
+variables:
+  - key: userAgent
+    value: Yaapic-Docs
+    enabled: true
+  - key: pageSize
+    value: "20"
+    enabled: true

@@ -1,0 +1,30 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000018
+name: Create order (Lua test)
+method: POST
+url: "{{baseUrl}}/api/orders"
+params: []
+headers: []
+body:
+  type: raw
+  contentType: json
+  text: |
+    {
+      "bookId": 1,
+      "quantity": 2
+    }
+auth:
+  type: bearer
+  token: "{{token}}"
+scripts:
+  preRequest:
+    language: javascript
+    source: ""
+  postResponse:
+    language: lua
+    source: |
+      yaapic.test("Status is 201", function()
+        yaapic.response.to.have.status(201)
+      end)
+      local order = yaapic.response.json()
+      console.log("order " .. order.orderId .. " is " .. order.status)

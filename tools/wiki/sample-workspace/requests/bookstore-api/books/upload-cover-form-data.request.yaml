@@ -1,0 +1,22 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000013
+name: Upload cover (form-data)
+method: POST
+url: "{{baseUrl}}/api/uploads"
+params: []
+headers: []
+body:
+  type: form-data
+  contentType: json
+  text: ""
+  fields:
+    - key: title
+      value: "The Example Engine"
+      enabled: true
+      kind: text
+    - key: cover
+      value: "__WORKSPACE__\\data\\books.csv"
+      enabled: true
+      kind: file
+auth:
+  type: none

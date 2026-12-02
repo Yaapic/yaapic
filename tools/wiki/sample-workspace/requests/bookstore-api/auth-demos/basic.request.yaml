@@ -1,0 +1,15 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000019
+name: Basic
+method: GET
+url: "{{baseUrl}}/auth/basic"
+params: []
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: basic
+  username: demo
+  password: demo-password
