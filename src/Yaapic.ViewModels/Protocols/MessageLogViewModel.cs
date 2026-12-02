@@ -66,6 +66,8 @@ public sealed partial class MessageLogViewModel : ObservableObject
     /// <summary>Gets the rows matching the filter and the search, oldest first.</summary>
     public ObservableCollection<MessageRowViewModel> Rows { get; } = [];
 
+    private readonly object _applyGate = new();
+
     partial void OnFilterChanged(MessageFilter value) => Rebuild();
 
     partial void OnSearchTextChanged(string value) => Rebuild();
@@ -97,7 +99,11 @@ public sealed partial class MessageLogViewModel : ObservableObject
     {
         if (_context is null)
         {
-            Apply(e);
+            // No UI context (headless, tests): sessions raise from several threads, so serialise the updates.
+            lock (_applyGate)
+            {
+                Apply(e);
+            }
         }
         else
         {

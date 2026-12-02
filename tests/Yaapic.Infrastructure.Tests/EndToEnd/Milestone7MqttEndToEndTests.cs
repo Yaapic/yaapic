@@ -98,7 +98,7 @@ public sealed class Milestone7MqttEndToEndTests : IAsyncDisposable
         {
             try
             {
-                return [.. session.Log.Rows];
+                return [.. session.Log.Rows.Where(r => r is not null)]; // a torn read can yield null slots
             }
             catch (Exception ex) when (i < 20 && ex is InvalidOperationException or ArgumentException)
             {

@@ -105,6 +105,8 @@ jobs:
           foreach ($lib in 'quickjs-ng', 'lua54') {
             if (-not (Get-ChildItem cli -File | Where-Object Name -like "*$lib*")) { throw "The $lib library is missing from cli/." }
           }
+          # The negative checks above leave a non-zero native exit code behind; every failure threw already.
+          exit 0
 
       - name: Smoke test the published binary
         shell: pwsh
