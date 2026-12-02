@@ -402,6 +402,15 @@ public sealed partial class ShellViewModel : ObservableObject, IVaultReloader
             }
         }
 
+        if (Monitors is { IsDirty: true })
+        {
+            Section = ShellSection.Monitors;
+            if (!await Monitors.ConfirmLeaveAsync())
+            {
+                return false;
+            }
+        }
+
         QueueSave();
         await _drain;
         Updates.Dispose();

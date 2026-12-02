@@ -14,6 +14,7 @@ namespace Yaapic.ViewModels.Shell;
 public sealed partial class ShellViewModel
 {
     private readonly List<IAsyncDisposable> _ownedAsyncResources = [];
+    private readonly HashSet<ShellSection> _detached = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRequestsSection))]
@@ -45,6 +46,18 @@ public sealed partial class ShellViewModel
 
     /// <summary>Gets a value indicating whether the History rail entry is the selected one.</summary>
     public bool IsHistorySelected => IsRequestsSection && Mode == SidebarMode.History;
+
+    /// <summary>Raised when the platform must open the window of a detached section, or activate it when it is open.</summary>
+    public event EventHandler<ShellSection>? DetachedWindowRequested;
+
+    /// <summary>Raised when a section returns to the main window; the platform closes its window when it is still open.</summary>
+    public event EventHandler<ShellSection>? Redocked;
+
+    /// <summary>Gets a value indicating whether the Monitors view is in its own window.</summary>
+    public bool IsMonitorsDetached => IsDetached(ShellSection.Monitors);
+
+    /// <summary>Gets the tooltip and accessible name of the Monitors rail entry.</summary>
+    public string MonitorsRailText => IsMonitorsDetached ? Strings.MonitorDetachedRail : Strings.MonitorTitle;
 
     /// <summary>Gets the Runner view model; null until <see cref="AttachAutomation"/> is called.</summary>
     public RunnerViewModel? Runner { get; private set; }
@@ -108,6 +121,7 @@ public sealed partial class ShellViewModel
         ShowLoadTestCommand.NotifyCanExecuteChanged();
         ShowMockServersCommand.NotifyCanExecuteChanged();
         ShowMonitorsCommand.NotifyCanExecuteChanged();
+        DetachMonitorsCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(Runner));
         OnPropertyChanged(nameof(LoadTest));
         OnPropertyChanged(nameof(Mocks));
@@ -149,6 +163,83 @@ public sealed partial class ShellViewModel
             Section = ShellSection.Monitors;
         }
     }
+
+    /// <summary>Tells whether a section can be moved to its own window; only Monitors for now, ADR 0029 lets the other tools join later.</summary>
+    /// <param name="section">The section.</param>
+    /// <returns><see langword="true"/> when the section can be detached.</returns>
+    public static bool CanDetach(ShellSection section) => section == ShellSection.Monitors;
+
+    /// <summary>Tells whether a section is shown in its own window.</summary>
+    /// <param name="section">The section.</param>
+    /// <returns><see langword="true"/> when the section is detached.</returns>
+    public bool IsDetached(ShellSection section) => _detached.Contains(section);
+
+    /// <summary>Moves a section to its own window, or activates that window when it is already detached.</summary>
+    /// <param name="section">The section.</param>
+    /// <exception cref="ArgumentException">The section cannot be detached.</exception>
+    public void Detach(ShellSection section)
+    {
+        if (!CanDetach(section))
+        {
+            throw new ArgumentException("This section cannot be detached.", nameof(section));
+        }
+
+        if (!CanAutomate)
+        {
+            return;
+        }
+
+        if (_detached.Add(section))
+        {
+            NotifyDetachedChanged();
+            if (Section == section)
+            {
+                Section = ShellSection.Requests;
+            }
+        }
+
+        DetachedWindowRequested?.Invoke(this, section);
+    }
+
+    /// <summary>Brings a detached section back to the main window; does nothing when it is not detached.</summary>
+    /// <param name="section">The section.</param>
+    /// <param name="show">Whether the main window shows the section; false when the user closed its window.</param>
+    public void Redock(ShellSection section, bool show)
+    {
+        if (!_detached.Remove(section))
+        {
+            return;
+        }
+
+        NotifyDetachedChanged();
+        Redocked?.Invoke(this, section);
+        if (show)
+        {
+            Section = section;
+        }
+    }
+
+    // A detached section never shows in the main area: keep the previous one and ask for its window (ADR 0029).
+    partial void OnSectionChanged(ShellSection oldValue, ShellSection newValue)
+    {
+        if (IsDetached(newValue))
+        {
+            Section = oldValue;
+            DetachedWindowRequested?.Invoke(this, newValue);
+        }
+    }
+
+    private void NotifyDetachedChanged()
+    {
+        OnPropertyChanged(nameof(IsMonitorsDetached));
+        OnPropertyChanged(nameof(MonitorsRailText));
+    }
+
+    [RelayCommand(CanExecute = nameof(CanAutomate))]
+    private void DetachMonitors() => Detach(ShellSection.Monitors);
+
+    [RelayCommand]
+    private void RedockMonitors() => Redock(ShellSection.Monitors, show: true);
 
     /// <summary>Opens the Runner on a folder of the tree.</summary>
     /// <param name="node">The tree row.</param>

@@ -719,7 +719,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | done |
 | [M6-96](milestone-6-automation/M6-96-avalonia-mock-save-bar-and-unsaved-indicators.md) | Avalonia: always-visible Save bar and unsaved indicators in the Mock servers view | unix | M6-91, M6-94, M6-95 | todo |
 | [M6-97](milestone-6-automation/M6-97-adr-detachable-automation-views.md) | ADR 0029: detachable automation views (Monitors first) | any | M6-81 | done |
-| [M6-98](milestone-6-automation/M6-98-viewmodel-detachable-monitors.md) | ViewModel: detach and re-dock state for the Monitors view | any | M6-97 | todo |
+| [M6-98](milestone-6-automation/M6-98-viewmodel-detachable-monitors.md) | ViewModel: detach and re-dock state for the Monitors view | any | M6-97 | done |
 | [M6-99](milestone-6-automation/M6-99-winui-detached-monitors-window.md) | WinUI: detached Monitors window | windows | M6-98 | todo |
 | [M6-100](milestone-6-automation/M6-100-avalonia-detached-monitors-window.md) | Avalonia: detached Monitors window | unix | M6-98, M6-99 | todo |
 

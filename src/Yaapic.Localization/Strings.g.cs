@@ -1865,6 +1865,9 @@ public static class Strings
     /// <summary>Mock servers</summary>
     public static string MockTitle => Localizer.Pick("Mock servers", "Serveurs de mock");
 
+    /// <summary>Monitors (separate window)</summary>
+    public static string MonitorDetachedRail => Localizer.Pick("Monitors (separate window)", "Monitors (fenêtre séparée)");
+
     /// <summary>Enabled</summary>
     public static string MonitorEnabled => Localizer.Pick("Enabled", "Activé");
 
@@ -3007,6 +3010,9 @@ public static class Strings
     /// <summary>Close Yaapic?</summary>
     public static string ShellCloseRunningTitle => Localizer.Pick("Close Yaapic?", "Fermer Yaapic ?");
 
+    /// <summary>Open in a separate window</summary>
+    public static string ShellDetachView => Localizer.Pick("Open in a separate window", "Ouvrir dans une fenêtre séparée");
+
     /// <summary>{0} engine unavailable: {1}</summary>
     public static string ShellEngineUnavailable(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} engine unavailable: {1}", "Moteur {0} indisponible : {1}"), a0, a1);
@@ -3016,6 +3022,9 @@ public static class Strings
 
     /// <summary>Create a request, or open a saved one from the list.</summary>
     public static string ShellNoRequestHint => Localizer.Pick("Create a request, or open a saved one from the list.", "Créez une requête ou ouvrez-en une enregistrée depuis la liste.");
+
+    /// <summary>Back to the main window</summary>
+    public static string ShellRedockView => Localizer.Pick("Back to the main window", "Revenir dans la fenêtre principale");
 
     /// <summary>Resize the sidebar</summary>
     public static string ShellResizeSidebar => Localizer.Pick("Resize the sidebar", "Redimensionner le panneau latéral");

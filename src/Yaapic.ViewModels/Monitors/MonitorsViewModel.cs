@@ -155,22 +155,9 @@ public sealed partial class MonitorsViewModel : ObservableObject
             return true;
         }
 
-        if (IsDirty && _selectedMonitor is not null)
+        if (!await ConfirmLeaveAsync())
         {
-            switch (await _dialogs.ConfirmUnsavedAsync(Name))
-            {
-                case UnsavedChoice.Save:
-                    if (!await SaveEditedAsync())
-                    {
-                        return false;
-                    }
-
-                    break;
-                case UnsavedChoice.Discard:
-                    break;
-                default:
-                    return false;
-            }
+            return false;
         }
 
         _selectedMonitor = monitor;
@@ -178,6 +165,26 @@ public sealed partial class MonitorsViewModel : ObservableObject
         LoadEditor(monitor is not null && _definitions.TryGetValue(monitor.Id, out var definition) ? definition : null);
         await ReloadHistoryAsync();
         return true;
+    }
+
+    /// <summary>Asks about unsaved edits of the selected monitor.</summary>
+    /// <returns><see langword="true"/> when the caller may go on: nothing to save, saved or discarded.</returns>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!IsDirty || _selectedMonitor is null)
+        {
+            return true;
+        }
+
+        switch (await _dialogs.ConfirmUnsavedAsync(Name))
+        {
+            case UnsavedChoice.Save:
+                return await SaveEditedAsync();
+            case UnsavedChoice.Discard:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>Creates a monitor for a folder, saves it and selects it.</summary>

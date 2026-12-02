@@ -1,6 +1,6 @@
 # M6-98: ViewModel: detach and re-dock state for the Monitors view
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-97
 
@@ -62,7 +62,7 @@ Views and windows (M6-99 WinUI, M6-100 Avalonia), docs (M6-93), detaching the ot
 
 ## Acceptance criteria
 
-- [ ] Tests in `tests/Yaapic.ViewModels.Tests/AutomationShellTests.cs` (tools attached as in the existing tests), each event counted with a
+- [x] Tests in `tests/Yaapic.ViewModels.Tests/AutomationShellTests.cs` (tools attached as in the existing tests), each event counted with a
   handler:
   - `CanDetach` is true for `Monitors` only; `Detach(ShellSection.Runner)` throws `ArgumentException`; without the tools attached
     `Detach(Monitors)` does nothing and raises nothing, and `DetachMonitorsCommand.CanExecute` is false.
@@ -78,10 +78,10 @@ Views and windows (M6-99 WinUI, M6-100 Avalonia), docs (M6-93), detaching the ot
   - `RequestCloseAsync` with a dirty monitor (the fake dialog service): asks once, returns false on Cancel, saves the monitor on Save
     (store updated) and returns true, returns true on Discard; while detached it raises `DetachedWindowRequested(Monitors)` and `Section`
     is not `Monitors`; docked it sets `Section == Monitors`; no prompt when the monitor is clean.
-- [ ] Tests in `tests/Yaapic.ViewModels.Tests/Monitors/MonitorsViewModelTests.cs`: `ConfirmLeaveAsync` returns true without a prompt when
+- [x] Tests in `tests/Yaapic.ViewModels.Tests/Monitors/MonitorsViewModelTests.cs`: `ConfirmLeaveAsync` returns true without a prompt when
   clean or with no selection, and follows Save / Discard / Cancel when dirty (a failed save returns false and keeps `IsDirty`).
-- [ ] Both string files have the three keys; the localization generator and its tests pass.
-- [ ] Architecture tests green, 0 warnings, XML docs on the new public members, all tests green.
+- [x] Both string files have the three keys; the localization generator and its tests pass.
+- [x] Architecture tests green, 0 warnings, XML docs on the new public members, all tests green.
 
 ## Suggested commit message
 
