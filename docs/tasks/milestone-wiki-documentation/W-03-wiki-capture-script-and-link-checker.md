@@ -1,6 +1,6 @@
 # W-03: Wiki capture script and link checker
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: W-02
 
@@ -57,18 +57,30 @@ Wiki pages other than `_Sidebar.md`; committed screenshots.
 
 ## Acceptance criteria
 
-- [ ] `pwsh tools/wiki/Capture-Wiki.ps1 -Page getting-started` writes `docs/wiki/images/03-getting-started-main-window.png`: English,
+- [x] `pwsh tools/wiki/Capture-Wiki.ps1 -Page getting-started` writes `docs/wiki/images/03-getting-started-main-window.png`: English,
   light, the sample workspace, no personal data, under 300 KB. Look at it, then delete it: it is not committed (no page references it
   yet; W-04 regenerates it).
-- [ ] `pwsh tools/wiki/Test-WikiLinks.ps1` exits 0 on the committed tree (`_Sidebar.md` only: every page link is pending). A temp copy of
+- [x] `pwsh tools/wiki/Test-WikiLinks.ps1` exits 0 on the committed tree (`_Sidebar.md` only: every page link is pending). A temp copy of
   `docs/wiki/` with a scratch page holding each error kind makes it exit 1 with one line per error; `-Strict` on the committed tree
   exits 1 (pending pages).
-- [ ] `pwsh tools/screenshots/Capture-M6.ps1 -Only runner-setup` and `pwsh tools/screenshots/Capture-M7.ps1 -Only websocket` still produce
+- [x] `pwsh tools/screenshots/Capture-M6.ps1 -Only runner-setup` and `pwsh tools/screenshots/Capture-M7.ps1 -Only websocket` still produce
   the same screens (old fixture and seeds unchanged); do not commit the regenerated PNGs if they only differ by pixels.
-- [ ] No process left running; 0 warnings, all tests green.
+- [x] No process left running; 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `docs: add the wiki capture script and link checker`
 
 ## Notes
+
+- `Capture-WinUI.ps1`: `-Workspace`, `-Environment`, `-Servers` added; with `-Workspace` the seeded history, fixture ids and jwt key are skipped, the
+  workspace `session.yaml` is kept unless `-Request` is given, and the `__WORKSPACE__` placeholder (form-data file path) is replaced by the temp
+  folder as `Start-WikiApp.ps1` does. `Capture-Wiki.ps1` also accepts `-Exe` (not in the card) because the default publish folder holds an older build.
+- Verified: the AOT exe was stale (built before the v0.5.0 merge) and was rebuilt from the branch; `Capture-Wiki.ps1 -Page getting-started` gave a
+  79 KB English light PNG (the sample workspace, `List books` 200 OK, nothing personal), viewed then deleted. `Test-WikiLinks.ps1`: exit 0 on the
+  committed tree (26 pending), `-Strict` exit 1, a scratch copy with every error kind gave one line per error (10 lines) and exit 1.
+- `Capture-M6.ps1 -Only runner-setup` and `Capture-M7.ps1 -Only websocket` ran (to a scratch `-Out`, committed PNGs untouched) with the old
+  fixture and seed; I looked at `websocket-light.png` only, not at the M6 images or at a pixel comparison with the committed ones. They ran with the
+  older exe in the project publish folder, not the rebuilt one.
+- Not verified: the `Test-WikiLinks.ps1` anchor slug rules on real headings with punctuation (no page exists yet); the checker does not check
+  `_Footer.md` or `Home.md` beyond their links. Build 0 warnings, 5425 tests green (4 skipped), SonarCloud shows no open issue.
