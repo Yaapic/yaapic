@@ -1,6 +1,6 @@
 # M6-85: Domain: mock route conditions and their validation
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-84
 
@@ -47,12 +47,12 @@ The YAML file (M6-86), evaluation (M6-87), UI strings (M6-89).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Mocks/`: `MockBodyPath` valid cases (`user.id`, `$.items[0].sku`, `['a.b']`, `["it's"]`, `$`, `""`,
+- [x] Tests in `Yaapic.Domain.Tests/Mocks/`: `MockBodyPath` valid cases (`user.id`, `$.items[0].sku`, `['a.b']`, `["it's"]`, `$`, `""`,
   `a[0][1]`, `$.a`, `a`) with their segments, invalid cases (`a..b`, `a.`, `.a` (a leading dot needs `$`), `a[`, `a[x]`, `a[-1]`,
   `a['b]`, `[99999999999]`); `TryValidateRegex` (`^Bearer \S+$` ok, `(` fails with a message);
   each new issue with the route id; disabled conditions not checked; a route with valid conditions of every source and operator has no
   issue; `IsEquivalentTo` sees a changed condition; `UsesValue`.
-- [ ] Architecture tests green (Domain depends on no project), 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green (Domain depends on no project), 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
