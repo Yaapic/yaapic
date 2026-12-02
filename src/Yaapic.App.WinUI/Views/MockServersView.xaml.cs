@@ -130,6 +130,50 @@ public sealed partial class MockServersView : UserControl
         }
     }
 
+    // The condition combo boxes show a fresh copy of the choices per row: select the row's value on load and write the pick back.
+    private void OnConditionSourceLoaded(object sender, RoutedEventArgs e) =>
+        Select((ComboBox)sender, ((MockConditionViewModel)((ComboBox)sender).Tag).Source);
+
+    private void OnConditionOperatorLoaded(object sender, RoutedEventArgs e) =>
+        Select((ComboBox)sender, ((MockConditionViewModel)((ComboBox)sender).Tag).Operator);
+
+    private void Select(ComboBox box, string value)
+    {
+        _syncing = true;
+        try
+        {
+            box.SelectedItem = box.Items.OfType<MockConditionChoice>().FirstOrDefault(c => c.Value == value);
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    private void OnConditionSourceChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: MockConditionViewModel condition, SelectedItem: MockConditionChoice choice })
+        {
+            condition.Source = choice.Value;
+        }
+    }
+
+    private void OnConditionOperatorChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: MockConditionViewModel condition, SelectedItem: MockConditionChoice choice })
+        {
+            condition.Operator = choice.Value;
+        }
+    }
+
+    private void OnDeleteCondition(object sender, RoutedEventArgs e)
+    {
+        if (_route is not null && ((Button)sender).Tag is MockConditionViewModel condition)
+        {
+            _route.DeleteConditionCommand.Execute(condition);
+        }
+    }
+
     // An emptied box reads NaN: the out-of-range value is reported by the validation lines on save.
     private static int Read(double value, int empty) => double.IsNaN(value) ? empty : (int)value;
 

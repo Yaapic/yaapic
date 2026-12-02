@@ -1,6 +1,6 @@
 # M6-90: WinUI: route conditions in the Mock servers view
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M6-89
 
@@ -37,14 +37,21 @@ Avalonia (M6-91), docs (M6-93).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Manual smoke on the published exe (record each item PASS / not run in Notes): add route `GET /me` 200 with condition header
   `Authorization` equals `Bearer test-token`, then route `GET /me` 403 without condition; save, start; from a Yaapic request tab send
   `GET http://127.0.0.1:<port>/me` with and without the header: 200 then 403, and the log shows the route names; the value box hides for
   "is present"; a bad regex shows the live error and Save shows the validation error; the routes list shows "1 condition(s)"; dark and
   light look right.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): edit mock route conditions`
+
+## Notes
+
+- Row commands: the delete button and the source/operator combo boxes use click/selection handlers in the code-behind (Tag = row view
+  model), like the method combo box, because the choices are copied per row for Native AOT.
+- AOT publish (`win-x64`): 0 warnings; the exe starts and stays alive. Smoke items (add routes, send requests, regex error, dark/light
+  look, "1 condition(s)" summary): not run (no UI automation available in this session).

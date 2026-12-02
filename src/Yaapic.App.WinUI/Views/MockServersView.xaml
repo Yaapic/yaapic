@@ -142,8 +142,12 @@
                       <ColumnDefinition Width="56"/>
                       <ColumnDefinition Width="*"/>
                       <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" IsChecked="{x:Bind Enabled, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
+                               Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind ConditionsSummary, Mode=OneWay}"
+                               Visibility="{x:Bind p:VisibilityMap.WhenText(ConditionsSummary), Mode=OneWay}"/>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}" FontWeight="SemiBold"
                                p:MethodBrush.Method="{x:Bind Method, Mode=OneWay}" Text="{x:Bind Method, Mode=OneWay}"/>
                     <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -186,6 +190,69 @@
 
             <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockHeaders}"/>
             <v:KeyValueEditorView x:Name="RouteHeaders" Height="160" ViewModel="{x:Bind ViewModel.SelectedRoute.Headers, Mode=OneWay}"/>
+
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockConditions}"/>
+              <Button Grid.Column="1" Content="{x:Bind loc:Strings.MockAddCondition}" AutomationProperties.Name="{x:Bind loc:Strings.MockAddCondition}"
+                      Command="{x:Bind ViewModel.SelectedRoute.AddConditionCommand, Mode=OneWay}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedRoute.Conditions, Mode=OneWay}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:MockConditionViewModel">
+                  <StackPanel Margin="0,0,0,6">
+                    <Grid ColumnSpacing="8">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*" MinWidth="80"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*" MinWidth="80"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}" IsChecked="{x:Bind Enabled, Mode=TwoWay}"/>
+                      <!-- The choices are applied and read back in the code-behind (see the method combo box above). -->
+                      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}"
+                                Tag="{x:Bind}" ItemsSource="{x:Bind p:ListMap.ConditionChoices(m:MockConditionViewModel.Sources)}"
+                                Loaded="OnConditionSourceLoaded" SelectionChanged="OnConditionSourceChanged">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="m:MockConditionChoice">
+                            <TextBlock Text="{x:Bind Label}"/>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="2" AutomationProperties.Name="{x:Bind NamePlaceholder, Mode=OneWay}"
+                               PlaceholderText="{x:Bind NamePlaceholder, Mode=OneWay}"
+                               Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                      <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}"
+                                Tag="{x:Bind}" ItemsSource="{x:Bind p:ListMap.ConditionChoices(m:MockConditionViewModel.Operators)}"
+                                Loaded="OnConditionOperatorLoaded" SelectionChanged="OnConditionOperatorChanged">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="m:MockConditionChoice">
+                            <TextBlock Text="{x:Bind Label}"/>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="4" AutomationProperties.Name="{x:Bind loc:Strings.MockConditionValue}"
+                               PlaceholderText="{x:Bind loc:Strings.MockConditionValue}"
+                               Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                               Visibility="{x:Bind p:VisibilityMap.WhenTrue(UsesValue), Mode=OneWay}"/>
+                      <Button Grid.Column="5" Style="{StaticResource YaapicIconButtonStyle}" Tag="{x:Bind}" Click="OnDeleteCondition"
+                              AutomationProperties.Name="{x:Bind loc:Strings.MockDeleteCondition}" ToolTipService.ToolTip="{x:Bind loc:Strings.MockDeleteCondition}">
+                        <ic:FluentIcon Icon="Delete" IconVariant="Regular" IconSize="Size16"/>
+                      </Button>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource YaapicDangerBrush}"
+                               Text="{x:Bind ErrorText, Mode=OneWay}" Visibility="{x:Bind p:VisibilityMap.WhenText(ErrorText), Mode=OneWay}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.MockConditionsHint}"/>
 
             <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockBody}"/>
             <Border Height="200" Background="{ThemeResource YaapicSurfaceSunkenBrush}">
