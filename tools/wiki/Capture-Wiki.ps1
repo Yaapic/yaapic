@@ -16,6 +16,12 @@ $workspace = Join-Path $PSScriptRoot 'sample-workspace'
 $pages = [ordered]@{
     'getting-started' = [ordered]@{
         '03-getting-started-main-window' = @('-Steps', 'wait:1500|invoke:Send|wait:2500')
+        '03-getting-started-new-request' = @('-Steps', 'wait:1500|keys:^t|wait:1000|click:1000,213|type:{{baseUrl}}/api/books/1|wait:800', '-Crop', '490,70,1420,260')
+        '03-getting-started-side-by-side' = @('-Steps', 'wait:1500|invoke:Send|wait:2500|invoke:Switch request layout|wait:1000')
+    }
+    'installation-and-updates' = [ordered]@{
+        '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
+        '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
     }
 }
 if (-not $All -and -not $Page) { throw 'Give -Page <slug> or -All.' }
