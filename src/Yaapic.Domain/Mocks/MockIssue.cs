@@ -23,4 +23,10 @@ public enum MockIssue
 
     /// <summary>An enabled response header name is not an HTTP token.</summary>
     RouteHeaderNameInvalid,
+
+    /// <summary>An enabled condition has an unknown source or operator, or a bad name.</summary>
+    RouteConditionInvalid,
+
+    /// <summary>An enabled <c>regex</c> condition has a pattern that does not compile.</summary>
+    RouteConditionRegexInvalid,
 }

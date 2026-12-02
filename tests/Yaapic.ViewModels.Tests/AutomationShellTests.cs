@@ -12,6 +12,7 @@ using Yaapic.Domain.Mocks;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.TestDoubles;
+using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Collections;
 using Yaapic.ViewModels.Console;
 using Yaapic.ViewModels.Environments;
@@ -454,6 +455,173 @@ public sealed class AutomationShellTests : IAsyncDisposable
 
         Assert.True(await _shell.RequestCloseAsync());
         Assert.Empty(_dialogs.ConfirmMessages);
+    }
+
+    [Fact]
+    public async Task Close_asks_about_unsaved_mock_edits()
+    {
+        Attach();
+        await _mocks.NewServerCommand.ExecuteAsync(null);
+        _mocks.Name = "renamed";
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.False(await _shell.RequestCloseAsync());
+        Assert.Equal(["renamed"], _dialogs.UnsavedPrompts);
+        Assert.Equal(ShellSection.MockServers, _shell.Section);
+
+        _dialogs.UnsavedAnswer = UnsavedChoice.Save;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Equal("renamed", (await _mockStore.ListAsync(Ct)).Single().Name);
+    }
+
+    private (List<ShellSection> Requested, List<ShellSection> Docked) Track()
+    {
+        List<ShellSection> requested = [];
+        List<ShellSection> docked = [];
+        _shell.DetachedWindowRequested += (_, s) => requested.Add(s);
+        _shell.Redocked += (_, s) => docked.Add(s);
+        return (requested, docked);
+    }
+
+    [Fact]
+    public void Only_monitors_can_detach_and_nothing_happens_without_the_tools()
+    {
+        var (requested, _) = Track();
+
+        Assert.True(ShellViewModel.CanDetach(ShellSection.Monitors));
+        Assert.False(ShellViewModel.CanDetach(ShellSection.Runner));
+        Assert.Throws<ArgumentException>(() => _shell.Detach(ShellSection.Runner));
+        _shell.Detach(ShellSection.Monitors);
+        Assert.False(_shell.IsMonitorsDetached);
+        Assert.Empty(requested);
+        Assert.False(_shell.DetachMonitorsCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Detach_moves_the_main_area_to_requests_and_a_second_call_only_activates()
+    {
+        Attach();
+        var (requested, _) = Track();
+        _shell.RequestMonitors();
+
+        _shell.Detach(ShellSection.Monitors);
+
+        Assert.True(_shell.IsMonitorsDetached);
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.Equal([ShellSection.Monitors], requested);
+        Assert.Equal(Strings.MonitorDetachedRail, _shell.MonitorsRailText);
+
+        _shell.Detach(ShellSection.Monitors);
+        Assert.Equal([ShellSection.Monitors, ShellSection.Monitors], requested);
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+
+        _shell.Redock(ShellSection.Monitors, show: false);
+        _shell.RequestRunner();
+        _shell.Detach(ShellSection.Monitors);
+        Assert.Equal(ShellSection.Runner, _shell.Section);
+    }
+
+    [Fact]
+    public async Task While_detached_every_entry_point_activates_the_window_and_keeps_the_section()
+    {
+        Attach();
+        var (top, root, _) = await TreeAsync();
+        _shell.Detach(ShellSection.Monitors);
+        var (requested, _) = Track();
+
+        _shell.ShowMonitorsCommand.Execute(null);
+        _shell.RequestMonitors();
+        _shell.Section = ShellSection.Monitors;
+        await _shell.MonitorFolderCommand.ExecuteAsync(root);
+
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.Equal(4, requested.Count);
+        Assert.All(requested, s => Assert.Equal(ShellSection.Monitors, s));
+        Assert.Equal(top.Id, (await _monitorStore.ListAsync(Ct)).Single().FolderId);
+    }
+
+    [Fact]
+    public void Redock_shows_or_not_and_ignores_a_section_that_is_not_detached()
+    {
+        Attach();
+        var (_, docked) = Track();
+        _shell.Redock(ShellSection.Monitors, show: true);
+        Assert.Empty(docked);
+
+        _shell.Detach(ShellSection.Monitors);
+        _shell.Redock(ShellSection.Monitors, show: true);
+        Assert.False(_shell.IsMonitorsDetached);
+        Assert.Equal([ShellSection.Monitors], docked);
+        Assert.Equal(ShellSection.Monitors, _shell.Section);
+        Assert.Equal(Strings.MonitorTitle, _shell.MonitorsRailText);
+
+        _shell.RequestRunner();
+        _shell.Detach(ShellSection.Monitors);
+        _shell.Redock(ShellSection.Monitors, show: false);
+        Assert.Equal(ShellSection.Runner, _shell.Section);
+
+        _shell.Detach(ShellSection.Monitors);
+        _shell.RedockMonitorsCommand.Execute(null);
+        Assert.Equal(ShellSection.Monitors, _shell.Section);
+    }
+
+    private async Task DirtyMonitorAsync()
+    {
+        var (_, root, _) = await TreeAsync();
+        await _shell.MonitorFolderCommand.ExecuteAsync(root);
+        _shell.Section = ShellSection.Requests;
+        _monitors.Name = "renamed";
+    }
+
+    [Fact]
+    public async Task Close_asks_about_unsaved_monitor_edits()
+    {
+        Attach();
+        await DirtyMonitorAsync();
+
+        Assert.False(await _shell.RequestCloseAsync());
+        Assert.Equal(["renamed"], _dialogs.UnsavedPrompts);
+        Assert.Equal(ShellSection.Monitors, _shell.Section);
+
+        _dialogs.UnsavedAnswer = UnsavedChoice.Save;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Equal("renamed", (await _monitorStore.ListAsync(Ct)).Single().Name);
+        Assert.Equal(["renamed", "renamed"], _dialogs.UnsavedPrompts);
+    }
+
+    [Fact]
+    public async Task Close_with_discarded_or_no_monitor_edits_goes_on()
+    {
+        Attach();
+        await DirtyMonitorAsync();
+        _dialogs.UnsavedAnswer = UnsavedChoice.Discard;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Single(_dialogs.UnsavedPrompts);
+    }
+
+    [Fact]
+    public async Task Close_does_not_ask_when_the_monitor_is_clean()
+    {
+        Attach();
+        var (_, root, _) = await TreeAsync();
+        await _shell.MonitorFolderCommand.ExecuteAsync(root);
+
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Empty(_dialogs.UnsavedPrompts);
+    }
+
+    [Fact]
+    public async Task Close_with_a_detached_dirty_monitor_activates_its_window()
+    {
+        Attach();
+        await DirtyMonitorAsync();
+        _shell.Detach(ShellSection.Monitors);
+        var (requested, _) = Track();
+
+        Assert.False(await _shell.RequestCloseAsync());
+
+        Assert.Equal([ShellSection.Monitors], requested);
+        Assert.NotEqual(ShellSection.Monitors, _shell.Section);
+        Assert.Single(_dialogs.UnsavedPrompts);
     }
 
     [Fact]

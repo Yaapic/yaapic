@@ -45,6 +45,18 @@ public class OpenApiBodyAndSecurityExportTests
             BodyOf(RequestBody.Raw(RawContentType.Json, "{\"a\":{{x}}}")));
 
     [Fact]
+    public void GraphQlBodyIsAJsonExample() =>
+        Assert.Equal(
+            """{"content":{"application/json":{"schema":{"type":"object","properties":{"query":{"type":"string"},"variables":{"type":"object","properties":{"a":{"type":"integer"}}}}},"example":{"query":"q","variables":{"a":1}}}}}""",
+            BodyOf(RequestBody.GraphQl("q", "{\"a\":1}")));
+
+    [Fact]
+    public void GraphQlBodyWithInvalidVariablesExportsTheQueryText() =>
+        Assert.Equal(
+            """{"content":{"application/json":{"schema":{"type":"string"},"example":"q"}}}""",
+            BodyOf(RequestBody.GraphQl("q", "[1")));
+
+    [Fact]
     public void XmlBodyIsAString() =>
         Assert.Equal(
             """{"content":{"application/xml":{"schema":{"type":"string"},"example":"<a/>"}}}""",

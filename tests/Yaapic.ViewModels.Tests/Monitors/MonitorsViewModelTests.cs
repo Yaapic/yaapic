@@ -243,6 +243,47 @@ public sealed class MonitorsViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ConfirmLeave_does_not_ask_when_clean_or_without_selection()
+    {
+        Assert.True(await _vm.ConfirmLeaveAsync());
+        var folder = await FolderAsync("api", withRequest: false);
+        await MonitorAsync("a", folder.Id);
+        await _vm.LoadAsync();
+
+        Assert.True(await _vm.ConfirmLeaveAsync());
+        Assert.Empty(_dialogs.UnsavedPrompts);
+    }
+
+    [Theory]
+    [InlineData(UnsavedChoice.Save, true, false)]
+    [InlineData(UnsavedChoice.Discard, true, true)]
+    [InlineData(UnsavedChoice.Cancel, false, true)]
+    public async Task ConfirmLeave_follows_the_answer_when_dirty(UnsavedChoice answer, bool expected, bool stillDirty)
+    {
+        var folder = await FolderAsync("api", withRequest: false);
+        await MonitorAsync("a", folder.Id);
+        await _vm.LoadAsync();
+        _vm.Name = "edited";
+        _dialogs.UnsavedAnswer = answer;
+
+        Assert.Equal(expected, await _vm.ConfirmLeaveAsync());
+        Assert.Equal(stillDirty, _vm.IsDirty);
+    }
+
+    [Fact]
+    public async Task ConfirmLeave_returns_false_and_stays_dirty_when_the_save_fails()
+    {
+        var folder = await FolderAsync("api", withRequest: false);
+        await MonitorAsync("a", folder.Id);
+        await _vm.LoadAsync();
+        _vm.Name = " ";
+        _dialogs.UnsavedAnswer = UnsavedChoice.Save;
+
+        Assert.False(await _vm.ConfirmLeaveAsync());
+        Assert.True(_vm.IsDirty);
+    }
+
+    [Fact]
     public async Task Toggling_enabled_saves_at_once()
     {
         var folder = await FolderAsync("api", withRequest: false);

@@ -28,6 +28,39 @@ public sealed record HttpRequestDefinition(
     /// <summary>Gets the scripts; a <see langword="null"/> constructor argument becomes <see cref="ScriptSet.Empty"/>.</summary>
     public ScriptSet Scripts { get; init; } = Scripts ?? ScriptSet.Empty;
 
+    /// <summary>Gets the protocol of the request.</summary>
+    public RequestProtocol Protocol { get; init; } = RequestProtocol.Http;
+
+    /// <summary>Gets the WebSocket options, or <see langword="null"/>.</summary>
+    public WebSocketOptions? WebSocket { get; init; }
+
+    /// <summary>Gets the Socket.IO options, or <see langword="null"/>.</summary>
+    public SocketIoOptions? SocketIo { get; init; }
+
+    /// <summary>Gets the MQTT options, or <see langword="null"/>.</summary>
+    public MqttOptions? Mqtt { get; init; }
+
+    /// <summary>Gets the gRPC options, or <see langword="null"/>.</summary>
+    public GrpcOptions? Grpc { get; init; }
+
+    /// <summary>Creates an empty request of the given protocol with a new identifier.</summary>
+    /// <param name="name">The display name; it is trimmed.</param>
+    /// <param name="protocol">The protocol.</param>
+    /// <returns>The new request, with the default options of the protocol.</returns>
+    /// <exception cref="ArgumentException"><paramref name="name"/> is null, empty or whitespace.</exception>
+    public static HttpRequestDefinition Create(string name, RequestProtocol protocol) =>
+        (Create(name) with { Protocol = protocol }).Normalized();
+
+    /// <summary>Returns a copy that keeps only the options of the current protocol, filling them with defaults when missing.</summary>
+    /// <returns>The normalized request.</returns>
+    public HttpRequestDefinition Normalized() => this with
+    {
+        WebSocket = Protocol == RequestProtocol.WebSocket ? WebSocket ?? WebSocketOptions.Default : null,
+        SocketIo = Protocol == RequestProtocol.SocketIo ? SocketIo ?? SocketIoOptions.Default : null,
+        Mqtt = Protocol == RequestProtocol.Mqtt ? Mqtt ?? MqttOptions.Default : null,
+        Grpc = Protocol == RequestProtocol.Grpc ? Grpc ?? GrpcOptions.Default : null,
+    };
+
     /// <summary>Creates an empty GET request with a new identifier.</summary>
     /// <param name="name">The display name; it is trimmed.</param>
     /// <returns>The new request.</returns>
@@ -51,5 +84,10 @@ public sealed record HttpRequestDefinition(
         && Body == other.Body
         && Auth == other.Auth
         && Settings == other.Settings
-        && Scripts == other.Scripts;
+        && Scripts == other.Scripts
+        && Protocol == other.Protocol
+        && WebSocket == other.WebSocket
+        && SocketIo == other.SocketIo
+        && Mqtt == other.Mqtt
+        && Grpc == other.Grpc;
 }

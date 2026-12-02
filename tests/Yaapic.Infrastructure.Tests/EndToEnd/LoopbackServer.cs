@@ -6,13 +6,14 @@ using System.Text.Json;
 
 namespace Yaapic.Infrastructure.Tests.EndToEnd;
 
-/// <summary>A loopback HTTP server echoing requests as JSON, with <c>/status/{code}</c> and <c>/delay/{ms}</c> routes, <c>/redirect</c> answering 302 to <c>/echo</c>, <c>/json</c> (a small document), <c>/headers</c> (the request headers), <c>/set-cookie</c> (two cookies) and <c>/count</c> (a per-call counter).</summary>
+/// <summary>A loopback HTTP server echoing requests as JSON, with <c>/status/{code}</c> and <c>/delay/{ms}</c> routes, <c>/redirect</c> answering 302 to <c>/echo</c>, <c>/json</c> (a small document), <c>/headers</c> (the request headers), <c>/set-cookie</c> (two cookies) <c>/count</c> (a per-call counter), <c>/graphql</c> (the introspection fixture for an introspection query, the parsed body echoed otherwise) and <c>/soap</c> (a SOAP 1.1 fault with status 500 when the <c>SOAPAction</c> is <c>"fail"</c>, a normal envelope otherwise).</summary>
 public sealed class LoopbackServer : IDisposable
 {
     private static int _counter;
 
     private readonly HttpListener _listener = new();
     private readonly ConcurrentQueue<string> _hits = new();
+    private readonly ConcurrentQueue<DateTimeOffset> _hitTimes = new();
 
     public LoopbackServer()
     {
@@ -26,6 +27,9 @@ public sealed class LoopbackServer : IDisposable
 
     /// <summary>Gets the raw URLs received so far, in arrival order.</summary>
     public IReadOnlyCollection<string> Hits => _hits;
+
+    /// <summary>Gets the arrival time of each hit, in the same order as <see cref="Hits"/>.</summary>
+    public IReadOnlyCollection<DateTimeOffset> HitTimes => _hitTimes;
 
     public void Dispose() => _listener.Close();
 
@@ -52,8 +56,9 @@ public sealed class LoopbackServer : IDisposable
         try
         {
             var path = context.Request.Url!.AbsolutePath;
+            _hitTimes.Enqueue(DateTimeOffset.UtcNow);
             _hits.Enqueue(context.Request.RawUrl!);
-            if (await TryAnswerFixedAsync(context, path))
+            if (path is "/graphql" or "/soap" ? await AnswerProtocolAsync(context, path) : await TryAnswerFixedAsync(context, path))
             {
                 return;
             }
@@ -113,6 +118,49 @@ public sealed class LoopbackServer : IDisposable
                 // Same: nothing left to close.
             }
         }
+    }
+
+    private const string IntrospectionFixture = """
+        {"data":{"__schema":{"queryType":{"name":"Query"},"mutationType":null,"subscriptionType":null,"types":[
+        {"kind":"OBJECT","name":"Query","description":"Root","fields":[
+        {"name":"user","description":null,"args":[{"name":"id","description":null,"type":{"kind":"SCALAR","name":"ID","ofType":null},"defaultValue":null}],
+        "type":{"kind":"OBJECT","name":"User","ofType":null},"isDeprecated":false,"deprecationReason":null}],
+        "inputFields":null,"interfaces":[],"enumValues":null,"possibleTypes":null},
+        {"kind":"OBJECT","name":"User","description":null,"fields":[
+        {"name":"name","description":null,"args":[],"type":{"kind":"SCALAR","name":"String","ofType":null},"isDeprecated":false,"deprecationReason":null}],
+        "inputFields":null,"interfaces":[],"enumValues":null,"possibleTypes":null}]}}}
+        """;
+
+    private const string SoapFault11 = "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><soap:Fault><faultcode>soap:Server</faultcode><faultstring>Boom</faultstring><detail><err>E42</err></detail></soap:Fault></soap:Body></soap:Envelope>";
+
+    private const string SoapOk = "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap:Body><Pong/></soap:Body></soap:Envelope>";
+
+    private static async Task<bool> AnswerProtocolAsync(HttpListenerContext context, string path)
+    {
+        using var raw = new MemoryStream();
+        await context.Request.InputStream.CopyToAsync(raw);
+        string body;
+        if (path == "/soap")
+        {
+            var fail = context.Request.Headers["SOAPAction"]?.Trim('"') == "fail";
+            context.Response.StatusCode = fail ? 500 : 200;
+            context.Response.ContentType = "text/xml; charset=utf-8";
+            body = fail ? SoapFault11 : SoapOk;
+        }
+        else
+        {
+            context.Response.ContentType = "application/json";
+            var text = Encoding.UTF8.GetString(raw.ToArray());
+            using var doc = JsonDocument.Parse(text);
+            body = doc.RootElement.GetProperty("query").GetString()!.Contains("__schema", StringComparison.Ordinal)
+                ? IntrospectionFixture
+                : "{\"data\":{\"contentType\":" + "\"" + JsonEncodedText.Encode(context.Request.ContentType ?? "") + "\"" + ",\"echo\":" + text + "}}";
+        }
+
+        var bytes = Encoding.UTF8.GetBytes(body);
+        context.Response.ContentLength64 = bytes.Length;
+        await context.Response.OutputStream.WriteAsync(bytes);
+        return true;
     }
 
     private static async Task<bool> TryAnswerFixedAsync(HttpListenerContext context, string path)

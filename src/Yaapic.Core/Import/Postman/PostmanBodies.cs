@@ -11,30 +11,30 @@ internal static class PostmanBodies
     /// <param name="path">The report path of the request.</param>
     /// <param name="report">Receives the warnings and infos.</param>
     /// <param name="contentTypeHeader">The value of the request <c>Content-Type</c> header, or null when it has none.</param>
-    /// <returns>The body, and the <c>Content-Type</c> the caller must add when the request has none (GraphQL), or null.</returns>
-    internal static (RequestBody Body, string? AddedContentType) Map(
+    /// <returns>The body.</returns>
+    internal static RequestBody Map(
         DataNode? body, string path, ImportReport report, string? contentTypeHeader)
     {
         if (body is not { IsObject: true } || body.GetString("mode") is not { Length: > 0 } mode)
         {
-            return (RequestBody.None, null);
+            return RequestBody.None;
         }
 
         switch (mode)
         {
             case "raw":
-                return (Raw(body, path, report, contentTypeHeader), null);
+                return Raw(body, path, report, contentTypeHeader);
             case "urlencoded":
-                return (RequestBody.UrlEncoded(UrlEncoded(body["urlencoded"], path, report)), null);
+                return RequestBody.UrlEncoded(UrlEncoded(body["urlencoded"], path, report));
             case "formdata":
-                return (RequestBody.FormData(FormData(body["formdata"], path, report)), null);
+                return RequestBody.FormData(FormData(body["formdata"], path, report));
             case "file":
-                return (Binary(body["file"]?.GetString("src"), path, report), null);
+                return Binary(body["file"]?.GetString("src"), path, report);
             case "graphql":
-                return GraphQl(body["graphql"], path, report, contentTypeHeader);
+                return GraphQl(body["graphql"]);
             default:
                 report.Warning(path, Strings.ImportPostmanBodyModeUnsupported(path, mode));
-                return (RequestBody.None, null);
+                return RequestBody.None;
         }
     }
 
@@ -114,34 +114,10 @@ internal static class PostmanBodies
         return RequestBody.Binary(src);
     }
 
-    private static (RequestBody Body, string? AddedContentType) GraphQl(
-        DataNode? graphql, string path, ImportReport report, string? contentTypeHeader)
+    private static RequestBody GraphQl(DataNode? graphql)
     {
         var variables = graphql?["variables"];
-        DataNode parsed = DataNodeJson.Obj();
-        if (variables is { IsObject: true })
-        {
-            parsed = variables;
-        }
-        else if (variables?.AsString() is { } text && !string.IsNullOrWhiteSpace(text))
-        {
-            try
-            {
-                if (DataNodeJson.Parse(text) is { IsObject: true } node)
-                {
-                    parsed = node;
-                }
-            }
-            catch (FormatException)
-            {
-                // Invalid variables are replaced by {}.
-            }
-        }
-
-        var json = DataNodeJson.Write(
-            DataNodeJson.Obj(("query", DataNodeJson.Str(graphql?.GetString("query") ?? "")), ("variables", parsed)),
-            indented: false);
-        report.Info(path, Strings.ImportPostmanGraphQl);
-        return (RequestBody.Raw(RawContentType.Json, json), contentTypeHeader is null ? "application/json" : null);
+        var text = variables is { IsObject: true } ? DataNodeJson.Write(variables, indented: false) : variables?.AsString() ?? "";
+        return RequestBody.GraphQl(graphql?.GetString("query") ?? "", text);
     }
 }

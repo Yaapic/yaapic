@@ -7,11 +7,11 @@ namespace Yaapic.Core.Tests.Import.Postman;
 
 public class PostmanBodiesTests
 {
-    private static (RequestBody Body, string? Added, ImportReport Report) Map(string? body, string? contentType = null)
+    private static (RequestBody Body, ImportReport Report) Map(string? body, string? contentType = null)
     {
         ImportReport report = new();
-        var (result, added) = PostmanBodies.Map(body is null ? null : DataNodeJson.Parse(body), "r", report, contentType);
-        return (result, added, report);
+        var result = PostmanBodies.Map(body is null ? null : DataNodeJson.Parse(body), "r", report, contentType);
+        return (result, report);
     }
 
     private static int Count(ImportReport report, ImportSeverity severity) => report.Entries.Count(e => e.Severity == severity);
@@ -55,7 +55,7 @@ public class PostmanBodiesTests
     [Fact]
     public void Formdata_maps_text_and_file_fields()
     {
-        var (body, _, report) = Map("""
+        var (body, report) = Map("""
             {"mode": "formdata", "formdata": [
               {"key": "t", "value": "v", "type": "text", "contentType": "text/plain"},
               {"key": "f1", "type": "file", "src": "a.png"},
@@ -78,7 +78,7 @@ public class PostmanBodiesTests
     [Fact]
     public void File_mode_is_binary_with_a_warning()
     {
-        var (body, _, report) = Map("""{"mode": "file", "file": {"src": "d.bin"}}""");
+        var (body, report) = Map("""{"mode": "file", "file": {"src": "d.bin"}}""");
 
         Assert.Equal(RequestBody.Binary("d.bin"), body);
         Assert.Equal(1, Count(report, ImportSeverity.Warning));
@@ -87,59 +87,52 @@ public class PostmanBodiesTests
     [Fact]
     public void File_mode_without_src_is_none_with_a_warning()
     {
-        var (body, _, report) = Map("""{"mode": "file", "file": {}}""");
+        var (body, report) = Map("""{"mode": "file", "file": {}}""");
 
         Assert.Equal(RequestBody.None, body);
         Assert.Equal(1, Count(report, ImportSeverity.Warning));
     }
 
     [Fact]
-    public void Graphql_becomes_a_json_body_and_adds_the_content_type_only_when_absent()
+    public void Graphql_string_variables_are_kept_as_written()
     {
-        var node = """{"mode": "graphql", "graphql": {"query": "{ a }", "variables": "{\"x\": 1}"}}""";
-
-        var (body, added, report) = Map(node);
-        Assert.Equal(RequestBody.Raw(RawContentType.Json, """{"query":"{ a }","variables":{"x":1}}"""), body);
-        Assert.Equal("application/json", added);
-        Assert.Equal(1, Count(report, ImportSeverity.Info));
-
-        Assert.Null(Map(node, "application/json").Added);
+        var (body, report) = Map("""{"mode": "graphql", "graphql": {"query": "{ a }", "variables": "{\"x\": 1}"}}""");
+        Assert.Equal(RequestBody.GraphQl("{ a }", "{\"x\": 1}"), body);
+        Assert.Empty(report.Entries);
     }
 
-    [Theory]
-    [InlineData("\"\"")]
-    [InlineData("\"{oops\"")]
-    [InlineData("\"[1]\"")]
-    [InlineData("null")]
-    public void Graphql_without_or_with_invalid_variables_uses_an_empty_object(string variables) =>
+    [Fact]
+    public void Graphql_object_variables_become_compact_json() =>
         Assert.Equal(
-            """{"query":"q","variables":{}}""",
-            Map($$$"""{"mode": "graphql", "graphql": {"query": "q", "variables": {{{variables}}}}}""").Body.Text);
+            RequestBody.GraphQl("q", """{"x":1}"""),
+            Map("""{"mode": "graphql", "graphql": {"query": "q", "variables": {"x": 1}}}""").Body);
+
+    [Fact]
+    public void Graphql_without_variables_has_none() =>
+        Assert.Equal(RequestBody.GraphQl("q"), Map("""{"mode": "graphql", "graphql": {"query": "q"}}""").Body);
 
     [Fact]
     public void Unknown_mode_is_none_with_a_warning()
     {
-        var (body, _, report) = Map("""{"mode": "weird"}""");
+        var (body, report) = Map("""{"mode": "weird"}""");
 
         Assert.Equal(RequestBody.None, body);
         Assert.Equal(1, Count(report, ImportSeverity.Warning));
     }
 
     [Fact]
-    public void Importer_adds_the_graphql_content_type_header_once()
+    public void Importer_adds_no_content_type_header_for_graphql()
     {
         var importer = new PostmanCollectionImporter();
         ImportContext context = new(SequentialIds.Create(), ImportOptions.Default);
         var bundle = importer.Import(ImportInput.FromText("c.json", """
             {"info": {"name": "n"}, "item": [
-              {"name": "a", "request": {"method": "POST", "url": "https://x.test", "body": {"mode": "graphql", "graphql": {"query": "q"}}}},
-              {"name": "b", "request": {"method": "POST", "url": "https://x.test", "header": [{"key": "content-type", "value": "application/graphql"}], "body": {"mode": "graphql", "graphql": {"query": "q"}}}}
+              {"name": "a", "request": {"method": "POST", "url": "https://x.test", "body": {"mode": "graphql", "graphql": {"query": "q"}}}}
             ]}
             """), context);
 
-        var requests = bundle.Collection!.Children.Cast<ImportRequest>().Select(r => r.Request).ToList();
-        Assert.Equal([new KeyValueEntry("Content-Type", "application/json")], requests[0].Headers);
-        Assert.Single(requests[1].Headers);
-        Assert.Equal(BodyKind.Raw, requests[1].Body.Kind);
+        var request = bundle.Collection!.Children.Cast<ImportRequest>().Single().Request;
+        Assert.Empty(request.Headers);
+        Assert.Equal(BodyKind.GraphQl, request.Body.Kind);
     }
 }

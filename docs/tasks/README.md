@@ -695,16 +695,33 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-81](milestone-6-automation/M6-81-viewmodel-remove-tool-window-events.md) | ViewModel: remove the tool window events | any | M6-78, M6-80 | done |
 | [M6-82](milestone-6-automation/M6-82-automation-views-docs.md) | Docs: automation views in the main window | any | M6-81 | done |
 | [M6-83](milestone-6-automation/M6-83-winui-visual-verification-main-window.md) | WinUI visual verification of the automation views in the main window | windows | M6-81 | done |
-| [M6-65](milestone-6-automation/M6-65-adr-command-line-runner.md) | ADR 0022: command-line runner | any | M6-62 | todo |
-| [M6-66](milestone-6-automation/M6-66-core-read-only-run-sources.md) | Core: read-only run sources and folder lookup | any | M6-65 | todo |
-| [M6-67](milestone-6-automation/M6-67-core-variable-overrides-and-redactor.md) | Core: `YAAPIC_VAR_` variable overrides and a fixed-value redactor | any | M6-65 | todo |
-| [M6-68](milestone-6-automation/M6-68-composition-headless-runner.md) | Composition: headless runner services | any | M6-66, M6-67 | todo |
-| [M6-69](milestone-6-automation/M6-69-cli-project-and-arguments.md) | CLI: `Yaapic.Cli` project and argument parser | any | M6-65 | todo |
-| [M6-70](milestone-6-automation/M6-70-cli-run-command.md) | CLI: the run command | any | M6-68, M6-69 | todo |
-| [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | todo |
-| [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | todo |
-| [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | todo |
-| [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | todo |
+| [M6-65](milestone-6-automation/M6-65-adr-command-line-runner.md) | ADR 0022: command-line runner | any | M6-62 | done |
+| [M6-66](milestone-6-automation/M6-66-core-read-only-run-sources.md) | Core: read-only run sources and folder lookup | any | M6-65 | done |
+| [M6-67](milestone-6-automation/M6-67-core-variable-overrides-and-redactor.md) | Core: `YAAPIC_VAR_` variable overrides and a fixed-value redactor | any | M6-65 | done |
+| [M6-68](milestone-6-automation/M6-68-composition-headless-runner.md) | Composition: headless runner services | any | M6-66, M6-67 | done |
+| [M6-69](milestone-6-automation/M6-69-cli-project-and-arguments.md) | CLI: `Yaapic.Cli` project and argument parser | any | M6-65 | done |
+| [M6-70](milestone-6-automation/M6-70-cli-run-command.md) | CLI: the run command | any | M6-68, M6-69 | done |
+| [M6-71](milestone-6-automation/M6-71-cli-output-reports-and-cancel.md) | CLI: live output, reports and cancellation | any | M6-70 | done |
+| [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | done |
+| [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | done |
+| [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | done |
+| [M6-84](milestone-6-automation/M6-84-adr-mock-route-conditions.md) | ADR 0028: conditional matching for mock routes | any | M6-34 | done |
+| [M6-85](milestone-6-automation/M6-85-domain-mock-route-conditions.md) | Domain: mock route conditions and their validation | any | M6-84 | done |
+| [M6-86](milestone-6-automation/M6-86-yaml-mock-route-conditions.md) | YAML: route conditions in the mock server file | any | M6-85 | done |
+| [M6-87](milestone-6-automation/M6-87-core-mock-condition-evaluator.md) | Core: mock condition evaluator and conditional route matching | any | M6-85 | done |
+| [M6-88](milestone-6-automation/M6-88-core-mock-selection-headers-and-404-hint.md) | Core: Postman selection headers and the unmet-conditions 404 | any | M6-87 | done |
+| [M6-89](milestone-6-automation/M6-89-viewmodel-mock-route-conditions.md) | ViewModel: route conditions editor | any | M6-85 | done |
+| [M6-90](milestone-6-automation/M6-90-winui-mock-route-conditions.md) | WinUI: route conditions in the Mock servers view | windows | M6-89 | done |
+| [M6-91](milestone-6-automation/M6-91-avalonia-mock-route-conditions.md) | Avalonia: route conditions in the Mock servers view | unix | M6-89, M6-90 | todo |
+| [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | done |
+| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91, M6-94, M6-95, M6-96, M6-98, M6-99, M6-100 | todo |
+| [M6-94](milestone-6-automation/M6-94-viewmodel-mock-unsaved-state.md) | ViewModel: unsaved state of mock servers and routes | any | M6-89 | done |
+| [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | done |
+| [M6-96](milestone-6-automation/M6-96-avalonia-mock-save-bar-and-unsaved-indicators.md) | Avalonia: always-visible Save bar and unsaved indicators in the Mock servers view | unix | M6-91, M6-94, M6-95 | todo |
+| [M6-97](milestone-6-automation/M6-97-adr-detachable-automation-views.md) | ADR 0029: detachable automation views (Monitors first) | any | M6-81 | done |
+| [M6-98](milestone-6-automation/M6-98-viewmodel-detachable-monitors.md) | ViewModel: detach and re-dock state for the Monitors view | any | M6-97 | done |
+| [M6-99](milestone-6-automation/M6-99-winui-detached-monitors-window.md) | WinUI: detached Monitors window | windows | M6-98 | done |
+| [M6-100](milestone-6-automation/M6-100-avalonia-detached-monitors-window.md) | Avalonia: detached Monitors window | unix | M6-98, M6-99 | todo |
 
 ### Milestone 6 summary
 
@@ -715,7 +732,7 @@ report; 1 to 100 users over 10 to 3 600 s); local mock servers on `127.0.0.1` (a
 `mocks/*.mock.yaml`, templating, CORS, a 500-entry request log, generation from a folder); monitors (scheduled folder runs while the app
 is open, `monitors/*.monitor.yaml`, per-user history in `.yaapic/monitor-runs.jsonl`); the four views in the main window with rail entries, folder menu, palette and status
 bar entries on both front-ends (ADR 0023, refactor M6-75 to M6-83). End-to-end tests: `Milestone6RunnerEndToEndTests`, `Milestone6MocksAndLoadEndToEndTests` and
-`Milestone6MonitorsEndToEndTests`. Documentation: [automation.md](../automation.md), [architecture.md](../architecture.md),
+`Milestone6MonitorsEndToEndTests`; the command-line runner `yaapic-cli` (ADR 0022, M6-65 to M6-74: run a folder headless, `YAAPIC_VAR_<name>` secrets, JUnit and JSON reports, exit codes, a zip per OS on the release; end-to-end tests: `CliEndToEndTests`). Documentation: [automation.md](../automation.md), [architecture.md](../architecture.md),
 [file-format.md](../file-format.md), [scripting-compatibility.md](../scripting-compatibility.md), ADRs
 [0018](../adr/0018-collection-runner.md), [0019](../adr/0019-load-tests.md), [0020](../adr/0020-mock-servers.md),
 [0021](../adr/0021-monitors.md), [0023](../adr/0023-automation-views-in-main-window.md) and the [load spike](../spikes/m6-load.md). No new dependency (see [dependencies.md](../dependencies.md)).
@@ -723,7 +740,7 @@ bar entries on both front-ends (ADR 0023, refactor M6-75 to M6-83). End-to-end t
 Deferred: HTML reports, saved runner and load-test configurations, spike and peak load profiles, thresholds, HTTPS mocks, mock matching
 on query, headers or body, operating-system notifications, cron schedules, running unfiled requests, parallel runs.
 
-Open: the command-line runner `yaapic-cli` (decided in M6-62, cards M6-65 to M6-74 `todo`); M6-63 (monitors while Yaapic is closed)
+Open: how secrets reach a headless run may be revisited (M6-62: a vault-based option); M6-63 (monitors while Yaapic is closed)
 and M6-64 (mock servers reachable from other devices) were answered "not now" and need no work; M6-61 (WinUI visual verification) is `in progress`: the screenshots and the runtime checks are done, a design comparison and a human review remain.
 
 Refactor: automation views in the main window (requested 2026-11-27, cards M6-75 to M6-83 `todo`). The Runner, Load test, Mock servers
@@ -736,6 +753,34 @@ window events (M6-81), docs (M6-82), WinUI screenshots (M6-83, replacing those o
 until M6-78/M6-80 the rail entries still open the tool windows. This replaces the window behaviour of the done cards M6-43, M6-49,
 M6-50 and M6-56, which are not edited.
 
+Mock route conditions (requested 2026-12-02, cards M6-84 to M6-93 `todo`). Mock routes matched only on method and path; the request is
+to simulate behaviours such as "200 when the `Authorization` bearer is right, else 403" or an answer that depends on a query
+parameter, as flexibly as Postman mock servers. Each route gets an ordered list of conditions on a query parameter, a header, the body
+(whole text or a JSON path such as `user.id`) or a path parameter, with the operators equals, not equals, contains, not contains, regex,
+exists and missing; enabled conditions are ANDed and the first matching route in list order still wins, so a conditional route before an
+unconditional one is the "else". Postman's `x-mock-response-name` / `x-mock-response-code` headers pick a route; a 404 lists the routes
+whose conditions failed. Regexes use the .NET interpreter (Native AOT safe) with a 100 ms timeout and are validated at Save. Decision
+in ADR 0028 (M6-84). Order: ADR, Domain model and validation (M6-85), YAML file (M6-86), Core evaluator and matcher (M6-87), selection
+headers and 404 (M6-88), view model (M6-89), WinUI (M6-90), Avalonia (M6-91), end-to-end tests (M6-92), docs (M6-93). This extends the
+done cards M6-27 to M6-35, M6-47 and M6-54, which are not edited.
+
+Mock editor unsaved edits (requested 2026-12-02, cards M6-94 to M6-96 `todo`). Testing the AOT build, a 403 fallback route was added
+without pressing Save and the server kept answering 404: Save sat below the route editor, out of view, and nothing showed unsaved
+edits. Fix: Save and Revert move to an action bar always visible at the bottom of the editor, enabled only when dirty, with "Unsaved
+changes" next to them and a dot on the server and on each new or changed route, all derived from the existing `IsDirty` and
+`IsEquivalentTo` (M6-94 view model, M6-95 WinUI, M6-96 Avalonia). Selecting another server already asked about unsaved edits (kept);
+closing Yaapic now asks too; switching rail sections does not ask, since the view model and its edits live for the session. The
+docs change is folded into M6-93. The Monitors view shares the Save model and is not changed.
+
+Detached Monitors window (requested 2026-12-02, cards M6-97 to M6-100). "Open in a separate window" moves the Monitors view into its
+own window, which stays open while the main window shows the requests or another tool; the rail entry, palette, folder menu and status
+bar item bring that window to the front; "Back to the main window" or closing it docks it again; it closes with Yaapic, whose close now
+also asks about unsaved monitor edits (over the detached window when detached). One `MonitorsViewModel`, a second view in a generic
+`DetachedViewWindow`; nothing is persisted across launches. Decision in ADR 0029 (M6-97, written with the cards, hence `done`). Order:
+view model (M6-98), WinUI (M6-99), Avalonia (M6-100); the docs change is folded into M6-93. The mechanism is generic over
+`ShellSection`, but only Monitors is detachable: Runner, Load test and Mock servers are later cards. No separate test card: the view
+model tests are in M6-98 and the runtime checks in M6-99/M6-100.
+
 Runtime checks not run: the Avalonia views (M6-50 to M6-56) were never run on macOS or Linux; on Windows only the build, the AOT publish
 and a UI Automation smoke of the Runner window (M6-56) were done. The WinUI views (M6-43 to M6-49) were checked on the Native AOT build by
 M6-61 (16 screenshots in `docs/screenshots/m6/`, with five defects fixed, one of them an AOT crash of the Mock servers window); the French
@@ -745,6 +790,111 @@ CPU load and passed on rerun.
 Known limits: `TcpMockHttpHost` accepts at most 100 open connections per server and answers the rest `503` before the routes run, so those
 answers are not in the request log (documented in [automation.md](../automation.md)).
 
+## Milestone 7: Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP)
+
+Scope: WebSocket, Server-Sent Events, Socket.IO (v5 over WebSocket), MQTT (3.1.1 and 5.0) and gRPC (server reflection or `.proto` files,
+the four call kinds) as protocol requests in normal request tabs, with a shared message log; GraphQL as an HTTP body kind with a schema
+explorer; SOAP as an HTTP template with fault display. The decisions are in ADR 0024 (protocol requests), ADR 0025 (GraphQL and SOAP),
+ADR 0026 (WebSocket, SSE, Socket.IO, MQTT) and ADR 0027 (gRPC, confirms ADR 0003), written by M7-01, M7-03, M7-04 and M7-05, and the AOT
+spike M7-02; read them first. Build order: ADRs and the spike, then `any` cards (Domain, YAML, Core, Infrastructure, view models,
+composition), then `windows`, then `unix` cards, then the end-to-end tests, docs and the WinUI visual check.
+
+Slices: M7-01 to M7-05 the ADRs and the spike; M7-06 to M7-10 the shared model (protocol field and options, file sections, target
+resolution, message log, Runner/mock/export guards); M7-11 to M7-17 GraphQL and SOAP in Core; M7-18 to M7-26 WebSocket, SSE, Socket.IO and
+MQTT (ports, sessions, adapters); M7-27 to M7-40 gRPC (wire codec, schema model, `.proto` tokenizer, parser and loader, descriptor decoding,
+JSON mapping, example generator, call session, reflection, adapters); M7-41 to M7-51 the view models; M7-52 the composition; M7-53 to M7-59
+WinUI; M7-60 to M7-66 Avalonia; M7-67 to M7-70 end-to-end tests; M7-71 docs; M7-72 the WinUI visual check.
+
+Packages: `Grpc.Net.Client` and `MQTTnet` 5.x, both subject to the AOT spike M7-02 (if it rejects one, M7-26 or M7-39 becomes `blocked`
+until replacement cards are written). WebSocket and SSE use the framework; Socket.IO, the protobuf codec and the `.proto` parser are
+in-house (no `Google.Protobuf`, no reflection).
+
+Blocked (product decisions, each card states the question): M7-17 WSDL import, M7-73 scripts, tests and the Runner for protocol requests,
+M7-74 GraphQL subscriptions. No other card depends on them. Cards added after an answer are numbered after M7-74.
+
+Sonnet-sized cards: each card is one session; the card text holds every decision (types, signatures, rules, file shapes, strings, test
+cases), so no card needs a design choice. Shared types: `RequestProtocol` and the option records (M7-06), `ProtocolTarget` and
+`ProtocolTargetResolver` (M7-08), `MessageLog`, `SessionMessage`, `SessionState`, `RealtimeConnectException`, `PayloadCodec` (M7-09),
+`ProtoSchema` and the `Proto*Def` shapes (M7-28), `IProtoSourceReader` (M7-31), `IGrpcInvoker` and `GrpcMetadata` (M7-37),
+`ProtocolServices`, `ProtocolSessionViewModel` and `IProtocolSessionFactory` (M7-42), `NewRequestChoice` (M7-43).
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [M7-01](milestone-7-protocols/M7-01-adr-protocol-requests.md) | ADR 0024: protocol requests | any | none | done |
+| [M7-02](milestone-7-protocols/M7-02-spike-grpc-and-mqtt-under-aot.md) | Spike: Grpc.Net.Client and MQTTnet under Native AOT | any | none | done |
+| [M7-03](milestone-7-protocols/M7-03-adr-graphql-and-soap.md) | ADR 0025: GraphQL and SOAP over HTTP | any | M7-01 | done |
+| [M7-04](milestone-7-protocols/M7-04-adr-realtime-protocols.md) | ADR 0026: WebSocket, SSE, Socket.IO and MQTT | any | M7-01, M7-02 | done |
+| [M7-05](milestone-7-protocols/M7-05-adr-grpc.md) | ADR 0027: gRPC | any | M7-01, M7-02 | done |
+| [M7-06](milestone-7-protocols/M7-06-domain-request-protocol-and-options.md) | Domain: request protocol and protocol options | any | M7-01 | done |
+| [M7-07](milestone-7-protocols/M7-07-yaml-request-protocol-sections.md) | YAML request serializer: protocol sections | any | M7-06 | done |
+| [M7-08](milestone-7-protocols/M7-08-core-protocol-target-resolution.md) | Core: protocol target resolution | any | M7-06 | done |
+| [M7-09](milestone-7-protocols/M7-09-core-message-log-and-payloads.md) | Core: session message log and payload formats | any | M7-01 | done |
+| [M7-10](milestone-7-protocols/M7-10-core-protocol-requests-in-runner-mocks-export.md) | Core: protocol requests in the Runner, mock generation and export | any | M7-06 | done |
+| [M7-11](milestone-7-protocols/M7-11-domain-yaml-graphql-body.md) | Domain and YAML: GraphQL body | any | M7-03 | done |
+| [M7-12](milestone-7-protocols/M7-12-core-graphql-body-resolution.md) | Core: GraphQL body resolution | any | M7-11 | done |
+| [M7-13](milestone-7-protocols/M7-13-core-graphql-introspection-and-schema.md) | Core: GraphQL introspection and schema model | any | M7-03 | done |
+| [M7-14](milestone-7-protocols/M7-14-core-graphql-import.md) | Core: GraphQL bodies in Postman, Insomnia and Bruno imports | any | M7-11 | done |
+| [M7-15](milestone-7-protocols/M7-15-core-graphql-export.md) | Core: GraphQL bodies in Postman, Insomnia, Bruno and OpenAPI exports | any | M7-11, M7-12 | done |
+| [M7-16](milestone-7-protocols/M7-16-core-soap-template-and-fault.md) | Core: SOAP request template and fault reader | any | M7-03 | done |
+| [M7-17](milestone-7-protocols/M7-17-wsdl-import.md) | WSDL import | any | M7-16 | blocked |
+| [M7-18](milestone-7-protocols/M7-18-core-websocket-port-and-session.md) | Core: WebSocket port and session | any | M7-08, M7-09 | done |
+| [M7-19](milestone-7-protocols/M7-19-infra-client-websocket-connector.md) | Infrastructure: ClientWebSocket connector | any | M7-18 | done |
+| [M7-20](milestone-7-protocols/M7-20-core-sse-parser.md) | Core: Server-Sent Events parser | any | M7-04 | done |
+| [M7-21](milestone-7-protocols/M7-21-core-sse-port-and-session.md) | Core: SSE port and session | any | M7-08, M7-09, M7-20 | done |
+| [M7-22](milestone-7-protocols/M7-22-infra-sse-connector.md) | Infrastructure: SSE connector | any | M7-19, M7-21 | done |
+| [M7-23](milestone-7-protocols/M7-23-core-socketio-packet-codec.md) | Core: Engine.IO and Socket.IO packet codec | any | M7-04 | done |
+| [M7-24](milestone-7-protocols/M7-24-core-socketio-session.md) | Core: Socket.IO session | any | M7-18, M7-23 | done |
+| [M7-25](milestone-7-protocols/M7-25-core-mqtt-port-and-session.md) | Core: MQTT port and session | any | M7-08, M7-09 | done |
+| [M7-26](milestone-7-protocols/M7-26-infra-mqtt-connector.md) | Infrastructure: MQTT connector (MQTTnet) | any | M7-02, M7-25 | done |
+| [M7-27](milestone-7-protocols/M7-27-core-protobuf-wire-reader-writer.md) | Core: protobuf wire reader and writer | any | M7-05 | done |
+| [M7-28](milestone-7-protocols/M7-28-core-proto-schema-model.md) | Core: protobuf schema model and type resolution | any | M7-05 | done |
+| [M7-29](milestone-7-protocols/M7-29-core-proto-tokenizer.md) | Core: `.proto` tokenizer | any | M7-05 | done |
+| [M7-30](milestone-7-protocols/M7-30-core-proto-parser.md) | Core: `.proto` parser | any | M7-28, M7-29 | done |
+| [M7-31](milestone-7-protocols/M7-31-core-proto-imports-and-well-known-types.md) | Core: `.proto` imports and well-known types | any | M7-30 | done |
+| [M7-32](milestone-7-protocols/M7-32-core-descriptor-decoding.md) | Core: file descriptor decoding | any | M7-27, M7-28, M7-31 | done |
+| [M7-33](milestone-7-protocols/M7-33-core-json-to-protobuf-encoder.md) | Core: JSON to protobuf encoder | any | M7-27, M7-28 | done |
+| [M7-34](milestone-7-protocols/M7-34-core-protobuf-to-json-decoder.md) | Core: protobuf to JSON decoder | any | M7-27, M7-28 | done |
+| [M7-35](milestone-7-protocols/M7-35-core-well-known-types-json.md) | Core: well-known types in the JSON mapping | any | M7-31, M7-33, M7-34 | done |
+| [M7-36](milestone-7-protocols/M7-36-core-example-message-generator.md) | Core: example message generator | any | M7-35 | done |
+| [M7-37](milestone-7-protocols/M7-37-core-grpc-invoker-port-and-session.md) | Core: gRPC invoker port and call session | any | M7-08, M7-09, M7-35 | done |
+| [M7-38](milestone-7-protocols/M7-38-core-grpc-server-reflection-client.md) | Core: gRPC server reflection client | any | M7-32, M7-37 | done |
+| [M7-39](milestone-7-protocols/M7-39-infra-grpc-net-client-invoker.md) | Infrastructure: Grpc.Net.Client invoker | any | M7-02, M7-19, M7-37 | done |
+| [M7-40](milestone-7-protocols/M7-40-infra-proto-file-reader.md) | Infrastructure: `.proto` file reader | any | M7-31 | done |
+| [M7-41](milestone-7-protocols/M7-41-viewmodel-message-log.md) | ViewModel: message log | any | M7-09 | done |
+| [M7-42](milestone-7-protocols/M7-42-viewmodel-request-editor-protocol-switch.md) | ViewModel: request editor protocol switch | any | M7-07, M7-08, M7-10, M7-18, M7-21, M7-25, M7-31, M7-37, M7-41 | done |
+| [M7-43](milestone-7-protocols/M7-43-viewmodel-new-protocol-requests-and-badges.md) | ViewModel: new protocol requests, badges and palette entries | any | M7-16, M7-42 | done |
+| [M7-44](milestone-7-protocols/M7-44-viewmodel-graphql-body-editor.md) | ViewModel: GraphQL body editor | any | M7-12 | done |
+| [M7-45](milestone-7-protocols/M7-45-viewmodel-graphql-schema-explorer.md) | ViewModel: GraphQL schema explorer | any | M7-13, M7-44 | done |
+| [M7-46](milestone-7-protocols/M7-46-viewmodel-soap-fault-banner.md) | ViewModel: SOAP fault in the response panel | any | M7-16 | done |
+| [M7-47](milestone-7-protocols/M7-47-viewmodel-websocket-and-sse-sessions.md) | ViewModel: WebSocket and SSE sessions | any | M7-21, M7-42 | done |
+| [M7-48](milestone-7-protocols/M7-48-viewmodel-socketio-session.md) | ViewModel: Socket.IO session | any | M7-24, M7-47 | done |
+| [M7-49](milestone-7-protocols/M7-49-viewmodel-mqtt-session.md) | ViewModel: MQTT session | any | M7-25, M7-47 | done |
+| [M7-50](milestone-7-protocols/M7-50-viewmodel-grpc-service-and-method.md) | ViewModel: gRPC service definition and method picker | any | M7-36, M7-38, M7-42 | done |
+| [M7-51](milestone-7-protocols/M7-51-viewmodel-grpc-call-and-streams.md) | ViewModel: gRPC call and streams | any | M7-50 | done |
+| [M7-52](milestone-7-protocols/M7-52-composition-m7-wiring.md) | Composition: wire the M7 services | any | M7-19, M7-22, M7-26, M7-39, M7-40, M7-43, M7-45, M7-46, M7-48, M7-49, M7-51 | done |
+| [M7-53](milestone-7-protocols/M7-53-winui-message-log-view.md) | WinUI: message log view | windows | M7-52 | done |
+| [M7-54](milestone-7-protocols/M7-54-winui-protocol-requests-in-editor-and-tree.md) | WinUI: protocol picker, new-request menus, badges and editor layout | windows | M7-52 | done |
+| [M7-55](milestone-7-protocols/M7-55-winui-websocket-sse-socketio-panes.md) | WinUI: WebSocket, SSE and Socket.IO panes | windows | M7-53, M7-54 | done |
+| [M7-56](milestone-7-protocols/M7-56-winui-mqtt-pane.md) | WinUI: MQTT pane | windows | M7-53, M7-54 | done |
+| [M7-57](milestone-7-protocols/M7-57-winui-grpc-pane.md) | WinUI: gRPC pane and response | windows | M7-53, M7-54 | done |
+| [M7-58](milestone-7-protocols/M7-58-winui-graphql-body-and-schema.md) | WinUI: GraphQL body and schema explorer | windows | M7-52 | done |
+| [M7-59](milestone-7-protocols/M7-59-winui-soap-fault-banner.md) | WinUI: SOAP fault banner | windows | M7-52 | done |
+| [M7-60](milestone-7-protocols/M7-60-avalonia-message-log-view.md) | Avalonia: message log view | unix | M7-52, M7-53 | todo |
+| [M7-61](milestone-7-protocols/M7-61-avalonia-protocol-requests-in-editor-and-tree.md) | Avalonia: protocol picker, new-request menus, badges and editor layout | unix | M7-54, M7-60 | todo |
+| [M7-62](milestone-7-protocols/M7-62-avalonia-websocket-sse-socketio-panes.md) | Avalonia: WebSocket, SSE and Socket.IO panes | unix | M7-55, M7-61 | todo |
+| [M7-63](milestone-7-protocols/M7-63-avalonia-mqtt-pane.md) | Avalonia: MQTT pane | unix | M7-56, M7-61 | todo |
+| [M7-64](milestone-7-protocols/M7-64-avalonia-grpc-pane.md) | Avalonia: gRPC pane and response | unix | M7-57, M7-61 | todo |
+| [M7-65](milestone-7-protocols/M7-65-avalonia-graphql-body-and-schema.md) | Avalonia: GraphQL body and schema explorer | unix | M7-52, M7-58 | todo |
+| [M7-66](milestone-7-protocols/M7-66-avalonia-soap-fault-banner.md) | Avalonia: SOAP fault banner | unix | M7-52, M7-59 | todo |
+| [M7-67](milestone-7-protocols/M7-67-end-to-end-websocket-sse-socketio.md) | End-to-end tests: WebSocket, SSE and Socket.IO | any | M7-52 | done |
+| [M7-68](milestone-7-protocols/M7-68-end-to-end-mqtt.md) | End-to-end tests: MQTT | any | M7-52 | done |
+| [M7-69](milestone-7-protocols/M7-69-end-to-end-grpc.md) | End-to-end tests: gRPC | any | M7-52 | done |
+| [M7-70](milestone-7-protocols/M7-70-end-to-end-graphql-and-soap.md) | End-to-end tests: GraphQL and SOAP | any | M7-14, M7-15, M7-52 | done |
+| [M7-71](milestone-7-protocols/M7-71-milestone-docs.md) | Milestone 7 docs | any | M7-67, M7-68, M7-69, M7-70, M7-55, M7-56, M7-57, M7-58, M7-59, M7-62, M7-63, M7-64, M7-65, M7-66 | todo |
+| [M7-72](milestone-7-protocols/M7-72-winui-visual-verification.md) | WinUI visual verification of the milestone 7 views | windows | M7-55, M7-56, M7-57, M7-58, M7-59 | done |
+| [M7-73](milestone-7-protocols/M7-73-scripts-and-runner-for-protocol-requests.md) | Scripts, tests and the Runner for protocol requests | any | M7-52 | blocked |
+| [M7-74](milestone-7-protocols/M7-74-graphql-subscriptions.md) | GraphQL subscriptions | any | M7-47 | blocked |
+
 ## Milestones 2 to 10
 
 | Milestone | Scope | Status |
@@ -753,8 +903,8 @@ answers are not in the request log (documented in [automation.md](../automation.
 | M3 | Scripting (JS + Lua), pm.*, console, test results, secret vault | detailed (68 cards, see above) |
 | M4 | Advanced auth and response (OAuth 2.0, JWT, mTLS, timings, diff, code generation) | detailed (81 cards, see above) |
 | M5 | Import/export (Postman, OpenAPI, cURL, HAR, Insomnia, Bruno) | detailed (68 cards, see above) |
-| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (83 cards, see above) |
-| M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | planned |
+| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (100 cards, see above) |
+| M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
 | M9 | Flows, plugins, optional AI assistant | planned |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |

@@ -16,6 +16,9 @@ public sealed record MockRoute(
     Guid Id, string Name, bool Enabled, string Method, string Path, int Status,
     IReadOnlyList<KeyValueEntry> Headers, string Body, int DelayMs)
 {
+    /// <summary>The conditions ANDed with method and path; disabled ones are ignored (ADR 0028).</summary>
+    public IReadOnlyList<MockCondition> Conditions { get; init; } = [];
+
     /// <summary>Creates a route answering <c>GET /</c> with <c>200 {}</c>.</summary>
     /// <param name="name">The display name.</param>
     /// <returns>The new route.</returns>
@@ -27,5 +30,6 @@ public sealed record MockRoute(
     /// <returns><see langword="true"/> when every member is equal.</returns>
     public bool IsEquivalentTo(MockRoute other) =>
         Id == other.Id && Name == other.Name && Enabled == other.Enabled && Method == other.Method && Path == other.Path
-        && Status == other.Status && Body == other.Body && DelayMs == other.DelayMs && Headers.SequenceEqual(other.Headers);
+        && Status == other.Status && Body == other.Body && DelayMs == other.DelayMs && Headers.SequenceEqual(other.Headers)
+        && Conditions.SequenceEqual(other.Conditions);
 }

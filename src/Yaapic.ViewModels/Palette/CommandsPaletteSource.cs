@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Auth.OAuth2;
 using Yaapic.Core.Secrets;
 using Yaapic.Localization;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Shell;
 
 namespace Yaapic.ViewModels.Palette;
@@ -11,6 +12,17 @@ namespace Yaapic.ViewModels.Palette;
 public sealed class CommandsPaletteSource : IPaletteSource
 {
     private static string Category => Strings.PaletteCategoryCommand;
+
+    private static readonly (NewRequestChoice Choice, string Slug)[] NewKinds =
+    [
+        (NewRequestChoice.GraphQl, "newGraphQl"),
+        (NewRequestChoice.Soap, "newSoap"),
+        (NewRequestChoice.WebSocket, "newWebSocket"),
+        (NewRequestChoice.SocketIo, "newSocketIo"),
+        (NewRequestChoice.Sse, "newSse"),
+        (NewRequestChoice.Mqtt, "newMqtt"),
+        (NewRequestChoice.Grpc, "newGrpc"),
+    ];
 
     private readonly ShellViewModel _shell;
     private readonly IOAuth2TokenService? _oauth2Tokens;
@@ -31,6 +43,11 @@ public sealed class CommandsPaletteSource : IPaletteSource
         var tabs = _shell.Tabs;
         var active = tabs.ActiveTab;
         List<PaletteItem> items = [Item("new-request", Strings.PaletteNewRequest, "Ctrl+T", () => tabs.NewTab())];
+        foreach (var (choice, slug) in NewKinds)
+        {
+            items.Add(Item(slug, NewRequestFactory.Title(choice), null, () => tabs.NewTab(choice)));
+        }
+
         if (active is not null)
         {
             items.Add(Item("save-request", Strings.PaletteSaveRequest, "Ctrl+S", tabs.SaveActiveCommand));

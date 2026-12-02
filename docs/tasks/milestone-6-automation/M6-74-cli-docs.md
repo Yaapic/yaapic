@@ -1,6 +1,6 @@
 # M6-74: Command-line runner docs
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-72, M6-73
 
@@ -44,9 +44,9 @@ Code.
 
 ## Acceptance criteria
 
-- [ ] Every option, exit code and message quoted in the docs matches the code (copy from the help text and the tests).
-- [ ] Relative links resolve; the GitHub Actions example is valid YAML.
-- [ ] `docs/automation.md`, `README.md`, `docs/architecture.md` and the M6 summary updated as above; no remaining text says the
+- [x] Every option, exit code and message quoted in the docs matches the code (copy from the help text and the tests).
+- [x] Relative links resolve; the GitHub Actions example is valid YAML.
+- [x] `docs/automation.md`, `README.md`, `docs/architecture.md` and the M6 summary updated as above; no remaining text says the
   command-line runner is missing or blocked (search for `M6-62` and "command-line runner" in `docs/` outside `docs/tasks/`, and in `README.md`).
 
 ## Suggested commit message

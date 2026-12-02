@@ -5,7 +5,9 @@ using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.ViewModels.Import;
 using Yaapic.ViewModels.LoadTesting;
+using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Responses;
 using Yaapic.ViewModels.Runner;
@@ -65,10 +67,20 @@ public static class ListMap
     /// <returns>An observable collection of the rows.</returns>
     public static ObservableCollection<JwtClaimRow> Claims(IReadOnlyList<JwtClaimRow> items) => new(items);
 
+    /// <summary>Copies the message format choices into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The formats to offer.</param>
+    /// <returns>An observable collection of the choices.</returns>
+    public static ObservableCollection<MessageFormatOption> MessageFormats(IReadOnlyList<MessageFormatOption> items) => new(items);
+
     /// <summary>Copies text lines into an observable collection (see <see cref="Entries"/> for why).</summary>
     /// <param name="items">The lines to show, or <see langword="null"/> when nothing is selected.</param>
     /// <returns>An observable collection of the lines.</returns>
     public static ObservableCollection<string> Lines(IReadOnlyList<string>? items) => new(items ?? []);
+
+    /// <summary>Copies mock condition source or operator choices into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The choices to offer.</param>
+    /// <returns>An observable collection of the choices.</returns>
+    public static ObservableCollection<MockConditionChoice> ConditionChoices(IReadOnlyList<MockConditionChoice> items) => new(items);
 
     /// <summary>Copies import report rows into an observable collection (see <see cref="Entries"/> for why).</summary>
     /// <param name="items">The rows to show, or <see langword="null"/> before a view model is set.</param>

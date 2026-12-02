@@ -35,7 +35,7 @@ public sealed class RequestEditorBodyTests
 
     [Fact]
     public void OffersAllBodyKinds() =>
-        Assert.Equal([BodyKind.None, BodyKind.Raw, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary], RequestEditorViewModel.BodyKinds);
+        Assert.Equal([BodyKind.None, BodyKind.Raw, BodyKind.GraphQl, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary], RequestEditorViewModel.BodyKinds);
 
     [Theory]
     [MemberData(nameof(Bodies))]

@@ -8,6 +8,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="MQTTnet.Server" />
+    <PackageReference Include="Grpc.AspNetCore" />
+    <PackageReference Include="Grpc.AspNetCore.Server.Reflection" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Protobuf Include="Grpc\echo.proto" GrpcServices="Server" />
+    <Protobuf Include="EndToEnd\lab.proto" GrpcServices="Server" />
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
@@ -20,5 +26,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Storage\golden\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="EndToEnd\lab.proto" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

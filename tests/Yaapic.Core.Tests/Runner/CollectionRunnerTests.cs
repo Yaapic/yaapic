@@ -75,6 +75,22 @@ public class CollectionRunnerTests
     }
 
     [Fact]
+    public async Task Protocol_requests_are_skipped_without_sending_or_running_scripts()
+    {
+        var rig = new Rig();
+        RunItem ws = new(HttpRequestDefinition.Create("ws", RequestProtocol.WebSocket) with { Url = "ws://x/", Scripts = Post() }, "root");
+        RunItem grpc = new(HttpRequestDefinition.Create("g", RequestProtocol.Grpc) with { Url = "http://g/" }, "root");
+
+        var result = await rig.Runner.RunAsync(Plan([ws, Item("h", "http://h/"), grpc]), null, CancellationToken.None);
+
+        var requests = result.Iterations.Single().Requests;
+        Assert.Equal([RunRequestOutcome.Skipped, RunRequestOutcome.Passed, RunRequestOutcome.Skipped], requests.Select(r => r.Outcome));
+        Assert.Equal("WebSocket requests are not run by the Runner.", requests[0].Error);
+        Assert.Equal(["http://h/"], rig.Transport.Requests.Select(r => r.Url));
+        Assert.Empty(rig.Engine.Invocations);
+    }
+
+    [Fact]
     public async Task Runs_three_items_over_two_iterations_in_order_with_the_data_row()
     {
         var rig = new Rig();

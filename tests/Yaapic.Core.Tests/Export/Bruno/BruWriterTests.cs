@@ -148,6 +148,19 @@ public class BruWriterTests
     }
 
     [Fact]
+    public void WritesAGraphQlBodyWithVariables()
+    {
+        var text = Write(Req(method: HttpMethodKind.Post, body: RequestBody.GraphQl("{ a }", "{\"x\": 1}", "Op")));
+
+        Assert.Contains("post {\n  url: https://x.test\n  body: graphql\n", text, StringComparison.Ordinal);
+        Assert.EndsWith("body:graphql {\n  { a }\n}\n\nbody:graphql:vars {\n  {\"x\": 1}\n}\n", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void WritesAGraphQlBodyWithoutVariables() =>
+        Assert.EndsWith("body:graphql {\n  { a }\n}\n", Write(Req(body: RequestBody.GraphQl("{ a }"))), StringComparison.Ordinal);
+
+    [Fact]
     public void DropsABinaryBodyWithAWarning()
     {
         var report = new ImportReport();

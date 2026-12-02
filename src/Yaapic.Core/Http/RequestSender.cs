@@ -31,6 +31,11 @@ public sealed class RequestSender(IHttpTransport transport, IRequestAuthenticato
 
         var resolved = RequestResolver.Resolve(request, scopes.CreateSource());
 
+        if (resolved.BodyError is not null)
+        {
+            return new(SendResult.Fail(SendFailureKind.InvalidBody, resolved.BodyError), resolved.Unresolved);
+        }
+
         SendResult result;
         try
         {

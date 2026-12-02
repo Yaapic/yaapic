@@ -1,6 +1,6 @@
 # M6-72: End-to-end tests: command-line runner
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-71
 
@@ -41,10 +41,10 @@ The published exe and packaging (M6-73), docs (M6-74).
 
 ## Acceptance criteria
 
-- [ ] The test class with the scenarios above passes locally and in the CI configuration (no external network; `Yaapic.Cli.Tests` is in
+- [x] The test class with the scenarios above passes locally and in the CI configuration (no external network; `Yaapic.Cli.Tests` is in
   `Yaapic.sln` and `Yaapic.CrossPlatform.slnf`, so CI runs it on the three OSes).
-- [ ] Architecture tests green, 0 warnings, all tests green.
-- [ ] Docs: `docs/architecture.md`, section "End-to-end tests": add one line for `CliEndToEndTests` (what it covers).
+- [x] Architecture tests green, 0 warnings, all tests green.
+- [x] Docs: `docs/architecture.md`, section "End-to-end tests": add one line for `CliEndToEndTests` (what it covers).
 
 ## Suggested commit message
 

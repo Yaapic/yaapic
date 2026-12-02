@@ -332,4 +332,117 @@ public sealed class MockServersViewModelTests
         Assert.Equal(Strings.MockGenerated(1, 1), _vm.GenerationMessage);
         Assert.Single(await _store.ListAsync(CancellationToken.None));
     }
+
+    [Fact]
+    public async Task Revert_is_enabled_only_while_dirty()
+    {
+        await LoadedWithAsync(Server("a", 4000));
+        Assert.False(_vm.RevertCommand.CanExecute(null));
+
+        _vm.Name = "x";
+        Assert.True(_vm.RevertCommand.CanExecute(null));
+        await _vm.SaveCommand.ExecuteAsync(null);
+        Assert.False(_vm.RevertCommand.CanExecute(null));
+
+        _vm.Name = "y";
+        _vm.RevertCommand.Execute(null);
+        Assert.False(_vm.RevertCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Selected_item_follows_the_dirty_state()
+    {
+        await LoadedWithAsync(Server("a", 4000), Server("b", 4001));
+        var a = _vm.SelectedServer!;
+
+        _vm.Name = "x";
+        Assert.True(a.IsDirty);
+        _vm.RevertCommand.Execute(null);
+        Assert.False(a.IsDirty);
+
+        _vm.Name = "x";
+        await _vm.SaveCommand.ExecuteAsync(null);
+        Assert.False(a.IsDirty);
+
+        _vm.Name = "y";
+        _dialogs.UnsavedAnswer = UnsavedChoice.Discard;
+        Assert.True(await _vm.SelectServerAsync(_vm.Servers[1]));
+        Assert.False(a.IsDirty);
+        Assert.False(_vm.SelectedServer!.IsDirty);
+    }
+
+    [Fact]
+    public async Task Route_modified_flag_tracks_each_route()
+    {
+        await LoadedWithAsync(Server("a", 4000) with
+        {
+            Routes = [MockRoute.Create("one") with { Path = "/1" }, MockRoute.Create("two") with { Path = "/2" }],
+        });
+        Assert.All(_vm.Routes, r => Assert.False(r.IsModified));
+
+        _vm.Routes[0].Status = 201;
+        Assert.True(_vm.Routes[0].IsModified);
+        Assert.False(_vm.Routes[1].IsModified);
+
+        _vm.Routes[0].Status = 200;
+        Assert.False(_vm.Routes[0].IsModified);
+        Assert.False(_vm.IsDirty);
+
+        _vm.AddRouteCommand.Execute(null);
+        Assert.True(_vm.Routes[2].IsModified);
+        _vm.SelectedRoute = _vm.Routes[0];
+        _vm.DuplicateRouteCommand.Execute(null);
+        Assert.True(_vm.Routes[1].IsModified);
+        Assert.False(_vm.Routes[0].IsModified);
+
+        await _vm.SaveCommand.ExecuteAsync(null);
+        Assert.All(_vm.Routes, r => Assert.False(r.IsModified));
+    }
+
+    [Fact]
+    public async Task Moving_a_route_marks_the_server_but_no_route()
+    {
+        await LoadedWithAsync(Server("a", 4000) with
+        {
+            Routes = [MockRoute.Create("one") with { Path = "/1" }, MockRoute.Create("two") with { Path = "/2" }],
+        });
+
+        _vm.SelectedRoute = _vm.Routes[1];
+        _vm.MoveRouteUpCommand.Execute(null);
+
+        Assert.True(_vm.IsDirty);
+        Assert.All(_vm.Routes, r => Assert.False(r.IsModified));
+    }
+
+    [Fact]
+    public async Task Failed_save_keeps_the_dirty_and_modified_flags()
+    {
+        await LoadedWithAsync(Server("a", 4000));
+
+        _vm.Routes[0].Path = "no-slash";
+        await _vm.SaveCommand.ExecuteAsync(null);
+
+        Assert.True(_vm.IsDirty);
+        Assert.True(_vm.SelectedServer!.IsDirty);
+        Assert.True(_vm.Routes[0].IsModified);
+    }
+
+    [Theory]
+    [InlineData(UnsavedChoice.Save, true, 1)]
+    [InlineData(UnsavedChoice.Discard, true, 0)]
+    [InlineData(UnsavedChoice.Cancel, false, 0)]
+    public async Task ConfirmLeave_follows_the_choice_when_dirty(UnsavedChoice choice, bool expected, int saved)
+    {
+        await LoadedWithAsync(Server("a", 4000));
+        Assert.True(await _vm.ConfirmLeaveAsync());
+        Assert.Empty(_dialogs.UnsavedPrompts);
+
+        _vm.Name = "x";
+        _store.ResetSaveCount();
+        _dialogs.UnsavedAnswer = choice;
+
+        Assert.Equal(expected, await _vm.ConfirmLeaveAsync());
+        Assert.Equal(["x"], _dialogs.UnsavedPrompts);
+        Assert.Equal(saved, _store.SaveCount);
+    }
 }

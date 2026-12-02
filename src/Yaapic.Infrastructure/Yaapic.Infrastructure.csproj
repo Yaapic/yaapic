@@ -6,6 +6,8 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Yaapic.Infrastructure.Tests" />
     <PackageReference Include="VYaml" />
+    <PackageReference Include="Grpc.Net.Client" />
+    <PackageReference Include="MQTTnet" />
     <PackageReference Include="Velopack" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
     <ProjectReference Include="..\Yaapic.Core\Yaapic.Core.csproj" />

@@ -15,7 +15,21 @@ public sealed partial class MonitorsView : UserControl
     private bool _syncing;
 
     /// <summary>Initializes the view.</summary>
-    public MonitorsView() => InitializeComponent();
+    public MonitorsView()
+    {
+        InitializeComponent();
+        Loaded += (_, _) =>
+        {
+            if (FocusListOnLoad)
+            {
+                // After the window activation, which otherwise moves the focus to its first control.
+                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => MonitorList.Focus(FocusState.Programmatic));
+            }
+        };
+    }
+
+    /// <summary>Gets or sets whether the monitor list takes the focus when the view loads (the detached window).</summary>
+    public bool FocusListOnLoad { get; set; }
 
     /// <summary>Gets or sets the Monitors view model.</summary>
     public MonitorsViewModel? ViewModel

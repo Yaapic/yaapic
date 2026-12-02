@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Yaapic.App.WinUI.Presentation;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.App.WinUI.Views;
@@ -52,6 +53,11 @@ public sealed partial class RequestEditorView : UserControl
                 ((MenuFlyoutItem)MethodFlyout.Items[i]).Foreground = BrushMap.Method(RequestEditorViewModel.Methods[i]);
             }
         };
+        foreach (var protocol in RequestEditorViewModel.Protocols)
+        {
+            ProtocolBox.Items.Add(new ComboBoxItem { Content = protocol.DisplayName() });
+        }
+
         SectionTabs.SizeChanged += (_, _) => UpdateTabOverflow();
         ActualThemeChanged += (_, _) =>
         {
@@ -105,11 +111,19 @@ public sealed partial class RequestEditorView : UserControl
             _subscribed.CodeGenerationRequested -= OnCodeGenerationRequested;
         }
 
+        if (_subscribed is not null)
+        {
+            _subscribed.PropertyChanged -= OnEditorPropertyChanged;
+        }
+
         _subscribed = ViewModel;
         if (_subscribed is not null)
         {
             _subscribed.CodeGenerationRequested += OnCodeGenerationRequested;
+            _subscribed.PropertyChanged += OnEditorPropertyChanged;
         }
+
+        ApplyProtocol();
 
         if (_layout is not null)
         {
@@ -142,6 +156,7 @@ public sealed partial class RequestEditorView : UserControl
         // The pickers are index based: boxed managed enums cannot cross into XAML under Native AOT.
         BodyNone.IsChecked = vm.BodyKind == BodyKind.None;
         BodyRaw.IsChecked = vm.BodyKind == BodyKind.Raw;
+        BodyGraphQl.IsChecked = vm.BodyKind == BodyKind.GraphQl;
         BodyUrlEncoded.IsChecked = vm.BodyKind == BodyKind.UrlEncoded;
         BodyFormData.IsChecked = vm.BodyKind == BodyKind.FormData;
         BodyBinary.IsChecked = vm.BodyKind == BodyKind.Binary;
@@ -159,6 +174,110 @@ public sealed partial class RequestEditorView : UserControl
         HttpVersionBox.SelectedIndex = IndexOfVersion(vm);
         _syncingVersion = false;
     }
+
+    private bool _syncingProtocol;
+
+    /// <summary>Gets the WebSocket session of the request, or null.</summary>
+    public WebSocketSessionViewModel? WebSocketSession => ViewModel?.Session as WebSocketSessionViewModel;
+
+    /// <summary>Gets the Socket.IO session of the request, or null.</summary>
+    public SocketIoSessionViewModel? SocketIoSession => ViewModel?.Session as SocketIoSessionViewModel;
+
+    /// <summary>Gets the MQTT session of the request, or null.</summary>
+    public MqttSessionViewModel? MqttSession => ViewModel?.Session as MqttSessionViewModel;
+
+    /// <summary>Gets the gRPC session of the request, or null.</summary>
+    public GrpcSessionViewModel? GrpcSession => ViewModel?.Session as GrpcSessionViewModel;
+
+    /// <summary>Gets the SSE session of the request, or null.</summary>
+    public SseSessionViewModel? SseSession => ViewModel?.Session as SseSessionViewModel;
+
+    // Builds the panes of the current session (once per session) and shows the protocol fields of the Settings tab.
+    private void ApplySessionPanes(RequestEditorViewModel vm)
+    {
+        if (!ReferenceEquals(_panesSession, vm.Session))
+        {
+            _panesSession = vm.Session;
+            WebSocketPane.Content = WebSocketSession is { } ws ? new WebSocketPane(ws) : null;
+            SocketIoPane.Content = SocketIoSession is { } sio ? new SocketIoPane(sio) : null;
+            MqttPane.Content = MqttSession is { } mqtt ? new MqttPane(mqtt) : null;
+            GrpcPane.Content = GrpcSession is { } grpc ? new GrpcPane(grpc) : null;
+            GrpcPicker.Content = GrpcSession is { } picker ? new GrpcMethodPicker(picker) : null;
+            GrpcResponse.Content = GrpcSession is { } response ? new GrpcResponseView(response) : null;
+            Bindings?.Update();
+        }
+
+        WebSocketSettings.Visibility = Show(WebSocketSession is not null);
+        SocketIoSettings.Visibility = Show(SocketIoSession is not null);
+    }
+
+    private ProtocolSessionViewModel? _panesSession;
+
+    private void OnEditorPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(RequestEditorViewModel.Protocol) or nameof(RequestEditorViewModel.Session))
+        {
+            ApplyProtocol();
+        }
+    }
+
+    private void OnProtocolChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncingProtocol && ViewModel is { } vm && ProtocolBox.SelectedIndex >= 0)
+        {
+            // The view model refuses the change while a session is active; ApplyProtocol then puts the picker back.
+            vm.Protocol = RequestEditorViewModel.Protocols[ProtocolBox.SelectedIndex];
+            ApplyProtocol();
+        }
+    }
+
+    // Shows the request tabs, the protocol tab and the response area of the current protocol.
+    private void ApplyProtocol()
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        _syncingProtocol = true;
+        ProtocolBox.SelectedIndex = IndexOf(RequestEditorViewModel.Protocols, vm.Protocol);
+        _syncingProtocol = false;
+
+        ProtocolTab.Visibility = vm.Protocol is RequestProtocol.WebSocket or RequestProtocol.SocketIo or RequestProtocol.Mqtt or RequestProtocol.Grpc
+            ? Visibility.Visible : Visibility.Collapsed;
+        ProtocolTabLabel.Text = vm.IsMqtt ? Strings.RequestTabPublish : Strings.RequestTabMessage;
+        SubscriptionsTab.Visibility = Show(vm.IsMqtt);
+        ConnectionTab.Visibility = Show(vm.IsMqtt);
+        ServiceTab.Visibility = Show(vm.IsGrpc);
+        HeadersTabLabel.Text = vm.IsGrpc ? Strings.RequestTabMetadata : Strings.RequestTabHeaders;
+        ParamsTab.Visibility = Show(vm.ShowsParams);
+        HeadersTab.Visibility = Show(vm.ShowsHeaders);
+        BodyTab.Visibility = Show(vm.ShowsBody);
+        AuthTab.Visibility = Show(vm.ShowsAuth);
+        ScriptsTab.Visibility = Show(vm.ShowsScripts);
+
+        ApplySessionPanes(vm);
+        ResponseView.Visibility = Show(vm.IsHttp);
+        LogView.Visibility = Show(vm.Protocol.IsSessionBased() && vm.Session is not null && !vm.IsGrpc);
+        GrpcResponse.Visibility = Show(vm.IsGrpc && vm.Session is not null);
+        UnavailableText.Visibility = Show(vm.ProtocolUnavailable);
+
+        // A tab that is no longer offered gives way to the first one that is; a new protocol opens on its own tab.
+        var changed = vm.Protocol != _appliedProtocol;
+        _appliedProtocol = vm.Protocol;
+        var current = Sections.FirstOrDefault(t => t.Tab.IsChecked == true).Tab;
+        var target = !changed && current is { Visibility: Visibility.Visible }
+            ? current
+            : Sections.First(t => t.Tab.Visibility == Visibility.Visible).Tab;
+        OnTabClick(target, new RoutedEventArgs());
+        _compactTabs = false;
+        TabStrip.Visibility = Visibility.Visible;
+        UpdateTabOverflow();
+    }
+
+    private RequestProtocol _appliedProtocol = RequestProtocol.Http;
+
+    private static Visibility Show(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
     private void OnVariableOpenRequested(object? sender, Yaapic.Core.Variables.VariableScopeKind scope)
     {
@@ -249,6 +368,7 @@ public sealed partial class RequestEditorView : UserControl
         if (ViewModel is not null)
         {
             ViewModel.BodyKind = ReferenceEquals(sender, BodyRaw) ? BodyKind.Raw
+                : ReferenceEquals(sender, BodyGraphQl) ? BodyKind.GraphQl
                 : ReferenceEquals(sender, BodyUrlEncoded) ? BodyKind.UrlEncoded
                 : ReferenceEquals(sender, BodyFormData) ? BodyKind.FormData
                 : ReferenceEquals(sender, BodyBinary) ? BodyKind.Binary
@@ -258,9 +378,15 @@ public sealed partial class RequestEditorView : UserControl
 
     private void OnSendAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (ViewModel?.SendCommand.CanExecute(null) == true)
+        // Non-HTTP requests have no Send: Ctrl+Enter sends the WebSocket message or emits the Socket.IO event.
+        System.Windows.Input.ICommand? command = WebSocketSession?.SendCommand;
+        command ??= SocketIoSession?.EmitCommand;
+        command ??= MqttSession?.PublishCommand;
+        command ??= GrpcSession?.PrimaryCommand;
+        command ??= ViewModel?.SendCommand;
+        if (command?.CanExecute(null) == true)
         {
-            ViewModel.SendCommand.Execute(null);
+            command.Execute(null);
         }
 
         args.Handled = true;
@@ -274,6 +400,27 @@ public sealed partial class RequestEditorView : UserControl
         AuthTab.IsChecked = ReferenceEquals(sender, AuthTab);
         SettingsTab.IsChecked = ReferenceEquals(sender, SettingsTab);
         ScriptsTab.IsChecked = ReferenceEquals(sender, ScriptsTab);
+        ProtocolTab.IsChecked = ReferenceEquals(sender, ProtocolTab);
+        SubscriptionsTab.IsChecked = ReferenceEquals(sender, SubscriptionsTab);
+        ConnectionTab.IsChecked = ReferenceEquals(sender, ConnectionTab);
+        ServiceTab.IsChecked = ReferenceEquals(sender, ServiceTab);
+        var protocol = ViewModel?.Protocol;
+        if (MqttPane.Content is MqttPane mqtt)
+        {
+            mqtt.ShowSection(SubscriptionsTab.IsChecked == true ? MqttPaneSection.Subscriptions
+                : ConnectionTab.IsChecked == true ? MqttPaneSection.Connection : MqttPaneSection.Publish);
+        }
+
+        WebSocketPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.WebSocket);
+        SocketIoPane.Visibility = Show(ProtocolTab.IsChecked == true && protocol == RequestProtocol.SocketIo);
+        MqttPane.Visibility = Show((ProtocolTab.IsChecked == true || SubscriptionsTab.IsChecked == true || ConnectionTab.IsChecked == true)
+            && protocol == RequestProtocol.Mqtt);
+        if (GrpcPane.Content is GrpcPane grpc)
+        {
+            grpc.ShowSection(ServiceTab.IsChecked == true ? GrpcPaneSection.Service : GrpcPaneSection.Message);
+        }
+
+        GrpcPane.Visibility = Show((ProtocolTab.IsChecked == true || ServiceTab.IsChecked == true) && protocol == RequestProtocol.Grpc);
         ScriptsPane.Visibility = ScriptsTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         ScriptsBadge.Style = BadgeStyle(ScriptsTab);
         AuthPane.Visibility = AuthTab.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -294,13 +441,18 @@ public sealed partial class RequestEditorView : UserControl
     // The sections the drop-down lists, in strip order: the tab, its label and its count badge.
     private (ToggleButton Tab, string Label, TextBlock? Badge)[] Sections =>
     [
+        (ProtocolTab, ProtocolTabLabel.Text, null),
+        (SubscriptionsTab, Strings.MqttSubscriptions, null),
+        (ConnectionTab, Strings.MqttConnection, null),
+        (ServiceTab, Strings.GrpcService, null),
         (ParamsTab, Strings.RequestTabParams, ParamsBadge),
-        (HeadersTab, Strings.RequestTabHeaders, HeadersBadge),
+        (HeadersTab, HeadersTabLabel.Text, HeadersBadge),
         (BodyTab, Strings.RequestTabBody, BodyBadge),
         (AuthTab, Strings.RequestTabAuth, AuthBadge),
         (ScriptsTab, Strings.RequestTabScripts, ScriptsBadge),
         (SettingsTab, Strings.SettingsTitle, null),
     ];
+
 
     // Swaps the tab strip for a drop-down when the strip is wider than the room (a narrow request column).
     // The strip width is measured while the strip is shown and kept, so the swap back needs no hidden measure.
@@ -325,13 +477,18 @@ public sealed partial class RequestEditorView : UserControl
     }
 
     private void UpdateTabOverflowLabel() =>
-        TabOverflowLabel.Text = Sections.FirstOrDefault(s => s.Tab.IsChecked == true).Label ?? Strings.RequestTabParams;
+        TabOverflowLabel.Text = Sections.FirstOrDefault(s => s.Tab.IsChecked == true && s.Tab.Visibility == Visibility.Visible).Label ?? Strings.RequestTabParams;
 
     private void OnTabOverflowOpening(object? sender, object e)
     {
         TabOverflowMenu.Items.Clear();
         foreach (var (tab, label, badge) in Sections)
         {
+            if (tab.Visibility != Visibility.Visible)
+            {
+                continue;
+            }
+
             var text = badge is { Visibility: Visibility.Visible } ? $"{label} {badge.Text}" : label;
             var item = new RadioMenuFlyoutItem { Text = text, GroupName = "sections", IsChecked = tab.IsChecked == true };
             item.Click += (_, _) => OnTabClick(tab, new RoutedEventArgs());
@@ -357,10 +514,10 @@ public sealed partial class RequestEditorView : UserControl
         ResponseColumn.Width = horizontal ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         ResponseColumn.MinWidth = horizontal ? 280 : 0;
         ResponseRow.MinHeight = horizontal ? 0 : 120;
-        Grid.SetRow(ResponseView, horizontal ? 2 : 5);
-        Grid.SetRowSpan(ResponseView, horizontal ? 2 : 1);
-        Grid.SetColumn(ResponseView, horizontal ? 2 : 0);
-        Grid.SetColumnSpan(ResponseView, horizontal ? 1 : 3);
+        Grid.SetRow(ResponseHost, horizontal ? 2 : 5);
+        Grid.SetRowSpan(ResponseHost, horizontal ? 2 : 1);
+        Grid.SetColumn(ResponseHost, horizontal ? 2 : 0);
+        Grid.SetColumnSpan(ResponseHost, horizontal ? 1 : 3);
         Grid.SetRow(SplitterHost, horizontal ? 2 : 4);
         Grid.SetRowSpan(SplitterHost, horizontal ? 2 : 1);
         Grid.SetColumn(SplitterHost, horizontal ? 1 : 0);

@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Json;
 using Yaapic.Core.Http;
 using Yaapic.Core.Import;
 using Yaapic.Domain.Http;
@@ -62,6 +64,8 @@ internal sealed class InsomniaRequestWriter(ImportReport report)
                     _ => "text/plain",
                 };
                 return DataNodeJson.Obj(("mimeType", DataNodeJson.Str(mime)), ("text", DataNodeJson.Str(T(body.Text, path))));
+            case BodyKind.GraphQl:
+                return DataNodeJson.Obj(("mimeType", DataNodeJson.Str("application/graphql")), ("text", DataNodeJson.Str(T(GraphQlText(body), path))));
             case BodyKind.UrlEncoded:
                 return DataNodeJson.Obj(("mimeType", DataNodeJson.Str("application/x-www-form-urlencoded")),
                     ("params", Pairs(body.Fields.Select(f => (f.Key, f.Value, f.Enabled)), path)));
@@ -73,6 +77,25 @@ internal sealed class InsomniaRequestWriter(ImportReport report)
             default:
                 return DataNodeJson.Obj();
         }
+    }
+
+    private static string GraphQlText(RequestBody body)
+    {
+        var built = GraphQlBody.Build(body.Text, body.GraphQlVariables, body.GraphQlOperationName);
+        if (built.Json is not null) return built.Json;
+
+        // Invalid variables: keep every part as a JSON string so nothing is lost.
+        using MemoryStream stream = new();
+        using (Utf8JsonWriter w = new(stream))
+        {
+            w.WriteStartObject();
+            w.WriteString("query", body.Text);
+            w.WriteString("variables", body.GraphQlVariables);
+            w.WriteString("operationName", body.GraphQlOperationName);
+            w.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     private DataNode FormField(FormField f, string path)

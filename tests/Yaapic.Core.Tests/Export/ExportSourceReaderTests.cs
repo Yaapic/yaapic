@@ -119,6 +119,35 @@ public class ExportSourceReaderTests
     }
 
     [Fact]
+    public async Task Protocol_requests_are_left_out_with_one_warning()
+    {
+        var top = await AddFolder("Top", null);
+        var sub = await AddFolder("Sub", top.Id);
+        var http = HttpRequestDefinition.Create("h");
+        var sse = HttpRequestDefinition.Create("s", RequestProtocol.Sse);
+        var ws = HttpRequestDefinition.Create("w", RequestProtocol.WebSocket);
+        foreach (var (r, parent) in new[] { (http, top.Id), (sse, top.Id), (ws, sub.Id) })
+        {
+            await _requests.SaveAsync(r, TestContext.Current.CancellationToken);
+            await _collections.MoveAsync(r.Id, parent, TestContext.Current.CancellationToken);
+        }
+
+        var report = new ImportReport();
+        var source = await Read(top.Id, report: report);
+
+        Assert.Equal(http.Id, Assert.Single(source.Collection!.Children, c => c.Kind == CollectionNodeKind.Request).Id);
+        Assert.Empty(source.Collection.Children.Single(c => c.Kind == CollectionNodeKind.Folder).Children);
+        var entry = Assert.Single(report.Entries);
+        Assert.Equal(ImportSeverity.Warning, entry.Severity);
+        Assert.Contains("2", entry.Message);
+
+        var clean = new ImportReport();
+        var httpOnly = await AddFolder("Only", null);
+        await Read(httpOnly.Id, report: clean);
+        Assert.Empty(clean.Entries);
+    }
+
+    [Fact]
     public void Registry_keeps_order_and_finds_by_id()
     {
         var a = new FakeExporter("a");

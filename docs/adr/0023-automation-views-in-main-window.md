@@ -3,7 +3,8 @@
 Status: Accepted
 
 See also: [ADR 0018](0018-collection-runner.md), [ADR 0019](0019-load-tests.md), [ADR 0020](0020-mock-servers.md),
-[ADR 0021](0021-monitors.md). The refactor cards M6-76 to M6-83 implement this ADR; it is their reference.
+[ADR 0021](0021-monitors.md). The refactor cards M6-76 to M6-83 implement this ADR; it is their reference. Amended by
+[ADR 0029](0029-detachable-automation-views.md): the Monitors view can be detached into its own window.
 
 ## Context
 

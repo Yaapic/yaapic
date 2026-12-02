@@ -42,6 +42,11 @@ public sealed class RunStepExecutor(ScriptedRequestSender sender, IScriptChainPr
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(context);
         HttpRequestDefinition request = item.Request;
+        if (request.Protocol != RequestProtocol.Http)
+        {
+            return NotRun(item);
+        }
+
         Guid id = request.Id;
         VariableScopes overlaid = state.Overlay(scopes.GetScopes(id), new IterationDataRow(context.Data));
         IReadOnlyList<VariableScopeKind> writable = scopes.GetWritableScopes(id);
@@ -65,6 +70,15 @@ public sealed class RunStepExecutor(ScriptedRequestSender sender, IScriptChainPr
         }
 
         return new RunStepResult(ToResult(item, report, warnings), report);
+    }
+
+    private static RunStepResult NotRun(RunItem item)
+    {
+        HttpRequestDefinition request = item.Request;
+        var result = new RunRequestResult(
+            request.Id, request.Name, item.Path, request.Method, request.Url, RunRequestOutcome.Skipped, null, TimeSpan.Zero, 0, [], [],
+            Strings.RunProtocolNotRun(request.Protocol.DisplayName()));
+        return new RunStepResult(result, new ScriptedSendReport(null, [], [], [], null, null, []) { Skipped = true });
     }
 
     private static RunRequestResult ToResult(RunItem item, ScriptedSendReport report, List<string> warnings)

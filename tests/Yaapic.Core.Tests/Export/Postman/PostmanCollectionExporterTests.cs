@@ -34,6 +34,27 @@ public class PostmanCollectionExporterTests
     private static string BodyOf(RequestBody body) => Compact(RequestNode(Req("r", method: HttpMethodKind.Post, body: body))["body"]);
 
     [Fact]
+    public void GraphQlBodyUsesTheGraphQlMode()
+    {
+        Assert.Equal("""{"mode":"graphql","graphql":{"query":"{ a }","variables":""}}""", BodyOf(RequestBody.GraphQl("{ a }")));
+        Assert.Equal("""{"mode":"graphql","graphql":{"query":"q","variables":"{\"a\":1}"}}""", BodyOf(RequestBody.GraphQl("q", "{\"a\":1}")));
+    }
+
+    [Fact]
+    public void GraphQlOperationNameIsDroppedWithOneInfoLine()
+    {
+        var request = Req("r", method: HttpMethodKind.Post, body: RequestBody.GraphQl("q", "", "Op"));
+
+        var result = Run(Root("", CollectionNode.ForRequest(request)));
+
+        Assert.Equal("""{"mode":"graphql","graphql":{"query":"q","variables":""}}""",
+            Compact(DataNodeJson.Parse(Text(result))["item"]![0]!["request"]!["body"]));
+        var entry = Assert.Single(result.Report.Entries);
+        Assert.Equal(ImportSeverity.Info, entry.Severity);
+        Assert.Equal("The GraphQL operation name was not exported.", entry.Message);
+    }
+
+    [Fact]
     public void Metadata()
     {
         Assert.Equal("postman", Exporter.Id);

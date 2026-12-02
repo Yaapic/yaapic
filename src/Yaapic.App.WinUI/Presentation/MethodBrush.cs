@@ -21,6 +21,20 @@ public static class MethodBrush
     /// <param name="value">The method, boxed, or null.</param>
     public static void SetMethod(DependencyObject element, object? value) => element.SetValue(MethodProperty, value);
 
+    /// <summary>Identifies the attached <c>IsProtocol</c> property: true when the label shows a protocol badge, which uses the neutral protocol brush.</summary>
+    public static readonly DependencyProperty IsProtocolProperty =
+        DependencyProperty.RegisterAttached("IsProtocol", typeof(bool), typeof(MethodBrush), new PropertyMetadata(false, OnMethodChanged));
+
+    /// <summary>Gets whether an element shows a protocol badge.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns><see langword="true"/> for a protocol badge.</returns>
+    public static bool GetIsProtocol(DependencyObject element) => (bool)element.GetValue(IsProtocolProperty);
+
+    /// <summary>Sets whether an element shows a protocol badge.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="value">Whether the label is a protocol badge.</param>
+    public static void SetIsProtocol(DependencyObject element, bool value) => element.SetValue(IsProtocolProperty, value);
+
     private static readonly List<WeakReference<TextBlock>> Labels = [];
 
     private static void OnMethodChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -53,7 +67,7 @@ public static class MethodBrush
 
     // A code lookup cannot see the element theme, so the window theme (BrushMap.IsLight) is used and RefreshAll follows changes.
     private static void Apply(TextBlock text) =>
-        text.Foreground = BrushMap.Method(GetMethod(text) switch
+        text.Foreground = GetIsProtocol(text) ? BrushMap.ProtocolBadge() : BrushMap.Method(GetMethod(text) switch
         {
             HttpMethodKind kind => kind,
             string verb when HttpMethodKindExtensions.TryParse(verb, out var parsed) => parsed,

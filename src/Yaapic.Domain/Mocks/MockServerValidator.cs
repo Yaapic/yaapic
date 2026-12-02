@@ -21,6 +21,10 @@ public static class MockServerValidator
             if (r.Status is < 100 or > 599) issues.Add(new(MockIssue.RouteStatusOutOfRange, r.Id));
             if (r.DelayMs is < 0 or > 60000) issues.Add(new(MockIssue.RouteDelayOutOfRange, r.Id));
             if (r.Headers.Any(h => h.Enabled && !IsToken(h.Key))) issues.Add(new(MockIssue.RouteHeaderNameInvalid, r.Id));
+            var active = r.Conditions.Where(c => c.Enabled).ToList();
+            if (active.Any(c => !IsConditionValid(c))) issues.Add(new(MockIssue.RouteConditionInvalid, r.Id));
+            if (active.Any(c => c.Operator == MockConditionOperators.Matches && !MockConditionRules.TryValidateRegex(c.Value ?? "", out _)))
+                issues.Add(new(MockIssue.RouteConditionRegexInvalid, r.Id));
         }
         return issues;
     }
@@ -34,6 +38,16 @@ public static class MockServerValidator
             if (segments[i].Contains('*') && !(segments[i] == "*" && i == segments.Length - 1)) return false;
         return true;
     }
+
+    private static bool IsConditionValid(MockCondition c) =>
+        MockConditionSources.All.Contains(c.Source, StringComparer.Ordinal)
+        && MockConditionOperators.All.Contains(c.Operator, StringComparer.Ordinal)
+        && c.Source switch
+        {
+            MockConditionSources.Header => IsToken(c.Name),
+            MockConditionSources.Body => string.IsNullOrEmpty(c.Name) || MockBodyPath.TryParse(c.Name, out _),
+            _ => !string.IsNullOrWhiteSpace(c.Name),
+        };
 
     private static bool IsToken(string? name) =>
         !string.IsNullOrEmpty(name) && name.All(c => char.IsAsciiLetterOrDigit(c) || TokenSymbols.Contains(c));

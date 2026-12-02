@@ -15,6 +15,7 @@ Yaapic is a layered solution. Dependencies only point downwards; `tests/Yaapic.A
 | `Yaapic.Design.Tokens` | nothing |
 | `Yaapic.ViewModels` | `Core`, `UI.Abstractions` (never `Infrastructure`) |
 | `Yaapic.Composition` | `Core`, `Domain`, `Infrastructure`, `Scripting`, `UI.Abstractions`, `ViewModels` |
+| `Yaapic.Cli` | `Composition`, `Core`, `Domain`, `Infrastructure`, `Localization`; never an App project or `ViewModels` directly |
 | `Yaapic.App.*` (WinUI, Avalonia) | `Composition`, `UI.Abstractions`, `ViewModels`; no business logic |
 
 No library references an App project.
@@ -202,6 +203,11 @@ MonitorsViewModel -> MonitorScheduler  (Core.Monitors: TimeProvider + PeriodicTi
   `-- IMonitorRunStore                  FileMonitorRunStore: .yaapic/monitor-runs.jsonl (200 runs per monitor)
 ```
 
+Headless runs ([ADR 0022](adr/0022-command-line-runner.md)): `yaapic-cli` (`src/Yaapic.Cli`) builds its services with
+`HeadlessComposition`, which reuses `CollectionRunner` over read-only sources: `StaticRunScopeSource` (fixed scopes),
+`TreeScriptChainProvider` (script chain from the loaded tree), `VariableOverrides` (`YAAPIC_VAR_<name>` environment variables as an
+unnamed environment layer) and `FixedSecretRedactor` (masks the override values). No vault, no history, nothing persisted.
+
 The data layer is the new `VariableScopeKind.Data` (fifth optional parameter of `VariableScopes`): local, data, environment,
 collection, globals, dynamic; scripts read it through `yaapic.iterationData` and never write it. `ShellViewModel.Section` (`ShellSection`: `Requests`,
 `Runner`, `LoadTest`, `MockServers`, `Monitors`) says what the main area shows; the rail commands (`ShowRunnerCommand`...), the folder
@@ -230,3 +236,5 @@ engines and vault on a temporary workspace through `ScriptedShellFixture`; they 
 (`pwsh native/Build-Natives.ps1`, run automatically by the first build of `Yaapic.Scripting`).
 Milestone 6 adds `Milestone6RunnerEndToEndTests`, `Milestone6MocksAndLoadEndToEndTests` (mock servers, the Runner and load tests
 against a mock) and `Milestone6MonitorsEndToEndTests` (a manual `TimeProvider` drives the scheduler).
+`tests/Yaapic.Cli.Tests/EndToEnd/CliEndToEndTests` runs `CliProgram.RunAsync` on written workspaces with the real engines (script chains, CSV data, variables,
+flow control, `--stop-on-failure`, `--delay`, `YAAPIC_VAR_` secrets and masked reports, OAuth 2.0) and checks that the workspace stays unchanged.

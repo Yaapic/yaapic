@@ -1,6 +1,6 @@
 # M6-66: Core: read-only run sources and folder lookup
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-65
 
@@ -39,14 +39,14 @@ Variable overrides and masking (M6-67), composition (M6-68).
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Core.Tests/Scripting/TreeScriptChainProviderTests.cs`: a request at the root of a collection (one step), a request two
+- [x] `tests/Yaapic.Core.Tests/Scripting/TreeScriptChainProviderTests.cs`: a request at the root of a collection (one step), a request two
   folders deep (three steps, outermost first, names and scripts kept), an unknown id (empty chain).
-- [ ] `tests/Yaapic.Core.Tests/Runner/StaticRunScopeSourceTests.cs`: scopes carry the environment, the request's collection variables (not
+- [x] `tests/Yaapic.Core.Tests/Runner/StaticRunScopeSourceTests.cs`: scopes carry the environment, the request's collection variables (not
   another collection's) and the globals; writable scopes with and without an environment; `PersistAsync` returns empty and changes nothing.
-- [ ] `tests/Yaapic.Core.Tests/Runner/RunPlanBuilderFindFolderTests.cs`: a collection, a nested folder, a leading and a trailing `/`, a wrong
+- [x] `tests/Yaapic.Core.Tests/Runner/RunPlanBuilderFindFolderTests.cs`: a collection, a nested folder, a leading and a trailing `/`, a wrong
   case (null), a request name as last segment (null), a missing segment (null), `""`, `"  "` and `"A//B"` (throw).
-- [ ] Architecture tests green, 0 warnings, XML docs on every public member, all tests green.
-- [ ] Docs: none in this card (M6-74 documents the CLI).
+- [x] Architecture tests green, 0 warnings, XML docs on every public member, all tests green.
+- [x] Docs: none in this card (M6-74 documents the CLI).
 
 ## Suggested commit message
 

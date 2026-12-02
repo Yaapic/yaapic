@@ -41,7 +41,7 @@ headers:
     value: application/json
     enabled: true
 body:
-  type: none           # none | raw | urlencoded | form-data | binary
+  type: none           # none | raw | urlencoded | form-data | binary | graphql
   contentType: json    # text | json | xml | html | javascript
   text: ""
   fields:              # urlencoded and form-data
@@ -50,6 +50,8 @@ body:
       enabled: true
       kind: text       # text | file
   file: ""             # binary: path of the file to send
+  variables: ""        # graphql: variables as JSON text; omitted when empty
+  operationName: ""    # graphql: operation to run; omitted when empty
 auth:
   type: none           # none | basic | bearer | apikey | oauth2 | jwt | digest | awsv4
   username: ""         # basic, digest
@@ -80,6 +82,84 @@ Keys added in milestone 2 or later (including `scripts`) are optional on read (m
 The stored `url` never contains the query of the `params` table. The editor shows the URL with the enabled params
 appended and keeps both in sync. A legacy URL that already contains `?a=b` is read as is; the editor moves that inline
 query to the front of the params list on load.
+
+### GraphQL body (milestone 7)
+
+```yaml
+body:
+  type: graphql
+  text: |
+    query Q($id: ID!) { user(id: $id) { name } }
+  variables: |
+    { "id": "1" }
+  operationName: Q
+```
+
+`text` is the query; `variables` (JSON text) and `operationName` are written only for GraphQL bodies and only when not empty
+(ADR 0025).
+
+## Protocol requests (milestone 7)
+
+Same file, still `version: 1`. `protocol:` (after `name`) is written only when the request is not HTTP:
+`websocket | sse | socketio | mqtt | grpc`; a missing or unknown value reads as HTTP. For a non-HTTP request `method`, `body`,
+`settings.followRedirects` and `settings.httpVersion` are not written and read back as their defaults. Only the section of the
+request's protocol is written, after `scripts`, and only the keys that differ from the default; a section with no such key is omitted.
+Out-of-range numbers are clamped on read.
+
+```yaml
+protocol: websocket
+websocket:
+  subprotocols: chat, json   # default empty
+  message: |                 # default empty
+    {"hello": "world"}
+  messageFormat: json        # text (default) | json | base64
+```
+
+```yaml
+protocol: sse                # no options section
+```
+
+```yaml
+protocol: socketio
+socketio:
+  path: /io/                 # default /socket.io/
+  namespace: /admin          # default /
+  auth: '{"token":"t"}'      # default empty
+  event: chat
+  args: '["hi"]'
+  ack: true                  # default false
+```
+
+```yaml
+protocol: mqtt
+mqtt:
+  clientId: cid
+  username: u
+  password: "{{mqttPassword}}"
+  version: "5.0"             # 3.1.1 (default) | 5.0
+  keepAliveSeconds: 30       # 0 to 65535, default 60
+  cleanSession: false        # default true
+  subscriptions:
+    - topic: sensors/#
+      qos: 1                 # 0 to 2
+      enabled: true
+  topic: sensors/led
+  payload: "on"
+  payloadFormat: text        # text (default) | json | base64
+  qos: 1                     # default 0
+  retain: true               # default false
+```
+
+```yaml
+protocol: grpc
+grpc:
+  source: files              # reflection (default, omitted) | files
+  protoFiles: [protos/greet.proto]
+  importPaths: [protos]
+  method: greet.Greeter/SayHello
+  message: |
+    {"name": "Yaapic"}
+```
 
 ## Folder file
 
@@ -258,7 +338,11 @@ A request outside any collection is offered the environments without a `collecti
 Decision record: [ADR 0020](adr/0020-mock-servers.md). Keys: `version: 1`, `id`, `name`, `port` (1024 to 65535, default 3000),
 `cors` (default true), `routes`. Each route: `id`, `name`, `enabled` (default true), `method` (`GET`, `POST`, `PUT`, `PATCH`,
 `DELETE`, `HEAD`, `OPTIONS` or `ANY`), `path` (starts with `/`), `status` (100 to 599), `headers` (`key`, `value`, `enabled`),
-`body` (literal block), `delayMs` (0 to 60 000). No secrets in mock files. Slugs fall back to `mock-server`.
+`body` (literal block), `delayMs` (0 to 60 000), `conditions` (optional, omitted when empty): a list of
+`source` (`query`, `header`, `body` or `param`), `name` (parameter or header name, a JSON path such as `user.id` or `$.items[0].sku` for
+`body`, empty for the whole body), `operator` (`equals`, `notEquals`, `contains`, `notContains`, `regex`, `exists`, `missing`), `value`
+(omitted for `exists` and `missing`) and `enabled` (default true). All enabled conditions must match; rules in
+[ADR 0028](adr/0028-mock-route-conditions.md). No secrets in mock files. Slugs fall back to `mock-server`.
 
 ```yaml
 version: 1
@@ -280,6 +364,25 @@ routes:
   body: |
     {"users": []}
   delayMs: 0
+- id: 33333333-3333-3333-3333-333333333333
+  name: Current user
+  enabled: true
+  method: GET
+  path: /me
+  status: 200
+  headers:
+  - key: Content-Type
+    value: application/json
+    enabled: true
+  body: |
+    {"id": 1}
+  delayMs: 0
+  conditions:
+  - source: header
+    name: Authorization
+    operator: equals
+    value: Bearer test-token
+    enabled: true
 ```
 
 

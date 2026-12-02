@@ -1,6 +1,6 @@
 # ADR 0003: Dynamic gRPC calls
 
-Status: Proposed (confirmed in M7)
+Status: Accepted, detailed by ADR 0027
 
 ## Context
 

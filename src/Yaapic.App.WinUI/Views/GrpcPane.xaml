@@ -1,0 +1,100 @@
+<UserControl
+    x:Class="Yaapic.App.WinUI.Views.GrpcPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Yaapic.Localization"
+    xmlns:ic="using:FluentIcons.WinUI"
+    xmlns:p="using:Yaapic.App.WinUI.Presentation"
+    xmlns:v="using:Yaapic.App.WinUI.Views">
+  <Grid>
+    <!-- Message. -->
+    <Grid x:Name="MessageSection" Margin="16,12,16,12" RowSpacing="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Border Background="{ThemeResource YaapicSurfaceSunkenBrush}"
+              BorderBrush="{ThemeResource YaapicBorderSubtleBrush}" BorderThickness="1" Padding="0,6">
+        <v:CodeEditorView EditorLanguage="json" AutomationProperties.Name="{x:Bind loc:Strings.RequestTabMessage}"
+                          Text="{x:Bind ViewModel.Message, Mode=TwoWay}"/>
+      </Border>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
+        <Button Content="{x:Bind loc:Strings.GrpcExample}" Command="{x:Bind ViewModel.ExampleCommand}"/>
+        <Button Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.WsSend}"
+                Command="{x:Bind ViewModel.SendCommand}"
+                Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanSend), Mode=OneWay}"/>
+        <Button Content="{x:Bind loc:Strings.GrpcEndStream}" Command="{x:Bind ViewModel.EndStreamCommand}"
+                Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanSend), Mode=OneWay}"/>
+        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource YaapicDangerBrush}"
+                   Style="{StaticResource YaapicBodySmallTextStyle}" Text="{x:Bind ViewModel.ComposerError, Mode=OneWay}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.ComposerError), Mode=OneWay}"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Service definition: server reflection or .proto files. -->
+    <ScrollViewer x:Name="ServiceSection" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="16,12,16,12" Spacing="12">
+        <TextBlock Text="{x:Bind loc:Strings.GrpcSource}" Style="{StaticResource YaapicBodyStrongTextStyle}"/>
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <RadioButton x:Name="ReflectionRadio" GroupName="GrpcSource" Content="{x:Bind loc:Strings.GrpcReflection}" Checked="OnSourceChecked"/>
+          <RadioButton x:Name="FilesRadio" GroupName="GrpcSource" Content="{x:Bind loc:Strings.GrpcProtoFiles}" Checked="OnSourceChecked"/>
+        </StackPanel>
+
+        <StackPanel x:Name="FilesPanel" Spacing="8" Visibility="Collapsed">
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.ProtoFiles}">
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Grid ColumnSpacing="8" Height="32">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="36"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{x:Bind}"
+                             FontFamily="{StaticResource YaapicMonoFont}" ToolTipService.ToolTip="{x:Bind}"/>
+                  <Button Grid.Column="1" Style="{StaticResource YaapicIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveProto"
+                          AutomationProperties.Name="{x:Bind loc:Strings.EditorRemoveRow}">
+                    <ic:FluentIcon Icon="Dismiss" IconVariant="Regular" IconSize="Size16"/>
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+          <Button Content="{x:Bind loc:Strings.GrpcAddProto}" Command="{x:Bind ViewModel.AddProtoFileCommand}"/>
+
+          <TextBlock Text="{x:Bind loc:Strings.GrpcImportPaths}" Style="{StaticResource YaapicBodyStrongTextStyle}" Margin="0,8,0,0"/>
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.ImportPaths}">
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Grid ColumnSpacing="8" Height="32">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="36"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{x:Bind}"
+                             FontFamily="{StaticResource YaapicMonoFont}" ToolTipService.ToolTip="{x:Bind}"/>
+                  <Button Grid.Column="1" Style="{StaticResource YaapicIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveImportPath"
+                          AutomationProperties.Name="{x:Bind loc:Strings.EditorRemoveRow}">
+                    <ic:FluentIcon Icon="Dismiss" IconVariant="Regular" IconSize="Size16"/>
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+          <Button Content="{x:Bind loc:Strings.GrpcAddImportPath}" Command="{x:Bind ViewModel.AddImportPathCommand}"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button x:Name="LoadButton" Command="{x:Bind ViewModel.LoadSchemaCommand}"/>
+          <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsLoadingSchema, Mode=OneWay}"
+                        Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadingSchema), Mode=OneWay}"/>
+          <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Style="{StaticResource YaapicBodySmallTextStyle}"
+                     Text="{x:Bind ViewModel.SchemaStatus, Mode=OneWay}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SchemaStatus), Mode=OneWay}"/>
+        </StackPanel>
+        <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True" Foreground="{ThemeResource YaapicDangerBrush}"
+                   Style="{StaticResource YaapicBodySmallTextStyle}" Text="{x:Bind ViewModel.SchemaError, Mode=OneWay}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SchemaError), Mode=OneWay}"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

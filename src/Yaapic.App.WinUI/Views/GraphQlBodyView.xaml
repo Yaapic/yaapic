@@ -1,0 +1,46 @@
+<UserControl
+    xmlns:loc="using:Yaapic.Localization" x:Class="Yaapic.App.WinUI.Views.GraphQlBodyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Yaapic.App.WinUI.Presentation"
+             xmlns:v="using:Yaapic.App.WinUI.Views">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*"/>
+      <ColumnDefinition x:Name="SchemaColumn" Width="300"/>
+    </Grid.ColumnDefinitions>
+    <Grid RowSpacing="4">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*" MinHeight="80"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Grid Padding="16,0,8,0">
+        <TextBlock Text="{x:Bind loc:Strings.GraphQlQuery}" VerticalAlignment="Center" Style="{StaticResource YaapicBodySmallTextStyle}"/>
+        <ToggleButton x:Name="SchemaToggle" HorizontalAlignment="Right" Height="24" MinHeight="24" Padding="8,0" IsChecked="True"
+                      Content="{x:Bind loc:Strings.GraphQlSchema}" Checked="OnSchemaToggled" Unchecked="OnSchemaToggled"/>
+      </Grid>
+      <v:CodeEditorView Grid.Row="1" AutomationProperties.Name="{x:Bind loc:Strings.GraphQlQuery}"
+                        Text="{x:Bind ViewModel.GraphQlQuery, Mode=TwoWay}"/>
+      <Grid Grid.Row="2" Padding="16,0,8,0">
+        <TextBlock Text="{x:Bind loc:Strings.GraphQlVariables}" VerticalAlignment="Center" Style="{StaticResource YaapicBodySmallTextStyle}"/>
+        <Button HorizontalAlignment="Right" Height="24" MinHeight="24" Padding="8,0" Content="{x:Bind loc:Strings.GraphQlPrettify}"
+                Command="{x:Bind ViewModel.PrettifyGraphQlVariablesCommand, Mode=OneWay}"/>
+      </Grid>
+      <v:CodeEditorView Grid.Row="3" Height="160" EditorLanguage="json" AutomationProperties.Name="{x:Bind loc:Strings.GraphQlVariables}"
+                        Text="{x:Bind ViewModel.GraphQlVariables, Mode=TwoWay}"/>
+      <TextBlock Grid.Row="4" Margin="16,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                 Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind ViewModel.GraphQlVariablesError, Mode=OneWay}"
+                 Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.GraphQlVariablesError), Mode=OneWay}"/>
+      <TextBox Grid.Row="5" Margin="16,0,16,2" BorderThickness="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+               Background="{ThemeResource YaapicSurfaceSunkenBrush}" FontFamily="{StaticResource YaapicMonoFont}"
+               PlaceholderText="{x:Bind loc:Strings.GraphQlOperationName}"
+               AutomationProperties.Name="{x:Bind loc:Strings.GraphQlOperationName}"
+               Text="{x:Bind ViewModel.GraphQlOperationName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+    </Grid>
+    <v:GraphQlSchemaView x:Name="SchemaPane" Grid.Column="1" ViewModel="{x:Bind ViewModel.GraphQlSchema, Mode=OneWay}"/>
+  </Grid>
+</UserControl>

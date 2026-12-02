@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>yaapic-cli</AssemblyName>
+    <RootNamespace>Yaapic.Cli</RootNamespace>
+    <!-- .NET 11 publishes AOT without a full build, so the documentation file is never produced. -->
+    <UseOptimizedPublish>false</UseOptimizedPublish>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Yaapic.Cli.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Yaapic.Composition\Yaapic.Composition.csproj" />
+    <ProjectReference Include="..\Yaapic.Core\Yaapic.Core.csproj" />
+    <ProjectReference Include="..\Yaapic.Domain\Yaapic.Domain.csproj" />
+    <ProjectReference Include="..\Yaapic.Infrastructure\Yaapic.Infrastructure.csproj" />
+    <ProjectReference Include="..\Yaapic.Localization\Yaapic.Localization.csproj" />
+  </ItemGroup>
+</Project>

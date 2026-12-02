@@ -35,6 +35,15 @@ public static class BrushMap
         _ => "YaapicMethodCustomBrush",
     }, light);
 
+    /// <summary>Gets the neutral brush that colors the badge of a protocol request (WS, SSE, SIO, MQTT, gRPC).</summary>
+    /// <returns>The secondary text brush of the window theme.</returns>
+    public static Brush ProtocolBadge() => Get("YaapicTextSecondaryBrush");
+
+    /// <summary>Gets a value indicating whether a protocol shows a protocol badge instead of an HTTP method.</summary>
+    /// <param name="protocol">The protocol of the request.</param>
+    /// <returns><see langword="true"/> for every protocol but HTTP.</returns>
+    public static bool IsProtocol(RequestProtocol protocol) => protocol != RequestProtocol.Http;
+
     /// <summary>Gets the brush of the JWT status chip.</summary>
     /// <param name="kind">The expiry state of the token.</param>
     /// <returns>The brush from the application resources.</returns>
@@ -94,6 +103,11 @@ public static class BrushMap
     /// <param name="isRunning">Whether the server runs.</param>
     /// <returns>The success brush when it runs, else a muted one.</returns>
     public static Brush RunningDot(bool isRunning) => Get(isRunning ? "YaapicSuccessBrush" : "YaapicTextDisabledBrush");
+
+    /// <summary>Gets the brush of a gRPC status.</summary>
+    /// <param name="ok">Whether the status is OK.</param>
+    /// <returns>The success brush for OK, else the danger brush.</returns>
+    public static Brush GrpcStatus(bool ok) => Get(ok ? "YaapicSuccessBrush" : "YaapicDangerBrush");
 
     /// <summary>Gets the background brush of the status chip; informational statuses have none.</summary>
     /// <param name="category">The class of the status code.</param>

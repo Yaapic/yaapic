@@ -5,6 +5,7 @@ using Yaapic.Core.Storage;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.ViewModels.Tabs;
@@ -62,9 +63,13 @@ public sealed partial class TabsViewModel : ObservableObject
     public bool IsEmpty => Tabs.Count == 0;
 
     /// <summary>Opens a new, empty request tab and activates it.</summary>
-    public void NewTab()
+    public void NewTab() => NewTab(NewRequestChoice.Http);
+
+    /// <summary>Opens a new, empty, unsaved request tab of the given kind and activates it.</summary>
+    /// <param name="choice">The kind of request.</param>
+    public void NewTab(NewRequestChoice choice)
     {
-        var tab = _createEditor(HttpRequestDefinition.Create(DefaultName), true);
+        var tab = _createEditor(NewRequestFactory.Create(choice, DefaultName), true);
         Tabs.Add(tab);
         ActiveTab = tab;
         TabShown?.Invoke(this, EventArgs.Empty);
@@ -210,6 +215,7 @@ public sealed partial class TabsViewModel : ObservableObject
         var index = Tabs.IndexOf(tab);
         var wasActive = ActiveTab == tab;
         Tabs.RemoveAt(index);
+        _ = tab.DisposeAsync().AsTask();
         if (wasActive)
         {
             ActiveTab = Tabs.Count == 0 ? null : Tabs[Math.Min(index, Tabs.Count - 1)];

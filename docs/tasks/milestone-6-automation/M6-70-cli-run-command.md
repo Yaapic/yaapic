@@ -1,6 +1,6 @@
 # M6-70: CLI: the run command
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-68, M6-69
 
@@ -47,7 +47,7 @@ Per-request lines, reports, Ctrl+C (M6-71); packaging (M6-73).
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Cli.Tests/RunCommandTests.cs` calling `CliProgram.RunAsync` with `StringWriter`s and a dictionary for the environment.
+- [x] `tests/Yaapic.Cli.Tests/RunCommandTests.cs` calling `CliProgram.RunAsync` with `StringWriter`s and a dictionary for the environment.
   Workspaces are written with the Infrastructure file stores into a temp directory; requests target a loopback server: link
   `tests/Yaapic.Infrastructure.Tests/EndToEnd/LoopbackServer.cs` and `TempWorkspace.cs` into the test project
   (`<Compile Include="..." Link="Shared\..." />`; if they depend on other test files, link those too or copy the few lines needed).
@@ -56,9 +56,9 @@ Per-request lines, reports, Ctrl+C (M6-71); packaging (M6-73).
   with 3 rows and no `--iterations` runs 3 iterations; `--iterations 2` with the same file runs 2; a `YAAPIC_VAR_token` value reaches the
   request (echo) and a secret environment row without override prints the warning; `setNextRequest(null)` after a passing request gives 0
   with status `stopped`.
-- [ ] After every case the workspace tree is unchanged (snapshot before and after).
-- [ ] Architecture tests green, 0 warnings, all tests green; AOT publish of `Yaapic.Cli` still has 0 IL2xxx/IL3xxx warnings.
-- [ ] Docs: none in this card (M6-74).
+- [x] After every case the workspace tree is unchanged (snapshot before and after).
+- [x] Architecture tests green, 0 warnings, all tests green; AOT publish of `Yaapic.Cli` still has 0 IL2xxx/IL3xxx warnings.
+- [x] Docs: none in this card (M6-74).
 
 ## Suggested commit message
 

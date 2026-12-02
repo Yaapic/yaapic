@@ -7,8 +7,6 @@ namespace Yaapic.Core.Secrets;
 /// <param name="vault">The secret vault; a locked vault yields no values, so nothing is replaced.</param>
 public sealed class SecretRedactor(ISecretVault vault) : ISecretRedactor
 {
-    private const string Mask = "••••";
-
     /// <inheritdoc/>
     public string Redact(string text)
     {
@@ -22,7 +20,7 @@ public sealed class SecretRedactor(ISecretVault vault) : ISecretRedactor
         // Longest first (vault contract) so a secret containing a shorter one is replaced whole.
         foreach (var value in values)
         {
-            text = text.Replace(value, Mask, StringComparison.Ordinal);
+            text = text.Replace(value, SecretMask.Value, StringComparison.Ordinal);
         }
 
         return text;

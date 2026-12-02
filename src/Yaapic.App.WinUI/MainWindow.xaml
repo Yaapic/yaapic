@@ -230,7 +230,7 @@
                         Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}"/>
                 <Button Style="{StaticResource YaapicRailButtonStyle}" HorizontalAlignment="Center"
                         AutomationProperties.AutomationId="RailMonitors"
-                        AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}" ToolTipService.ToolTip="{x:Bind loc:Strings.MonitorTitle}"
+                        AutomationProperties.Name="{x:Bind ViewModel.MonitorsRailText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.MonitorsRailText, Mode=OneWay}"
                         Command="{x:Bind ViewModel.ShowMonitorsCommand, Mode=OneWay}">
                   <Viewbox Width="20" Height="20">
                     <Canvas Width="24" Height="24">
@@ -330,7 +330,8 @@
                   <TextBlock Width="52" Text="{x:Bind MethodText}" VerticalAlignment="Center"
                              Visibility="{x:Bind p:VisibilityMap.WhenFalse(IsFolder)}"
                              Style="{StaticResource YaapicMethodTextStyle}"
-                             p:MethodBrush.Method="{x:Bind Method}"/>
+                             p:MethodBrush.Method="{x:Bind Method}"
+                             p:MethodBrush.IsProtocol="{x:Bind p:BrushMap.IsProtocol(Protocol)}"/>
                   <TextBlock Grid.Column="1" Text="{x:Bind Name}" VerticalAlignment="Center"
                              TextTrimming="CharacterEllipsis" Style="{StaticResource YaapicBodyTextStyle}"/>
                 </Grid>
@@ -360,6 +361,7 @@
                  SelectedItem="{x:Bind ViewModel.Tabs.ActiveTab, Mode=TwoWay}"
                  TabCloseRequested="OnTabCloseRequested">
           <TabView.TabStripFooter>
+            <StackPanel Orientation="Horizontal">
             <Button Style="{StaticResource YaapicIconButtonStyle}" Width="36" Height="36" MinHeight="36" CornerRadius="0"
                     HorizontalAlignment="Left" AutomationProperties.Name="{x:Bind loc:Strings.TabsNew}"
                     ToolTipService.ToolTip="{x:Bind loc:Strings.TabsNewTip}" Click="OnAddTab">
@@ -370,6 +372,15 @@
                 </Canvas>
               </Viewbox>
             </Button>
+            <Button Style="{StaticResource YaapicIconButtonStyle}" Width="20" Height="36" MinHeight="36" Padding="0" CornerRadius="0"
+                    AutomationProperties.Name="{x:Bind loc:Strings.RequestNewMenu}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.RequestNewMenu}">
+              <FontIcon Glyph="&#xE70D;" FontSize="9"/>
+              <Button.Flyout>
+                <MenuFlyout Opening="OnNewTabMenuOpening"/>
+              </Button.Flyout>
+            </Button>
+            </StackPanel>
           </TabView.TabStripFooter>
           <TabView.TabItemTemplate>
             <DataTemplate x:DataType="req:RequestEditorViewModel">
@@ -379,7 +390,8 @@
                   <StackPanel Orientation="Horizontal" Spacing="8">
                     <TextBlock Style="{StaticResource YaapicMethodTextStyle}" VerticalAlignment="Center"
                                Text="{x:Bind MethodText, Mode=OneWay}"
-                               p:MethodBrush.Method="{x:Bind Method, Mode=OneWay}"/>
+                               p:MethodBrush.Method="{x:Bind Method, Mode=OneWay}"
+                               p:MethodBrush.IsProtocol="{x:Bind p:BrushMap.IsProtocol(Protocol), Mode=OneWay}"/>
                     <TextBlock Style="{StaticResource YaapicTabNameTextStyle}" Text="{x:Bind DisplayName, Mode=OneWay}"/>
                     <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentTextBrush}"
                              AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
@@ -427,8 +439,21 @@
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadTestSection), Mode=OneWay}"/>
       <v:MockServersView ViewModel="{x:Bind ViewModel.Mocks, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MockTitle}"
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMockServersSection), Mode=OneWay}"/>
-      <v:MonitorsView ViewModel="{x:Bind ViewModel.Monitors, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}"
-             Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}"/>
+      <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsMonitorsSection), Mode=OneWay}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Height="40" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}" BorderThickness="0,0,0,1">
+          <Button Style="{StaticResource YaapicIconButtonStyle}" Width="32" Height="32" HorizontalAlignment="Right"
+                  VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.AutomationId="DetachMonitors"
+                  AutomationProperties.Name="{x:Bind loc:Strings.ShellDetachView}" ToolTipService.ToolTip="{x:Bind loc:Strings.ShellDetachView}"
+                  Command="{x:Bind ViewModel.DetachMonitorsCommand, Mode=OneWay}">
+            <FontIcon Glyph="&#xE8A7;" FontSize="16"/>
+          </Button>
+        </Border>
+        <v:MonitorsView Grid.Row="1" ViewModel="{x:Bind ViewModel.Monitors, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}"/>
+      </Grid>
       </Grid>
     </Grid>
     <v:ConsolePanelView x:Name="ConsolePanel" Grid.Row="3" Shell="{x:Bind ViewModel, Mode=OneWay}"/>

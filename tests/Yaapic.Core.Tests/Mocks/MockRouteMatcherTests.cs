@@ -1,4 +1,5 @@
 using Yaapic.Core.Mocks;
+using Yaapic.Domain.Http;
 using Yaapic.Domain.Mocks;
 
 namespace Yaapic.Core.Tests.Mocks;
@@ -9,7 +10,7 @@ public class MockRouteMatcherTests
         MockRoute.Create(path) with { Path = path, Method = method, Enabled = enabled };
 
     private static MockMatch? M(string method, string path, params MockRoute[] routes) =>
-        MockRouteMatcher.Match(routes, method, path);
+        MockRouteMatcher.Match(routes, MockHttpRequest.Parse(method, path, [], [], "HTTP/1.1"));
 
     [Fact]
     public void Parse_splits_target_and_decodes()
@@ -99,6 +100,52 @@ public class MockRouteMatcherTests
         Assert.NotNull(M("HEAD", "/a", R("/a")));
         Assert.Null(M("GET", "/a", R("/a", "HEAD")));
         Assert.NotNull(M("get", "/a", R("/a")));
+    }
+
+    private static MockRoute Cond(string path, int status, params MockCondition[] conditions) =>
+        R(path) with { Conditions = conditions, Name = "r" + status };
+
+    private static MockMatch? Auth(params KeyValueEntry[] headers)
+    {
+        var ok = Cond("/me", 200, new MockCondition("header", "Authorization", "equals", "Bearer good"));
+        var denied = Cond("/me", 403);
+        return MockRouteMatcher.Match([ok, denied], MockHttpRequest.Parse("GET", "/me", headers, [], "HTTP/1.1"));
+    }
+
+    [Fact]
+    public void Auth_scenario_picks_the_conditional_route_only_with_the_right_token()
+    {
+        Assert.Equal("r200", Auth(new KeyValueEntry("Authorization", "Bearer good"))!.Route.Name);
+        Assert.Equal("r403", Auth(new KeyValueEntry("Authorization", "Bearer bad"))!.Route.Name);
+        Assert.Equal("r403", Auth()!.Route.Name);
+    }
+
+    [Fact]
+    public void Route_with_unmet_conditions_alone_does_not_match()
+    {
+        var only = Cond("/me", 200, new MockCondition("query", "x", "exists", ""));
+        Assert.Null(M("GET", "/me", only));
+    }
+
+    [Fact]
+    public void MatchPath_lists_every_candidate_in_order()
+    {
+        var a = Cond("/me", 1, new MockCondition("query", "x", "exists", ""));
+        var b = Cond("/me", 2);
+        var c = Cond("/other", 3);
+        Assert.Equal([a, b], MockRouteMatcher.MatchPath([a, c, b], "GET", "/me").Select(m => m.Route));
+    }
+
+    [Fact]
+    public void Request_body_parses_json_once()
+    {
+        using var body = new MockRequestBody("{\"a\":1}"u8.ToArray());
+        var first = body.Root!.Value;
+        Assert.Equal(first.GetRawText(), body.Root!.Value.GetRawText());
+        Assert.Equal("{\"a\":1}", body.Text);
+        using var empty = new MockRequestBody([]);
+        Assert.Null(empty.Text);
+        Assert.Null(empty.Root);
     }
 
     [Fact]

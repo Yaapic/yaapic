@@ -18,6 +18,7 @@ public class DependencyRulesTests
         ["Yaapic.Design.Tokens"] = [],
         ["Yaapic.ViewModels"] = ["Yaapic.Core", "Yaapic.Localization", "Yaapic.UI.Abstractions"],
         ["Yaapic.Composition"] = ["Yaapic.Core", "Yaapic.Domain", "Yaapic.Infrastructure", "Yaapic.Scripting", "Yaapic.UI.Abstractions", "Yaapic.ViewModels"],
+        ["Yaapic.Cli"] = ["Yaapic.Composition", "Yaapic.Core", "Yaapic.Domain", "Yaapic.Infrastructure", "Yaapic.Localization"],
         ["Yaapic.App.WinUI"] = ["Yaapic.Composition", "Yaapic.UI.Abstractions", "Yaapic.ViewModels"],
         ["Yaapic.App.Avalonia"] = ["Yaapic.Composition", "Yaapic.UI.Abstractions", "Yaapic.ViewModels"],
     };

@@ -1,6 +1,6 @@
 # M6-65: ADR 0022: command-line runner
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-62
 
@@ -55,9 +55,9 @@ Code; user docs (M6-74).
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0022-command-line-runner.md` exists with the sections and rules above; the ADR index lists it.
-- [ ] ADRs 0011, 0018 and 0021 carry the one-line changes above and nothing else.
-- [ ] Markdown links resolve (check by opening each relative link target).
+- [x] `docs/adr/0022-command-line-runner.md` exists with the sections and rules above; the ADR index lists it.
+- [x] ADRs 0011, 0018 and 0021 carry the one-line changes above and nothing else.
+- [x] Markdown links resolve (check by opening each relative link target).
 
 ## Suggested commit message
 

@@ -27,6 +27,7 @@ public sealed class ExportSourceReader(ICollectionStore collections, IEnvironmen
         ArgumentNullException.ThrowIfNull(environmentIds);
         ArgumentNullException.ThrowIfNull(report);
         var blanked = 0;
+        var left = 0;
 
         CollectionNode? collection = null;
         if (collectionId is { } id)
@@ -42,6 +43,7 @@ public sealed class ExportSourceReader(ICollectionStore collections, IEnvironmen
             .Select(e => e with { Variables = BlankAll(e.Variables) }).ToList();
         var globalRows = includeGlobals ? BlankAll(await globals.LoadAsync(ct)) : [];
 
+        if (left > 0) report.Warning("", Strings.ExportProtocolRequestsSkipped(left));
         if (blanked > 0) report.Info("", Strings.ExportSecretsOmitted(blanked));
         return new ExportSource(collection, envs, globalRows, collection?.Name ?? "Environments");
 
@@ -57,6 +59,13 @@ public sealed class ExportSourceReader(ICollectionStore collections, IEnvironmen
             node.Kind == CollectionNodeKind.Request
                 ? node
                 : CollectionNode.ForFolder(node.Folder! with { Variables = BlankAll(node.Folder!.Variables) },
-                    [.. node.Children.Select(Blank)]);
+                    [.. node.Children.Where(Keep).Select(Blank)]);
+
+        bool Keep(CollectionNode node)
+        {
+            if (node.Kind != CollectionNodeKind.Request || node.Request!.Protocol == RequestProtocol.Http) return true;
+            left++;
+            return false;
+        }
     }
 }

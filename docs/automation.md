@@ -107,8 +107,8 @@ secret values do not reach a report.
 - **JSON** (`"schema": "yaapic-run/1"`): the plan, every iteration and request, and the summary. UTF-8, `\n` line ends.
 - **JUnit XML**: one `<testsuite>` per request per iteration, named `Iteration {n} / {path}/{name}`, one `<testcase>` per test.
   A request in `Error` is a `<testcase name="request">` with an `<error>`. Most CI systems read it directly, for example
-  GitHub Actions with a test-report action, Jenkins with the JUnit plugin, GitLab with `artifacts:reports:junit`. Yaapic has
-  no command-line runner yet, so the file is exported by hand from the Runner (see "Not delivered").
+  GitHub Actions with a test-report action, Jenkins with the JUnit plugin, GitLab with `artifacts:reports:junit`. From a
+  pipeline, use the [command line](#command-line-yaapic-cli), which writes the same files.
 
 ## Load tests
 
@@ -217,6 +217,97 @@ computer**: there is no cloud and no background service, and nothing runs when t
   "Monitors: {n} failing" (enabled monitors whose last run is not `Passed`). There are no operating-system, e-mail or webhook
   notifications.
 
+## Command line (yaapic-cli)
+
+`yaapic-cli` runs a folder of a workspace without the window, for CI pipelines ([ADR 0022](adr/0022-command-line-runner.md)). It is a
+separate Native AOT executable.
+
+**Install.** Download `yaapic-cli-<version>-<rid>.zip` (`win-x64`, `linux-x64` or `osx-arm64`) from the GitHub Release, unzip it
+anywhere and keep the native libraries next to the executable. On macOS, run `xattr -d com.apple.quarantine yaapic-cli` once. The
+checksums are in the release's `SHA256SUMS-<rid>.txt`. There is no automatic update: download the new zip.
+
+**Usage.**
+
+```
+yaapic-cli run <workspace> --folder <path> [options]
+yaapic-cli --help | --version
+```
+
+| Option | Value | Default |
+|---|---|---|
+| `--folder <path>` | `/`-separated folder names, the first one is the collection, exact case (for example `Collection/Sub`); required | |
+| `--environment <name>` | Environment name, exact case | none |
+| `--iterations <n>` | 1 to 10000 | The row count of `--data`, else 1 |
+| `--data <file>` | CSV or JSON iteration data file (same rules as the Runner) | none |
+| `--delay <ms>` | Delay between two requests, 0 to 60000 | 0 |
+| `--stop-on-failure` | Stop at the first failed or errored request | off |
+| `--reporter <kind>` | `junit` or `json` | none |
+| `--output <file>` | Report file; needs `--reporter` | A generated name in the current directory |
+
+`--option value` and `--option=value` both work, in any order after the workspace.
+
+**What differs from the window.** The run is read-only: no variable is saved, nothing goes to the history, and nothing is written
+to the workspace. The window's active environment is ignored (pass `--environment`), and the vault is never opened.
+
+**Secrets.** Set an environment variable `YAAPIC_VAR_<name>` to give the variable `<name>` a value. It wins over the environment,
+collection and globals values, and loses to data file values and script locals. Every such value is masked (`••••`) in console lines and
+test messages. A secret variable that is enabled, empty and has no override gives a warning on stderr (not an error). There is no
+`--var name=value` option, because command-line values show in process lists and CI logs. This is the current default; a
+vault-based option may come later.
+
+```
+# bash
+YAAPIC_VAR_token=s3cret yaapic-cli run ./workspace --folder "Shop/Checkout" --environment staging
+```
+
+```powershell
+# PowerShell
+$env:YAAPIC_VAR_token = "s3cret"
+yaapic-cli run .\workspace --folder "Shop/Checkout" --environment staging
+```
+
+```yaml
+# GitHub Actions steps
+- name: API tests
+  run: ./yaapic-cli run ./workspace --folder "Shop/Checkout" --environment staging --reporter junit --output results.xml
+  env:
+    YAAPIC_VAR_token: ${{ secrets.API_TOKEN }}
+- name: Publish the report
+  if: always()
+  uses: actions/upload-artifact@v4
+  with:
+    name: yaapic-junit
+    path: results.xml
+```
+
+**Output.** Plain English text: progress and summary on stdout, warnings and errors on stderr.
+
+```
+Running 'Shop/Checkout': 2 requests x 1 iterations
+  PASS  GET Shop/Checkout/List items -> 200 (112 ms)
+  FAIL  POST Shop/Checkout/Pay -> 500 (87 ms)
+        x status is 200: expected 500 to equal 200
+Completed: 2 sent, 0 skipped, 0 errors, 1 failed; tests 1 passed, 1 failed
+Report (junit): /work/results.xml
+```
+
+With several iterations, an `Iteration {n}/{count}` line precedes each one. The last line appears only with `--reporter`.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Every request passed or was skipped |
+| 1 | At least one request failed or errored, or the run failed |
+| 2 | Usage error |
+| 3 | Input or I/O error (workspace, folder, environment, data file, report) |
+| 4 | Unexpected error |
+| 130 | Canceled (Ctrl+C, SIGTERM) |
+
+If several apply, 130 wins, then 3 (the report could not be written), then 1, then 0.
+
+**Authentication limits.** Everything that needs no interaction works. The OAuth 2.0 authorization code flow fails the request (it
+needs a browser: use client credentials or password, or pass a token in `YAAPIC_VAR_<name>`), and a client certificate whose
+passphrase is in the vault cannot be loaded.
+
 ## Troubleshooting
 
 - **"Port {n} is already in use" when starting a mock server.** Another program (or another mock server) holds the port. Pick
@@ -239,8 +330,6 @@ computer**: there is no cloud and no background service, and nothing runs when t
 HTML reports, saved runner and load-test configurations, spike and peak load profiles, thresholds, HTTPS mocks, mock matching on
 query, headers or body, operating-system notifications and cron schedules are not implemented.
 
-- **Command-line runner:** decided (`yaapic-cli`, a separate executable for CI, task M6-62) but not built yet (tasks M6-65 to
-  M6-74); until then reports are exported from the Runner.
 - **Monitors while Yaapic is closed:** not planned for now (M6-63). Monitors run only while the app is open; there is no tray mode and
   no background service.
 - **Mock servers reachable from other devices:** not planned for now (M6-64). Mocks listen on `127.0.0.1` over HTTP only; to reach one

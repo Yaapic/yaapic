@@ -18,6 +18,10 @@ public sealed partial class MockServerItemViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(StatusText))]
     private bool _isRunning;
 
+    /// <summary>Gets or sets a value indicating whether the server has unsaved edits in the editor.</summary>
+    [ObservableProperty]
+    private bool _isDirty;
+
     /// <summary>Initializes a new instance of the <see cref="MockServerItemViewModel"/> class.</summary>
     /// <param name="server">The server shown.</param>
     /// <param name="isRunning">Whether it runs.</param>

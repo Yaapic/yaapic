@@ -9,21 +9,17 @@ using Yaapic.UI.Abstractions;
 
 namespace Yaapic.App.WinUI.Services;
 
-/// <summary>Shows the ViewModel confirmation prompts as <see cref="ContentDialog"/>s on the main window.</summary>
+/// <summary>Shows the ViewModel confirmation prompts as <see cref="ContentDialog"/>s on the Yaapic window the user is in.</summary>
 public sealed class WinUIDialogService : IDialogService
 {
-    private readonly Func<XamlRoot?> _xamlRoot;
-    private readonly Window _window;
+    private readonly Func<Window> _owner;
 
     /// <summary>Creates the service.</summary>
-    /// <param name="window">The main window, the owner of the file pickers.</param>
-    /// <param name="xamlRoot">Returns the XAML root of the window content, or <see langword="null"/> before it is loaded.</param>
-    public WinUIDialogService(Window window, Func<XamlRoot?> xamlRoot)
+    /// <param name="owner">Returns the window that owns the dialogs and the file pickers, evaluated at each call.</param>
+    public WinUIDialogService(Func<Window> owner)
     {
-        ArgumentNullException.ThrowIfNull(window);
-        ArgumentNullException.ThrowIfNull(xamlRoot);
-        _window = window;
-        _xamlRoot = xamlRoot;
+        ArgumentNullException.ThrowIfNull(owner);
+        _owner = owner;
     }
 
     /// <inheritdoc/>
@@ -100,7 +96,7 @@ public sealed class WinUIDialogService : IDialogService
     {
         var picker = new FileOpenPicker { CommitButtonText = title };
         picker.FileTypeFilter.Add("*");
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_owner()));
         return (await picker.PickSingleFileAsync())?.Path;
     }
 
@@ -111,7 +107,7 @@ public sealed class WinUIDialogService : IDialogService
         {
             var picker = new FolderPicker { CommitButtonText = title, SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
             picker.FileTypeFilter.Add("*");
-            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
+            InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_owner()));
             return (await picker.PickSingleFolderAsync())?.Path;
         }
         catch (Exception e) when (e is COMException or InvalidOperationException or ArgumentException)
@@ -131,7 +127,7 @@ public sealed class WinUIDialogService : IDialogService
         }
 
         picker.FileTypeChoices.Add(Strings.FilesAll, ["."]);
-        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_window));
+        InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(_owner()));
         if (await picker.PickSaveFileAsync() is not { } file)
         {
             return false;
@@ -168,7 +164,7 @@ public sealed class WinUIDialogService : IDialogService
 
     private async Task<ContentDialogResult> ShowAsync(ContentDialog dialog)
     {
-        if (_xamlRoot() is not { } root)
+        if (_owner().Content?.XamlRoot is not { } root)
         {
             return ContentDialogResult.None;
         }

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Auth.OAuth2;
 using Yaapic.Core.Http;
+using Yaapic.Core.Realtime;
 using Yaapic.Core.Scripting;
 using Yaapic.Core.Variables;
 using Yaapic.Domain.Http;
@@ -10,22 +11,28 @@ using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Editing;
+using Yaapic.ViewModels.GraphQl;
+using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Responses;
 using Yaapic.ViewModels.Scripting;
 
 namespace Yaapic.ViewModels.Requests;
 
 /// <summary>Editable state of one request tab, convertible to and from <see cref="HttpRequestDefinition"/>.</summary>
-public sealed partial class RequestEditorViewModel : ObservableObject
+public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDisposable
 {
     private static string DefaultName => Strings.RequestNewName;
 
     private readonly RequestSender _sender;
     private readonly IVariableScopeProvider _scopes;
+    private GraphQlSchemaViewModel? _graphQlSchema;
     private readonly IDialogService? _dialogs;
     private readonly ScriptSendServices? _scripting;
     private readonly CodeGenerationServices? _codeGeneration;
+    private readonly IProtocolSessionFactory? _protocols;
     private readonly bool _http3Supported;
+    private RequestProtocol _protocol;
+    private HttpRequestDefinition? _passthrough;
     private HttpRequestDefinition? _baseline;
     private bool _syncingUrl;
 
@@ -53,6 +60,15 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     private string _binaryFilePath = "";
 
     [ObservableProperty]
+    private string _graphQlQuery = "";
+
+    [ObservableProperty]
+    private string _graphQlVariables = "";
+
+    [ObservableProperty]
+    private string _graphQlOperationName = "";
+
+    [ObservableProperty]
     private bool _followRedirects = true;
 
     [ObservableProperty]
@@ -69,8 +85,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     [ObservableProperty]
     private bool _isActive;
 
-    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported)
+    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported, IProtocolSessionFactory? protocols)
     {
+        _protocols = protocols;
         _http3Supported = http3Supported;
         _codeGeneration = codeGeneration;
         Auth = oauth2Tokens is null
@@ -123,6 +140,79 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     /// <summary>Gets the warning shown when HTTP/3 is selected but unavailable; empty otherwise.</summary>
     public string HttpVersionNote => HttpVersion == HttpVersionPreference.Http3 && !_http3Supported ? Strings.HttpVersionHttp3Unavailable : "";
 
+    /// <summary>Gets the protocols offered by the protocol picker.</summary>
+    public static IReadOnlyList<RequestProtocol> Protocols { get; } = [
+        RequestProtocol.Http,
+        RequestProtocol.WebSocket,
+        RequestProtocol.SocketIo,
+        RequestProtocol.Sse,
+        RequestProtocol.Mqtt,
+        RequestProtocol.Grpc,
+    ];
+
+    /// <summary>Gets or sets the protocol of the request; changing it is refused while the session is active.</summary>
+    public RequestProtocol Protocol
+    {
+        get => _protocol;
+        set
+        {
+            if (value == _protocol || !ProtocolPickerEnabled)
+            {
+                return;
+            }
+
+            _protocol = value;
+            _passthrough = null;
+            ReplaceSession(value, BuildHttpDefinition());
+            RaiseProtocolChanged();
+        }
+    }
+
+    /// <summary>Gets the session of the current protocol; <see langword="null"/> for HTTP or when the protocol is not available.</summary>
+    public ProtocolSessionViewModel? Session { get; private set; }
+
+    /// <summary>Gets a value indicating whether the request is an HTTP request.</summary>
+    public bool IsHttp => Protocol == RequestProtocol.Http;
+
+    /// <summary>Gets a value indicating whether the request is a WebSocket request.</summary>
+    public bool IsWebSocket => Protocol == RequestProtocol.WebSocket;
+
+    /// <summary>Gets a value indicating whether the request is an SSE request.</summary>
+    public bool IsSse => Protocol == RequestProtocol.Sse;
+
+    /// <summary>Gets a value indicating whether the request is a Socket.IO request.</summary>
+    public bool IsSocketIo => Protocol == RequestProtocol.SocketIo;
+
+    /// <summary>Gets a value indicating whether the request is an MQTT request.</summary>
+    public bool IsMqtt => Protocol == RequestProtocol.Mqtt;
+
+    /// <summary>Gets a value indicating whether the request is a gRPC request.</summary>
+    public bool IsGrpc => Protocol == RequestProtocol.Grpc;
+
+    /// <summary>Gets a value indicating whether the Params tab is shown.</summary>
+    public bool ShowsParams => Protocol is RequestProtocol.Http or RequestProtocol.WebSocket or RequestProtocol.Sse or RequestProtocol.SocketIo;
+
+    /// <summary>Gets a value indicating whether the Headers tab is shown.</summary>
+    public bool ShowsHeaders => !IsMqtt;
+
+    /// <summary>Gets a value indicating whether the Body tab is shown.</summary>
+    public bool ShowsBody => IsHttp;
+
+    /// <summary>Gets a value indicating whether the Scripts tab is shown.</summary>
+    public bool ShowsScripts => IsHttp;
+
+    /// <summary>Gets a value indicating whether the Auth tab is shown.</summary>
+    public bool ShowsAuth => !IsMqtt;
+
+    /// <summary>Gets the short badge of the protocol shown in the tab header.</summary>
+    public string ProtocolBadge => Protocol.Badge();
+
+    /// <summary>Gets a value indicating whether the protocol can be changed, that is, no connection or call is active.</summary>
+    public bool ProtocolPickerEnabled => !(Session?.IsActive ?? false);
+
+    /// <summary>Gets a value indicating whether the protocol is not HTTP and has no session in this build.</summary>
+    public bool ProtocolUnavailable => !IsHttp && Session is null;
+
     /// <summary>Gets the HTTP methods offered by the editor.</summary>
     public static IReadOnlyList<HttpMethodKind> Methods { get; } = [
         HttpMethodKind.Get,
@@ -135,7 +225,38 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     ];
 
     /// <summary>Gets the body kinds offered by the editor.</summary>
-    public static IReadOnlyList<BodyKind> BodyKinds { get; } = [BodyKind.None, BodyKind.Raw, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary];
+    public static IReadOnlyList<BodyKind> BodyKinds { get; } = [BodyKind.None, BodyKind.Raw, BodyKind.GraphQl, BodyKind.UrlEncoded, BodyKind.FormData, BodyKind.Binary];
+
+    /// <summary>Gets the GraphQL schema explorer, created on first use; null until the body kind is GraphQL.</summary>
+    public GraphQlSchemaViewModel? GraphQlSchema => IsGraphQlBody
+        ? _graphQlSchema ??= new GraphQlSchemaViewModel(ToDefinition, () => _scopes.GetScopes(Id), _sender)
+        : null;
+
+    /// <summary>Gets a value indicating whether the body is a GraphQL body.</summary>
+    public bool IsGraphQlBody => BodyKind == BodyKind.GraphQl;
+
+    /// <summary>Gets the error of the GraphQL variables, or null when they are blank, a JSON object or <c>null</c>.</summary>
+    public string? GraphQlVariablesError => GraphQlBody.Build("", GraphQlVariables, "").Error;
+
+    /// <summary>Indents the GraphQL variables when they are valid JSON; leaves them untouched otherwise.</summary>
+    [RelayCommand]
+    private void PrettifyGraphQlVariables()
+    {
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(GraphQlVariables);
+            using var stream = new MemoryStream();
+            using (var writer = new System.Text.Json.Utf8JsonWriter(stream, new System.Text.Json.JsonWriterOptions { Indented = true }))
+            {
+                doc.RootElement.WriteTo(writer);
+            }
+
+            GraphQlVariables = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        }
+        catch (System.Text.Json.JsonException)
+        {
+        }
+    }
 
     /// <summary>Gets the raw content types offered by the editor.</summary>
     public static IReadOnlyList<RawContentType> ContentTypes { get; } = [RawContentType.Json, RawContentType.Text, RawContentType.Xml, RawContentType.Html, RawContentType.JavaScript];
@@ -186,7 +307,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     public string Title => DisplayName + (IsDirty ? " •" : "");
 
     /// <summary>Gets the upper-case method label shown in the tab header.</summary>
-    public string MethodText => Method.ToText();
+    public string MethodText => Protocol == RequestProtocol.Http ? Method.ToText() : Protocol.Badge();
 
     /// <summary>Gets the variable tokeniser and popup factory of this tab.</summary>
     public VariableContext Variables { get; }
@@ -204,6 +325,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     /// <param name="oauth2Tokens">Backs the OAuth 2.0 token buttons; <see langword="null"/> leaves them disabled.</param>
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
+    /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel FromDefinition(
         HttpRequestDefinition definition,
@@ -214,18 +336,22 @@ public sealed partial class RequestEditorViewModel : ObservableObject
         ScriptSendServices? scripting = null,
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
-        IHttpVersionSupport? versionSupport = null)
+        IHttpVersionSupport? versionSupport = null,
+        IProtocolSessionFactory? protocols = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(scopes);
-        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false)
+        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols)
         {
             Name = definition.Name,
             Method = definition.Method,
             BodyKind = definition.Body.Kind,
             BodyContentType = definition.Body.ContentType,
-            BodyText = definition.Body.Text,
+            BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text,
+            GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "",
+            GraphQlVariables = definition.Body.GraphQlVariables,
+            GraphQlOperationName = definition.Body.GraphQlOperationName,
             BinaryFilePath = definition.Body.FilePath,
             FollowRedirects = definition.Settings.FollowRedirects,
             TimeoutSeconds = definition.Settings.TimeoutSeconds,
@@ -244,6 +370,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject
             editor.FormData.Load(definition.Body.Fields);
         }
 
+        editor._protocol = definition.Protocol;
+        editor._passthrough = definition;
+        editor.ReplaceSession(definition.Protocol, definition);
         editor._baseline = editor.ToDefinition();
         editor.IsNew = isNew;
         return editor;
@@ -257,6 +386,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     /// <param name="oauth2Tokens">Backs the OAuth 2.0 token buttons; <see langword="null"/> leaves them disabled.</param>
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
+    /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel CreateNew(
         RequestSender sender,
@@ -265,19 +395,60 @@ public sealed partial class RequestEditorViewModel : ObservableObject
         ScriptSendServices? scripting = null,
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
-        IHttpVersionSupport? versionSupport = null) =>
-        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport);
+        IHttpVersionSupport? versionSupport = null,
+        IProtocolSessionFactory? protocols = null) =>
+        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport, protocols);
 
     /// <summary>Builds the domain request from the current state.</summary>
     /// <returns>The request; a blank name becomes "New Request".</returns>
-    public HttpRequestDefinition ToDefinition() => new(
+    public HttpRequestDefinition ToDefinition()
+    {
+        var definition = BuildHttpDefinition() with { Protocol = Protocol };
+        if (Session is { } session)
+        {
+            return session.ApplyTo(definition);
+        }
+
+        // No session (HTTP, or protocol unavailable): keep the options the request was loaded with.
+        return definition with { WebSocket = _passthrough?.WebSocket, SocketIo = _passthrough?.SocketIo, Mqtt = _passthrough?.Mqtt, Grpc = _passthrough?.Grpc };
+    }
+
+    /// <summary>Resolves the target of the current WebSocket, SSE, Socket.IO or gRPC request: variables, parameters and authentication.</summary>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>The target, or the reason it could not be built.</returns>
+    /// <exception cref="InvalidOperationException">No protocol session factory is available.</exception>
+    public Task<ProtocolTargetResult> ResolveTargetAsync(CancellationToken ct)
+    {
+        var protocols = _protocols ?? throw new InvalidOperationException("Protocol requests are not available.");
+        return ProtocolTargetResolver.ResolveAsync(ToDefinition(), CurrentVariables(), protocols.Authenticator, ct);
+    }
+
+    /// <summary>Gets the variables of this request's scopes, to substitute in message texts.</summary>
+    /// <returns>The variable source.</returns>
+    public IVariableSource CurrentVariables() => _scopes.GetScopes(Id).CreateSource();
+
+    /// <summary>Closes the protocol session, if any.</summary>
+    /// <returns>A task that completes when the session is closed.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        var session = Session;
+        Session = null;
+        if (session is not null)
+        {
+            await DisposeSessionAsync(session);
+        }
+    }
+
+    private HttpRequestDefinition BuildHttpDefinition() => new(
         Id,
         Name.Trim().Length == 0 ? DefaultName : Name.Trim(),
         Method,
         QueryStringSync.Compose(UrlPartsOfCurrent() with { Params = [] }),
         QueryParams.ToEntries(),
         Headers.ToEntries(),
-        new RequestBody(BodyKind, BodyContentType, BodyText, BodyFields(), BodyKind == BodyKind.Binary ? BinaryFilePath : ""),
+        BodyKind == BodyKind.GraphQl
+            ? RequestBody.GraphQl(GraphQlQuery, GraphQlVariables, GraphQlOperationName)
+            : new RequestBody(BodyKind, BodyContentType, BodyText, BodyFields(), BodyKind == BodyKind.Binary ? BinaryFilePath : ""),
         Auth.ToAuth(),
         new RequestSettings(FollowRedirects, TimeoutSeconds, HttpVersion),
         Scripts.ToSet());
@@ -306,7 +477,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanGenerateCode))]
     private void GenerateCode() => CodeGenerationRequested?.Invoke(this, EventArgs.Empty);
 
-    private bool CanGenerateCode() => _codeGeneration is not null;
+    private bool CanGenerateCode() => IsHttp && _codeGeneration is not null;
 
     [RelayCommand]
     private async Task PickBinaryFileAsync()
@@ -411,7 +582,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     /// <summary>The warning line added when a request uses a secret variable that is empty because the vault is locked.</summary>
     public static string VaultLockedWarning => Strings.RequestVaultLockedWarning;
 
-    private bool CanSend() => Url.Trim().Length > 0;
+    private bool CanSend() => IsHttp && Url.Trim().Length > 0;
 
     partial void OnNameChanged(string value) => Refresh();
 
@@ -429,11 +600,26 @@ public sealed partial class RequestEditorViewModel : ObservableObject
 
     partial void OnIsActiveChanged(bool value) => Variables.IsActive = value;
 
-    partial void OnBodyKindChanged(BodyKind value) => Refresh();
+    partial void OnBodyKindChanged(BodyKind value)
+    {
+        OnPropertyChanged(nameof(IsGraphQlBody));
+        OnPropertyChanged(nameof(GraphQlSchema));
+        Refresh();
+    }
 
     partial void OnBodyContentTypeChanged(RawContentType value) => Refresh();
 
     partial void OnBodyTextChanged(string value) => Refresh();
+
+    partial void OnGraphQlQueryChanged(string value) => Refresh();
+
+    partial void OnGraphQlVariablesChanged(string value)
+    {
+        OnPropertyChanged(nameof(GraphQlVariablesError));
+        Refresh();
+    }
+
+    partial void OnGraphQlOperationNameChanged(string value) => Refresh();
 
     partial void OnBinaryFilePathChanged(string value) => Refresh();
 
@@ -453,6 +639,70 @@ public sealed partial class RequestEditorViewModel : ObservableObject
     }
 
     partial void OnIsNewChanged(bool value) => Refresh();
+
+    private void ReplaceSession(RequestProtocol protocol, HttpRequestDefinition current)
+    {
+        if (Session is { } old)
+        {
+            old.Changed -= OnSessionChanged;
+            old.PropertyChanged -= OnSessionPropertyChanged;
+            _ = DisposeSessionAsync(old);
+        }
+
+        Session = protocol == RequestProtocol.Http ? null : _protocols?.Create(protocol, this);
+        if (Session is { } session)
+        {
+            session.Load(current with { Protocol = protocol });
+            session.Changed += OnSessionChanged;
+            session.PropertyChanged += OnSessionPropertyChanged;
+        }
+    }
+
+    private static async Task DisposeSessionAsync(ProtocolSessionViewModel session)
+    {
+        try
+        {
+            await session.DisposeAsync();
+        }
+        catch (Exception)
+        {
+            // Closing a tab must not fail because a connection did not close cleanly.
+        }
+    }
+
+    private void OnSessionChanged(object? sender, EventArgs e) => Refresh();
+
+    private void OnSessionPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ProtocolSessionViewModel.IsActive))
+        {
+            OnPropertyChanged(nameof(ProtocolPickerEnabled));
+        }
+    }
+
+    private void RaiseProtocolChanged()
+    {
+        OnPropertyChanged(nameof(Protocol));
+        OnPropertyChanged(nameof(Session));
+        OnPropertyChanged(nameof(IsHttp));
+        OnPropertyChanged(nameof(IsWebSocket));
+        OnPropertyChanged(nameof(IsSse));
+        OnPropertyChanged(nameof(IsSocketIo));
+        OnPropertyChanged(nameof(IsMqtt));
+        OnPropertyChanged(nameof(IsGrpc));
+        OnPropertyChanged(nameof(ShowsParams));
+        OnPropertyChanged(nameof(ShowsHeaders));
+        OnPropertyChanged(nameof(ShowsBody));
+        OnPropertyChanged(nameof(ShowsScripts));
+        OnPropertyChanged(nameof(ShowsAuth));
+        OnPropertyChanged(nameof(ProtocolBadge));
+        OnPropertyChanged(nameof(MethodText));
+        OnPropertyChanged(nameof(ProtocolPickerEnabled));
+        OnPropertyChanged(nameof(ProtocolUnavailable));
+        SendCommand.NotifyCanExecuteChanged();
+        GenerateCodeCommand.NotifyCanExecuteChanged();
+        Refresh();
+    }
 
     private UrlParts UrlPartsOfCurrent() => QueryStringSync.Parse(Url);
 

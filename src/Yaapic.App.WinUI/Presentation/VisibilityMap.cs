@@ -73,6 +73,11 @@ public static class VisibilityMap
     /// <returns>The visibility.</returns>
     public static Visibility WhenRaw(BodyKind kind) => kind == BodyKind.Raw ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Gets <see cref="Visibility.Visible"/> when the body is GraphQL.</summary>
+    /// <param name="kind">The body kind.</param>
+    /// <returns>The visibility.</returns>
+    public static Visibility WhenGraphQl(BodyKind kind) => kind == BodyKind.GraphQl ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>Gets <see cref="Visibility.Visible"/> when the body is url-encoded.</summary>
     /// <param name="kind">The body kind.</param>
     /// <returns>The visibility.</returns>

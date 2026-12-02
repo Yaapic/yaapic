@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option csharp_namespace = "Yaapic.Infrastructure.Tests.Grpc";
+
+package echo;
+
+message Msg { string text = 1; }
+
+service Echo {
+  rpc Unary (Msg) returns (Msg);
+  rpc Fail (Msg) returns (Msg);
+  rpc Slow (Msg) returns (Msg);
+  rpc ServerStream (Msg) returns (stream Msg);
+  rpc ClientStream (stream Msg) returns (Msg);
+  rpc Bidi (stream Msg) returns (stream Msg);
+}

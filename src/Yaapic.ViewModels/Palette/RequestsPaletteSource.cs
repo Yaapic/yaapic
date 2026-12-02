@@ -36,7 +36,7 @@ public sealed class RequestsPaletteSource : IPaletteSource
             }
             else if (node.Request is { } request)
             {
-                var subtitle = $"{request.Method.ToText()}  {request.Url}" + (path.Length == 0 ? "" : $"  ·  {path}");
+                var subtitle = $"{(request.Protocol == RequestProtocol.Http ? request.Method.ToText() : request.Protocol.Badge())}  {request.Url}" + (path.Length == 0 ? "" : $"  ·  {path}");
                 var id = request.Id;
                 items.Add(new PaletteItem($"request:{id}", request.Name, subtitle, Strings.PaletteCategoryRequest, null, () =>
                 {

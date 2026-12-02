@@ -118,6 +118,9 @@ public static class Strings
     /// <summary>Content type</summary>
     public static string BodyContentType => Localizer.Pick("Content type", "Type de contenu");
 
+    /// <summary>GraphQL</summary>
+    public static string BodyGraphQl => Localizer.Pick("GraphQL", "GraphQL");
+
     /// <summary>No file selected</summary>
     public static string BodyNoFile => Localizer.Pick("No file selected", "Aucun fichier sélectionné");
 
@@ -658,6 +661,9 @@ public static class Strings
     /// <summary>Format</summary>
     public static string ExportFormat => Localizer.Pick("Format", "Format");
 
+    /// <summary>The GraphQL operation name was not exported.</summary>
+    public static string ExportGraphQlOperationNameDropped => Localizer.Pick("The GraphQL operation name was not exported.", "Le nom de l'opération GraphQL n'a pas été exporté.");
+
     /// <summary>Include global variables</summary>
     public static string ExportIncludeGlobals => Localizer.Pick("Include global variables", "Inclure les variables globales");
 
@@ -703,6 +709,10 @@ public static class Strings
     /// <summary>Postman environment</summary>
     public static string ExportPostmanEnvironmentDisplayName => Localizer.Pick("Postman environment", "Environnement Postman");
 
+    /// <summary>{0} WebSocket, SSE, Socket.IO, MQTT or gRPC requests were not exported.</summary>
+    public static string ExportProtocolRequestsSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} WebSocket, SSE, Socket.IO, MQTT or gRPC requests were not exported.", "{0} requêtes WebSocket, SSE, Socket.IO, MQTT ou gRPC n'ont pas été exportées."), a0);
+
     /// <summary>Saved {0}</summary>
     public static string ExportSaved(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Saved {0}", "{0} enregistré"), a0);
@@ -732,6 +742,204 @@ public static class Strings
 
     /// <summary>Kind</summary>
     public static string FormdataKind => Localizer.Pick("Kind", "Type");
+
+    /// <summary>Back</summary>
+    public static string GraphQlBack => Localizer.Pick("Back", "Retour");
+
+    /// <summary>Deprecated</summary>
+    public static string GraphQlDeprecated => Localizer.Pick("Deprecated", "Obsolète");
+
+    /// <summary>Fetch schema</summary>
+    public static string GraphQlFetchSchema => Localizer.Pick("Fetch schema", "Récupérer le schéma");
+
+    /// <summary>Operation name</summary>
+    public static string GraphQlOperationName => Localizer.Pick("Operation name", "Nom de l'opération");
+
+    /// <summary>Format</summary>
+    public static string GraphQlPrettify => Localizer.Pick("Format", "Formater");
+
+    /// <summary>Query</summary>
+    public static string GraphQlQuery => Localizer.Pick("Query", "Requête");
+
+    /// <summary>Schema</summary>
+    public static string GraphQlSchema => Localizer.Pick("Schema", "Schéma");
+
+    /// <summary>Could not load the schema: {0}</summary>
+    public static string GraphQlSchemaError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not load the schema: {0}", "Impossible de charger le schéma : {0}"), a0);
+
+    /// <summary>Could not load the schema: the server answered {0}.</summary>
+    public static string GraphQlSchemaHttpError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not load the schema: the server answered {0}.", "Impossible de charger le schéma : le serveur a répondu {0}."), a0);
+
+    /// <summary>The answer is not a GraphQL introspection result.</summary>
+    public static string GraphQlSchemaInvalid => Localizer.Pick("The answer is not a GraphQL introspection result.", "La réponse n'est pas un résultat d'introspection GraphQL.");
+
+    /// <summary>{0} types</summary>
+    public static string GraphQlSchemaSummary(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} types", "{0} types"), a0);
+
+    /// <summary>Search types</summary>
+    public static string GraphQlSearchTypes => Localizer.Pick("Search types", "Rechercher un type");
+
+    /// <summary>Variables</summary>
+    public static string GraphQlVariables => Localizer.Pick("Variables", "Variables");
+
+    /// <summary>GraphQL variables must be a JSON object: {0}</summary>
+    public static string GraphQlVariablesInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("GraphQL variables must be a JSON object: {0}", "Les variables GraphQL doivent être un objet JSON : {0}"), a0);
+
+    /// <summary>Add import path</summary>
+    public static string GrpcAddImportPath => Localizer.Pick("Add import path", "Ajouter un chemin d’import");
+
+    /// <summary>Add .proto file</summary>
+    public static string GrpcAddProto => Localizer.Pick("Add .proto file", "Ajouter un fichier .proto");
+
+    /// <summary>Bidirectional streaming</summary>
+    public static string GrpcBidi => Localizer.Pick("Bidirectional streaming", "Flux bidirectionnel");
+
+    /// <summary>A call is already running.</summary>
+    public static string GrpcBusy => Localizer.Pick("A call is already running.", "Un appel est déjà en cours.");
+
+    /// <summary>Cancel</summary>
+    public static string GrpcCancel => Localizer.Pick("Cancel", "Annuler");
+
+    /// <summary>Client streaming</summary>
+    public static string GrpcClientStreaming => Localizer.Pick("Client streaming", "Flux client");
+
+    /// <summary>A response could not be decoded: {0}</summary>
+    public static string GrpcDecodeFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A response could not be decoded: {0}", "Une réponse n’a pas pu être décodée : {0}"), a0);
+
+    /// <summary>End stream</summary>
+    public static string GrpcEndStream => Localizer.Pick("End stream", "Terminer le flux");
+
+    /// <summary>Example</summary>
+    public static string GrpcExample => Localizer.Pick("Example", "Exemple");
+
+    /// <summary>Finished in {0} ms</summary>
+    public static string GrpcFinished(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Finished in {0} ms", "Terminé en {0} ms"), a0);
+
+    /// <summary>Headers</summary>
+    public static string GrpcHeaders => Localizer.Pick("Headers", "En-têtes");
+
+    /// <summary>Import paths</summary>
+    public static string GrpcImportPaths => Localizer.Pick("Import paths", "Chemins d’import");
+
+    /// <summary>Invoke</summary>
+    public static string GrpcInvoke => Localizer.Pick("Invoke", "Invoquer");
+
+    /// <summary>Load</summary>
+    public static string GrpcLoadSchema => Localizer.Pick("Load", "Charger");
+
+    /// <summary>Metadata {0} was not sent: it is reserved or not valid.</summary>
+    public static string GrpcMetadataSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Metadata {0} was not sent: it is reserved or not valid.", "La métadonnée {0} n’a pas été envoyée : elle est réservée ou invalide."), a0);
+
+    /// <summary>Method</summary>
+    public static string GrpcMethod => Localizer.Pick("Method", "Méthode");
+
+    /// <summary>Method {0} was not found in the schema.</summary>
+    public static string GrpcMethodNotFound(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Method {0} was not found in the schema.", "La méthode {0} est introuvable dans le schéma."), a0);
+
+    /// <summary>Add a .proto file or use server reflection.</summary>
+    public static string GrpcNoProtoFiles => Localizer.Pick("Add a .proto file or use server reflection.", "Ajoutez un fichier .proto ou utilisez la réflexion du serveur.");
+
+    /// <summary>No request stream is open.</summary>
+    public static string GrpcNotStreaming => Localizer.Pick("No request stream is open.", "Aucun flux de requêtes n’est ouvert.");
+
+    /// <summary>.proto files</summary>
+    public static string GrpcProtoFiles => Localizer.Pick(".proto files", "Fichiers .proto");
+
+    /// <summary>Server reflection</summary>
+    public static string GrpcReflection => Localizer.Pick("Server reflection", "Réflexion du serveur");
+
+    /// <summary>Server reflection failed: {0}: {1}</summary>
+    public static string GrpcReflectionFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Server reflection failed: {0}: {1}", "La réflexion du serveur a échoué : {0} : {1}"), a0, a1);
+
+    /// <summary>The server could not send {0}: {1}</summary>
+    public static string GrpcReflectionFile(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server could not send {0}: {1}", "Le serveur n’a pas pu envoyer {0} : {1}"), a0, a1);
+
+    /// <summary>The server sent an invalid reflection answer: {0}</summary>
+    public static string GrpcReflectionInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server sent an invalid reflection answer: {0}", "Le serveur a envoyé une réponse de réflexion invalide : {0}"), a0);
+
+    /// <summary>The server reflection answer needs more than {0} files.</summary>
+    public static string GrpcReflectionTooMany(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The server reflection answer needs more than {0} files.", "La réponse de réflexion du serveur nécessite plus de {0} fichiers."), a0);
+
+    /// <summary>Reload</summary>
+    public static string GrpcReload => Localizer.Pick("Reload", "Recharger");
+
+    /// <summary>Replace the message with an example?</summary>
+    public static string GrpcReplaceMessage => Localizer.Pick("Replace the message with an example?", "Remplacer le message par un exemple ?");
+
+    /// <summary>Response</summary>
+    public static string GrpcResponse => Localizer.Pick("Response", "Réponse");
+
+    /// <summary>{0} services, {1} methods</summary>
+    public static string GrpcSchemaStatus(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} services, {1} methods", "{0} services, {1} méthodes"), a0, a1);
+
+    /// <summary>Server streaming</summary>
+    public static string GrpcServerStreaming => Localizer.Pick("Server streaming", "Flux serveur");
+
+    /// <summary>Service</summary>
+    public static string GrpcService => Localizer.Pick("Service", "Service");
+
+    /// <summary>Service definition</summary>
+    public static string GrpcSource => Localizer.Pick("Service definition", "Définition du service");
+
+    /// <summary>Status {0} ({1})</summary>
+    public static string GrpcStatus(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1})", "Statut {0} ({1})"), a0, a1);
+
+    /// <summary>Status {0} ({1}): {2}</summary>
+    public static string GrpcStatusDetail(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Status {0} ({1}): {2}", "Statut {0} ({1}) : {2}"), a0, a1, a2);
+
+    /// <summary>Status</summary>
+    public static string GrpcStatusLabel => Localizer.Pick("Status", "Statut");
+
+    /// <summary>Trailers</summary>
+    public static string GrpcTrailers => Localizer.Pick("Trailers", "Trailers");
+
+    /// <summary>Unary</summary>
+    public static string GrpcUnary => Localizer.Pick("Unary", "Unaire");
+
+    /// <summary>{0}: expected {1}, found {2}</summary>
+    public static string GrpcJsonExpected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: expected {1}, found {2}", "{0} : {1} attendu, trouvé {2}"), a0, a1, a2);
+
+    /// <summary>Group fields are not supported</summary>
+    public static string GrpcJsonGroupUnsupported => Localizer.Pick("Group fields are not supported", "Les champs group ne sont pas pris en charge");
+
+    /// <summary>Invalid JSON: {0}</summary>
+    public static string GrpcJsonInvalidJson(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid JSON: {0}", "JSON invalide : {0}"), a0);
+
+    /// <summary>{0} is out of range</summary>
+    public static string GrpcJsonOutOfRange(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is out of range", "{0} est hors limites"), a0);
+
+    /// <summary>Fields {0} and {1} are in the same oneof</summary>
+    public static string GrpcJsonSameOneof(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Fields {0} and {1} are in the same oneof", "Les champs {0} et {1} sont dans le même oneof"), a0, a1);
+
+    /// <summary>Message nested too deeply</summary>
+    public static string GrpcJsonTooDeep => Localizer.Pick("Message nested too deeply", "Message imbriqué trop profondément");
+
+    /// <summary>Unknown field {0}</summary>
+    public static string GrpcJsonUnknownField(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown field {0}", "Champ inconnu {0}"), a0);
+
+    /// <summary>Field {0}: unexpected wire type {1}</summary>
+    public static string GrpcJsonWireType(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Field {0}: unexpected wire type {1}", "Champ {0} : type de fil inattendu {1}"), a0, a1);
 
     /// <summary>the whole history</summary>
     public static string HistoryDeleteAllTarget => Localizer.Pick("the whole history", "tout l'historique");
@@ -787,9 +995,6 @@ public static class Strings
 
     /// <summary>Bruno collection</summary>
     public static string ImportBrunoDisplayName => Localizer.Pick("Bruno collection", "Collection Bruno");
-
-    /// <summary>A GraphQL body was converted to a JSON body.</summary>
-    public static string ImportBrunoGraphQl => Localizer.Pick("A GraphQL body was converted to a JSON body.", "Un corps GraphQL a été converti en corps JSON.");
 
     /// <summary>{0} requests got the headers of their folder or collection copied onto them.</summary>
     public static string ImportBrunoHeadersInherited(object? a0) =>
@@ -905,6 +1110,9 @@ public static class Strings
     /// <summary>{0} global variables already exist and were left unchanged.</summary>
     public static string ImportGlobalsSkipped(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} global variables already exist and were left unchanged.", "{0} variables globales existent déjà et n'ont pas été modifiées."), a0);
+
+    /// <summary>The GraphQL body could not be read; it was imported as the query text.</summary>
+    public static string ImportGraphQlUnreadable => Localizer.Pick("The GraphQL body could not be read; it was imported as the query text.", "Le corps GraphQL n'a pas pu être lu ; il a été importé comme texte de requête.");
 
     /// <summary>{0}: the body is base64-encoded and was dropped.</summary>
     public static string ImportHarBase64Body(object? a0) =>
@@ -1104,9 +1312,6 @@ public static class Strings
     /// <summary>The file field "{1}" has no path and was dropped.</summary>
     public static string ImportPostmanFileMissing(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The file field \"{1}\" has no path and was dropped.", "Le champ fichier \"{1}\" n'a pas de chemin et a été ignoré."), a0, a1);
-
-    /// <summary>The GraphQL body was converted to a JSON body.</summary>
-    public static string ImportPostmanGraphQl => Localizer.Pick("The GraphQL body was converted to a JSON body.", "Le corps GraphQL a été converti en corps JSON.");
 
     /// <summary>"{0}" is neither a folder nor a request and was skipped.</summary>
     public static string ImportPostmanItemUnknown(object? a0) =>
@@ -1419,6 +1624,52 @@ public static class Strings
     public static string LoadUsersRange(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Virtual users must be between 1 and {0}.", "Les utilisateurs virtuels doivent être entre 1 et {0}."), a0);
 
+    /// <summary>Binary, {0} bytes</summary>
+    public static string MessageBinary(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Binary, {0} bytes", "Binaire, {0} octets"), a0);
+
+    /// <summary>Clear</summary>
+    public static string MessageClear => Localizer.Pick("Clear", "Effacer");
+
+    /// <summary>Copy</summary>
+    public static string MessageCopy => Localizer.Pick("Copy", "Copier");
+
+    /// <summary>{0} of {1} messages</summary>
+    public static string MessageCount(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} of {1} messages", "{0} messages sur {1}"), a0, a1);
+
+    /// <summary>{0} older messages were removed.</summary>
+    public static string MessageDropped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} older messages were removed.", "{0} anciens messages ont été supprimés."), a0);
+
+    /// <summary>All</summary>
+    public static string MessageFilterAll => Localizer.Pick("All", "Tous");
+
+    /// <summary>Received</summary>
+    public static string MessageFilterReceived => Localizer.Pick("Received", "Reçus");
+
+    /// <summary>Sent</summary>
+    public static string MessageFilterSent => Localizer.Pick("Sent", "Envoyés");
+
+    /// <summary>System</summary>
+    public static string MessageFilterSystem => Localizer.Pick("System", "Système");
+
+    /// <summary>Messages</summary>
+    public static string MessageList => Localizer.Pick("Messages", "Messages");
+
+    /// <summary>Resize the message list</summary>
+    public static string MessageResize => Localizer.Pick("Resize the message list", "Redimensionner la liste des messages");
+
+    /// <summary>Search messages</summary>
+    public static string MessageSearch => Localizer.Pick("Search messages", "Rechercher dans les messages");
+
+    /// <summary>Only the first 1 MiB of {0} is shown.</summary>
+    public static string MessageTruncated(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only the first 1 MiB of {0} is shown.", "Seul le premier 1 Mio de {0} est affiché."), a0);
+
+    /// <summary>Add condition</summary>
+    public static string MockAddCondition => Localizer.Pick("Add condition", "Ajouter une condition");
+
     /// <summary>Add route</summary>
     public static string MockAddRoute => Localizer.Pick("Add route", "Ajouter une route");
 
@@ -1428,6 +1679,71 @@ public static class Strings
     /// <summary>Clear</summary>
     public static string MockClearLog => Localizer.Pick("Clear", "Effacer");
 
+    /// <summary>{0} condition(s)</summary>
+    public static string MockConditionCount(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} condition(s)", "{0} condition(s)"), a0);
+
+    /// <summary>JSON path, e.g. user.id (empty: whole body)</summary>
+    public static string MockConditionNameBody => Localizer.Pick("JSON path, e.g. user.id (empty: whole body)", "Chemin JSON, ex. user.id (vide : corps entier)");
+
+    /// <summary>Header name</summary>
+    public static string MockConditionNameHeader => Localizer.Pick("Header name", "Nom de l'en-tête");
+
+    /// <summary>Parameter name, e.g. id</summary>
+    public static string MockConditionNameParam => Localizer.Pick("Parameter name, e.g. id", "Nom du paramètre, ex. id");
+
+    /// <summary>Parameter name</summary>
+    public static string MockConditionNameQuery => Localizer.Pick("Parameter name", "Nom du paramètre");
+
+    /// <summary>contains</summary>
+    public static string MockConditionOpContains => Localizer.Pick("contains", "contient");
+
+    /// <summary>equals</summary>
+    public static string MockConditionOpEquals => Localizer.Pick("equals", "est égal à");
+
+    /// <summary>is present</summary>
+    public static string MockConditionOpExists => Localizer.Pick("is present", "est présent");
+
+    /// <summary>is missing</summary>
+    public static string MockConditionOpMissing => Localizer.Pick("is missing", "est absent");
+
+    /// <summary>does not contain</summary>
+    public static string MockConditionOpNotContains => Localizer.Pick("does not contain", "ne contient pas");
+
+    /// <summary>does not equal</summary>
+    public static string MockConditionOpNotEquals => Localizer.Pick("does not equal", "n'est pas égal à");
+
+    /// <summary>matches regex</summary>
+    public static string MockConditionOpRegex => Localizer.Pick("matches regex", "correspond à l'expression");
+
+    /// <summary>Invalid JSON path. Use user.id, items[0].sku or ['odd.key'].</summary>
+    public static string MockConditionPathError => Localizer.Pick("Invalid JSON path. Use user.id, items[0].sku or ['odd.key'].", "Chemin JSON invalide. Utilisez user.id, items[0].sku ou ['odd.key'].");
+
+    /// <summary>Invalid regular expression: {0}</summary>
+    public static string MockConditionRegexError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid regular expression: {0}", "Expression régulière invalide : {0}"), a0);
+
+    /// <summary>Body</summary>
+    public static string MockConditionSourceBody => Localizer.Pick("Body", "Corps");
+
+    /// <summary>Header</summary>
+    public static string MockConditionSourceHeader => Localizer.Pick("Header", "En-tête");
+
+    /// <summary>Path parameter</summary>
+    public static string MockConditionSourceParam => Localizer.Pick("Path parameter", "Paramètre de chemin");
+
+    /// <summary>Query parameter</summary>
+    public static string MockConditionSourceQuery => Localizer.Pick("Query parameter", "Paramètre de requête");
+
+    /// <summary>Value</summary>
+    public static string MockConditionValue => Localizer.Pick("Value", "Valeur");
+
+    /// <summary>Conditions</summary>
+    public static string MockConditions => Localizer.Pick("Conditions", "Conditions");
+
+    /// <summary>All enabled conditions must match. Routes are tried in order: put a route with conditions before a fallback route without any.</summary>
+    public static string MockConditionsHint => Localizer.Pick("All enabled conditions must match. Routes are tried in order: put a route with conditions before a fallback route without any.", "Toutes les conditions activées doivent correspondre. Les routes sont essayées dans l'ordre : placez une route avec conditions avant une route de repli sans condition.");
+
     /// <summary>Copy URL</summary>
     public static string MockCopyUrl => Localizer.Pick("Copy URL", "Copier l'URL");
 
@@ -1436,6 +1752,9 @@ public static class Strings
 
     /// <summary>Delay (ms)</summary>
     public static string MockDelay => Localizer.Pick("Delay (ms)", "Délai (ms)");
+
+    /// <summary>Delete condition</summary>
+    public static string MockDeleteCondition => Localizer.Pick("Delete condition", "Supprimer la condition");
 
     /// <summary>Delete</summary>
     public static string MockDeleteRoute => Localizer.Pick("Delete", "Supprimer");
@@ -1462,6 +1781,12 @@ public static class Strings
 
     /// <summary>The port must be between 1024 and 65535.</summary>
     public static string MockIssuePortOutOfRange => Localizer.Pick("The port must be between 1024 and 65535.", "Le port doit être compris entre 1024 et 65535.");
+
+    /// <summary>A route condition is invalid: check its source, operator and name.</summary>
+    public static string MockIssueRouteConditionInvalid => Localizer.Pick("A route condition is invalid: check its source, operator and name.", "Une condition de route est invalide : vérifiez sa source, son opérateur et son nom.");
+
+    /// <summary>A route condition has an invalid regular expression.</summary>
+    public static string MockIssueRouteConditionRegexInvalid => Localizer.Pick("A route condition has an invalid regular expression.", "Une condition de route a une expression régulière invalide.");
 
     /// <summary>The route delay must be between 0 and 60000 ms.</summary>
     public static string MockIssueRouteDelayOutOfRange => Localizer.Pick("The route delay must be between 0 and 60000 ms.", "Le délai de la route doit être compris entre 0 et 60000 ms.");
@@ -1540,6 +1865,9 @@ public static class Strings
     /// <summary>Mock servers</summary>
     public static string MockTitle => Localizer.Pick("Mock servers", "Serveurs de mock");
 
+    /// <summary>Monitors (separate window)</summary>
+    public static string MonitorDetachedRail => Localizer.Pick("Monitors (separate window)", "Monitors (fenêtre séparée)");
+
     /// <summary>Enabled</summary>
     public static string MonitorEnabled => Localizer.Pick("Enabled", "Activé");
 
@@ -1615,6 +1943,70 @@ public static class Strings
 
     /// <summary>Monitors</summary>
     public static string MonitorTitle => Localizer.Pick("Monitors", "Monitors");
+
+    /// <summary>Add subscription</summary>
+    public static string MqttAddSubscription => Localizer.Pick("Add subscription", "Ajouter un abonnement");
+
+    /// <summary>Clean session</summary>
+    public static string MqttCleanSession => Localizer.Pick("Clean session", "Session propre");
+
+    /// <summary>Client id</summary>
+    public static string MqttClientId => Localizer.Pick("Client id", "Identifiant client");
+
+    /// <summary>Leave empty for a random id</summary>
+    public static string MqttClientIdHint => Localizer.Pick("Leave empty for a random id", "Laisser vide pour un identifiant aléatoire");
+
+    /// <summary>The broker refused the connection: {0} {1}</summary>
+    public static string MqttConnectRefused(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The broker refused the connection: {0} {1}", "Le courtier a refusé la connexion : {0} {1}"), a0, a1);
+
+    /// <summary>Connected to {0} in {1} ms (client id {2})</summary>
+    public static string MqttConnected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (client id {2})", "Connecté à {0} en {1} ms (identifiant client {2})"), a0, a1, a2);
+
+    /// <summary>Connection</summary>
+    public static string MqttConnection => Localizer.Pick("Connection", "Connexion");
+
+    /// <summary>Keep alive (s)</summary>
+    public static string MqttKeepAlive => Localizer.Pick("Keep alive (s)", "Keep-alive (s)");
+
+    /// <summary>Password</summary>
+    public static string MqttPassword => Localizer.Pick("Password", "Mot de passe");
+
+    /// <summary>Payload</summary>
+    public static string MqttPayload => Localizer.Pick("Payload", "Charge utile");
+
+    /// <summary>Publish</summary>
+    public static string MqttPublish => Localizer.Pick("Publish", "Publier");
+
+    /// <summary>QoS</summary>
+    public static string MqttQos => Localizer.Pick("QoS", "QoS");
+
+    /// <summary>Retain</summary>
+    public static string MqttRetain => Localizer.Pick("Retain", "Conserver");
+
+    /// <summary>Subscribed to {0} (QoS {1})</summary>
+    public static string MqttSubscribed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Subscribed to {0} (QoS {1})", "Abonné à {0} (QoS {1})"), a0, a1);
+
+    /// <summary>Subscription to {0} was refused</summary>
+    public static string MqttSubscriptionRefused(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Subscription to {0} was refused", "L’abonnement à {0} a été refusé"), a0);
+
+    /// <summary>Subscriptions</summary>
+    public static string MqttSubscriptions => Localizer.Pick("Subscriptions", "Abonnements");
+
+    /// <summary>Topic</summary>
+    public static string MqttTopic => Localizer.Pick("Topic", "Sujet");
+
+    /// <summary>Enter a topic without wildcards.</summary>
+    public static string MqttTopicInvalid => Localizer.Pick("Enter a topic without wildcards.", "Saisissez un sujet sans caractère générique.");
+
+    /// <summary>Username</summary>
+    public static string MqttUsername => Localizer.Pick("Username", "Nom d’utilisateur");
+
+    /// <summary>MQTT version</summary>
+    public static string MqttVersion => Localizer.Pick("MQTT version", "Version MQTT");
 
     /// <summary>No redirect was received within 3 minutes. Try again.</summary>
     public static string Oauth2AuthorizationTimeout => Localizer.Pick("No redirect was received within 3 minutes. Try again.", "Aucune redirection reçue en 3 minutes. Réessayez.");
@@ -1816,8 +2208,29 @@ public static class Strings
     /// <summary>New collection</summary>
     public static string PaletteNewCollection => Localizer.Pick("New collection", "Nouvelle collection");
 
+    /// <summary>New GraphQL request</summary>
+    public static string PaletteNewGraphQl => Localizer.Pick("New GraphQL request", "Nouvelle requête GraphQL");
+
+    /// <summary>New gRPC request</summary>
+    public static string PaletteNewGrpc => Localizer.Pick("New gRPC request", "Nouvelle requête gRPC");
+
+    /// <summary>New MQTT request</summary>
+    public static string PaletteNewMqtt => Localizer.Pick("New MQTT request", "Nouvelle requête MQTT");
+
     /// <summary>New request</summary>
     public static string PaletteNewRequest => Localizer.Pick("New request", "Nouvelle requête");
+
+    /// <summary>New SOAP request</summary>
+    public static string PaletteNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
+
+    /// <summary>New Socket.IO request</summary>
+    public static string PaletteNewSocketIo => Localizer.Pick("New Socket.IO request", "Nouvelle requête Socket.IO");
+
+    /// <summary>New SSE request</summary>
+    public static string PaletteNewSse => Localizer.Pick("New SSE request", "Nouvelle requête SSE");
+
+    /// <summary>New WebSocket request</summary>
+    public static string PaletteNewWebSocket => Localizer.Pick("New WebSocket request", "Nouvelle requête WebSocket");
 
     /// <summary>Next tab</summary>
     public static string PaletteNextTab => Localizer.Pick("Next tab", "Onglet suivant");
@@ -1883,6 +2296,152 @@ public static class Strings
     /// <summary>Unlock the vault...</summary>
     public static string PaletteVaultUnlock => Localizer.Pick("Unlock the vault...", "Déverrouiller le coffre...");
 
+    /// <summary>The message is not valid Base64.</summary>
+    public static string PayloadInvalidBase64 => Localizer.Pick("The message is not valid Base64.", "Le message n’est pas du Base64 valide.");
+
+    /// <summary>The message is not valid JSON: {0}</summary>
+    public static string PayloadInvalidJson(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
+
+    /// <summary>Duplicate type {0}</summary>
+    public static string ProtoDuplicateType(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);
+
+    /// <summary>Protobuf editions are not supported</summary>
+    public static string ProtoEditionsUnsupported => Localizer.Pick("Protobuf editions are not supported", "Les éditions Protobuf ne sont pas prises en charge");
+
+    /// <summary>end of file</summary>
+    public static string ProtoEndOfFile => Localizer.Pick("end of file", "fin de fichier");
+
+    /// <summary>Expected {0} but found {1}</summary>
+    public static string ProtoExpected(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Expected {0} but found {1}", "{0} attendu mais {1} trouvé"), a0, a1);
+
+    /// <summary>{0} is larger than 4 MiB</summary>
+    public static string ProtoFileLargerThanLimit(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is larger than 4 MiB", "{0} dépasse 4 Mio"), a0);
+
+    /// <summary>Proto file not found: {0}</summary>
+    public static string ProtoFileNotFound(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proto file not found: {0}", "Fichier proto introuvable : {0}"), a0);
+
+    /// <summary>File too large</summary>
+    public static string ProtoFileTooLarge => Localizer.Pick("File too large", "Fichier trop volumineux");
+
+    /// <summary>Import cycle: {0}</summary>
+    public static string ProtoImportCycle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Import cycle: {0}", "Cycle d'imports : {0}"), a0);
+
+    /// <summary>Import not found: {0} (imported by {1})</summary>
+    public static string ProtoImportNotFound(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Import not found: {0} (imported by {1})", "Import introuvable : {0} (importé par {1})"), a0, a1);
+
+    /// <summary>Invalid escape sequence {0}</summary>
+    public static string ProtoInvalidEscape(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid escape sequence {0}", "Séquence d’échappement invalide {0}"), a0);
+
+    /// <summary>Invalid field number {0}</summary>
+    public static string ProtoInvalidFieldNumber(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid field number {0}", "Numéro de champ invalide {0}"), a0);
+
+    /// <summary>Invalid number {0}</summary>
+    public static string ProtoInvalidNumber(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid number {0}", "Nombre invalide {0}"), a0);
+
+    /// <summary>a name</summary>
+    public static string ProtoNameWord => Localizer.Pick("a name", "un nom");
+
+    /// <summary>a number</summary>
+    public static string ProtoNumberWord => Localizer.Pick("a number", "un nombre");
+
+    /// <summary>{0}:{1}: {2} is not supported and was skipped</summary>
+    public static string ProtoSkipped(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}:{1}: {2} is not supported and was skipped", "{0}:{1} : {2} n’est pas pris en charge et a été ignoré"), a0, a1, a2);
+
+    /// <summary>a string</summary>
+    public static string ProtoStringWord => Localizer.Pick("a string", "une chaîne");
+
+    /// <summary>Too many proto files (more than {0})</summary>
+    public static string ProtoTooManyFiles(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Too many proto files (more than {0})", "Trop de fichiers proto (plus de {0})"), a0);
+
+    /// <summary>Unexpected character {0}</summary>
+    public static string ProtoUnexpectedCharacter(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unexpected character {0}", "Caractère inattendu {0}"), a0);
+
+    /// <summary>Unexpected {0}</summary>
+    public static string ProtoUnexpectedToken(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unexpected {0}", "{0} inattendu"), a0);
+
+    /// <summary>Unknown type {0} in {1}</summary>
+    public static string ProtoUnknownType(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown type {0} in {1}", "Type inconnu {0} dans {1}"), a0, a1);
+
+    /// <summary>Unsupported syntax {0}</summary>
+    public static string ProtoUnsupportedSyntax(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported syntax {0}", "Syntaxe non prise en charge {0}"), a0);
+
+    /// <summary>Unterminated comment</summary>
+    public static string ProtoUnterminatedComment => Localizer.Pick("Unterminated comment", "Commentaire non terminé");
+
+    /// <summary>Unterminated string</summary>
+    public static string ProtoUnterminatedString => Localizer.Pick("Unterminated string", "Chaîne non terminée");
+
+    /// <summary>Digest authentication is not supported for {0} requests.</summary>
+    public static string ProtocolDigestUnsupported(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Digest authentication is not supported for {0} requests.", "L’authentification Digest n’est pas prise en charge pour les requêtes {0}."), a0);
+
+    /// <summary>{0} is not a valid {1} URL.</summary>
+    public static string ProtocolInvalidUrl(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid {1} URL.", "{0} n’est pas une URL {1} valide."), a0, a1);
+
+    /// <summary>This protocol is not available in this build.</summary>
+    public static string ProtocolUnavailable => Localizer.Pick("This protocol is not available in this build.", "Ce protocole n’est pas disponible dans cette version.");
+
+    /// <summary>Closed by the server: {0} {1}</summary>
+    public static string RealtimeClosedByServer(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Closed by the server: {0} {1}", "Fermé par le serveur : {0} {1}"), a0, a1);
+
+    /// <summary>Could not connect: {0}</summary>
+    public static string RealtimeConnectFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not connect: {0}", "Connexion impossible : {0}"), a0);
+
+    /// <summary>Could not connect: {0} (HTTP {1})</summary>
+    public static string RealtimeConnectFailedHttp(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Could not connect: {0} (HTTP {1})", "Connexion impossible : {0} (HTTP {1})"), a0, a1);
+
+    /// <summary>Connected to {0} in {1} ms</summary>
+    public static string RealtimeConnected(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms", "Connecté à {0} en {1} ms"), a0, a1);
+
+    /// <summary>Connected to {0} in {1} ms (subprotocol {2})</summary>
+    public static string RealtimeConnectedSubprotocol(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (subprotocol {2})", "Connecté à {0} en {1} ms (sous-protocole {2})"), a0, a1, a2);
+
+    /// <summary>Connection lost: {0}</summary>
+    public static string RealtimeConnectionLost(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connection lost: {0}", "Connexion perdue : {0}"), a0);
+
+    /// <summary>Disconnected</summary>
+    public static string RealtimeDisconnected => Localizer.Pick("Disconnected", "Déconnecté");
+
+    /// <summary>Message too big</summary>
+    public static string RealtimeMessageTooBig => Localizer.Pick("Message too big", "Message trop volumineux");
+
+    /// <summary>Not connected.</summary>
+    public static string RealtimeNotConnected => Localizer.Pick("Not connected.", "Non connecté.");
+
+    /// <summary>Stream ended by the server</summary>
+    public static string RealtimeStreamEnded => Localizer.Pick("Stream ended by the server", "Flux terminé par le serveur");
+
+    /// <summary>Timed out after {0} s</summary>
+    public static string RealtimeTimedOut(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Timed out after {0} s", "Délai dépassé après {0} s"), a0);
+
+    /// <summary>Unresolved variables: {0}</summary>
+    public static string RealtimeUnresolved(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unresolved variables: {0}", "Variables non résolues : {0}"), a0);
+
     /// <summary>{0} day</summary>
     public static string RelativeDay(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} day", "{0} jour"), a0);
@@ -1926,12 +2485,39 @@ public static class Strings
     /// <summary>Request name</summary>
     public static string RequestName => Localizer.Pick("Request name", "Nom de la requête");
 
+    /// <summary>New GraphQL request</summary>
+    public static string RequestNewGraphQl => Localizer.Pick("New GraphQL request", "Nouvelle requête GraphQL");
+
+    /// <summary>New gRPC request</summary>
+    public static string RequestNewGrpc => Localizer.Pick("New gRPC request", "Nouvelle requête gRPC");
+
+    /// <summary>New...</summary>
+    public static string RequestNewMenu => Localizer.Pick("New...", "Nouvelle...");
+
+    /// <summary>New MQTT request</summary>
+    public static string RequestNewMqtt => Localizer.Pick("New MQTT request", "Nouvelle requête MQTT");
+
     /// <summary>New Request</summary>
     public static string RequestNewName => Localizer.Pick("New Request", "Nouvelle requête");
+
+    /// <summary>New SOAP request</summary>
+    public static string RequestNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
+
+    /// <summary>New Socket.IO request</summary>
+    public static string RequestNewSocketIo => Localizer.Pick("New Socket.IO request", "Nouvelle requête Socket.IO");
+
+    /// <summary>New SSE request</summary>
+    public static string RequestNewSse => Localizer.Pick("New SSE request", "Nouvelle requête SSE");
+
+    /// <summary>New WebSocket request</summary>
+    public static string RequestNewWebSocket => Localizer.Pick("New WebSocket request", "Nouvelle requête WebSocket");
 
     /// <summary>{0} requests are sent without a body</summary>
     public static string RequestNoBodyHint(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests are sent without a body", "Les requêtes {0} sont envoyées sans corps"), a0);
+
+    /// <summary>Protocol</summary>
+    public static string RequestProtocol => Localizer.Pick("Protocol", "Protocole");
 
     /// <summary>Resize request and response panels</summary>
     public static string RequestResizePanels => Localizer.Pick("Resize request and response panels", "Redimensionner les panneaux de requête et de réponse");
@@ -1954,8 +2540,17 @@ public static class Strings
     /// <summary>Headers</summary>
     public static string RequestTabHeaders => Localizer.Pick("Headers", "En-têtes");
 
+    /// <summary>Message</summary>
+    public static string RequestTabMessage => Localizer.Pick("Message", "Message");
+
+    /// <summary>Metadata</summary>
+    public static string RequestTabMetadata => Localizer.Pick("Metadata", "Métadonnées");
+
     /// <summary>Params</summary>
     public static string RequestTabParams => Localizer.Pick("Params", "Params");
+
+    /// <summary>Publish</summary>
+    public static string RequestTabPublish => Localizer.Pick("Publish", "Publier");
 
     /// <summary>Scripts</summary>
     public static string RequestTabScripts => Localizer.Pick("Scripts", "Scripts");
@@ -2019,6 +2614,10 @@ public static class Strings
 
     /// <summary>to send</summary>
     public static string ResponseToSend => Localizer.Pick("to send", "pour envoyer");
+
+    /// <summary>{0} requests are not run by the Runner.</summary>
+    public static string RunProtocolNotRun(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests are not run by the Runner.", "Les requêtes {0} ne sont pas exécutées par le Runner."), a0);
 
     /// <summary>Choose a CSV or JSON file...</summary>
     public static string RunnerChooseData => Localizer.Pick("Choose a CSV or JSON file...", "Choisir un fichier CSV ou JSON...");
@@ -2321,6 +2920,27 @@ public static class Strings
     public static string SecretsVaultLocked(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unlock the vault to mark '{0}' as secret", "Déverrouillez le coffre pour marquer '{0}' comme secret"), a0);
 
+    /// <summary>The request body is not valid.</summary>
+    public static string SendFailureInvalidBody => Localizer.Pick("The request body is not valid.", "Le corps de la requête n’est pas valide.");
+
+    /// <summary>Connect</summary>
+    public static string SessionConnect => Localizer.Pick("Connect", "Se connecter");
+
+    /// <summary>Connected</summary>
+    public static string SessionConnected => Localizer.Pick("Connected", "Connecté");
+
+    /// <summary>Connecting...</summary>
+    public static string SessionConnecting => Localizer.Pick("Connecting...", "Connexion...");
+
+    /// <summary>Disconnect</summary>
+    public static string SessionDisconnect => Localizer.Pick("Disconnect", "Se déconnecter");
+
+    /// <summary>Disconnected</summary>
+    public static string SessionDisconnected => Localizer.Pick("Disconnected", "Déconnecté");
+
+    /// <summary>Disconnecting...</summary>
+    public static string SessionDisconnecting => Localizer.Pick("Disconnecting...", "Déconnexion...");
+
     /// <summary>Accent colour</summary>
     public static string SettingsAccent => Localizer.Pick("Accent colour", "Couleur d'accentuation");
 
@@ -2390,6 +3010,9 @@ public static class Strings
     /// <summary>Close Yaapic?</summary>
     public static string ShellCloseRunningTitle => Localizer.Pick("Close Yaapic?", "Fermer Yaapic ?");
 
+    /// <summary>Open in a separate window</summary>
+    public static string ShellDetachView => Localizer.Pick("Open in a separate window", "Ouvrir dans une fenêtre séparée");
+
     /// <summary>{0} engine unavailable: {1}</summary>
     public static string ShellEngineUnavailable(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} engine unavailable: {1}", "Moteur {0} indisponible : {1}"), a0, a1);
@@ -2400,8 +3023,76 @@ public static class Strings
     /// <summary>Create a request, or open a saved one from the list.</summary>
     public static string ShellNoRequestHint => Localizer.Pick("Create a request, or open a saved one from the list.", "Créez une requête ou ouvrez-en une enregistrée depuis la liste.");
 
+    /// <summary>Back to the main window</summary>
+    public static string ShellRedockView => Localizer.Pick("Back to the main window", "Revenir dans la fenêtre principale");
+
     /// <summary>Resize the sidebar</summary>
     public static string ShellResizeSidebar => Localizer.Pick("Resize the sidebar", "Redimensionner le panneau latéral");
+
+    /// <summary>Expect acknowledgement</summary>
+    public static string SioAck => Localizer.Pick("Expect acknowledgement", "Attendre un acquittement");
+
+    /// <summary>Arguments (JSON)</summary>
+    public static string SioArgs => Localizer.Pick("Arguments (JSON)", "Arguments (JSON)");
+
+    /// <summary>An array is sent as several arguments.</summary>
+    public static string SioArgsHint => Localizer.Pick("An array is sent as several arguments.", "Un tableau est envoyé comme plusieurs arguments.");
+
+    /// <summary>Auth payload (JSON)</summary>
+    public static string SioAuth => Localizer.Pick("Auth payload (JSON)", "Charge d'authentification (JSON)");
+
+    /// <summary>Emit</summary>
+    public static string SioEmit => Localizer.Pick("Emit", "Émettre");
+
+    /// <summary>Event</summary>
+    public static string SioEvent => Localizer.Pick("Event", "Événement");
+
+    /// <summary>Namespace</summary>
+    public static string SioNamespace => Localizer.Pick("Namespace", "Espace de noms");
+
+    /// <summary>Path</summary>
+    public static string SioPath => Localizer.Pick("Path", "Chemin");
+
+    /// <summary>SOAP fault: {0}: {1}</summary>
+    public static string SoapFaultBanner(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("SOAP fault: {0}: {1}", "Erreur SOAP : {0} : {1}"), a0, a1);
+
+    /// <summary>Fault detail</summary>
+    public static string SoapFaultDetail => Localizer.Pick("Fault detail", "Détail de l’erreur");
+
+    /// <summary>Acknowledged {0} #{1}</summary>
+    public static string SocketioAcknowledged(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Acknowledged {0} #{1}", "Acquittement de {0} #{1}"), a0, a1);
+
+    /// <summary>Could not connect: the auth payload must be a JSON object.</summary>
+    public static string SocketioAuthNotObject => Localizer.Pick("Could not connect: the auth payload must be a JSON object.", "Connexion impossible : l'authentification doit être un objet JSON.");
+
+    /// <summary>Binary Socket.IO packets are not supported.</summary>
+    public static string SocketioBinaryUnsupported => Localizer.Pick("Binary Socket.IO packets are not supported.", "Les paquets Socket.IO binaires ne sont pas pris en charge.");
+
+    /// <summary>Connected to {0} in {1} ms (sid {2})</summary>
+    public static string SocketioConnected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected to {0} in {1} ms (sid {2})", "Connecté à {0} en {1} ms (sid {2})"), a0, a1, a2);
+
+    /// <summary>Disconnected by the server</summary>
+    public static string SocketioDisconnectedByServer => Localizer.Pick("Disconnected by the server", "Déconnecté par le serveur");
+
+    /// <summary>Enter an event name.</summary>
+    public static string SocketioEventNameRequired => Localizer.Pick("Enter an event name.", "Saisissez un nom d'événement.");
+
+    /// <summary>The arguments are not valid JSON: {0}</summary>
+    public static string SocketioInvalidArgs(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The arguments are not valid JSON: {0}", "Les arguments ne sont pas du JSON valide : {0}"), a0);
+
+    /// <summary>Not a valid Socket.IO packet.</summary>
+    public static string SocketioInvalidPacket => Localizer.Pick("Not a valid Socket.IO packet.", "Paquet Socket.IO invalide.");
+
+    /// <summary>Connection lost: ping timeout</summary>
+    public static string SocketioPingTimeout => Localizer.Pick("Connection lost: ping timeout", "Connexion perdue : délai de ping dépassé");
+
+    /// <summary>Last event id: {0}</summary>
+    public static string SseLastEventId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Last event id: {0}", "Dernier identifiant d'événement : {0}"), a0);
 
     /// <summary>Errors</summary>
     public static string StatusErrors => Localizer.Pick("Errors", "Erreurs");
@@ -2652,4 +3343,32 @@ public static class Strings
 
     /// <summary>Secret variables are not protected yet</summary>
     public static string VaultUnprotected => Localizer.Pick("Secret variables are not protected yet", "Les variables secrètes ne sont pas encore protégées");
+
+    /// <summary>Header {0} was not sent: the WebSocket handshake sets it.</summary>
+    public static string WebsocketHeaderSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Header {0} was not sent: the WebSocket handshake sets it.", "L’en-tête {0} n’a pas été envoyé : la poignée de main WebSocket le définit."), a0);
+
+    /// <summary>Format</summary>
+    public static string WsFormat => Localizer.Pick("Format", "Format");
+
+    /// <summary>Base64</summary>
+    public static string WsFormatBase64 => Localizer.Pick("Base64", "Base64");
+
+    /// <summary>JSON</summary>
+    public static string WsFormatJson => Localizer.Pick("JSON", "JSON");
+
+    /// <summary>Text</summary>
+    public static string WsFormatText => Localizer.Pick("Text", "Texte");
+
+    /// <summary>Message</summary>
+    public static string WsMessage => Localizer.Pick("Message", "Message");
+
+    /// <summary>Send</summary>
+    public static string WsSend => Localizer.Pick("Send", "Envoyer");
+
+    /// <summary>Subprotocols</summary>
+    public static string WsSubprotocols => Localizer.Pick("Subprotocols", "Sous-protocoles");
+
+    /// <summary>Comma-separated, for example graphql-transport-ws, json</summary>
+    public static string WsSubprotocolsHint => Localizer.Pick("Comma-separated, for example graphql-transport-ws, json", "Séparés par des virgules, par exemple graphql-transport-ws, json");
 }

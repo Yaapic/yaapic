@@ -11,6 +11,8 @@ internal partial class RequestFileDto
 
     public string? Name { get; set; }
 
+    public string? Protocol { get; set; }
+
     public string? Method { get; set; }
 
     public string? Url { get; set; }
@@ -26,6 +28,92 @@ internal partial class RequestFileDto
     public SettingsDto? Settings { get; set; }
 
     public ScriptsDto? Scripts { get; set; }
+
+    public WebSocketDto? Websocket { get; set; }
+
+    public SocketIoDto? Socketio { get; set; }
+
+    public MqttDto? Mqtt { get; set; }
+
+    public GrpcDto? Grpc { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class WebSocketDto
+{
+    public string? Subprotocols { get; set; }
+
+    public ScriptSourceText? Message { get; set; }
+
+    public string? MessageFormat { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class SocketIoDto
+{
+    public string? Path { get; set; }
+
+    public string? Namespace { get; set; }
+
+    public ScriptSourceText? Auth { get; set; }
+
+    public string? Event { get; set; }
+
+    public ScriptSourceText? Args { get; set; }
+
+    public bool? Ack { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class MqttSubscriptionDto
+{
+    public string? Topic { get; set; }
+
+    public int? Qos { get; set; }
+
+    public bool? Enabled { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class MqttDto
+{
+    public string? ClientId { get; set; }
+
+    public string? Username { get; set; }
+
+    public string? Password { get; set; }
+
+    public string? Version { get; set; }
+
+    public int? KeepAliveSeconds { get; set; }
+
+    public bool? CleanSession { get; set; }
+
+    public List<MqttSubscriptionDto>? Subscriptions { get; set; }
+
+    public string? Topic { get; set; }
+
+    public ScriptSourceText? Payload { get; set; }
+
+    public string? PayloadFormat { get; set; }
+
+    public int? Qos { get; set; }
+
+    public bool? Retain { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class GrpcDto
+{
+    public string? Source { get; set; }
+
+    public List<string>? ProtoFiles { get; set; }
+
+    public List<string>? ImportPaths { get; set; }
+
+    public string? Method { get; set; }
+
+    public ScriptSourceText? Message { get; set; }
 }
 
 [YamlObject(NamingConvention.LowerCamelCase)]
@@ -52,6 +140,10 @@ internal partial class BodyDto
     public List<FormFieldDto>? Fields { get; set; }
 
     public string? File { get; set; }
+
+    public string? Variables { get; set; }
+
+    public string? OperationName { get; set; }
 }
 
 [YamlObject(NamingConvention.LowerCamelCase)]

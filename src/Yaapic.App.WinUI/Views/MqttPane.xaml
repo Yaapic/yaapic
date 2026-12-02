@@ -1,0 +1,113 @@
+<UserControl
+    x:Class="Yaapic.App.WinUI.Views.MqttPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Yaapic.Localization"
+    xmlns:ic="using:FluentIcons.WinUI"
+    xmlns:p="using:Yaapic.App.WinUI.Presentation"
+    xmlns:vmp="using:Yaapic.ViewModels.Protocols"
+    xmlns:v="using:Yaapic.App.WinUI.Views">
+  <Grid>
+    <!-- Publish. -->
+    <Grid x:Name="PublishSection" Margin="16,12,16,12" RowSpacing="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{x:Bind loc:Strings.MqttTopic}"/>
+        <Border Background="{ThemeResource YaapicSurfaceSunkenBrush}" BorderBrush="{ThemeResource YaapicBorderControlBrush}"
+                BorderThickness="1" CornerRadius="{StaticResource YaapicRadiusControl}">
+          <TextBox AutomationProperties.Name="{x:Bind loc:Strings.MqttTopic}" FontFamily="{StaticResource YaapicMonoFont}"
+                   Text="{x:Bind ViewModel.Topic, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        </Border>
+      </StackPanel>
+      <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="16">
+        <ComboBox x:Name="FormatBox" Header="{x:Bind loc:Strings.WsFormat}" Width="200" SelectionChanged="OnFormatChanged">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vmp:MessageFormatOption">
+              <TextBlock Text="{x:Bind Label}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox Header="{x:Bind loc:Strings.MqttQos}" Width="100" SelectedIndex="{x:Bind ViewModel.Qos, Mode=TwoWay}">
+          <x:String>0</x:String>
+          <x:String>1</x:String>
+          <x:String>2</x:String>
+        </ComboBox>
+        <CheckBox VerticalAlignment="Bottom" Content="{x:Bind loc:Strings.MqttRetain}" IsChecked="{x:Bind ViewModel.Retain, Mode=TwoWay}"/>
+      </StackPanel>
+      <Border Grid.Row="2" Background="{ThemeResource YaapicSurfaceSunkenBrush}"
+              BorderBrush="{ThemeResource YaapicBorderSubtleBrush}" BorderThickness="1" Padding="0,6">
+        <v:CodeEditorView x:Name="PayloadEditor" AutomationProperties.Name="{x:Bind loc:Strings.MqttPayload}"
+                          Text="{x:Bind ViewModel.Payload, Mode=TwoWay}"/>
+      </Border>
+      <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12">
+        <Button Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.MqttPublish}"
+                Command="{x:Bind ViewModel.PublishCommand}"/>
+        <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource YaapicDangerBrush}"
+                   Style="{StaticResource YaapicBodySmallTextStyle}" Text="{x:Bind ViewModel.ComposerError, Mode=OneWay}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.ComposerError), Mode=OneWay}"/>
+      </StackPanel>
+    </Grid>
+
+    <!-- Subscriptions: topic and QoS are committed when the field loses focus. -->
+    <Grid x:Name="SubscriptionsSection" Visibility="Collapsed" Margin="16,12,16,12" RowSpacing="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ItemsRepeater x:Name="SubscriptionList" ItemsSource="{x:Bind ViewModel.Subscriptions}">
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vmp:MqttSubscriptionRowViewModel">
+              <Grid Height="40" ColumnSpacing="8" BorderBrush="{ThemeResource YaapicBorderSubtleBrush}" BorderThickness="0,1,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="36"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="80"/>
+                  <ColumnDefinition Width="36"/>
+                </Grid.ColumnDefinitions>
+                <CheckBox MinWidth="0" Width="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          AutomationProperties.Name="{x:Bind loc:Strings.CommonEnabled}" IsChecked="{x:Bind Enabled, Mode=TwoWay}"/>
+                <TextBox Grid.Column="1" VerticalAlignment="Center" Tag="{x:Bind}" LostFocus="OnRowLostFocus"
+                         PlaceholderText="{x:Bind loc:Strings.MqttTopic}"
+                         AutomationProperties.Name="{x:Bind loc:Strings.MqttTopic}" FontFamily="{StaticResource YaapicMonoFont}"
+                         Text="{x:Bind Topic, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                <ComboBox Grid.Column="2" VerticalAlignment="Center" Tag="{x:Bind}" LostFocus="OnRowLostFocus" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{x:Bind loc:Strings.MqttQos}" SelectedIndex="{x:Bind Qos, Mode=TwoWay}">
+                  <x:String>0</x:String>
+                  <x:String>1</x:String>
+                  <x:String>2</x:String>
+                </ComboBox>
+                <Button Grid.Column="3" Style="{StaticResource YaapicIconButtonStyle}" Tag="{x:Bind}" Click="OnRemoveRow"
+                        HorizontalAlignment="Center" AutomationProperties.Name="{x:Bind loc:Strings.EditorRemoveRow}">
+                  <ic:FluentIcon Icon="Dismiss" IconVariant="Regular" IconSize="Size16"/>
+                </Button>
+              </Grid>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </ScrollViewer>
+      <Button Grid.Row="1" Content="{x:Bind loc:Strings.MqttAddSubscription}" Command="{x:Bind ViewModel.AddSubscriptionCommand}"/>
+    </Grid>
+
+    <!-- Connection. -->
+    <ScrollViewer x:Name="ConnectionSection" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="16,12,16,12" Spacing="12" HorizontalAlignment="Left" Width="420">
+        <TextBox Header="{x:Bind loc:Strings.MqttClientId}" PlaceholderText="{x:Bind loc:Strings.MqttClientIdHint}"
+                 FontFamily="{StaticResource YaapicMonoFont}"
+                 Text="{x:Bind ViewModel.ClientId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <TextBox Header="{x:Bind loc:Strings.MqttUsername}" Text="{x:Bind ViewModel.Username, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <PasswordBox Header="{x:Bind loc:Strings.MqttPassword}" PasswordRevealMode="Peek"
+                     Password="{x:Bind ViewModel.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <ComboBox x:Name="VersionBox" Header="{x:Bind loc:Strings.MqttVersion}" Width="200" SelectionChanged="OnVersionChanged"/>
+        <NumberBox x:Name="KeepAliveBox" Header="{x:Bind loc:Strings.MqttKeepAlive}" Minimum="0" Maximum="65535" Width="200"
+                   HorizontalAlignment="Left" SpinButtonPlacementMode="Inline" ValueChanged="OnKeepAliveChanged"/>
+        <CheckBox Content="{x:Bind loc:Strings.MqttCleanSession}" IsChecked="{x:Bind ViewModel.CleanSession, Mode=TwoWay}"/>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

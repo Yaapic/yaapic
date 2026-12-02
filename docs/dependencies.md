@@ -15,6 +15,10 @@ Every third-party dependency needs a written justification here before it is add
 | QuickJS-NG | v0.18.0 | Yaapic.Scripting | JavaScript engine (ADR 0001, ADR 0009). MIT. Native library built from source by `native/Build-Natives.ps1`, shipped next to the exe, loaded with `LibraryImport`. |
 | Lua | 5.4.8 | Yaapic.Scripting | Lua engine (ADR 0001, ADR 0009). MIT. Native library built from source by `native/Build-Natives.ps1`, shipped next to the exe, loaded with `LibraryImport`. |
 | Lua shim (`native/lua/yaapic_lua.c`) | in repo | Yaapic.Scripting | Not a package: our own C file compiled into the `lua54` library (M3-24). A Lua error is a `longjmp`, which must not cross a managed frame under Native AOT, so the bindings call only its non-raising `yl_*` functions. |
+| Grpc.Net.Client | 2.85.0 | Yaapic.Infrastructure | gRPC client behind `IGrpcInvoker` with byte-array marshallers (ADR 0003, ADR 0027, M7-39). Apache-2.0. Native AOT checked in the M7-02 spike: 0 IL2xxx/IL3xxx, a unary call ran in an AOT exe, about 4.4 MiB added. |
+| Grpc.AspNetCore | 2.85.0 | Yaapic.Infrastructure.Tests | Kestrel gRPC test server (with the `Microsoft.AspNetCore.App` framework reference and Grpc.Tools compiling a test `.proto` for the server only) for the invoker tests (M7-39). Apache-2.0. Test-only, never shipped. |
+| MQTTnet | 5.2.0.1603 | Yaapic.Infrastructure | MQTT 3.1.1 and 5.0 client behind `IMqttConnector` (ADR 0026, M7-26). MIT. Native AOT checked in the M7-02 spike (`docs/spikes/m7-protocols.md`): 0 IL2xxx/IL3xxx, connect, subscribe, publish and receive ran in an AOT exe, about 4.7 MiB added. No managed client: no automatic reconnection. |
+| MQTTnet.Server | 5.2.0.1603 | Yaapic.Infrastructure.Tests | In-process loopback broker for the MQTT connector tests (M7-26). MIT. Test-only, never shipped. |
 | System.Security.Cryptography.ProtectedData | 10.0.14 | Yaapic.Infrastructure | Windows DPAPI key protector of the secret vault (ADR 0010, M3-48). MIT, first-party. See "Secret vault" below. |
 
 Milestone 2 (editor, collections, environments, history, command palette) added the two code editor packages above (`LoomEditor.WinUI`, `LoomEditor.Avalonia`). Both moved to 0.6.0 after milestone 3 for the bundled Lua grammar (script editors highlight JavaScript and Lua).
@@ -115,3 +119,9 @@ decision outside the card. The AOT and runtime checks were not run for that reas
 
 `FileHistoryStore` writes `.yaapic/history.jsonl` with source-generated `System.Text.Json` (`HistoryJsonContext`, no
 reflection). `System.Text.Json` is part of the framework: no new package.
+
+## Protobuf well-known types (M7-31)
+
+`WellKnownProtos` embeds trimmed copies of `google/protobuf/{any,duration,empty,field_mask,struct,timestamp,wrappers}.proto`
+from the protobuf repository so imports resolve offline. Copyright 2008 Google Inc. All rights reserved. BSD-3-Clause
+(https://developers.google.com/open-source/licenses/bsd). The license header is kept in each embedded file. No package.

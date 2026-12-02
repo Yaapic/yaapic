@@ -21,7 +21,9 @@
       "tests/Yaapic.Scripting.Tests/Yaapic.Scripting.Tests.csproj",
       "tools/NativeSmoke/NativeSmoke.csproj",
       "src/Yaapic.Composition/Yaapic.Composition.csproj",
-      "src/Yaapic.App.Avalonia/Yaapic.App.Avalonia.csproj"
+      "src/Yaapic.App.Avalonia/Yaapic.App.Avalonia.csproj",
+      "src/Yaapic.Cli/Yaapic.Cli.csproj",
+      "tests/Yaapic.Cli.Tests/Yaapic.Cli.Tests.csproj"
     ]
   }
 }

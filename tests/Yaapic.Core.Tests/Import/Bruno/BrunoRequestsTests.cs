@@ -189,15 +189,15 @@ public class BrunoRequestsTests
               {"a": 1}
             }
             """);
-        Assert.Equal(RequestBody.Raw(RawContentType.Json, """{"query":"{ me { id } }","variables":{"a":1}}"""), r!.Body);
-        Assert.Equal([new KeyValueEntry("Content-Type", "application/json")], r.Headers);
-        Assert.Equal(ImportSeverity.Info, Assert.Single(report.Entries).Severity);
+        Assert.Equal(RequestBody.GraphQl("{ me { id } }", "{\"a\": 1}"), r!.Body);
+        Assert.Empty(r.Headers);
+        Assert.Empty(report.Entries);
 
         var noVars = MapOk("post {\n  url: http://a.test\n  body: graphql\n}\n\nbody:graphql {\n  q\n}");
-        Assert.Equal("""{"query":"q","variables":{}}""", noVars.Body.Text);
+        Assert.Equal(RequestBody.GraphQl("q"), noVars.Body);
 
         var badVars = MapOk("post {\n  url: http://a.test\n  body: graphql\n}\n\nbody:graphql {\n  q\n}\n\nbody:graphql:vars {\n  not json\n}");
-        Assert.Equal("""{"query":"q","variables":{}}""", badVars.Body.Text);
+        Assert.Equal(RequestBody.GraphQl("q", "not json"), badVars.Body);
     }
 
     [Fact]

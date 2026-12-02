@@ -1,6 +1,6 @@
 # M6-71: CLI: live output, reports and cancellation
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-70
 
@@ -42,7 +42,7 @@ Packaging (M6-73), docs (M6-74), colours or a `--quiet`/`--verbose` switch, prin
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Cli.Tests/RunOutputTests.cs` (loopback server as in M6-70):
+- [x] `tests/Yaapic.Cli.Tests/RunOutputTests.cs` (loopback server as in M6-70):
   1. a 3-request run (pass, failing test, send error) x 2 iterations: stdout lines in order, checked with regexes for the durations (the
      `Running`, two `Iteration` lines, three request lines each, the `x` line of the failed test, the summary);
   2. one iteration prints no `Iteration` line; a skipped request prints `SKIP` without a duration;
@@ -53,9 +53,13 @@ Packaging (M6-73), docs (M6-74), colours or a `--quiet`/`--verbose` switch, prin
   5. `--output` pointing to an existing directory: exit 3 with the error line, also when the run itself failed;
   6. a token canceled during a `/delay/2000` request: exit 130, the report (if asked) is written with status `canceled`;
   7. a secret override value used in a failing test message appears as `••••` on stdout and in both reports.
-- [ ] Ctrl+C checked by hand once on the published exe against a slow request (exit code 130); write the OS in the card's Notes.
-- [ ] Architecture tests green, 0 warnings, all tests green; AOT publish of `Yaapic.Cli` has 0 IL2xxx/IL3xxx warnings.
-- [ ] Docs: none in this card (M6-74).
+- [x] Ctrl+C checked by hand once on the published exe against a slow request (exit code 130); write the OS in the card's Notes.
+- [x] Architecture tests green, 0 warnings, all tests green; AOT publish of `Yaapic.Cli` has 0 IL2xxx/IL3xxx warnings.
+- [x] Docs: none in this card (M6-74).
+
+## Notes
+
+Ctrl+C checked by hand on Windows 11 with the AOT-published exe against a request held open for 20 s: exit code 130, summary and JSON report written.
 
 ## Suggested commit message
 

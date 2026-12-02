@@ -29,11 +29,15 @@
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
               <Ellipse Width="8" Height="8" VerticalAlignment="Center" AutomationProperties.Name="{x:Bind StatusText, Mode=OneWay}"
                        Fill="{x:Bind p:BrushMap.RunningDot(IsRunning), Mode=OneWay}"/>
               <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{x:Bind Name, Mode=OneWay}"/>
-              <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
+              <Ellipse Grid.Column="2" Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                     AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsDirty), Mode=OneWay}"/>
+              <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
                          Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind Port, Mode=OneWay}"/>
             </Grid>
           </DataTemplate>
@@ -49,10 +53,13 @@
 
     <!-- Selected server -->
     <Grid Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
       <ScrollViewer Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.SelectedServer), Mode=OneWay}">
-        <Grid Padding="16,16,16,48" RowSpacing="12">
+        <Grid Padding="16" RowSpacing="12">
           <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -142,13 +149,21 @@
                       <ColumnDefinition Width="56"/>
                       <ColumnDefinition Width="*"/>
                       <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
+                      <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" IsChecked="{x:Bind Enabled, Mode=TwoWay}"/>
+                    <TextBlock Grid.Column="5" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
+                               Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind ConditionsSummary, Mode=OneWay}"
+                               Visibility="{x:Bind p:VisibilityMap.WhenText(ConditionsSummary), Mode=OneWay}"/>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}" FontWeight="SemiBold"
                                p:MethodBrush.Method="{x:Bind Method, Mode=OneWay}" Text="{x:Bind Method, Mode=OneWay}"/>
                     <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                Style="{StaticResource YaapicCodeSmallTextStyle}" Text="{x:Bind Path, Mode=OneWay}"/>
-                    <TextBlock Grid.Column="3" VerticalAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                    <Ellipse Grid.Column="3" Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                       AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
+                       Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsModified), Mode=OneWay}"/>
+                    <TextBlock Grid.Column="4" VerticalAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
                                Foreground="{x:Bind p:BrushMap.StatusCode(Status), Mode=OneWay}" Text="{x:Bind Status, Mode=OneWay}"/>
                   </Grid>
                 </DataTemplate>
@@ -187,6 +202,69 @@
             <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockHeaders}"/>
             <v:KeyValueEditorView x:Name="RouteHeaders" Height="160" ViewModel="{x:Bind ViewModel.SelectedRoute.Headers, Mode=OneWay}"/>
 
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockConditions}"/>
+              <Button Grid.Column="1" Content="{x:Bind loc:Strings.MockAddCondition}" AutomationProperties.Name="{x:Bind loc:Strings.MockAddCondition}"
+                      Command="{x:Bind ViewModel.SelectedRoute.AddConditionCommand, Mode=OneWay}"/>
+            </Grid>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.SelectedRoute.Conditions, Mode=OneWay}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:MockConditionViewModel">
+                  <StackPanel Margin="0,0,0,6">
+                    <Grid ColumnSpacing="8">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="*" MinWidth="80"/>
+                        <ColumnDefinition Width="140"/>
+                        <ColumnDefinition Width="*" MinWidth="80"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <CheckBox MinWidth="0" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}" IsChecked="{x:Bind Enabled, Mode=TwoWay}"/>
+                      <!-- The choices are applied and read back in the code-behind (see the method combo box above). -->
+                      <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}"
+                                Tag="{x:Bind}" ItemsSource="{x:Bind p:ListMap.ConditionChoices(m:MockConditionViewModel.Sources)}"
+                                Loaded="OnConditionSourceLoaded" SelectionChanged="OnConditionSourceChanged">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="m:MockConditionChoice">
+                            <TextBlock Text="{x:Bind Label}"/>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="2" AutomationProperties.Name="{x:Bind NamePlaceholder, Mode=OneWay}"
+                               PlaceholderText="{x:Bind NamePlaceholder, Mode=OneWay}"
+                               Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                      <ComboBox Grid.Column="3" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.MockConditions}"
+                                Tag="{x:Bind}" ItemsSource="{x:Bind p:ListMap.ConditionChoices(m:MockConditionViewModel.Operators)}"
+                                Loaded="OnConditionOperatorLoaded" SelectionChanged="OnConditionOperatorChanged">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="m:MockConditionChoice">
+                            <TextBlock Text="{x:Bind Label}"/>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBox Grid.Column="4" AutomationProperties.Name="{x:Bind loc:Strings.MockConditionValue}"
+                               PlaceholderText="{x:Bind loc:Strings.MockConditionValue}"
+                               Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                               Visibility="{x:Bind p:VisibilityMap.WhenTrue(UsesValue), Mode=OneWay}"/>
+                      <Button Grid.Column="5" Style="{StaticResource YaapicIconButtonStyle}" Tag="{x:Bind}" Click="OnDeleteCondition"
+                              AutomationProperties.Name="{x:Bind loc:Strings.MockDeleteCondition}" ToolTipService.ToolTip="{x:Bind loc:Strings.MockDeleteCondition}">
+                        <ic:FluentIcon Icon="Delete" IconVariant="Regular" IconSize="Size16"/>
+                      </Button>
+                    </Grid>
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource YaapicDangerBrush}"
+                               Text="{x:Bind ErrorText, Mode=OneWay}" Visibility="{x:Bind p:VisibilityMap.WhenText(ErrorText), Mode=OneWay}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.MockConditionsHint}"/>
+
             <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.MockBody}"/>
             <Border Height="200" Background="{ThemeResource YaapicSurfaceSunkenBrush}">
               <v:CodeEditorView x:Name="BodyEditor" AutomationProperties.Name="{x:Bind loc:Strings.MockBody}"
@@ -199,14 +277,25 @@
                        Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SelectedRoute.IssueText), Mode=OneWay}"/>
           </StackPanel>
 
-          <!-- Save, revert, errors -->
-          <StackPanel Grid.Row="5" Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Button MinWidth="96" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.CommonSave}"
-                      AutomationProperties.Name="{x:Bind loc:Strings.CommonSave}" Command="{x:Bind ViewModel.SaveCommand}"/>
-              <Button MinWidth="96" Content="{x:Bind loc:Strings.MockRevert}" AutomationProperties.Name="{x:Bind loc:Strings.MockRevert}"
-                      Command="{x:Bind ViewModel.RevertCommand}"/>
-            </StackPanel>
+        </Grid>
+      </ScrollViewer>
+      <!-- Action bar: always on screen, whatever the scroll position. -->
+      <Border Grid.Row="1" Padding="16,8" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+              Background="{ThemeResource YaapicSurfaceBaseBrush}"
+              Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.SelectedServer), Mode=OneWay}">
+        <StackPanel Spacing="8">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button MinWidth="96" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.CommonSave}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.CommonSave}" Command="{x:Bind ViewModel.SaveCommand}"/>
+            <Button MinWidth="96" Content="{x:Bind loc:Strings.MockRevert}" AutomationProperties.Name="{x:Bind loc:Strings.MockRevert}"
+                    Command="{x:Bind ViewModel.RevertCommand}"/>
+            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                     AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
+            <TextBlock VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.CommonUnsavedChanges}" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
+          </StackPanel>
+          <ScrollViewer MaxHeight="96">
             <ItemsControl ItemsSource="{x:Bind p:ListMap.Lines(ViewModel.ValidationErrors), Mode=OneWay}" AutomationProperties.LiveSetting="Polite">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="x:String">
@@ -214,13 +303,12 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-          </StackPanel>
-
-        </Grid>
-      </ScrollViewer>
-      <TextBlock Margin="16" VerticalAlignment="Bottom" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
-                 Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind ViewModel.Error, Mode=OneWay}"
-                 Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.Error), Mode=OneWay}"/>
+          </ScrollViewer>
+          <TextBlock TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"
+                     Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind ViewModel.Error, Mode=OneWay}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.Error), Mode=OneWay}"/>
+        </StackPanel>
+      </Border>
     </Grid>
 
     <!-- Log -->

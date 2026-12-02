@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsPackable>false</IsPackable>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\LoopbackServer.cs" Link="Shared\LoopbackServer.cs" />
+    <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\AuthStubServer.cs" Link="Shared\AuthStubServer.cs" />
+    <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\TempWorkspace.cs" Link="Shared\TempWorkspace.cs" />
+    <Compile Include="..\Yaapic.Infrastructure.Tests\TestPorts.cs" Link="Shared\TestPorts.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Yaapic.Cli\Yaapic.Cli.csproj" />
+  </ItemGroup>
+</Project>

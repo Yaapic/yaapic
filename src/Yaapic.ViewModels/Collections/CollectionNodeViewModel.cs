@@ -48,8 +48,11 @@ public sealed partial class CollectionNodeViewModel : ObservableObject
     /// <summary>Gets the HTTP method of a request; null for a folder.</summary>
     public HttpMethodKind? Method => Node.Request?.Method;
 
-    /// <summary>Gets the upper-case method name of a request, such as <c>GET</c>; empty for a folder.</summary>
-    public string MethodText => Method?.ToText() ?? "";
+    /// <summary>Gets the protocol of a request; HTTP for a folder.</summary>
+    public RequestProtocol Protocol => Node.Request?.Protocol ?? RequestProtocol.Http;
+
+    /// <summary>Gets the upper-case method name of an HTTP request, such as <c>GET</c>, or the protocol badge of any other; empty for a folder.</summary>
+    public string MethodText => Protocol == RequestProtocol.Http ? Method?.ToText() ?? "" : Protocol.Badge();
 
     /// <summary>Gets the URL template of a request; empty for a folder.</summary>
     public string Url => Node.Request?.Url ?? "";
