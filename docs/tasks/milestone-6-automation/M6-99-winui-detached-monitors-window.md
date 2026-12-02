@@ -72,7 +72,7 @@ Avalonia (M6-100), docs (M6-93), detaching the other tools, persisting the detac
 ## Acceptance criteria
 
 - [x] AOT publish of `Yaapic.App.WinUI` (`win-x64`): 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [x] Runtime check (partial, see Notes) on the published exe (UI Automation through the `AutomationId`s above, or by hand; record each item PASS / not run in
+- [ ] Runtime check (partial, see Notes; items 2, 3, 4, 7, 8 not run) on the published exe (UI Automation through the `AutomationId`s above, or by hand; record each item PASS / not run in
   Notes, with screenshots in `docs/screenshots/m6/` named `detached-monitors-*.png` when taken):
   1. Monitors section, "Open in a separate window": a second window "Monitors - Yaapic" opens with the monitor list focused; the main
      window shows the request tabs; the rail Monitors entry is not selected and its name is "Monitors (separate window)".
