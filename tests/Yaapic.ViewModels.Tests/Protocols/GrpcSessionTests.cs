@@ -270,12 +270,25 @@ public sealed class GrpcSessionTests
 
     private static async Task WaitAsync(Func<bool> condition)
     {
-        for (var i = 0; i < 500 && !condition(); i++)
+        for (var i = 0; i < 500 && !Holds(condition); i++)
         {
             await Task.Delay(10);
         }
 
-        Assert.True(condition());
+        Assert.True(Holds(condition));
+    }
+
+    // Receivers append to Log.Rows off the test thread (no SynchronizationContext), so a read can race a mutation: treat it as not yet true.
+    private static bool Holds(Func<bool> condition)
+    {
+        try
+        {
+            return condition();
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
     }
 
     private (RequestEditorViewModel Editor, GrpcSessionViewModel Session) Ready(string method, string message = "")
