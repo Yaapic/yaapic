@@ -714,7 +714,10 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-90](milestone-6-automation/M6-90-winui-mock-route-conditions.md) | WinUI: route conditions in the Mock servers view | windows | M6-89 | done |
 | [M6-91](milestone-6-automation/M6-91-avalonia-mock-route-conditions.md) | Avalonia: route conditions in the Mock servers view | unix | M6-89, M6-90 | todo |
 | [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | done |
-| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91 | todo |
+| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91, M6-94, M6-95, M6-96 | todo |
+| [M6-94](milestone-6-automation/M6-94-viewmodel-mock-unsaved-state.md) | ViewModel: unsaved state of mock servers and routes | any | M6-89 | todo |
+| [M6-95](milestone-6-automation/M6-95-winui-mock-save-bar-and-unsaved-indicators.md) | WinUI: always-visible Save bar and unsaved indicators in the Mock servers view | windows | M6-94 | todo |
+| [M6-96](milestone-6-automation/M6-96-avalonia-mock-save-bar-and-unsaved-indicators.md) | Avalonia: always-visible Save bar and unsaved indicators in the Mock servers view | unix | M6-91, M6-94, M6-95 | todo |
 
 ### Milestone 6 summary
 
@@ -756,6 +759,14 @@ whose conditions failed. Regexes use the .NET interpreter (Native AOT safe) with
 in ADR 0028 (M6-84). Order: ADR, Domain model and validation (M6-85), YAML file (M6-86), Core evaluator and matcher (M6-87), selection
 headers and 404 (M6-88), view model (M6-89), WinUI (M6-90), Avalonia (M6-91), end-to-end tests (M6-92), docs (M6-93). This extends the
 done cards M6-27 to M6-35, M6-47 and M6-54, which are not edited.
+
+Mock editor unsaved edits (requested 2026-12-02, cards M6-94 to M6-96 `todo`). Testing the AOT build, a 403 fallback route was added
+without pressing Save and the server kept answering 404: Save sat below the route editor, out of view, and nothing showed unsaved
+edits. Fix: Save and Revert move to an action bar always visible at the bottom of the editor, enabled only when dirty, with "Unsaved
+changes" next to them and a dot on the server and on each new or changed route, all derived from the existing `IsDirty` and
+`IsEquivalentTo` (M6-94 view model, M6-95 WinUI, M6-96 Avalonia). Selecting another server already asked about unsaved edits (kept);
+closing Yaapic now asks too; switching rail sections does not ask, since the view model and its edits live for the session. The
+docs change is folded into M6-93. The Monitors view shares the Save model and is not changed.
 
 Runtime checks not run: the Avalonia views (M6-50 to M6-56) were never run on macOS or Linux; on Windows only the build, the AOT publish
 and a UI Automation smoke of the Runner window (M6-56) were done. The WinUI views (M6-43 to M6-49) were checked on the Native AOT build by
@@ -879,7 +890,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | M3 | Scripting (JS + Lua), pm.*, console, test results, secret vault | detailed (68 cards, see above) |
 | M4 | Advanced auth and response (OAuth 2.0, JWT, mTLS, timings, diff, code generation) | detailed (81 cards, see above) |
 | M5 | Import/export (Postman, OpenAPI, cURL, HAR, Insomnia, Bruno) | detailed (68 cards, see above) |
-| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (93 cards, see above) |
+| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (96 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
 | M9 | Flows, plugins, optional AI assistant | planned |

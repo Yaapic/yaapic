@@ -2,7 +2,7 @@
 
 Status: todo
 Platform: any
-Depends on: M6-92, M6-90, M6-91
+Depends on: M6-92, M6-90, M6-91, M6-94, M6-95, M6-96
 
 ## Goal
 
@@ -32,6 +32,10 @@ is not supported.
   - "No match": add "When some routes matched the method and path but not their conditions, the body also lists them:
     `{"error":"No mock route matches GET /me","unmetConditions":["Current user"]}`."
   - "Not delivered in milestone 6": remove "mock matching on query, headers or body, ".
+  - "Editing" (unsaved edits, M6-94 to M6-96, added 2026-12-02): after "Changes are applied with Save." add "Save and Revert stay
+    at the bottom of the editor and are enabled only while there are unsaved edits; a dot marks the server and each new or changed
+    route, and "Unsaved changes" shows next to Save. A running server keeps answering with the saved routes until you save.
+    Selecting another server or closing Yaapic with unsaved edits asks first."
 - `docs/architecture.md`: in the mock paragraph, mention that `MockRouteMatcher.Select` evaluates `MockConditionEvaluator` over a
   lazily parsed `MockRequestBody` (one sentence); no diagram change.
 - `docs/tasks/README.md`, Milestone 6 summary: in "Deferred" remove "mock matching on query, headers or body, "; in "Delivered", after
