@@ -1,6 +1,6 @@
 # M6-84: ADR 0028: conditional matching for mock routes
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-34
 
@@ -93,9 +93,9 @@ Code (M6-85 to M6-92), user docs (M6-93).
 
 ## Acceptance criteria
 
-- [ ] `docs/adr/0028-mock-route-conditions.md` exists with the sections and every rule above; the ADR index lists it.
-- [ ] ADR 0020 carries the two edits above and nothing else (`rtk git diff` shows only those lines).
-- [ ] Markdown links resolve (open each relative link target). No code changed.
+- [x] `docs/adr/0028-mock-route-conditions.md` exists with the sections and every rule above; the ADR index lists it.
+- [x] ADR 0020 carries the two edits above and nothing else (`rtk git diff` shows only those lines).
+- [x] Markdown links resolve (open each relative link target). No code changed.
 
 ## Suggested commit message
 

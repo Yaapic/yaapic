@@ -29,6 +29,7 @@
 | [0025](0025-graphql-and-soap.md) | GraphQL and SOAP over HTTP | Accepted |
 | [0026](0026-realtime-protocols.md) | WebSocket, SSE, Socket.IO and MQTT | Accepted |
 | [0027](0027-grpc.md) | gRPC | Accepted |
+| [0028](0028-mock-route-conditions.md) | Conditional matching for mock routes | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.

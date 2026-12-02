@@ -705,7 +705,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | done |
 | [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | done |
 | [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | done |
-| [M6-84](milestone-6-automation/M6-84-adr-mock-route-conditions.md) | ADR 0028: conditional matching for mock routes | any | M6-34 | todo |
+| [M6-84](milestone-6-automation/M6-84-adr-mock-route-conditions.md) | ADR 0028: conditional matching for mock routes | any | M6-34 | done |
 | [M6-85](milestone-6-automation/M6-85-domain-mock-route-conditions.md) | Domain: mock route conditions and their validation | any | M6-84 | todo |
 | [M6-86](milestone-6-automation/M6-86-yaml-mock-route-conditions.md) | YAML: route conditions in the mock server file | any | M6-85 | todo |
 | [M6-87](milestone-6-automation/M6-87-core-mock-condition-evaluator.md) | Core: mock condition evaluator and conditional route matching | any | M6-85 | todo |

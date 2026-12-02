@@ -50,7 +50,7 @@ default true), `routes`. Each route: `id`, `name`, `enabled` (default true), `me
 The request path is percent-decoded and its query string removed; a trailing `/` is ignored (except for `/`). Template
 segments: a literal (ordinal, case-sensitive), `:name` or `{name}` (one segment, captured), `*` (only as the last
 segment: the rest of the path, captured as `*`). The first **enabled** route in list order whose method (or `ANY`) and
-path match wins. A `HEAD` request also matches a `GET` route (headers and `Content-Length` sent, no body).
+path match wins. A `HEAD` request also matches a `GET` route (headers and `Content-Length` sent, no body). Routes can also carry conditions on the query string, headers, body and path parameters (ADR 0028).
 
 ### Templating
 
@@ -107,5 +107,5 @@ running server restarts it.
 
 ### Out of scope
 
-Binding to other interfaces (card M6-64, answered "not now": use a tunnel tool), HTTPS, matching on query, headers or body, response sequences or
-scripts, recording a real API, generating mocks from OpenAPI, WebSocket mocks.
+Binding to other interfaces (card M6-64, answered "not now": use a tunnel tool), HTTPS, response sequences or
+scripts, recording a real API, generating mocks from OpenAPI, WebSocket mocks (conditional matching is ADR 0028).
