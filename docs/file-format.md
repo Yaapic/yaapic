@@ -338,7 +338,11 @@ A request outside any collection is offered the environments without a `collecti
 Decision record: [ADR 0020](adr/0020-mock-servers.md). Keys: `version: 1`, `id`, `name`, `port` (1024 to 65535, default 3000),
 `cors` (default true), `routes`. Each route: `id`, `name`, `enabled` (default true), `method` (`GET`, `POST`, `PUT`, `PATCH`,
 `DELETE`, `HEAD`, `OPTIONS` or `ANY`), `path` (starts with `/`), `status` (100 to 599), `headers` (`key`, `value`, `enabled`),
-`body` (literal block), `delayMs` (0 to 60 000). No secrets in mock files. Slugs fall back to `mock-server`.
+`body` (literal block), `delayMs` (0 to 60 000), `conditions` (optional, omitted when empty): a list of
+`source` (`query`, `header`, `body` or `param`), `name` (parameter or header name, a JSON path such as `user.id` or `$.items[0].sku` for
+`body`, empty for the whole body), `operator` (`equals`, `notEquals`, `contains`, `notContains`, `regex`, `exists`, `missing`), `value`
+(omitted for `exists` and `missing`) and `enabled` (default true). All enabled conditions must match; rules in
+[ADR 0028](adr/0028-mock-route-conditions.md). No secrets in mock files. Slugs fall back to `mock-server`.
 
 ```yaml
 version: 1
@@ -360,6 +364,25 @@ routes:
   body: |
     {"users": []}
   delayMs: 0
+- id: 33333333-3333-3333-3333-333333333333
+  name: Current user
+  enabled: true
+  method: GET
+  path: /me
+  status: 200
+  headers:
+  - key: Content-Type
+    value: application/json
+    enabled: true
+  body: |
+    {"id": 1}
+  delayMs: 0
+  conditions:
+  - source: header
+    name: Authorization
+    operator: equals
+    value: Bearer test-token
+    enabled: true
 ```
 
 

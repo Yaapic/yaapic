@@ -38,4 +38,20 @@ internal partial class MockRouteFileDto
     public ScriptSourceText? Body { get; set; }
 
     public int? DelayMs { get; set; }
+
+    public List<MockConditionFileDto>? Conditions { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class MockConditionFileDto
+{
+    public string? Source { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? Operator { get; set; }
+
+    public string? Value { get; set; }
+
+    public bool? Enabled { get; set; }
 }

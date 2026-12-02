@@ -69,6 +69,105 @@ public sealed class FileMockServerStoreTests : IDisposable
         Assert.Equal(expected.Replace("\r\n", "\n"), MockServerYamlSerializer.Serialize(server));
     }
 
+    private static MockServerDefinition WithConditions(params MockCondition[] conditions) =>
+        Sample() with { Routes = [Sample().Routes[0] with { Conditions = conditions }] };
+
+    [Fact]
+    public void ConditionsRoundTripForEverySourceOperatorAndAwkwardValues()
+    {
+        var conditions = new List<MockCondition>
+        {
+            new("query", "page", "equals", "Bearer abc"),
+            new("header", "Authorization", "notEquals", @"it's ""x"" \ 'x'"),
+            new("body", "$.items[0].sku", "contains", @"^\d+$", false),
+            new("param", "id", "notContains", "a: b # c"),
+            new("body", "", "regex", @"^\d+$"),
+            new("query", "q", "exists", ""),
+            new("header", "X-A", "missing", ""),
+            new("query", "q", "bogus", "v"),
+            new("weird", "n", "equals", "v"),
+        };
+        var server = WithConditions([.. conditions]);
+
+        var back = MockServerYamlSerializer.Deserialize(MockServerYamlSerializer.Serialize(server));
+
+        Assert.Equal(conditions, back.Routes[0].Conditions);
+    }
+
+    [Fact]
+    public void ValueIsOmittedForExistsAndMissing()
+    {
+        var yaml = MockServerYamlSerializer.Serialize(WithConditions(
+            new("query", "q", "exists", "ignored"), new("header", "X", "missing", "ignored")));
+
+        Assert.DoesNotContain("value: ignored", yaml);
+        Assert.DoesNotContain("value: null", yaml);
+        Assert.DoesNotContain("value:", yaml[yaml.IndexOf("conditions:", StringComparison.Ordinal)..]);
+    }
+
+    [Fact]
+    public void RouteWithoutConditionsWritesNoConditionsKey() =>
+        Assert.DoesNotContain("conditions", MockServerYamlSerializer.Serialize(Sample()));
+
+    [Fact]
+    public void ConditionYamlMatchesExpectedLiteral()
+    {
+        var server = Sample() with
+        {
+            Routes = [Sample().Routes[0] with
+            {
+                Headers = [], Body = "", DelayMs = 0,
+                Conditions = [new("header", "Authorization", "equals", "Bearer test-token")],
+            }],
+        };
+        const string expected = """
+            version: 1
+            id: 11111111-1111-1111-1111-111111111111
+            name: Users API
+            port: 4000
+            cors: false
+            routes:
+            - id: 22222222-2222-2222-2222-222222222222
+              name: List
+              enabled: true
+              method: GET
+              path: /users
+              status: 200
+              headers: []
+              body: ""
+              delayMs: 0
+              conditions:
+              - source: header
+                name: Authorization
+                operator: equals
+                value: Bearer test-token
+                enabled: true
+
+            """;
+        Assert.Equal(expected.Replace("\r\n", "\n"), MockServerYamlSerializer.Serialize(server));
+    }
+
+    [Fact]
+    public void MissingConditionKeysReadAsDefaultsAndUnknownRouteKeysAreSkipped()
+    {
+        const string yaml = """
+            version: 1
+            id: 11111111-1111-1111-1111-111111111111
+            name: A
+            routes:
+            - id: 22222222-2222-2222-2222-222222222222
+              futureKey: 1
+              conditions:
+              - {}
+            - id: 33333333-3333-3333-3333-333333333333
+            """;
+
+        var routes = MockServerYamlSerializer.Deserialize(yaml).Routes;
+
+        Assert.Equal([new MockCondition("", "", "", "", true)], routes[0].Conditions);
+        Assert.Empty(routes[1].Conditions);
+    }
+
     [Fact]
     public async Task RenameMovesFile()
     {

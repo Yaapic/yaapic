@@ -35,10 +35,18 @@ public static class MockServerYamlSerializer
                 Headers = [.. r.Headers.Select(h => KeyValueMapper.ToDto(h, false))],
                 Body = new ScriptSourceText(r.Body),
                 DelayMs = r.DelayMs,
+                Conditions = r.Conditions.Count == 0 ? null : [.. r.Conditions.Select(c => new MockConditionFileDto
+                {
+                    Source = c.Source,
+                    Name = c.Name,
+                    Operator = c.Operator,
+                    Value = MockConditionOperators.UsesValue(c.Operator) ? c.Value : null,
+                    Enabled = c.Enabled,
+                })],
             })],
         };
         var yaml = YamlSerializer.SerializeToString(dto, ScriptSourceFormatter.Options).Replace("\r\n", "\n");
-        return yaml.Replace("\n    secret: null", "").TrimEnd('\n') + "\n";
+        return yaml.Replace("\n    secret: null", "").Replace("\n  conditions: null", "").Replace("\n    value: null", "").TrimEnd('\n') + "\n";
     }
 
     /// <summary>Parses a mock server file.</summary>
@@ -82,7 +90,11 @@ public static class MockServerYamlSerializer
                 r.Status ?? 200,
                 [.. (r.Headers ?? []).Select(h => KeyValueMapper.FromDto(h, false))],
                 r.Body?.Value ?? "",
-                r.DelayMs ?? 0))]);
+                r.DelayMs ?? 0)
+            {
+                Conditions = [.. (r.Conditions ?? []).Select(c => new MockCondition(
+                    c.Source ?? "", c.Name ?? "", c.Operator ?? "", c.Value ?? "", c.Enabled ?? true))],
+            })]);
     }
 
     private static Guid ParseId(string? text, string what) =>

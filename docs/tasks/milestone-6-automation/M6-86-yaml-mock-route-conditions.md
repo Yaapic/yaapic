@@ -1,6 +1,6 @@
 # M6-86: YAML: route conditions in the mock server file
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-85
 
@@ -59,13 +59,13 @@ Evaluation (M6-87), UI.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests` (next to the existing mock store tests): round trip of conditions of every source and
+- [x] Tests in `Yaapic.Infrastructure.Tests` (next to the existing mock store tests): round trip of conditions of every source and
   operator, a disabled condition, values with spaces, quotes, backslashes and a leading `^`; `value` absent from the YAML text for
   `exists`/`missing`; a route without conditions writes no `conditions` key (the existing expected-literal test is unchanged); the YAML
   text of a route with one condition matches an expected literal; missing keys read as the defaults above; an unknown operator
   round-trips.
-- [ ] `docs/file-format.md` updated as above; Markdown links resolve.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
+- [x] `docs/file-format.md` updated as above; Markdown links resolve.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
 
 ## Suggested commit message
 
