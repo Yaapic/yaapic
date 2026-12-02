@@ -31,6 +31,7 @@
 | [0027](0027-grpc.md) | gRPC | Accepted |
 | [0028](0028-mock-route-conditions.md) | Conditional matching for mock routes | Accepted |
 | [0029](0029-detachable-automation-views.md) | Detachable automation views (Monitors first) | Accepted |
+| [0030](0030-user-wiki.md) | User documentation as a GitHub wiki | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.
