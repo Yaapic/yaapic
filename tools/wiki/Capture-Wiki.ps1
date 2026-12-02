@@ -12,6 +12,11 @@ param([string]$Page = '', [string]$Only = '', [switch]$All, [string]$Exe = '', [
 $ErrorActionPreference = 'Stop'
 $capture = Join-Path $PSScriptRoot '..\screenshots\Capture-WinUI.ps1'
 $workspace = Join-Path $PSScriptRoot 'sample-workspace'
+# Steps shared by the response and dialog pages: a tall response pane (the splitter moves 16 px per key), the command palette, and the
+# unsigned demo token that the OAuth 2.0 request of the Bookstore API returns (header and payload are fictional).
+$tall = 'wait:1500|focus:Resize request and response panels|keys:{UP 25}|wait:600|click:1000,200|wait:300'
+$palette = { param($text) "wait:1500|keys:^k|wait:500|type:$text|wait:500|keys:{ENTER}|wait:1000" }
+$demoJwt = 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vIiwic2NvcGUiOiJib29rczpyZWFkIiwiaXNzIjoiYm9va3N0b3JlIn0.'
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
     'getting-started' = [ordered]@{
@@ -32,6 +37,17 @@ $pages = [ordered]@{
         '05-sending-body-form-data' = @('-Request', 'upload-cover-form-data', '-Steps', 'wait:1500|click:745,284|wait:1200', '-Crop', '490,250,1420,350')
         '05-sending-settings' = @('-Screen', '-Request', 'list-books', '-Steps', 'wait:1500|click:1000,284|wait:800|click:710,620|wait:800', '-Crop', '490,430,1000,520')
         '05-sending-in-progress' = @('-Request', 'slow-request', '-Steps', 'wait:1500|invoke:Send|wait:300', '-Crop', '490,130,1420,790')
+    }
+    'working-with-responses' = [ordered]@{
+        '06-responses-pretty-json' = @('-Request', 'list-books', '-Steps', ($tall + '|invoke:Send|wait:2500'), '-Crop', '490,550,1420,600')
+        '06-responses-headers' = @('-Request', 'list-books', '-Steps', ($tall + '|invoke:Send|wait:2500|click:631,584|wait:800'), '-Crop', '490,550,1420,330')
+        '06-responses-not-found' = @('-Request', 'get-missing-book', '-Steps', ($tall + '|invoke:Send|wait:2500'), '-Crop', '490,550,1420,400')
+        '06-responses-timing' = @('-Request', 'list-books', '-Steps', ($tall + '|invoke:Send|wait:2500|wait:1000|click:735,586|wait:600|click:735,586|wait:1200'), '-Crop', '490,550,1420,330')
+        '06-responses-diff' = @('-Request', 'stock-level', '-Steps', ($tall + '|invoke:Send|wait:2500|invoke:Send|wait:2500|click:805,584|wait:1200'), '-Crop', '490,550,1420,600')
+    }
+    'code-generation-and-jwt-decoder' = [ordered]@{
+        '07-codegen-curl' = @('-Request', 'create-book', '-Steps', (& $palette 'Generate code'), '-Crop', '412,200,1096,790')
+        '07-codegen-jwt-decoder' = @('-Steps', ((& $palette 'Decode JWT') + '|focus:Paste a JWT|type:' + $demoJwt + '|wait:3000'), '-Crop', '550,68,820,1055')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
