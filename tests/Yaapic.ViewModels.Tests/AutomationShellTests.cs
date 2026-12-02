@@ -12,6 +12,7 @@ using Yaapic.Domain.Mocks;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.TestDoubles;
+using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Collections;
 using Yaapic.ViewModels.Console;
 using Yaapic.ViewModels.Environments;
@@ -454,6 +455,22 @@ public sealed class AutomationShellTests : IAsyncDisposable
 
         Assert.True(await _shell.RequestCloseAsync());
         Assert.Empty(_dialogs.ConfirmMessages);
+    }
+
+    [Fact]
+    public async Task Close_asks_about_unsaved_mock_edits()
+    {
+        Attach();
+        await _mocks.NewServerCommand.ExecuteAsync(null);
+        _mocks.Name = "renamed";
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.False(await _shell.RequestCloseAsync());
+        Assert.Equal(["renamed"], _dialogs.UnsavedPrompts);
+        Assert.Equal(ShellSection.MockServers, _shell.Section);
+
+        _dialogs.UnsavedAnswer = UnsavedChoice.Save;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Equal("renamed", (await _mockStore.ListAsync(Ct)).Single().Name);
     }
 
     [Fact]

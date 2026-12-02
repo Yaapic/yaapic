@@ -393,6 +393,15 @@ public sealed partial class ShellViewModel : ObservableObject, IVaultReloader
             }
         }
 
+        if (Mocks is { IsDirty: true })
+        {
+            Section = ShellSection.MockServers;
+            if (!await Mocks.ConfirmLeaveAsync())
+            {
+                return false;
+            }
+        }
+
         QueueSave();
         await _drain;
         Updates.Dispose();

@@ -35,6 +35,10 @@ public sealed partial class MockRouteViewModel : ObservableObject
     [ObservableProperty]
     private string _issueText = "";
 
+    /// <summary>Gets or sets a value indicating whether the route is new or differs from its saved version.</summary>
+    [ObservableProperty]
+    private bool _isModified;
+
     /// <summary>Initializes a new instance of the <see cref="MockRouteViewModel"/> class.</summary>
     /// <param name="route">The route to edit.</param>
     public MockRouteViewModel(MockRoute route)
@@ -97,7 +101,7 @@ public sealed partial class MockRouteViewModel : ObservableObject
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
-        if (e.PropertyName is not (nameof(IssueText) or nameof(HasConditions) or nameof(ConditionsSummary)))
+        if (e.PropertyName is not (nameof(IssueText) or nameof(IsModified) or nameof(HasConditions) or nameof(ConditionsSummary)))
         {
             Touch();
         }

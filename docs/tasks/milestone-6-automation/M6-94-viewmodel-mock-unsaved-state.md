@@ -1,6 +1,6 @@
 # M6-94: ViewModel: unsaved state of mock servers and routes
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-89
 
@@ -51,16 +51,16 @@ Views (M6-95, M6-96), docs (M6-93). The Monitors view has the same Save model an
 
 ## Acceptance criteria
 
-- [ ] Tests in `tests/Yaapic.ViewModels.Tests/Mocks/MockServersViewModelTests.cs` (`InMemoryMockServerStore`, the existing fake dialog
+- [x] Tests in `tests/Yaapic.ViewModels.Tests/Mocks/MockServersViewModelTests.cs` (`InMemoryMockServerStore`, the existing fake dialog
   service): `RevertCommand.CanExecute` false after load, true after an edit, false after Save and after Revert; editing the server name
   sets the selected item's `IsDirty`, Save and Revert clear it, and selecting another server (Discard) clears the previous item; editing
   one route's status sets only that route's `IsModified`, and editing it back to the saved value clears it; an added and a duplicated
   route are `IsModified`; moving a route sets `IsDirty` but no `IsModified`; a failed save (invalid path) keeps `IsDirty` and
   `IsModified`; `ConfirmLeaveAsync` returns true without a prompt when clean, and follows Save / Discard / Cancel when dirty.
-- [ ] Test in `tests/Yaapic.ViewModels.Tests/AutomationShellTests.cs` (or `ShellViewModelTests.cs`, where the automation tools are
+- [x] Test in `tests/Yaapic.ViewModels.Tests/AutomationShellTests.cs` (or `ShellViewModelTests.cs`, where the automation tools are
   attached): `RequestCloseAsync` with a dirty mock server asks once, switches `Section` to `MockServers`, returns false on Cancel, saves
   the server on Save (store updated) and returns true; no prompt when the mock server is clean.
-- [ ] Architecture tests green, 0 warnings, XML docs on the new public members, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs on the new public members, all tests green.
 
 ## Suggested commit message
 

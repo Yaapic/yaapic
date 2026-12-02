@@ -38,6 +38,7 @@ public sealed partial class MockServersViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RevertCommand))]
     private bool _isDirty;
 
     [ObservableProperty]
@@ -128,22 +129,14 @@ public sealed partial class MockServersViewModel : ObservableObject
             return true;
         }
 
-        if (IsDirty && _selectedServer is not null)
+        if (!await ConfirmLeaveAsync())
         {
-            switch (await _dialogs.ConfirmUnsavedAsync(Name))
-            {
-                case UnsavedChoice.Save:
-                    if (!await SaveEditedAsync())
-                    {
-                        return false;
-                    }
+            return false;
+        }
 
-                    break;
-                case UnsavedChoice.Discard:
-                    break;
-                default:
-                    return false;
-            }
+        if (_selectedServer is not null)
+        {
+            _selectedServer.IsDirty = false;
         }
 
         _selectedServer = server;
@@ -152,6 +145,26 @@ public sealed partial class MockServersViewModel : ObservableObject
         LoadEditor(server is null ? null : _service.Servers.FirstOrDefault(s => s.Id == server.Id));
         ReloadLog();
         return true;
+    }
+
+    /// <summary>Asks about unsaved edits of the selected server.</summary>
+    /// <returns><see langword="true"/> when the caller may go on: nothing to save, saved or discarded.</returns>
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        if (!IsDirty || _selectedServer is null)
+        {
+            return true;
+        }
+
+        switch (await _dialogs.ConfirmUnsavedAsync(Name))
+        {
+            case UnsavedChoice.Save:
+                return await SaveEditedAsync();
+            case UnsavedChoice.Discard:
+                return true;
+            default:
+                return false;
+        }
     }
 
     /// <summary>Creates a mock server from the requests of a folder, saves it and selects it.</summary>
@@ -175,7 +188,7 @@ public sealed partial class MockServersViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSave))]
     private async Task SaveAsync() => await SaveEditedAsync();
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanSave))]
     private void Revert() => LoadEditor(_saved);
 
     [RelayCommand]
@@ -280,6 +293,14 @@ public sealed partial class MockServersViewModel : ObservableObject
         }
     }
 
+    partial void OnIsDirtyChanged(bool value)
+    {
+        if (_selectedServer is not null)
+        {
+            _selectedServer.IsDirty = value;
+        }
+    }
+
     partial void OnNameChanged(string value) => Touch();
 
     partial void OnPortChanged(int value) => Touch();
@@ -317,6 +338,10 @@ public sealed partial class MockServersViewModel : ObservableObject
         if (!_loading)
         {
             IsDirty = _saved is not null && !BuildDefinition().IsEquivalentTo(_saved);
+            foreach (var route in Routes)
+            {
+                route.IsModified = _saved?.Routes.FirstOrDefault(r => r.Id == route.Id) is not { } saved || !route.ToRoute().IsEquivalentTo(saved);
+            }
         }
     }
 
@@ -337,6 +362,7 @@ public sealed partial class MockServersViewModel : ObservableObject
 
             SelectedRoute = Routes.Count > 0 ? Routes[0] : null;
             ValidationErrors = [];
+            ResetModified();
             IsDirty = false;
         }
         finally
@@ -406,6 +432,7 @@ public sealed partial class MockServersViewModel : ObservableObject
 
         _saved = definition;
         ValidationErrors = [];
+        ResetModified();
         IsDirty = false;
         RefreshServers();
         RefreshRunning();
@@ -450,6 +477,14 @@ public sealed partial class MockServersViewModel : ObservableObject
             OnPropertyChanged(nameof(SelectedIsRunning));
             LoadEditor(null);
             ReloadLog();
+        }
+    }
+
+    private void ResetModified()
+    {
+        foreach (var route in Routes)
+        {
+            route.IsModified = false;
         }
     }
 
