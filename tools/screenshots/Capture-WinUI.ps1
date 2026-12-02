@@ -95,7 +95,7 @@ try {
         foreach ($f in Get-ChildItem (Join-Path $temp 'requests') -Recurse -Filter '*.request.yaml') {
             $txt = [IO.File]::ReadAllText($f.FullName)
             $ids[$f.Name -replace '\.request\.yaml$', ''] = ([regex]::Match($txt, '(?m)^id:\s*(\S+)')).Groups[1].Value
-            if ($txt.Contains('__WORKSPACE__')) { [IO.File]::WriteAllText($f.FullName, $txt.Replace('__WORKSPACE__', $temp.Replace('\', '\')), [Text.UTF8Encoding]::new($false)) }
+            if ($txt.Contains('__WORKSPACE__')) { [IO.File]::WriteAllText($f.FullName, $txt.Replace('__WORKSPACE__', $temp.Replace('\', '\\')), [Text.UTF8Encoding]::new($false)) }
         }
     } else {
     # Throw-away RSA key for the jwt request, generated now and deleted with the temp folder (never a real key).

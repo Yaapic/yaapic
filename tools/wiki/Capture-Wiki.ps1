@@ -25,6 +25,14 @@ $pages = [ordered]@{
         '08-collections-folder-settings' = @('-Steps', 'wait:1500|rclick:260,211|wait:800|click:300,377|wait:1200', '-Crop', '482,87,956,1016')
         '08-collections-history' = @('-Steps', 'wait:1500|click:46,172|wait:1000', '-Crop', '12,76,700,820')
     }
+    'sending-http-requests' = [ordered]@{
+        '05-sending-params-sync' = @('-Steps', 'wait:1500|keys:^t|wait:1000|click:1000,213|type:{{baseUrl}}/api/books?authorId=1&page=1|wait:800|click:546,284|wait:800', '-Crop', '490,130,1420,340')
+        '05-sending-headers' = @('-Request', 'list-books', '-Steps', 'wait:1500|click:640,284|wait:600|click:544,490|wait:600', '-Crop', '490,250,1420,330')
+        '05-sending-body-raw-json' = @('-Request', 'create-book', '-Steps', 'wait:1500|click:745,284|wait:1000', '-Crop', '490,250,1420,400')
+        '05-sending-body-form-data' = @('-Request', 'upload-cover-form-data', '-Steps', 'wait:1500|click:745,284|wait:1200', '-Crop', '490,250,1420,350')
+        '05-sending-settings' = @('-Screen', '-Request', 'list-books', '-Steps', 'wait:1500|click:1000,284|wait:800|click:710,620|wait:800', '-Crop', '490,430,1000,520')
+        '05-sending-in-progress' = @('-Request', 'slow-request', '-Steps', 'wait:1500|invoke:Send|wait:300', '-Crop', '490,130,1420,790')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
@@ -33,6 +41,10 @@ $pages = [ordered]@{
 if (-not $All -and -not $Page) { throw 'Give -Page <slug> or -All.' }
 if ($Page -and -not $pages.Contains($Page)) { throw "Unknown page '$Page'. Known: $($pages.Keys -join ', ')." }
 New-Item -ItemType Directory -Force $Out | Out-Null
+# A short temp folder keeps the capture machine's user name out of the file paths the app shows (form-data file path).
+$tmp = 'C:\yaapic-wiki-tmp'
+New-Item -ItemType Directory -Force $tmp | Out-Null
+$env:TEMP = $tmp; $env:TMP = $tmp
 $Out = (Resolve-Path $Out).Path
 $count = 0
 $exeArgs = if ($Exe) { @('-Exe', $Exe) } else { @() } # default: the publish folder of the project, as Capture-WinUI.ps1
@@ -53,3 +65,4 @@ foreach ($slug in $pages.Keys) {
     }
 }
 if (-not $count) { throw 'Nothing captured (check -Page and -Only).' }
+Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
