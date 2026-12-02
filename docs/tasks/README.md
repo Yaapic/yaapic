@@ -705,6 +705,16 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-72](milestone-6-automation/M6-72-end-to-end-cli.md) | End-to-end tests: command-line runner | any | M6-71 | done |
 | [M6-73](milestone-6-automation/M6-73-cli-packaging-and-release.md) | CLI: CI smoke test, zip per OS and release upload | any | M6-71 | done |
 | [M6-74](milestone-6-automation/M6-74-cli-docs.md) | Command-line runner docs | any | M6-72, M6-73 | done |
+| [M6-84](milestone-6-automation/M6-84-adr-mock-route-conditions.md) | ADR 0028: conditional matching for mock routes | any | M6-34 | todo |
+| [M6-85](milestone-6-automation/M6-85-domain-mock-route-conditions.md) | Domain: mock route conditions and their validation | any | M6-84 | todo |
+| [M6-86](milestone-6-automation/M6-86-yaml-mock-route-conditions.md) | YAML: route conditions in the mock server file | any | M6-85 | todo |
+| [M6-87](milestone-6-automation/M6-87-core-mock-condition-evaluator.md) | Core: mock condition evaluator and conditional route matching | any | M6-85 | todo |
+| [M6-88](milestone-6-automation/M6-88-core-mock-selection-headers-and-404-hint.md) | Core: Postman selection headers and the unmet-conditions 404 | any | M6-87 | todo |
+| [M6-89](milestone-6-automation/M6-89-viewmodel-mock-route-conditions.md) | ViewModel: route conditions editor | any | M6-85 | todo |
+| [M6-90](milestone-6-automation/M6-90-winui-mock-route-conditions.md) | WinUI: route conditions in the Mock servers view | windows | M6-89 | todo |
+| [M6-91](milestone-6-automation/M6-91-avalonia-mock-route-conditions.md) | Avalonia: route conditions in the Mock servers view | unix | M6-89, M6-90 | todo |
+| [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | todo |
+| [M6-93](milestone-6-automation/M6-93-mock-route-conditions-docs.md) | Docs: mock route conditions | any | M6-92, M6-90, M6-91 | todo |
 
 ### Milestone 6 summary
 
@@ -735,6 +745,17 @@ M6-78, which deletes `ToolWindow`), Avalonia rail then views (M6-79, M6-80, whic
 window events (M6-81), docs (M6-82), WinUI screenshots (M6-83, replacing those of M6-61). The app builds and works after each card:
 until M6-78/M6-80 the rail entries still open the tool windows. This replaces the window behaviour of the done cards M6-43, M6-49,
 M6-50 and M6-56, which are not edited.
+
+Mock route conditions (requested 2026-12-02, cards M6-84 to M6-93 `todo`). Mock routes matched only on method and path; the request is
+to simulate behaviours such as "200 when the `Authorization` bearer is right, else 403" or an answer that depends on a query
+parameter, as flexibly as Postman mock servers. Each route gets an ordered list of conditions on a query parameter, a header, the body
+(whole text or a JSON path such as `user.id`) or a path parameter, with the operators equals, not equals, contains, not contains, regex,
+exists and missing; enabled conditions are ANDed and the first matching route in list order still wins, so a conditional route before an
+unconditional one is the "else". Postman's `x-mock-response-name` / `x-mock-response-code` headers pick a route; a 404 lists the routes
+whose conditions failed. Regexes use the .NET interpreter (Native AOT safe) with a 100 ms timeout and are validated at Save. Decision
+in ADR 0028 (M6-84). Order: ADR, Domain model and validation (M6-85), YAML file (M6-86), Core evaluator and matcher (M6-87), selection
+headers and 404 (M6-88), view model (M6-89), WinUI (M6-90), Avalonia (M6-91), end-to-end tests (M6-92), docs (M6-93). This extends the
+done cards M6-27 to M6-35, M6-47 and M6-54, which are not edited.
 
 Runtime checks not run: the Avalonia views (M6-50 to M6-56) were never run on macOS or Linux; on Windows only the build, the AOT publish
 and a UI Automation smoke of the Runner window (M6-56) were done. The WinUI views (M6-43 to M6-49) were checked on the Native AOT build by
@@ -858,7 +879,7 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | M3 | Scripting (JS + Lua), pm.*, console, test results, secret vault | detailed (68 cards, see above) |
 | M4 | Advanced auth and response (OAuth 2.0, JWT, mTLS, timings, diff, code generation) | detailed (81 cards, see above) |
 | M5 | Import/export (Postman, OpenAPI, cURL, HAR, Insomnia, Bruno) | detailed (68 cards, see above) |
-| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (83 cards, see above) |
+| M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (93 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
 | M9 | Flows, plugins, optional AI assistant | planned |
