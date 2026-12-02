@@ -16,7 +16,8 @@ $workspace = Join-Path $PSScriptRoot 'sample-workspace'
 # unsigned demo token that the OAuth 2.0 request of the Bookstore API returns (header and payload are fictional).
 $tall = 'wait:1500|focus:Resize request and response panels|keys:{UP 25}|wait:600|click:1000,200|wait:300'
 $palette = { param($text) "wait:1500|keys:^k|wait:500|type:$text|wait:500|keys:{ENTER}|wait:1000" }
-$demoJwt = 'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vIiwic2NvcGUiOiJib29rczpyZWFkIiwiaXNzIjoiYm9va3N0b3JlIn0.'
+$envDialog = 'wait:1500|keys:^+e|wait:1200' # the Environments dialog (Ctrl+Shift+E)
+$demoJwt ='eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vIiwic2NvcGUiOiJib29rczpyZWFkIiwiaXNzIjoiYm9va3N0b3JlIn0.'
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
     'getting-started' = [ordered]@{
@@ -48,6 +49,17 @@ $pages = [ordered]@{
     'code-generation-and-jwt-decoder' = [ordered]@{
         '07-codegen-curl' = @('-Request', 'create-book', '-Steps', (& $palette 'Generate code'), '-Crop', '412,200,1096,790')
         '07-codegen-jwt-decoder' = @('-Steps', ((& $palette 'Decode JWT') + '|focus:Paste a JWT|type:' + $demoJwt + '|wait:3000'), '-Crop', '550,68,820,1055')
+    }
+    'environments-and-variables' = [ordered]@{
+        '09-environments-editor' = @('-Steps', ($envDialog + '|click:308,270|wait:1000'), '-Crop', '238,134,1444,924')
+        '09-environments-globals' = @('-Steps', ($envDialog + '|click:295,222|wait:1000'), '-Crop', '238,134,1444,430')
+        '09-environments-variable-popup' = @('-Steps', 'wait:1500|hover:830,214|wait:1500', '-Crop', '490,170,1000,250')
+        '09-environments-undefined-variable' = @('-Steps', 'wait:1500|click:1615,38|wait:800|invoke:No environment|wait:1000|hover:830,214|wait:1500', '-Crop', '490,130,1000,440')
+    }
+    'secrets-and-the-vault' = [ordered]@{
+        '10-vault-setup' = @('-Steps', (& $palette 'Set up the secret vault'), '-Crop', '618,354,684,482')
+        # A masked secret cell ignores typing after the first character: reveal it, type, then hide it again.
+        '10-vault-secret-row' = @('-Steps', ((& $palette 'Set up the secret vault') + '|keys:{ENTER}|wait:2500|' + $envDialog + '|click:308,270|wait:1000|click:1519,514|wait:500|click:1200,514|type:demo-key|wait:500|click:1519,514|wait:600'), '-Crop', '632,300,1018,290')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
