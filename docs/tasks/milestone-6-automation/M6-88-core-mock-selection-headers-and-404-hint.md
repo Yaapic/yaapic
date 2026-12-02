@@ -1,6 +1,6 @@
 # M6-88: Core: Postman selection headers and the unmet-conditions 404
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-87
 
@@ -36,13 +36,13 @@ UI, file format.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Mocks/`: `x-mock-response-name` picks a later route by name (case and spaces ignored) even when its
+- [x] Tests in `Yaapic.Core.Tests/Mocks/`: `x-mock-response-name` picks a later route by name (case and spaces ignored) even when its
   conditions fail; an unknown name falls back to normal selection; `x-mock-response-code: 403` picks the first 403 candidate;
   a non-numeric code is ignored; name wins over code; selection never picks a route whose method or path does not match or that is
   disabled; the 404 body without candidates is byte-identical to today's; the 404 body with two failing candidates lists both names in
   order (one needing JSON escaping); preflight still answered when the only `OPTIONS` route has unmet conditions; a
   `MockServerServiceTests` case logs the selected route name and "no match" (null) for the unmet case.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

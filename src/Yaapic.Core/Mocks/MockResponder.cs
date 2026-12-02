@@ -22,7 +22,8 @@ public static class MockResponder
     /// <returns>The response and the matched route name.</returns>
     public static MockResult Respond(MockServerDefinition server, MockHttpRequest request)
     {
-        var match = MockRouteMatcher.Match(server.Routes, request);
+        var selection = MockRouteMatcher.Select(server.Routes, request);
+        var match = selection.Match;
         if (match is null && server.Cors && IsPreflight(request))
         {
             return new MockResult(Preflight(request), null);
@@ -33,7 +34,11 @@ public static class MockResponder
         string? name = null;
         if (match is null)
         {
-            var body = "{\"error\":\"" + NoMatch + " " + Escape(request.Method + " " + request.Path) + "\"}";
+            var body = "{\"error\":\"" + NoMatch + " " + Escape(request.Method + " " + request.Path) + "\""
+                + (selection.UnmetRouteNames.Count == 0
+                    ? ""
+                    : ",\"unmetConditions\":[" + string.Join(',', selection.UnmetRouteNames.Select(n => "\"" + Escape(n) + "\"")) + "]")
+                + "}";
             response = new MockHttpResponse(
                 404, ReasonPhrases.For(404), [new("Content-Type", "application/json")],
                 Encoding.UTF8.GetBytes(body), TimeSpan.Zero, head);
