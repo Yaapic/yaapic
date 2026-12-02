@@ -1667,6 +1667,9 @@ public static class Strings
     public static string MessageTruncated(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only the first 1 MiB of {0} is shown.", "Seul le premier 1 Mio de {0} est affiché."), a0);
 
+    /// <summary>Add condition</summary>
+    public static string MockAddCondition => Localizer.Pick("Add condition", "Ajouter une condition");
+
     /// <summary>Add route</summary>
     public static string MockAddRoute => Localizer.Pick("Add route", "Ajouter une route");
 
@@ -1676,6 +1679,71 @@ public static class Strings
     /// <summary>Clear</summary>
     public static string MockClearLog => Localizer.Pick("Clear", "Effacer");
 
+    /// <summary>{0} condition(s)</summary>
+    public static string MockConditionCount(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} condition(s)", "{0} condition(s)"), a0);
+
+    /// <summary>JSON path, e.g. user.id (empty: whole body)</summary>
+    public static string MockConditionNameBody => Localizer.Pick("JSON path, e.g. user.id (empty: whole body)", "Chemin JSON, ex. user.id (vide : corps entier)");
+
+    /// <summary>Header name</summary>
+    public static string MockConditionNameHeader => Localizer.Pick("Header name", "Nom de l'en-tête");
+
+    /// <summary>Parameter name, e.g. id</summary>
+    public static string MockConditionNameParam => Localizer.Pick("Parameter name, e.g. id", "Nom du paramètre, ex. id");
+
+    /// <summary>Parameter name</summary>
+    public static string MockConditionNameQuery => Localizer.Pick("Parameter name", "Nom du paramètre");
+
+    /// <summary>contains</summary>
+    public static string MockConditionOpContains => Localizer.Pick("contains", "contient");
+
+    /// <summary>equals</summary>
+    public static string MockConditionOpEquals => Localizer.Pick("equals", "est égal à");
+
+    /// <summary>is present</summary>
+    public static string MockConditionOpExists => Localizer.Pick("is present", "est présent");
+
+    /// <summary>is missing</summary>
+    public static string MockConditionOpMissing => Localizer.Pick("is missing", "est absent");
+
+    /// <summary>does not contain</summary>
+    public static string MockConditionOpNotContains => Localizer.Pick("does not contain", "ne contient pas");
+
+    /// <summary>does not equal</summary>
+    public static string MockConditionOpNotEquals => Localizer.Pick("does not equal", "n'est pas égal à");
+
+    /// <summary>matches regex</summary>
+    public static string MockConditionOpRegex => Localizer.Pick("matches regex", "correspond à l'expression");
+
+    /// <summary>Invalid JSON path. Use user.id, items[0].sku or ['odd.key'].</summary>
+    public static string MockConditionPathError => Localizer.Pick("Invalid JSON path. Use user.id, items[0].sku or ['odd.key'].", "Chemin JSON invalide. Utilisez user.id, items[0].sku ou ['odd.key'].");
+
+    /// <summary>Invalid regular expression: {0}</summary>
+    public static string MockConditionRegexError(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid regular expression: {0}", "Expression régulière invalide : {0}"), a0);
+
+    /// <summary>Body</summary>
+    public static string MockConditionSourceBody => Localizer.Pick("Body", "Corps");
+
+    /// <summary>Header</summary>
+    public static string MockConditionSourceHeader => Localizer.Pick("Header", "En-tête");
+
+    /// <summary>Path parameter</summary>
+    public static string MockConditionSourceParam => Localizer.Pick("Path parameter", "Paramètre de chemin");
+
+    /// <summary>Query parameter</summary>
+    public static string MockConditionSourceQuery => Localizer.Pick("Query parameter", "Paramètre de requête");
+
+    /// <summary>Value</summary>
+    public static string MockConditionValue => Localizer.Pick("Value", "Valeur");
+
+    /// <summary>Conditions</summary>
+    public static string MockConditions => Localizer.Pick("Conditions", "Conditions");
+
+    /// <summary>All enabled conditions must match. Routes are tried in order: put a route with conditions before a fallback route without any.</summary>
+    public static string MockConditionsHint => Localizer.Pick("All enabled conditions must match. Routes are tried in order: put a route with conditions before a fallback route without any.", "Toutes les conditions activées doivent correspondre. Les routes sont essayées dans l'ordre : placez une route avec conditions avant une route de repli sans condition.");
+
     /// <summary>Copy URL</summary>
     public static string MockCopyUrl => Localizer.Pick("Copy URL", "Copier l'URL");
 
@@ -1684,6 +1752,9 @@ public static class Strings
 
     /// <summary>Delay (ms)</summary>
     public static string MockDelay => Localizer.Pick("Delay (ms)", "Délai (ms)");
+
+    /// <summary>Delete condition</summary>
+    public static string MockDeleteCondition => Localizer.Pick("Delete condition", "Supprimer la condition");
 
     /// <summary>Delete</summary>
     public static string MockDeleteRoute => Localizer.Pick("Delete", "Supprimer");
@@ -1710,6 +1781,12 @@ public static class Strings
 
     /// <summary>The port must be between 1024 and 65535.</summary>
     public static string MockIssuePortOutOfRange => Localizer.Pick("The port must be between 1024 and 65535.", "Le port doit être compris entre 1024 et 65535.");
+
+    /// <summary>A route condition is invalid: check its source, operator and name.</summary>
+    public static string MockIssueRouteConditionInvalid => Localizer.Pick("A route condition is invalid: check its source, operator and name.", "Une condition de route est invalide : vérifiez sa source, son opérateur et son nom.");
+
+    /// <summary>A route condition has an invalid regular expression.</summary>
+    public static string MockIssueRouteConditionRegexInvalid => Localizer.Pick("A route condition has an invalid regular expression.", "Une condition de route a une expression régulière invalide.");
 
     /// <summary>The route delay must be between 0 and 60000 ms.</summary>
     public static string MockIssueRouteDelayOutOfRange => Localizer.Pick("The route delay must be between 0 and 60000 ms.", "Le délai de la route doit être compris entre 0 et 60000 ms.");

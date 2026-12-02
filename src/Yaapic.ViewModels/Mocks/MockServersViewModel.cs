@@ -420,6 +420,8 @@ public sealed partial class MockServersViewModel : ObservableObject
         MockIssue.RoutePathInvalid => Strings.MockIssueRoutePathInvalid,
         MockIssue.RouteStatusOutOfRange => Strings.MockIssueRouteStatusOutOfRange,
         MockIssue.RouteDelayOutOfRange => Strings.MockIssueRouteDelayOutOfRange,
+        MockIssue.RouteConditionInvalid => Strings.MockIssueRouteConditionInvalid,
+        MockIssue.RouteConditionRegexInvalid => Strings.MockIssueRouteConditionRegexInvalid,
         _ => Strings.MockIssueRouteHeaderNameInvalid,
     };
 

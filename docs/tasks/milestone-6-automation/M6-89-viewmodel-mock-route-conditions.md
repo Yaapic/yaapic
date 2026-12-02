@@ -1,6 +1,6 @@
 # M6-89: ViewModel: route conditions editor
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M6-85
 
@@ -56,13 +56,13 @@ Views (M6-90, M6-91), Core evaluation (M6-87).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Mocks/`: load a route with conditions; add, edit and delete a condition marks the server dirty
+- [x] Tests in `Yaapic.ViewModels.Tests/Mocks/`: load a route with conditions; add, edit and delete a condition marks the server dirty
   and `Save` stores the conditions (`InMemoryMockServerStore`); `Revert` restores them; `UsesValue` false for `exists`/`missing`;
   `NamePlaceholder` follows the source; live `ErrorText` for a bad regex (contains the parser message) and a bad JSON path, cleared
   when fixed or disabled; saving a bad regex shows `MockIssueRouteConditionRegexInvalid` in `ValidationErrors` and the route
   `IssueText`, and stores nothing; duplicate copies the conditions; `ConditionsSummary`; an unknown operator from the store round-trips
   through `ToRoute` unchanged.
-- [ ] Localization tests green (EN and FR keys match), architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green (EN and FR keys match), architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

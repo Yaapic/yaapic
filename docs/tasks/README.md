@@ -710,7 +710,7 @@ Sonnet-sized cards: each card is one session; the card text holds every decision
 | [M6-86](milestone-6-automation/M6-86-yaml-mock-route-conditions.md) | YAML: route conditions in the mock server file | any | M6-85 | done |
 | [M6-87](milestone-6-automation/M6-87-core-mock-condition-evaluator.md) | Core: mock condition evaluator and conditional route matching | any | M6-85 | done |
 | [M6-88](milestone-6-automation/M6-88-core-mock-selection-headers-and-404-hint.md) | Core: Postman selection headers and the unmet-conditions 404 | any | M6-87 | done |
-| [M6-89](milestone-6-automation/M6-89-viewmodel-mock-route-conditions.md) | ViewModel: route conditions editor | any | M6-85 | todo |
+| [M6-89](milestone-6-automation/M6-89-viewmodel-mock-route-conditions.md) | ViewModel: route conditions editor | any | M6-85 | done |
 | [M6-90](milestone-6-automation/M6-90-winui-mock-route-conditions.md) | WinUI: route conditions in the Mock servers view | windows | M6-89 | todo |
 | [M6-91](milestone-6-automation/M6-91-avalonia-mock-route-conditions.md) | Avalonia: route conditions in the Mock servers view | unix | M6-89, M6-90 | todo |
 | [M6-92](milestone-6-automation/M6-92-end-to-end-mock-route-conditions.md) | End-to-end tests: mock route conditions | any | M6-86, M6-88, M6-89 | todo |
