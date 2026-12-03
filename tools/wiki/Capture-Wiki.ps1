@@ -41,6 +41,9 @@ $newRequest = 'wait:1500|click:792,100|wait:800|invoke:New...|wait:800|invoke:'
 $booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
+    'home' = [ordered]@{
+        '01-home-overview' = @('-Request', 'create-order', '-Steps', ($tall + '|invoke:Send|wait:2500|click:741,586|wait:800|click:119,211|wait:900'))
+    }
     'getting-started' = [ordered]@{
         '03-getting-started-main-window' = @('-Steps', 'wait:1500|invoke:Send|wait:2500')
         '03-getting-started-new-request' = @('-Steps', 'wait:1500|keys:^t|wait:1000|click:1000,213|type:{{baseUrl}}/api/books/1|wait:800', '-Crop', '490,70,1420,260')
