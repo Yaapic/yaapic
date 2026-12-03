@@ -8,6 +8,7 @@ Everything the user wiki (`docs/wiki/`, see [ADR 0030](../../docs/adr/0030-user-
 | `sample-workspace/` | A committed workspace (file format v1) for the fictional "Bookstore API": requests, two environments, globals, data files, a mock server, a monitor, a `.proto` file, a session and a history |
 | `Capture-Wiki.ps1` | Regenerates the screenshots of a wiki page into `docs/wiki/images` |
 | `Test-WikiLinks.ps1` | Checks the links and images of `docs/wiki/` |
+| `Publish-Wiki.ps1` | Publishes the committed `docs/wiki` pages and images to the GitHub wiki |
 | `Start-WikiApp.ps1` | Starts the published WinUI app in English and the light theme on a throw-away copy of the sample workspace, with the local servers |
 | `../screenshots/ProtocolServers/` | The local servers (not part of `Yaapic.sln`): `SampleApi.cs` is the Bookstore API |
 
@@ -89,3 +90,16 @@ names and their automation ids.
 Errors: missing, unreferenced, duplicated or badly named images, images without alt text, links to unknown pages or unknown anchors,
 `.md` links, absolute wiki links. A link to a page listed in `_Sidebar.md` whose file does not exist yet is pending, and an error with
 `-Strict`. External links are listed, not fetched. Exit code 0 without errors, 1 otherwise.
+
+## Publish to the GitHub wiki
+
+```powershell
+git push                      # the script publishes the committed content of HEAD
+pwsh tools/wiki/Publish-Wiki.ps1 -Message 'docs: publish wiki pages W-08'
+```
+
+**Publish-Wiki.ps1** clones `https://github.com/Yaapic/yaapic.wiki.git` into a temp folder, copies `*.md` and `images/` of `docs/wiki` (from
+`git archive`, so only committed files) over it, signs the commit with the key of `user.signingkey` (`-Gpg` points at the `gpg.exe` that
+holds it), pushes to `master` and deletes the clone. While `docs/wiki/Home.md` does not exist (until W-21) it writes a temporary Home that
+lists the sidebar pages that exist. It never deletes a page from the wiki. `-Ref` publishes another commit and `-WikiUrl` accepts a local
+bare repository for a dry run. After a push, open the new pages and check that their images return 200.
