@@ -1,0 +1,16 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000015
+name: Slow request
+method: GET
+url: "{{baseUrl}}/api/slow"
+params: 
+  - key: ms
+    value: "1500"
+    enabled: true
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: none

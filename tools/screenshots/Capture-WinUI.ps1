@@ -2,6 +2,8 @@
 .SYNOPSIS
 Captures the Yaapic WinUI window to a PNG, on a throw-away copy of the fixture workspace.
 .DESCRIPTION
+-Workspace <dir> copies that folder instead of the fixture (request ids, active environment and history come from it; used by tools/wiki/Capture-Wiki.ps1),
+-Environment names its environments/<name>.env.yaml, -Servers starts tools/screenshots/ProtocolServers (the m7 seed always does).
 Publish the app with Native AOT first (see README.md). The script copies tools/screenshots/workspace to a temp folder,
 uses a throw-away data dir (`--data-dir`, so the vault never lands in %APPDATA%), starts a loopback stub server on 127.0.0.1:5199, launches the exe with --workspace/--theme, resizes the window,
 optionally sends keys and Ctrl+Enter, captures it with PrintWindow, then cleans up (also on failure).
@@ -26,10 +28,14 @@ param(
     [switch]$NoStub,
     [string]$Crop = '',
     [string]$Window = '',
+    [string]$WindowSize = '',
     [string[]]$Seed = @(),
     [ValidateSet('', 'available', 'downloading', 'ready', 'uptodate', 'failed')][string]$UpdateDemo = '',
     [string]$Accent = '',
-    [ValidateSet('', 'english', 'french')][string]$Language = ''
+    [ValidateSet('', 'english', 'french')][string]$Language = '',
+    [string]$Workspace = '',
+    [string]$Environment = 'local',
+    [switch]$Servers
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing, UIAutomationClient, UIAutomationTypes
@@ -68,8 +74,14 @@ $Exe = (Resolve-Path $Exe).Path
 $Out = [IO.Path]::GetFullPath($Out, (Get-Location).Path)
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("yaapic-shot-" + [Guid]::NewGuid().ToString('N'))
 $proc = $null; $stub = $null; $ps = $null; $serversProc = $null
+function Start-ProtocolServers {
+    $p = Start-Process (Join-Path $PSScriptRoot 'ProtocolServers\bin\Release\net11.0\ProtocolServers.exe') -PassThru -WindowStyle Hidden
+    $deadline = [DateTime]::UtcNow.AddSeconds(20)
+    while ([DateTime]::UtcNow -lt $deadline -and -not (Test-NetConnection 127.0.0.1 -Port 5204 -InformationLevel Quiet -WarningAction SilentlyContinue)) { Start-Sleep -Milliseconds 300 }
+    $p
+}
 try {
-    Copy-Item (Join-Path $PSScriptRoot 'workspace') $temp -Recurse
+    Copy-Item $(if ($Workspace) { (Resolve-Path $Workspace).Path } else { Join-Path $PSScriptRoot 'workspace' }) $temp -Recurse
     $ids = @{ 'list-users' = '11111111-0000-0000-0000-000000000001'; 'create-user' = '11111111-0000-0000-0000-000000000002'
               'missing-item' = '11111111-0000-0000-0000-000000000003'; 'server-error' = '11111111-0000-0000-0000-000000000004'
               'slow' = '11111111-0000-0000-0000-000000000005'
@@ -78,10 +90,20 @@ try {
               'noisy' = '11111111-0000-0000-0000-00000000000a'; 'lua-scripted' = '11111111-0000-0000-0000-00000000000b'; 'broken' = '11111111-0000-0000-0000-00000000000c'
               'oauth2' = '11111111-0000-0000-0000-00000000000d'; 'oauth2-code' = '11111111-0000-0000-0000-00000000000e'; 'jwt' = '11111111-0000-0000-0000-00000000000f'
               'aws' = '11111111-0000-0000-0000-000000000010'; 'changing' = '11111111-0000-0000-0000-000000000011' }
+    if ($Workspace) {
+        # Wiki sample workspace: ids come from the request files; a form-data file path needs the absolute workspace path.
+        $ids = @{}
+        foreach ($f in Get-ChildItem (Join-Path $temp 'requests') -Recurse -Filter '*.request.yaml') {
+            $txt = [IO.File]::ReadAllText($f.FullName)
+            $ids[$f.Name -replace '\.request\.yaml$', ''] = ([regex]::Match($txt, '(?m)^id:\s*(\S+)')).Groups[1].Value
+            if ($txt.Contains('__WORKSPACE__')) { [IO.File]::WriteAllText($f.FullName, $txt.Replace('__WORKSPACE__', $temp.Replace('\', '\\')), [Text.UTF8Encoding]::new($false)) }
+        }
+    } else {
     # Throw-away RSA key for the jwt request, generated now and deleted with the temp folder (never a real key).
     $jwtFile = Join-Path $temp 'requests\jwt.request.yaml'
     $pem = ([Security.Cryptography.RSA]::Create(2048)).ExportPkcs8PrivateKeyPem() -split "`r?`n" | Where-Object { $_ }
     [IO.File]::WriteAllText($jwtFile, ([IO.File]::ReadAllText($jwtFile) -replace '__JWT_PEM__', ($pem -join "`n      ")), [Text.UTF8Encoding]::new($false))
+    }
     if ($Seed -contains 'm6') {
         # Milestone 6 demo folder "Demo API" (runner, load test, mock server, monitor) and a CSV data file; all values are fake.
         $demo = Join-Path $temp 'requests\demo-api'; New-Item -ItemType Directory $demo | Out-Null
@@ -117,16 +139,24 @@ try {
         $n = 0
         foreach ($k in $m7.Keys) { $n++; $id = '55555555-0000-0000-0001-{0:d12}' -f $n; $ids[$k] = $id
             [IO.File]::WriteAllText("$proto\$k.request.yaml", "version: 1`nid: $id`n" + $m7[$k], [Text.UTF8Encoding]::new($false)) }
-        $m7Servers = Join-Path $PSScriptRoot 'ProtocolServers\bin\Release\net11.0\ProtocolServers.exe'
-        $serversProc = Start-Process $m7Servers -PassThru -WindowStyle Hidden
-        $deadline = [DateTime]::UtcNow.AddSeconds(20)
-        while ([DateTime]::UtcNow -lt $deadline -and -not (Test-NetConnection 127.0.0.1 -Port 5204 -InformationLevel Quiet -WarningAction SilentlyContinue)) { Start-Sleep -Milliseconds 300 }
+        $Servers = $true
     }
+    if ($Servers) { $serversProc = Start-ProtocolServers }
     $session = Join-Path $temp '.yaapic\session.yaml'
+    if ($Workspace -and (Test-Path $session) -and -not $PSBoundParameters.ContainsKey('Request')) { $keepSession = $true }
+    elseif ($Workspace) { # the active environment id is the top-level id of environments/<name>.env.yaml
+        $envId = ([regex]::Match([IO.File]::ReadAllText((Join-Path $temp "environments\$Environment.env.yaml")), '(?m)^id:\s*(\S+)')).Groups[1].Value
+        New-Item -ItemType Directory -Force (Split-Path $session) | Out-Null
+        [IO.File]::WriteAllText($session, "version: 1`nopenRequests:`n  - $($ids[$Request])`nactiveRequest: $($ids[$Request])`nactiveEnvironment: $envId`n", [Text.UTF8Encoding]::new($false))
+        $keepSession = $true
+    }
+    if (-not $keepSession) {
     $open = if ($NoTabs) { 'openRequests: []' } elseif ($Seed -contains 'm7one') { "openRequests:`n  - $($ids[$Request])" } elseif ($Seed -contains 'm7') { "openRequests:`n" + ((@('echo-socket','event-stream','admin-socket','sensors','lab','users-query','ping') + @($(if ($Request -eq 'count-stream') { 'count-stream' })) | ForEach-Object { "  - $($ids[$_])" }) -join "`n") } else { "openRequests:`n  - $($ids[$Request])" }
     [IO.File]::WriteAllText($session, "version: 1`n$open`nactiveRequest: $($ids[$Request])`nactiveEnvironment: 22222222-0000-0000-0000-000000000001`n", [Text.UTF8Encoding]::new($false))
+    }
 
     # A few history entries with timestamps relative to now (history.jsonl is per-user state, so it is generated here).
+    if (-not $Workspace) {
     $hist = foreach ($e in @(@('create-user', 2, 201, 'Created', 41, 96), @('list-users', 35, 200, 'OK', 18, 118), @('missing-item', 190, 404, 'Not Found', 12, 25),
                              @('server-error', 1500, 503, 'Service Unavailable', 33, 31), @('list-users', 3000, 200, 'OK', 22, 118))) {
         $yaml = [IO.File]::ReadAllText((Join-Path $temp "requests\$($e[0]).request.yaml"))
@@ -134,6 +164,7 @@ try {
             statusCode = $e[2]; statusText = $e[3]; durationMs = $e[4]; sizeBytes = $e[5]; failureKind = $null; failureMessage = $null } | ConvertTo-Json -Compress
     }
     [IO.File]::WriteAllText((Join-Path $temp '.yaapic\history.jsonl'), (($hist -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
+    }
 
     if (-not $NoStub) {
         $ps = [PowerShell]::Create()
@@ -251,9 +282,9 @@ try {
                 $el = & $byId $arg; if (-not $el) { $el = & $byName $arg }; if (-not $el) { throw "Step '$step': element not found." }
                 $pat = $null; $v = if ($el.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pat)) { $pat.Current.Value } elseif ($el.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern, [ref]$pat)) { $pat.DocumentRange.GetText(200) } else { '(no value pattern)' }
                 Write-Host "VALUE $arg = [$v] at $($el.Current.BoundingRectangle)" }
-            'openpath' { # openpath:<file>: types a path into the system Open dialog (it owns the foreground and its file name box has the focus) and presses Enter.
+            'openpath' { # openpath:<file> (__WORKSPACE__ stands for the throw-away workspace folder): types a path into the system Open dialog (it owns the foreground and its file name box has the focus) and presses Enter.
                 if ([Win32]::GetForegroundWindow() -eq $focusH) { throw "Step '$step': the Open dialog is not in front; input not sent." }
-                [Windows.Forms.SendKeys]::SendWait('^a' + [regex]::Replace($arg, '[+^%~(){}\[\]]', '{$0}')); Start-Sleep -Milliseconds 300
+                [Windows.Forms.SendKeys]::SendWait('^a' + [regex]::Replace($arg.Replace('__WORKSPACE__', $temp), '[+^%~(){}\[\]]', '{$0}')); Start-Sleep -Milliseconds 300
                 [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1500
             }
             'clickitem' { # clickitem:<name part>:<index>: clicks the centre of the nth element whose name contains the text (rows of a list).
@@ -400,7 +431,8 @@ try {
         $w = [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,
             (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id))) | Where-Object { $_.Current.Name -like "*$Window*" -and $_.Current.NativeWindowHandle -ne [int]$h } | Select-Object -First 1
         if (-not $w) { throw "Window '$Window' not found." }
-        $h = [IntPtr]$w.Current.NativeWindowHandle; [void][Win32]::Focus($h); Start-Sleep -Milliseconds 400
+        $h = [IntPtr]$w.Current.NativeWindowHandle; [void][Win32]::Focus($h); Start-Sleep -Milliseconds 400 # -WindowSize <w,h>: resize it (pixels) before the capture
+        if ($WindowSize) { $sz = [int[]]($WindowSize -split ','); [void][Win32]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, $sz[0], $sz[1], 0x0044); Start-Sleep -Milliseconds 1200 }
     }
     $proc.Refresh()
     if ($proc.HasExited) { throw "Yaapic exited with code $($proc.ExitCode) before the capture." }

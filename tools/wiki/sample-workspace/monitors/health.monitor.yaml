@@ -1,0 +1,7 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000043
+name: Health
+folderId: aaaaaaaa-0000-0000-0000-000000000005
+environmentId: aaaaaaaa-0000-0000-0000-000000000036
+intervalMinutes: 5
+enabled: false

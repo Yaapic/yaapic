@@ -1,0 +1,5 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000030
+name: Event stream
+protocol: sse
+url: http://127.0.0.1:5202/sse

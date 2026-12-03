@@ -1,0 +1,19 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000026
+name: AWS Signature v4
+method: GET
+url: "{{baseUrl}}/auth/echo"
+params: []
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: awsv4
+  awsv4:
+    accessKeyId: AKIDEXAMPLE
+    secretAccessKey: demo-aws-secret
+    sessionToken: ""
+    region: us-east-1
+    service: bookstore

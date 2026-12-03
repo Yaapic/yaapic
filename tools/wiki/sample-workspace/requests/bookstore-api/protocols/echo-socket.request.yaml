@@ -1,0 +1,10 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000029
+name: Echo socket
+protocol: websocket
+url: ws://127.0.0.1:5202/ws/echo
+websocket:
+  subprotocols: json
+  message: |
+    {"hello": "world"}
+  messageFormat: json

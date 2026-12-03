@@ -1,0 +1,14 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000032
+name: Sensors
+protocol: mqtt
+url: mqtt://127.0.0.1:5203
+mqtt:
+  clientId: yaapic-demo
+  subscriptions:
+    - topic: sensors/#
+      qos: 1
+      enabled: true
+  topic: sensors/led
+  payload: "on"
+  qos: 1

@@ -1,0 +1,28 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000007
+name: List books
+method: GET
+url: "{{baseUrl}}/api/books"
+params: 
+  - key: authorId
+    value: "1"
+    enabled: false
+  - key: pageSize
+    value: "{{pageSize}}"
+    enabled: true
+headers: 
+  - key: Accept
+    value: "application/json"
+    enabled: true
+  - key: User-Agent
+    value: "{{userAgent}}"
+    enabled: true
+  - key: X-Api-Version
+    value: "{{apiVersion}}"
+    enabled: true
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: none

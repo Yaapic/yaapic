@@ -1,0 +1,9 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000033
+name: Lab
+protocol: grpc
+url: http://127.0.0.1:5204
+grpc:
+  method: lab.Lab/Echo
+  message: |
+    {"text": "hello", "tags": ["a", "b"]}

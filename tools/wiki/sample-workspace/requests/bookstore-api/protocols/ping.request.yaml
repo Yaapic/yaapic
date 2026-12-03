@@ -1,0 +1,17 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000035
+name: Ping
+method: POST
+url: http://127.0.0.1:5201/soap
+params: []
+headers:
+  - key: Content-Type
+    value: text/xml; charset=utf-8
+    enabled: true
+  - key: SOAPAction
+    value: '"fail"'
+    enabled: true
+body:
+  type: raw
+  contentType: xml
+  text: '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Header/><soap:Body><Ping/></soap:Body></soap:Envelope>'

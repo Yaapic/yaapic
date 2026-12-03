@@ -895,6 +895,46 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-73](milestone-7-protocols/M7-73-scripts-and-runner-for-protocol-requests.md) | Scripts, tests and the Runner for protocol requests | any | M7-52 | blocked |
 | [M7-74](milestone-7-protocols/M7-74-graphql-subscriptions.md) | GraphQL subscriptions | any | M7-47 | blocked |
 
+## Wiki: user documentation
+
+Requested 2026-12-02: a user-facing GitHub wiki for Yaapic 0.5.0, in English, with English screenshots of the app, written one card per
+session. Decisions in [ADR 0030](../adr/0030-user-wiki.md) (written with the cards by W-01, hence `done`) and the
+[wiki style guide](../wiki-style-guide.md), which also holds the procedure every page card follows; read both first. Pages are authored
+in `docs/wiki/` (flat GitHub wiki names, images in `docs/wiki/images/` named `NN-page-topic.png`) and copied to the wiki repository
+only by W-23's script, and only after the product owner approves the push. Cards run on the branch `docs/wiki-documentation`.
+
+Order: the sample workspace, sample API on `127.0.0.1:5200` and English launcher (W-02), the capture driver over `Capture-WinUI.ps1` and
+the link checker (W-03), the page cards (W-04 to W-20, independent of each other), Home, sidebar, footer and FAQ (W-21), a consistency
+pass (W-22), publication (W-23). Screenshots come from the WinUI Native AOT build in the light theme, so screenshot cards are `windows`;
+Avalonia (macOS, Linux) screenshots cannot be produced on the Windows host, and the pages carry a platform note where macOS and Linux
+differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards are not features.
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [W-01](milestone-wiki-documentation/W-01-adr-wiki-structure-and-style-guide.md) | ADR 0030 and the wiki style guide | any | none | done |
+| [W-02](milestone-wiki-documentation/W-02-sample-workspace-and-sample-api.md) | Sample workspace, sample API and the English launcher | windows | W-01 | done |
+| [W-03](milestone-wiki-documentation/W-03-wiki-capture-script-and-link-checker.md) | Wiki capture script and link checker | windows | W-02 | done |
+| [W-04](milestone-wiki-documentation/W-04-pages-installation-and-getting-started.md) | Pages: Installation and updates, Getting started | windows | W-03 | done |
+| [W-05](milestone-wiki-documentation/W-05-pages-workspace-collections-history.md) | Pages: Workspace and files, Collections, folders and history | windows | W-03 | done |
+| [W-06](milestone-wiki-documentation/W-06-page-sending-http-requests.md) | Page: Sending HTTP requests | windows | W-03 | done |
+| [W-07](milestone-wiki-documentation/W-07-pages-responses-code-generation-jwt.md) | Pages: Working with responses, Code generation and JWT decoder | windows | W-03 | done |
+| [W-08](milestone-wiki-documentation/W-08-pages-environments-variables-vault.md) | Pages: Environments and variables, Secrets and the vault | windows | W-03 | done |
+| [W-09](milestone-wiki-documentation/W-09-page-authentication.md) | Page: Authentication | windows | W-03 | done |
+| [W-10](milestone-wiki-documentation/W-10-page-scripting.md) | Page: Scripting | windows | W-03 | done |
+| [W-11](milestone-wiki-documentation/W-11-page-script-api-reference.md) | Page: Script API reference | any | W-03 | done |
+| [W-12](milestone-wiki-documentation/W-12-page-import-and-export.md) | Page: Import and export | windows | W-03 | done |
+| [W-13](milestone-wiki-documentation/W-13-pages-runner-and-cli.md) | Pages: Collection runner, Command-line runner | windows | W-03 | done |
+| [W-14](milestone-wiki-documentation/W-14-page-load-tests.md) | Page: Load tests | windows | W-03 | done |
+| [W-15](milestone-wiki-documentation/W-15-page-mock-servers.md) | Page: Mock servers (route conditions, unsaved edits) | windows | W-03 | done |
+| [W-16](milestone-wiki-documentation/W-16-page-monitors.md) | Page: Monitors (detached window) | windows | W-03 | done |
+| [W-17](milestone-wiki-documentation/W-17-page-websocket-sse-socketio.md) | Page: WebSocket, SSE and Socket.IO | windows | W-03 | done |
+| [W-18](milestone-wiki-documentation/W-18-pages-mqtt-and-grpc.md) | Pages: MQTT, gRPC | windows | W-03 | done |
+| [W-19](milestone-wiki-documentation/W-19-page-graphql-and-soap.md) | Page: GraphQL and SOAP | windows | W-03 | done |
+| [W-20](milestone-wiki-documentation/W-20-pages-personalization-and-shortcuts.md) | Pages: Personalization, Keyboard shortcuts and command palette | windows | W-03 | done |
+| [W-21](milestone-wiki-documentation/W-21-home-sidebar-footer-troubleshooting.md) | Home, sidebar, footer, Troubleshooting and FAQ | windows | W-04, W-05, W-06, W-07, W-08, W-09, W-10, W-11, W-12, W-13, W-14, W-15, W-16, W-17, W-18, W-19, W-20 | done |
+| [W-22](milestone-wiki-documentation/W-22-wiki-consistency-and-link-check.md) | Wiki consistency and link check | any | W-21 | done |
+| [W-23](milestone-wiki-documentation/W-23-prepare-wiki-publication.md) | Prepare the wiki publication (push needs the product owner's approval) | any | W-22 | todo |
+
 ## Milestones 2 to 10
 
 | Milestone | Scope | Status |
@@ -909,4 +949,5 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | M9 | Flows, plugins, optional AI assistant | planned |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |
 | R | Installer and automatic updates (Velopack), 9 cards, see above | detailed |
+| W | User wiki for 0.5.0 (GitHub wiki, English, screenshots), 23 cards, see above | detailed |
 

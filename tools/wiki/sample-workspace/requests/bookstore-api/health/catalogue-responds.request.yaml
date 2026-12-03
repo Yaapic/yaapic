@@ -1,0 +1,21 @@
+version: 1
+id: aaaaaaaa-0000-0000-0000-000000000027
+name: Catalogue responds
+method: GET
+url: "{{baseUrl}}/api/books/1"
+params: []
+headers: []
+body:
+  type: none
+  contentType: json
+  text: ""
+auth:
+  type: none
+scripts:
+  preRequest:
+    language: javascript
+    source: ""
+  postResponse:
+    language: javascript
+    source: |
+      yaapic.test("Status is 200", () => yaapic.response.to.have.status(200));

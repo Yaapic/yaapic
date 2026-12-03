@@ -58,3 +58,5 @@ throw-away `certificates.json` with two self-signed certificates in `C:\yaapic-s
 
 Milestone 5 additions: `Capture-M5.ps1` (the 16 M5 screenshots, see `docs/screenshots/m5/README.md`) and the `savepath:<file>` step, which fills the
 system *Save* dialog (a `PickerHost` process) through UI Automation.
+
+Wiki screenshots (`-Workspace`, `-Environment`, `-Servers`) are driven by `tools/wiki/Capture-Wiki.ps1`, see `tools/wiki/README.md`.
