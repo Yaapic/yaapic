@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Bookstore Postman Sample",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:5200" }
+  ],
+  "item": [
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "List books",
+          "request": {
+            "method": "GET",
+            "description": "Lists the books of the Bookstore API.",
+            "url": "{{baseUrl}}/api/books?page=1"
+          }
+        },
+        {
+          "name": "Get book",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/books/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create book",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"isbn\", \"978-0-00-000000-0\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Imported book\", \"isbn\": \"{{isbn}}\", \"authorId\": 1}"
+        },
+        "url": "{{baseUrl}}/api/books"
+      }
+    }
+  ]
+}

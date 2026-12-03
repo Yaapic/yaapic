@@ -18,6 +18,11 @@ $tall = 'wait:1500|focus:Resize request and response panels|keys:{UP 25}|wait:60
 $palette = { param($text) "wait:1500|keys:^k|wait:500|type:$text|wait:500|keys:{ENTER}|wait:1000" }
 $envDialog = 'wait:1500|keys:^+e|wait:1200' # the Environments dialog (Ctrl+Shift+E)
 $demoJwt ='eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vIiwic2NvcGUiOiJib29rczpyZWFkIiwiaXNzIjoiYm9va3N0b3JlIn0.'
+# The throw-away folder of the captures (short path, no user name) and the committed import samples (only used by the import-and-export page).
+$tmp = 'C:\yaapic-wiki-tmp'
+$samples = (Resolve-Path (Join-Path $PSScriptRoot 'sample-imports')).Path
+$curlSample = (Get-Content (Join-Path $samples 'create-book.curl.txt') -Raw).Trim()
+$importDialog = (& $palette 'Import a collection') + '|invoke:Choose a file...|wait:2500'
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
     'getting-started' = [ordered]@{
@@ -80,6 +85,12 @@ $pages = [ordered]@{
         '12-scripting-tests-tab' = @('-Request', 'create-order', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800|click:1700,600|keys:^a|type:yaapic.test("Status is 201", () => yaapic.response.to.have.status(201));|keys:{ENTER}|type:yaapic.test("Order has id 5002", () => yaapic.expect(yaapic.response.json().orderId).to.equal(5002));|wait:600|focus:Resize request and response panels|keys:{UP 25}|wait:600|invoke:Send|wait:2500|click:741,586|wait:800', '-Crop', '490,550,1420,330')
         '12-scripting-console' = @('-Request', 'create-order-lua-test', '-Steps', 'wait:1500|invoke:Send|wait:3000|invoke:Console|wait:1000', '-Crop', '12,780,1896,300')
     }
+    'import-and-export' = [ordered]@{
+        '14-import-source' = @('-Steps', (& $palette 'Import a collection'), '-Crop', '398,153,1124,884')
+        '14-import-preview' = @('-Steps', ($importDialog + '|openpath:' + (Join-Path $samples 'bookstore-postman.postman_collection.json') + '|wait:2500'), '-Crop', '398,153,1124,884')
+        '14-import-curl' = @('-Steps', ((& $palette 'Import a collection') + '|focus:...or paste a cURL command or the content of a file|type:' + $curlSample + '|wait:500|invoke:Preview|wait:1500'), '-Crop', '398,153,1124,560')
+        '14-export-dialog' = @('-Steps', ((& $palette 'Export a collection') + '|invoke:Export...|wait:2500|savepath:' + $tmp + '\bookstore-api|wait:2000'), '-Crop', '458,168,1004,854')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
@@ -89,7 +100,6 @@ if (-not $All -and -not $Page) { throw 'Give -Page <slug> or -All.' }
 if ($Page -and -not $pages.Contains($Page)) { throw "Unknown page '$Page'. Known: $($pages.Keys -join ', ')." }
 New-Item -ItemType Directory -Force $Out | Out-Null
 # A short temp folder keeps the capture machine's user name out of the file paths the app shows (form-data file path).
-$tmp = 'C:\yaapic-wiki-tmp'
 New-Item -ItemType Directory -Force $tmp | Out-Null
 $env:TEMP = $tmp; $env:TMP = $tmp
 $Out = (Resolve-Path $Out).Path

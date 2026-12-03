@@ -6,6 +6,7 @@ Everything the user wiki (`docs/wiki/`, see [ADR 0030](../../docs/adr/0030-user-
 | Path | What it is |
 |---|---|
 | `sample-workspace/` | A committed workspace (file format v1) for the fictional "Bookstore API": requests, two environments, globals, data files, a mock server, a monitor, a `.proto` file, a session and a history |
+| `sample-imports/` | A small fictional Postman v2.1 collection and a cURL command, used only by the Import and export page |
 | `Capture-Wiki.ps1` | Regenerates the screenshots of a wiki page into `docs/wiki/images` |
 | `Test-WikiLinks.ps1` | Checks the links and images of `docs/wiki/` |
 | `Publish-Wiki.ps1` | Publishes the committed `docs/wiki` pages and images to the GitHub wiki |
