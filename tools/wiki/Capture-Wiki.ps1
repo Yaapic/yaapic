@@ -131,6 +131,14 @@ $pages = [ordered]@{
         # The detached window of the Monitors view (-Window captures that window at its default size).
         '19-monitors-detached' = @('-Steps', ($monitorRuns + '|invoke:DetachMonitors|wait:2500'), '-Window', 'Monitors - Yaapic', '-WindowSize', '1500,900')
     }
+    # Protocol pages: the Protocols folder of the sample workspace against the servers on port 5202. $row selects a row of the message log.
+    'websocket-sse-and-socket-io' = [ordered]@{
+        '20-realtime-new-request-menu' = @('-Screen', '-Request', 'echo-socket', '-Steps', 'wait:1500|invoke:New...|wait:1000', '-Crop', '490,130,860,520')
+        '20-realtime-websocket' = @('-Request', 'echo-socket', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Connect|wait:1500|invoke:Send|wait:700|invoke:Send|wait:900|clickitem:@Rows:-2|wait:900', '-Crop', '1200,180,710,980')
+        '20-realtime-sse' = @('-Request', 'event-stream', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Connect|wait:3000', '-Crop', '490,180,1420,320')
+        '20-realtime-socketio' = @('-Request', 'admin-socket', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Connect|wait:2000|invoke:Emit|wait:1200', '-Crop', '1200,180,710,330')
+        '20-realtime-socketio-settings' = @('-Request', 'admin-socket', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:SettingsTab|wait:900', '-Crop', '490,180,700,700')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
