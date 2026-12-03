@@ -112,7 +112,7 @@ tab says **Too large or binary to compare**.
 
 ## Tests
 
-When a script of the request defines tests, a **Tests** tab appears beside **Diff** with the results. See [Scripting](Scripting).
+When a script of the request defines tests, a **Tests** tab appears between **Headers** and **Timing** with the results. See [Scripting](Scripting).
 
 ## See also
 

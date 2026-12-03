@@ -70,6 +70,16 @@ $pages = [ordered]@{
         '11-auth-aws-sigv4' = @('-Request', 'aws-signature-v4', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:AuthTab|wait:800', '-Crop', '490,250,710,900')
         '11-auth-client-certificates' = @('-Certificates', '-Steps', ((& $palette 'Client certificates') + '|click:210,200|wait:800'), '-Crop', '330,165,1260,860')
     }
+    'scripting' = [ordered]@{
+        '12-scripting-post-response-js' = @('-Request', 'create-order', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800', '-Crop', '490,260,1420,230')
+        '12-scripting-lua' = @('-Request', 'create-order-lua-test', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800', '-Crop', '490,260,1420,290')
+        # The completion list is a popup: -Screen copies the screen. The click parks the mouse away from the list (no tooltip).
+        '12-scripting-autocompletion' = @('-Screen', '-Request', 'create-order', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800|click:1700,600|keys:^a|type:yaapic.|wait:1200', '-Crop', '490,370,830,418')
+        '12-scripting-snippets' = @('-Screen', '-Request', 'create-order', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800|invoke:SnippetsButton|wait:1200', '-Crop', '490,300,830,715')
+        # Edits the second test in the editor (not saved) so that one test fails; the list needs a tall response pane.
+        '12-scripting-tests-tab' = @('-Request', 'create-order', '-Steps', 'wait:1500|invoke:ScriptsTab|wait:800|invoke:Post-response|wait:800|click:1700,600|keys:^a|type:yaapic.test("Status is 201", () => yaapic.response.to.have.status(201));|keys:{ENTER}|type:yaapic.test("Order has id 5002", () => yaapic.expect(yaapic.response.json().orderId).to.equal(5002));|wait:600|focus:Resize request and response panels|keys:{UP 25}|wait:600|invoke:Send|wait:2500|click:741,586|wait:800', '-Crop', '490,550,1420,330')
+        '12-scripting-console' = @('-Request', 'create-order-lua-test', '-Steps', 'wait:1500|invoke:Send|wait:3000|invoke:Console|wait:1000', '-Crop', '12,780,1896,300')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
