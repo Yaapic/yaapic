@@ -27,6 +27,11 @@ $importDialog = (& $palette 'Import a collection') + '|invoke:Choose a file...|w
 $runnerOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Run folder...|wait:2500'
 # Load test page: the same route as the Runner, with the folder menu item "Load test...".
 $loadOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Load test...|wait:2500'
+# Mock servers page: the Mock servers view; $mockCalls starts Bookstore, sends GET /books/1 from a new request tab without a token (403), then
+# with a Bearer token (200), and returns to the view. $mockScroll scrolls the editor of the selected route to its Conditions table.
+$mockOpen = 'wait:1500|invoke:RailMockServers|wait:1500'
+$mockCalls = 'invoke:Start|wait:1000|click:46,112|wait:800|keys:^t|wait:1000|click:1000,213|type:http://127.0.0.1:3000/books/1|wait:500|invoke:Send|wait:2500|invoke:AuthTab|wait:800|pickcombo:Authentication type=Bearer Token|wait:800|focus:Token|type:demo-token|wait:500|invoke:Send|wait:2500|invoke:RailMockServers|wait:1500'
+$mockScroll = 'click:900,430|wait:800|click:1541,900|wait:600|click:1541,900|wait:600'
 $booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
@@ -105,6 +110,16 @@ $pages = [ordered]@{
         '17-load-tests-setup' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|focus:Start|wait:600'))
         '17-load-tests-confirmation' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|invoke:Start|wait:1200'), '-Crop', '500,400,920,400')
         '17-load-tests-running' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|invoke:Start|wait:1000|invoke:Continue|wait:9000|focus:Stop'))
+    }
+    'mock-servers' = [ordered]@{
+        '18-mock-servers-overview' = @('-Steps', ($mockOpen + '|' + $mockCalls))
+        '18-mock-servers-conditions' = @('-Steps', ($mockOpen + '|' + $mockScroll), '-Crop', '390,415,1160,230')
+        # Disabling the else route is an edit: the server and the route get a dot and the bar shows "Unsaved changes".
+        '18-mock-servers-unsaved' = @('-Steps', ($mockOpen + '|click:446,490|wait:1000'), '-Crop', '82,72,1468,1083')
+        '18-mock-servers-request-log' = @('-Steps', ($mockOpen + '|' + $mockCalls), '-Crop', '1000,72,910,210')
+        # Saves the disabled else route (a "Save changes" prompt follows the Save: Don't save, the file is already written), starts the
+        # server and sends GET /books/1 without a token: no route matches and the 404 body names the route whose conditions failed.
+        '18-mock-servers-404-explained' = @('-Steps', ($mockOpen + '|click:446,490|wait:1000|click:478,1085|wait:1500|invoke:SecondaryButton|wait:1000|click:230,122|wait:1000|invoke:Start|wait:1000|click:46,112|wait:800|keys:^t|wait:1000|click:1000,213|type:http://127.0.0.1:3000/books/1|wait:500|invoke:Send|wait:2500'), '-Crop', '490,815,1420,330')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')

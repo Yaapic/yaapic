@@ -925,7 +925,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | [W-12](milestone-wiki-documentation/W-12-page-import-and-export.md) | Page: Import and export | windows | W-03 | done |
 | [W-13](milestone-wiki-documentation/W-13-pages-runner-and-cli.md) | Pages: Collection runner, Command-line runner | windows | W-03 | done |
 | [W-14](milestone-wiki-documentation/W-14-page-load-tests.md) | Page: Load tests | windows | W-03 | done |
-| [W-15](milestone-wiki-documentation/W-15-page-mock-servers.md) | Page: Mock servers (route conditions, unsaved edits) | windows | W-03 | todo |
+| [W-15](milestone-wiki-documentation/W-15-page-mock-servers.md) | Page: Mock servers (route conditions, unsaved edits) | windows | W-03 | done |
 | [W-16](milestone-wiki-documentation/W-16-page-monitors.md) | Page: Monitors (detached window) | windows | W-03 | todo |
 | [W-17](milestone-wiki-documentation/W-17-page-websocket-sse-socketio.md) | Page: WebSocket, SSE and Socket.IO | windows | W-03 | todo |
 | [W-18](milestone-wiki-documentation/W-18-pages-mqtt-and-grpc.md) | Pages: MQTT, gRPC | windows | W-03 | todo |
