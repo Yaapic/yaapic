@@ -162,6 +162,13 @@ $pages = [ordered]@{
         '23-graphql-response' = @('-Request', 'users-query', '-Steps', ($tall + '|invoke:Send|wait:2500'), '-Crop', '490,550,1420,600')
         '23-soap-fault' = @('-Request', 'users-query', '-Steps', 'wait:1500|keys:^k|wait:500|type:New SOAP request|wait:500|keys:{ENTER}|wait:1500|click:1000,213|type:http://127.0.0.1:5201/soap|wait:500|focus:Resize request and response panels|keys:{UP 25}|wait:600|click:640,284|wait:800|click:1200,443|keys:^a|type:"fail"|wait:500|invoke:Send|wait:2500|click:1200,684|wait:1000', '-Crop', '490,320,1420,560')
     }
+    'personalization' = [ordered]@{
+        '24-personalization-settings' = @('-Steps', 'wait:1500|invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,290,695,340')
+        '24-personalization-accent' = @('-Accent', 'purple', '-Steps', 'wait:1500|invoke:Send|wait:2500')
+    }
+    'keyboard-shortcuts-and-command-palette' = [ordered]@{
+        '25-shortcuts-palette' = @('-Steps', 'wait:1500|keys:^k|wait:500|type:book|wait:800', '-Crop', '540,180,840,610')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
