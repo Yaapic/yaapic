@@ -25,6 +25,8 @@ $curlSample = (Get-Content (Join-Path $samples 'create-book.curl.txt') -Raw).Tri
 $importDialog = (& $palette 'Import a collection') + '|invoke:Choose a file...|wait:2500'
 # Runner pages: expand the collection, open the folder menu of Health and choose "Run folder...".
 $runnerOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Run folder...|wait:2500'
+# Load test page: the same route as the Runner, with the folder menu item "Load test...".
+$loadOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Load test...|wait:2500'
 $booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
@@ -98,6 +100,11 @@ $pages = [ordered]@{
         '15-runner-setup' = @('-Steps', ($runnerOpen + '|click:Choose a CSV or JSON file...|wait:3000|openpath:' + $booksCsv + '|wait:1500'))
         '15-runner-results' = @('-Steps', ($runnerOpen + '|invoke:Run|wait:3500|clickitem:RunnerResultRowViewModel:1|wait:800'))
         '15-runner-folder-menu' = @('-Screen', '-Steps', 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1200', '-Crop', '12,76,720,760')
+    }
+    'load-tests' = [ordered]@{
+        '17-load-tests-setup' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|focus:Start|wait:600'))
+        '17-load-tests-confirmation' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|invoke:Start|wait:1200'), '-Crop', '500,400,920,400')
+        '17-load-tests-running' = @('-Steps', ($loadOpen + '|setvalue:Virtual users=8|setvalue:Duration=40|invoke:Profile|wait:800|select:Ramp up|wait:600|setvalue:Ramp-up=30|invoke:Start|wait:1000|invoke:Continue|wait:9000|focus:Stop'))
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
