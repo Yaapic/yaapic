@@ -36,6 +36,8 @@ $mockScroll = 'click:900,430|wait:800|click:1541,900|wait:600|click:1541,900|wai
 # runs it, points it back at Health (one request fails) and runs it again, then enables it: the history holds a passed and a failed run.
 $monitorOpen = 'wait:1500|invoke:RailMonitors|wait:1500'
 $monitorRuns = $monitorOpen + '|pickcombo:Folder=Bookstore API/Protocols|wait:500|invoke:Save|wait:1000|invoke:Run now|wait:5000|pickcombo:Folder=Bookstore API/Health|wait:500|invoke:Save|wait:1000|invoke:Run now|wait:4000|toggle:Enabled|wait:800'
+# Closes the tab of the request the capture opened, then opens the New... menu of the tab strip: append the name of a menu item.
+$newRequest = 'wait:1500|click:792,100|wait:800|invoke:New...|wait:800|invoke:'
 $booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
@@ -138,6 +140,19 @@ $pages = [ordered]@{
         '20-realtime-sse' = @('-Request', 'event-stream', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Connect|wait:3000', '-Crop', '490,180,1420,320')
         '20-realtime-socketio' = @('-Request', 'admin-socket', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Connect|wait:2000|invoke:Emit|wait:1200', '-Crop', '1200,180,710,330')
         '20-realtime-socketio-settings' = @('-Request', 'admin-socket', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:SettingsTab|wait:900', '-Crop', '490,180,700,700')
+    }
+    # MQTT and gRPC pages: the Sensors and Lab requests of the Protocols folder against the servers on ports 5203 and 5204.
+    # The message editors of a request opened from a file do not paint, so the publish and gRPC captures close that tab, create a new request
+    # and fill it in. $newRequest closes the opened tab and picks a kind from the New... menu.
+    'mqtt' = [ordered]@{
+        '21-mqtt-publish' = @('-Request', 'sensors', '-Steps', ($newRequest + 'New MQTT request|wait:1500|invoke:Layout|wait:800|click:1000,213|type:mqtt://127.0.0.1:5203|wait:300|invoke:SubscriptionsTab|wait:600|invoke:Add subscription|wait:800|click:760,357|type:sensors/#|wait:400|pickcombo:QoS=1|wait:600|invoke:ProtocolTab|wait:600|click:843,387|type:sensors/led|wait:300|pickcombo:QoS=1|wait:600|click:843,800|type:on|wait:500|invoke:Connect|wait:2000|invoke:Publish#2|wait:1200|clickitem:@Rows:-2|wait:900'))
+        '21-mqtt-connection' = @('-Request', 'sensors', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:ConnectionTab|wait:900', '-Crop', '490,260,710,650')
+    }
+    'grpc' = [ordered]@{
+        '22-grpc-reflection-unary' = @('-Request', 'lab', '-Steps', ($newRequest + 'New gRPC request|wait:1500|invoke:Layout|wait:800|click:1500,213|type:http://127.0.0.1:5204|wait:300|invoke:ServiceTab|wait:800|invoke:LoadButton|wait:2500|pickcombo:Service=lab.Lab|wait:600|pickcombo:Method=Echo|wait:600|invoke:ProtocolTab|wait:600|click:843,700|keys:^a|type:{"text": "hello|wait:500|invoke:Invoke|wait:2000'))
+        # Adds protos/lab.proto of the workspace copy through the Open dialog (__WORKSPACE__ is the throw-away workspace folder).
+        '22-grpc-proto-files' = @('-Request', 'lab', '-Steps', ($newRequest + 'New gRPC request|wait:1500|invoke:Layout|wait:800|click:1500,213|type:http://127.0.0.1:5204|wait:300|invoke:ServiceTab|wait:800|invoke:FilesRadio|wait:1000|invoke:Add .proto file|wait:2500|openpath:__WORKSPACE__\protos\lab.proto|wait:1500|invoke:LoadButton|wait:2500'), '-Crop', '490,260,710,520')
+        '22-grpc-server-streaming' = @('-Request', 'lab', '-Steps', ($newRequest + 'New gRPC request|wait:1500|invoke:Layout|wait:800|click:1500,213|type:http://127.0.0.1:5204|wait:300|invoke:ServiceTab|wait:800|invoke:LoadButton|wait:2500|pickcombo:Service=lab.Lab|wait:600|pickcombo:Method=Count|wait:600|invoke:ProtocolTab|wait:600|click:843,700|keys:^a|type:{"value": 5|wait:500|invoke:Invoke|wait:3500'), '-Crop', '1200,260,710,420')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')

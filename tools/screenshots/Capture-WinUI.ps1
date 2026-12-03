@@ -282,9 +282,9 @@ try {
                 $el = & $byId $arg; if (-not $el) { $el = & $byName $arg }; if (-not $el) { throw "Step '$step': element not found." }
                 $pat = $null; $v = if ($el.TryGetCurrentPattern([Windows.Automation.ValuePattern]::Pattern, [ref]$pat)) { $pat.Current.Value } elseif ($el.TryGetCurrentPattern([Windows.Automation.TextPattern]::Pattern, [ref]$pat)) { $pat.DocumentRange.GetText(200) } else { '(no value pattern)' }
                 Write-Host "VALUE $arg = [$v] at $($el.Current.BoundingRectangle)" }
-            'openpath' { # openpath:<file>: types a path into the system Open dialog (it owns the foreground and its file name box has the focus) and presses Enter.
+            'openpath' { # openpath:<file> (__WORKSPACE__ stands for the throw-away workspace folder): types a path into the system Open dialog (it owns the foreground and its file name box has the focus) and presses Enter.
                 if ([Win32]::GetForegroundWindow() -eq $focusH) { throw "Step '$step': the Open dialog is not in front; input not sent." }
-                [Windows.Forms.SendKeys]::SendWait('^a' + [regex]::Replace($arg, '[+^%~(){}\[\]]', '{$0}')); Start-Sleep -Milliseconds 300
+                [Windows.Forms.SendKeys]::SendWait('^a' + [regex]::Replace($arg.Replace('__WORKSPACE__', $temp), '[+^%~(){}\[\]]', '{$0}')); Start-Sleep -Milliseconds 300
                 [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep -Milliseconds 1500
             }
             'clickitem' { # clickitem:<name part>:<index>: clicks the centre of the nth element whose name contains the text (rows of a list).
