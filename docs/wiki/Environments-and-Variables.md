@@ -47,7 +47,7 @@ Yaapic colours every `{{variable}}` in the URL and in header and parameter value
 |---|---|
 | Green | The variable is defined in the active environment, the collection or the globals |
 | Amber | The variable is not defined anywhere |
-| Violet | A dynamic variable such as `{{$guid}}` |
+| Blue | A dynamic variable such as `{{$guid}}` |
 
 Point at a variable to open its popup. For a defined variable it shows the name, the scope it comes from (**Environment**,
 **Collection** or **Globals**) and the current value. A secret variable shows its value masked
