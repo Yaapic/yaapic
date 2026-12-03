@@ -23,6 +23,9 @@ $tmp = 'C:\yaapic-wiki-tmp'
 $samples = (Resolve-Path (Join-Path $PSScriptRoot 'sample-imports')).Path
 $curlSample = (Get-Content (Join-Path $samples 'create-book.curl.txt') -Raw).Trim()
 $importDialog = (& $palette 'Import a collection') + '|invoke:Choose a file...|wait:2500'
+# Runner pages: expand the collection, open the folder menu of Health and choose "Run folder...".
+$runnerOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Run folder...|wait:2500'
+$booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
     'getting-started' = [ordered]@{
@@ -90,6 +93,11 @@ $pages = [ordered]@{
         '14-import-preview' = @('-Steps', ($importDialog + '|openpath:' + (Join-Path $samples 'bookstore-postman.postman_collection.json') + '|wait:2500'), '-Crop', '398,153,1124,884')
         '14-import-curl' = @('-Steps', ((& $palette 'Import a collection') + '|focus:...or paste a cURL command or the content of a file|type:' + $curlSample + '|wait:500|invoke:Preview|wait:1500'), '-Crop', '398,153,1124,560')
         '14-export-dialog' = @('-Steps', ((& $palette 'Export a collection') + '|invoke:Export...|wait:2500|savepath:' + $tmp + '\bookstore-api|wait:2000'), '-Crop', '458,168,1004,854')
+    }
+    'collection-runner' = [ordered]@{
+        '15-runner-setup' = @('-Steps', ($runnerOpen + '|click:Choose a CSV or JSON file...|wait:3000|openpath:' + $booksCsv + '|wait:1500'))
+        '15-runner-results' = @('-Steps', ($runnerOpen + '|invoke:Run|wait:3500|clickitem:RunnerResultRowViewModel:1|wait:800'))
+        '15-runner-folder-menu' = @('-Screen', '-Steps', 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1200', '-Crop', '12,76,720,760')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
