@@ -154,6 +154,14 @@ $pages = [ordered]@{
         '22-grpc-proto-files' = @('-Request', 'lab', '-Steps', ($newRequest + 'New gRPC request|wait:1500|invoke:Layout|wait:800|click:1500,213|type:http://127.0.0.1:5204|wait:300|invoke:ServiceTab|wait:800|invoke:FilesRadio|wait:1000|invoke:Add .proto file|wait:2500|openpath:__WORKSPACE__\protos\lab.proto|wait:1500|invoke:LoadButton|wait:2500'), '-Crop', '490,260,710,520')
         '22-grpc-server-streaming' = @('-Request', 'lab', '-Steps', ($newRequest + 'New gRPC request|wait:1500|invoke:Layout|wait:800|click:1500,213|type:http://127.0.0.1:5204|wait:300|invoke:ServiceTab|wait:800|invoke:LoadButton|wait:2500|pickcombo:Service=lab.Lab|wait:600|pickcombo:Method=Count|wait:600|invoke:ProtocolTab|wait:600|click:843,700|keys:^a|type:{"value": 5|wait:500|invoke:Invoke|wait:3500'), '-Crop', '1200,260,710,420')
     }
+    # GraphQL and SOAP page: the Users query request against port 5201 (the server echoes the body). The splitter moves down to show the
+    # Operation name box. The SOAP request is created in the app from the palette; SOAPAction "fail" makes the server answer a fault.
+    'graphql-and-soap' = [ordered]@{
+        '23-graphql-body' = @('-Request', 'users-query', '-Steps', 'wait:1500|click:745,284|wait:1000|focus:Resize request and response panels|keys:{DOWN 10}|wait:800', '-Crop', '490,300,1420,680')
+        '23-graphql-schema-explorer' = @('-Request', 'users-query', '-Steps', 'wait:1500|click:745,284|wait:1000|invoke:Fetch schema|wait:2500|focus:Resize request and response panels|keys:{DOWN 10}|wait:800|click:1560,598|wait:1000', '-Crop', '490,300,1420,680')
+        '23-graphql-response' = @('-Request', 'users-query', '-Steps', ($tall + '|invoke:Send|wait:2500'), '-Crop', '490,550,1420,600')
+        '23-soap-fault' = @('-Request', 'users-query', '-Steps', 'wait:1500|keys:^k|wait:500|type:New SOAP request|wait:500|keys:{ENTER}|wait:1500|click:1000,213|type:http://127.0.0.1:5201/soap|wait:500|focus:Resize request and response panels|keys:{UP 25}|wait:600|click:640,284|wait:800|click:1200,443|keys:^a|type:"fail"|wait:500|invoke:Send|wait:2500|click:1200,684|wait:1000', '-Crop', '490,320,1420,560')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
