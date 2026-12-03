@@ -32,6 +32,10 @@ $loadOpen = 'wait:1500|click:119,211|wait:800|rclick:Health|wait:1500|invoke:Loa
 $mockOpen = 'wait:1500|invoke:RailMockServers|wait:1500'
 $mockCalls = 'invoke:Start|wait:1000|click:46,112|wait:800|keys:^t|wait:1000|click:1000,213|type:http://127.0.0.1:3000/books/1|wait:500|invoke:Send|wait:2500|invoke:AuthTab|wait:800|pickcombo:Authentication type=Bearer Token|wait:800|focus:Token|type:demo-token|wait:500|invoke:Send|wait:2500|invoke:RailMockServers|wait:1500'
 $mockScroll = 'click:900,430|wait:800|click:1541,900|wait:600|click:1541,900|wait:600'
+# Monitors page: the Monitors view with the sample Health monitor. $monitorRuns points it at Protocols (every request passes or is skipped),
+# runs it, points it back at Health (one request fails) and runs it again, then enables it: the history holds a passed and a failed run.
+$monitorOpen = 'wait:1500|invoke:RailMonitors|wait:1500'
+$monitorRuns = $monitorOpen + '|pickcombo:Folder=Bookstore API/Protocols|wait:500|invoke:Save|wait:1000|invoke:Run now|wait:5000|pickcombo:Folder=Bookstore API/Health|wait:500|invoke:Save|wait:1000|invoke:Run now|wait:4000|toggle:Enabled|wait:800'
 $booksCsv = (Resolve-Path (Join-Path $PSScriptRoot 'sample-workspace\data\books.csv')).Path
 # Page slug (page file name in lower case) -> screen name (NN-page-topic) -> extra arguments of Capture-WinUI.ps1.
 $pages = [ordered]@{
@@ -120,6 +124,12 @@ $pages = [ordered]@{
         # Saves the disabled else route (a "Save changes" prompt follows the Save: Don't save, the file is already written), starts the
         # server and sends GET /books/1 without a token: no route matches and the 404 body names the route whose conditions failed.
         '18-mock-servers-404-explained' = @('-Steps', ($mockOpen + '|click:446,490|wait:1000|click:478,1085|wait:1500|invoke:SecondaryButton|wait:1000|click:230,122|wait:1000|invoke:Start|wait:1000|click:46,112|wait:800|keys:^t|wait:1000|click:1000,213|type:http://127.0.0.1:3000/books/1|wait:500|invoke:Send|wait:2500'), '-Crop', '490,815,1420,330')
+    }
+    'monitors' = [ordered]@{
+        '19-monitors-editor' = @('-Steps', $monitorRuns)
+        '19-monitors-history' = @('-Steps', $monitorRuns, '-Crop', '490,505,1420,170')
+        # The detached window of the Monitors view (-Window captures that window at its default size).
+        '19-monitors-detached' = @('-Steps', ($monitorRuns + '|invoke:DetachMonitors|wait:2500'), '-Window', 'Monitors - Yaapic', '-WindowSize', '1500,900')
     }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')

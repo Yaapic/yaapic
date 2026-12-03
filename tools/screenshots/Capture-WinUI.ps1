@@ -28,6 +28,7 @@ param(
     [switch]$NoStub,
     [string]$Crop = '',
     [string]$Window = '',
+    [string]$WindowSize = '',
     [string[]]$Seed = @(),
     [ValidateSet('', 'available', 'downloading', 'ready', 'uptodate', 'failed')][string]$UpdateDemo = '',
     [string]$Accent = '',
@@ -430,7 +431,8 @@ try {
         $w = [Windows.Automation.AutomationElement]::RootElement.FindAll([Windows.Automation.TreeScope]::Children,
             (New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ProcessIdProperty, $proc.Id))) | Where-Object { $_.Current.Name -like "*$Window*" -and $_.Current.NativeWindowHandle -ne [int]$h } | Select-Object -First 1
         if (-not $w) { throw "Window '$Window' not found." }
-        $h = [IntPtr]$w.Current.NativeWindowHandle; [void][Win32]::Focus($h); Start-Sleep -Milliseconds 400
+        $h = [IntPtr]$w.Current.NativeWindowHandle; [void][Win32]::Focus($h); Start-Sleep -Milliseconds 400 # -WindowSize <w,h>: resize it (pixels) before the capture
+        if ($WindowSize) { $sz = [int[]]($WindowSize -split ','); [void][Win32]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, $sz[0], $sz[1], 0x0044); Start-Sleep -Milliseconds 1200 }
     }
     $proc.Refresh()
     if ($proc.HasExited) { throw "Yaapic exited with code $($proc.ExitCode) before the capture." }
