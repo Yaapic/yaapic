@@ -919,7 +919,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | [W-06](milestone-wiki-documentation/W-06-page-sending-http-requests.md) | Page: Sending HTTP requests | windows | W-03 | done |
 | [W-07](milestone-wiki-documentation/W-07-pages-responses-code-generation-jwt.md) | Pages: Working with responses, Code generation and JWT decoder | windows | W-03 | done |
 | [W-08](milestone-wiki-documentation/W-08-pages-environments-variables-vault.md) | Pages: Environments and variables, Secrets and the vault | windows | W-03 | done |
-| [W-09](milestone-wiki-documentation/W-09-page-authentication.md) | Page: Authentication | windows | W-03 | todo |
+| [W-09](milestone-wiki-documentation/W-09-page-authentication.md) | Page: Authentication | windows | W-03 | done |
 | [W-10](milestone-wiki-documentation/W-10-page-scripting.md) | Page: Scripting | windows | W-03 | todo |
 | [W-11](milestone-wiki-documentation/W-11-page-script-api-reference.md) | Page: Script API reference | any | W-03 | todo |
 | [W-12](milestone-wiki-documentation/W-12-page-import-and-export.md) | Page: Import and export | windows | W-03 | todo |

@@ -61,6 +61,15 @@ $pages = [ordered]@{
         # A masked secret cell ignores typing after the first character: reveal it, type, then hide it again.
         '10-vault-secret-row' = @('-Steps', ((& $palette 'Set up the secret vault') + '|keys:{ENTER}|wait:2500|' + $envDialog + '|click:308,270|wait:1000|click:1519,514|wait:500|click:1200,514|type:demo-key|wait:500|click:1519,514|wait:600'), '-Crop', '632,300,1018,290')
     }
+    'authentication' = [ordered]@{
+        # The side-by-side layout gives the Auth tab the full window height.
+        '11-auth-basic' = @('-Request', 'basic', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:AuthTab|wait:800', '-Crop', '490,250,710,500')
+        '11-auth-api-key' = @('-Request', 'api-key', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:AuthTab|wait:800', '-Crop', '490,250,710,700')
+        '11-auth-oauth2-client-credentials' = @('-Request', 'oauth-2-0-client-credentials', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:Send|wait:2500|invoke:AuthTab|wait:800|wheel:700,700,15|wait:600', '-Crop', '490,250,710,900')
+        '11-auth-jwt' = @('-Request', 'jwt-signing-hs256', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:AuthTab|wait:800', '-Crop', '490,250,710,900')
+        '11-auth-aws-sigv4' = @('-Request', 'aws-signature-v4', '-Steps', 'wait:1500|invoke:Layout|wait:800|invoke:AuthTab|wait:800', '-Crop', '490,250,710,900')
+        '11-auth-client-certificates' = @('-Certificates', '-Steps', ((& $palette 'Client certificates') + '|click:210,200|wait:800'), '-Crop', '330,165,1260,860')
+    }
     'installation-and-updates' = [ordered]@{
         '02-installation-update-banner' = @('-UpdateDemo', 'available', '-Steps', 'wait:1500', '-Crop', '0,0,1920,200')
         '02-installation-settings-updates' = @('-UpdateDemo', 'uptodate', '-Steps', 'invoke:Settings|wait:500|keys:{DOWN}{DOWN}{DOWN}{ENTER}|wait:800', '-Crop', '613,85,695,1020')
