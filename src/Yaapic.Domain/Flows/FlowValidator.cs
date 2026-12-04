@@ -63,6 +63,66 @@ public static class FlowValidator
         return [.. issues.OrderBy(i => i.Severity)];
     }
 
+    /// <summary>Checks the sub-flow nodes of a flow against the other flows of the workspace (ADR 0037, "Validation").</summary>
+    /// <param name="flow">The flow to check.</param>
+    /// <param name="flows">The workspace flows; the entry with the id of <paramref name="flow"/> is replaced by <paramref name="flow"/>.</param>
+    /// <returns>The issues, errors first, then by node order; each carries the calling node.</returns>
+    public static IReadOnlyList<FlowIssue> ValidateCalls(FlowDefinition flow, IReadOnlyList<FlowDefinition> flows)
+    {
+        var byId = new Dictionary<Guid, FlowDefinition>();
+        foreach (var f in flows)
+        {
+            byId[f.Id] = f;
+        }
+
+        byId[flow.Id] = flow;
+        var issues = new List<FlowIssue>();
+        foreach (var n in flow.Nodes.Where(n => n.Kind == FlowNodeKind.Flow && n.FlowId is not null))
+        {
+            if (!byId.TryGetValue(n.FlowId!.Value, out var called))
+            {
+                issues.Add(Error(FlowIssueCodes.FlowNotFound, n.Id));
+                continue;
+            }
+
+            if (CallsReach(called, flow.Id, byId, []))
+            {
+                issues.Add(Error(FlowIssueCodes.SubFlowCycle, n.Id));
+            }
+
+            if (!CanRun(Validate(called)))
+            {
+                issues.Add(Error(FlowIssueCodes.SubFlowInvalid, n.Id));
+            }
+
+            issues.AddRange(called.Inputs.Where(i => i.IsRequired && !n.Inputs.Any(a => a.Variable == i.Name))
+                .Select(_ => Error(FlowIssueCodes.SubFlowInputMissing, n.Id)));
+            issues.AddRange(n.Inputs.Where(a => !called.Inputs.Any(i => i.Name == a.Variable))
+                .Select(_ => Warning(FlowIssueCodes.SubFlowInputUnknown, n.Id)));
+            issues.AddRange(n.Outputs.Where(o => !called.Outputs.Any(x => x.Name == o.Output))
+                .Select(_ => Warning(FlowIssueCodes.SubFlowOutputUnknown, n.Id)));
+        }
+
+        return [.. issues.OrderBy(i => i.Severity)];
+    }
+
+    // Depth-first over the call graph; the visited set ends a cycle that does not involve the target.
+    private static bool CallsReach(FlowDefinition from, Guid target, Dictionary<Guid, FlowDefinition> byId, HashSet<Guid> visited)
+    {
+        if (from.Id == target)
+        {
+            return true;
+        }
+
+        if (!visited.Add(from.Id))
+        {
+            return false;
+        }
+
+        return from.Nodes.Where(n => n.Kind == FlowNodeKind.Flow && n.FlowId is not null)
+            .Any(n => byId.TryGetValue(n.FlowId!.Value, out var next) && CallsReach(next, target, byId, visited));
+    }
+
     /// <summary>Tells whether a flow has no error.</summary>
     /// <param name="issues">The issues returned by <see cref="Validate"/>.</param>
     /// <returns><see langword="true"/> when no issue is an error.</returns>

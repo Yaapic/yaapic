@@ -1,6 +1,6 @@
 # M9-92: Domain: sub-flow validation across flows
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-91
 
@@ -32,12 +32,12 @@ Rendering the codes (M9-97), the command line (M9-96), running (M9-94).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Flows/FlowValidatorCallsTests.cs`: no `flow` node -> no issue; a valid call with every required
+- [x] Tests in `Yaapic.Domain.Tests/Flows/FlowValidatorCallsTests.cs`: no `flow` node -> no issue; a valid call with every required
   input mapped -> no issue; `flowNotFound`; self-call and an A -> B -> A cycle give `subFlowCycle` on A's node; an unsaved edit of
   `flow` that removes the cycle clears it (the saved copy in `flows` is ignored); B -> C -> B reached from A terminates without an
   issue on A; `subFlowInvalid` (called flow without start); `subFlowInputMissing`; an input with a default needs no row; both unknown
   mapping warnings.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
