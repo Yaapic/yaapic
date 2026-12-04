@@ -1172,5 +1172,17 @@
   "flows.issue.unreachable": "« {0} » n'est jamais atteint depuis le début.",
   "flows.issue.errorPortOpen": "« {0} » : rien ne gère son port d'erreur.",
   "flows.issue.failPortOpen": "« {0} » : rien ne gère son port d'échec.",
-  "flows.issue.requestNotFound": "« {0} » : la requête n'existe plus."
+  "flows.issue.requestNotFound": "« {0} » : la requête n'existe plus.",
+  "flows.run": "Exécuter",
+  "flows.stop": "Arrêter",
+  "flows.keepValues": "Conserver les valeurs des variables",
+  "flows.results": "Résultats",
+  "flows.filter.all": "Tout",
+  "flows.filter.failed": "Échecs",
+  "flows.summary": "{0} étapes · {1} requêtes · {2} tests réussis · {3} en échec · {4}",
+  "flows.status.completed": "Terminé",
+  "flows.status.canceled": "Arrêté",
+  "flows.status.failed": "Échec : {0}",
+  "flows.exportJson": "Exporter en JSON",
+  "flows.exportJUnit": "Exporter en JUnit"
 }

@@ -68,6 +68,27 @@ public sealed partial class ConsoleViewModel : ObservableObject
         Rebuild();
     }
 
+    /// <summary>Adds console entries as they are: network entries as network lines, the others as lines of their level.</summary>
+    /// <param name="entries">The entries, in the order given.</param>
+    /// <param name="origin">The origin of entries that have none.</param>
+    public void AppendEntries(IEnumerable<ConsoleEntry> entries, string origin)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        foreach (var entry in entries)
+        {
+            if (entry.Source == ConsoleSource.Network)
+            {
+                AddNetwork([entry]);
+            }
+            else
+            {
+                Add(new(entry.At, KindOf(entry.Level), entry.Message, entry.Origin ?? origin));
+            }
+        }
+
+        Rebuild();
+    }
+
     /// <summary>Adds a whole scripted send: pre-request runs, then the network lines by time, then post-response runs.</summary>
     /// <param name="report">The report of the send.</param>
     public void AppendReport(ScriptedSendReport report)

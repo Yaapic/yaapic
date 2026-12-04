@@ -1,0 +1,163 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Yaapic.Core.Flows;
+using Yaapic.Core.Responses;
+using Yaapic.Core.Runner;
+using Yaapic.Localization;
+
+namespace Yaapic.ViewModels.Flows;
+
+/// <summary>Running the selected flow: run, stop, progress on the canvas, the results panel and the report exports (ADR 0032).</summary>
+public sealed partial class FlowsViewModel
+{
+    private CancellationTokenSource? _cts;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(RunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(StopCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
+    [NotifyCanExecuteChangedFor(nameof(NewFlowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DuplicateCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportJsonCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportJUnitCommand))]
+    private bool _isRunning;
+
+    [ObservableProperty]
+    private bool _keepVariableValues = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResult))]
+    [NotifyCanExecuteChangedFor(nameof(ExportJsonCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportJUnitCommand))]
+    private FlowRunResult? _result;
+
+    [ObservableProperty]
+    private FlowStepFilter _filter;
+
+    [ObservableProperty]
+    private FlowStepRowViewModel? _selectedStep;
+
+    [ObservableProperty]
+    private string _summaryText = "";
+
+    [ObservableProperty]
+    private string _statusText = "";
+
+    /// <summary>Gets a value indicating whether no run is going on.</summary>
+    public bool IsIdle => !IsRunning;
+
+    /// <summary>Gets a value indicating whether the panel shows the result of a finished run.</summary>
+    public bool HasResult => Result is not null;
+
+    /// <summary>Gets every step of the current run, in execution order.</summary>
+    public ObservableCollection<FlowStepRowViewModel> Steps { get; } = [];
+
+    /// <summary>Gets the steps that match <see cref="Filter"/>.</summary>
+    public ObservableCollection<FlowStepRowViewModel> VisibleSteps { get; } = [];
+
+    partial void OnFilterChanged(FlowStepFilter value)
+    {
+        VisibleSteps.Clear();
+        foreach (var row in Steps.Where(r => r.Matches(value)))
+        {
+            VisibleSteps.Add(row);
+        }
+    }
+
+    partial void OnSelectedStepChanged(FlowStepRowViewModel? value)
+    {
+        if (value is not null)
+        {
+            Canvas.Select(value.Step.NodeId);
+        }
+    }
+
+    private bool CanRun() => HasFlow && !IsRunning && !Issues.HasErrors;
+
+    private bool CanExport() => Result is not null && !IsRunning;
+
+    // Runs the definition on the canvas, saved or not; unsaved edits are run, not saved.
+    [RelayCommand(CanExecute = nameof(CanRun))]
+    private async Task RunAsync()
+    {
+        var flow = Canvas.Definition;
+        ClearResults();
+        IsRunning = true;
+        Canvas.IsReadOnly = true;
+        using CancellationTokenSource cts = new();
+        _cts = cts;
+        FlowRunResult result;
+        try
+        {
+            var runner = new FlowRunner(_step, _scripts, Canvas.Requests, _time);
+            result = await runner.RunAsync(flow, new FlowRunOptions(KeepVariableValues), new ContextProgress<FlowRunProgress>(OnProgress), cts.Token);
+        }
+        finally
+        {
+            _cts = null;
+            IsRunning = false;
+            Canvas.IsReadOnly = _saved is null;
+        }
+
+        Result = result;
+        var s = FlowRunSummary.From(result);
+        SummaryText = Strings.FlowsSummary(s.Steps, s.RequestsSent, s.TestsPassed, s.TestsFailed, ResponseText.FormatDuration(s.Duration));
+        StatusText = result.Status switch
+        {
+            RunStatus.Completed => Strings.FlowsStatusCompleted,
+            RunStatus.Canceled => Strings.FlowsStatusCanceled,
+            _ => Strings.FlowsStatusFailed(result.Error),
+        };
+    }
+
+    [RelayCommand(CanExecute = nameof(IsRunning))]
+    private void Stop() => _cts?.Cancel();
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportJsonAsync() => ExportAsync(FlowReportJson.Write, FlowReportJson.SuggestedFileName);
+
+    [RelayCommand(CanExecute = nameof(CanExport))]
+    private Task ExportJUnitAsync() => ExportAsync(FlowReportJUnit.Write, FlowReportJUnit.SuggestedFileName);
+
+    private async Task ExportAsync(Func<FlowRunResult, byte[]> write, Func<FlowRunResult, string> name)
+    {
+        if (Result is { } result)
+        {
+            await _dialogs.SaveFileAsync(name(result), write(result));
+        }
+    }
+
+    private void OnProgress(FlowRunProgress p)
+    {
+        if (p.RunningNodeId is { } running)
+        {
+            Canvas.MarkRunning(running);
+        }
+
+        if (p.Step is { } step)
+        {
+            Canvas.MarkStep(step);
+            _console.AppendEntries(step.Console, step.NodeName);
+            var row = new FlowStepRowViewModel(step);
+            Steps.Add(row);
+            if (row.Matches(Filter))
+            {
+                VisibleSteps.Add(row);
+            }
+        }
+    }
+
+    private void ClearResults()
+    {
+        Result = null;
+        SelectedStep = null;
+        Steps.Clear();
+        VisibleSteps.Clear();
+        SummaryText = "";
+        StatusText = "";
+        Canvas.ResetRunState();
+    }
+}

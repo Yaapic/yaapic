@@ -928,7 +928,7 @@ events. Out of scope: flows in monitors and load tests, parallel branches, sub-f
 | [M9-15](milestone-9-flows/M9-15-viewmodel-flow-canvas.md) | ViewModel: flow canvas interaction | any | M9-05, M9-13 | done |
 | [M9-16](milestone-9-flows/M9-16-viewmodel-flow-inspector.md) | ViewModel: flow inspector and issues | any | M9-15 | done |
 | [M9-17](milestone-9-flows/M9-17-viewmodel-flows-list-and-editor.md) | ViewModel: flows list, editing and saving | any | M9-06, M9-16 | done |
-| [M9-18](milestone-9-flows/M9-18-viewmodel-flow-run-and-results.md) | ViewModel: flow run and results | any | M9-11, M9-12, M9-17 | todo |
+| [M9-18](milestone-9-flows/M9-18-viewmodel-flow-run-and-results.md) | ViewModel: flow run and results | any | M9-11, M9-12, M9-17 | done |
 | [M9-19](milestone-9-flows/M9-19-viewmodel-composition-flows-section.md) | ViewModel and composition: Flows section, palette and wiring | any | M9-18 | todo |
 | [M9-20](milestone-9-flows/M9-20-winui-flow-canvas.md) | WinUI: flow canvas control | windows | M9-03, M9-15 | todo |
 | [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | todo |

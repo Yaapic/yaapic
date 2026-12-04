@@ -1172,5 +1172,17 @@
   "flows.issue.unreachable": "'{0}' is never reached from the start.",
   "flows.issue.errorPortOpen": "'{0}': nothing handles its error port.",
   "flows.issue.failPortOpen": "'{0}': nothing handles its fail port.",
-  "flows.issue.requestNotFound": "'{0}': the request no longer exists."
+  "flows.issue.requestNotFound": "'{0}': the request no longer exists.",
+  "flows.run": "Run",
+  "flows.stop": "Stop",
+  "flows.keepValues": "Keep variable values",
+  "flows.results": "Results",
+  "flows.filter.all": "All",
+  "flows.filter.failed": "Failed",
+  "flows.summary": "{0} steps · {1} requests · {2} tests passed · {3} failed · {4}",
+  "flows.status.completed": "Completed",
+  "flows.status.canceled": "Stopped",
+  "flows.status.failed": "Failed: {0}",
+  "flows.exportJson": "Export JSON",
+  "flows.exportJUnit": "Export JUnit"
 }

@@ -15,7 +15,7 @@ public sealed class FlowsViewModelTests
     private readonly FakeDialogService _dialogs = new();
     private readonly ConsoleViewModel _console = new();
 
-    private FlowsViewModel Create() => new(_store, _dialogs, _console);
+    private FlowsViewModel Create() => FlowsRig.Create(_store, _dialogs, _console);
 
     private async Task<FlowsViewModel> LoadedAsync(params string[] names)
     {

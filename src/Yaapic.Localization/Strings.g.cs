@@ -785,6 +785,18 @@ public static class Strings
     /// <summary>No flow yet. Create one to chain requests visually.</summary>
     public static string FlowsEmpty => Localizer.Pick("No flow yet. Create one to chain requests visually.", "Aucun flux. Créez-en un pour enchaîner des requêtes visuellement.");
 
+    /// <summary>Export JUnit</summary>
+    public static string FlowsExportJUnit => Localizer.Pick("Export JUnit", "Exporter en JUnit");
+
+    /// <summary>Export JSON</summary>
+    public static string FlowsExportJson => Localizer.Pick("Export JSON", "Exporter en JSON");
+
+    /// <summary>All</summary>
+    public static string FlowsFilterAll => Localizer.Pick("All", "Tout");
+
+    /// <summary>Failed</summary>
+    public static string FlowsFilterFailed => Localizer.Pick("Failed", "Échecs");
+
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
 
@@ -958,6 +970,9 @@ public static class Strings
     public static string FlowsIssueUnreachable(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' is never reached from the start.", "« {0} » n'est jamais atteint depuis le début."), a0);
 
+    /// <summary>Keep variable values</summary>
+    public static string FlowsKeepValues => Localizer.Pick("Keep variable values", "Conserver les valeurs des variables");
+
     /// <summary>Assert</summary>
     public static string FlowsKindAssert => Localizer.Pick("Assert", "Vérification");
 
@@ -1055,6 +1070,12 @@ public static class Strings
     /// <summary>true</summary>
     public static string FlowsPortTrue => Localizer.Pick("true", "vrai");
 
+    /// <summary>Results</summary>
+    public static string FlowsResults => Localizer.Pick("Results", "Résultats");
+
+    /// <summary>Run</summary>
+    public static string FlowsRun => Localizer.Pick("Run", "Exécuter");
+
     /// <summary>Save</summary>
     public static string FlowsSave => Localizer.Pick("Save", "Enregistrer");
 
@@ -1080,6 +1101,23 @@ public static class Strings
 
     /// <summary>Variable</summary>
     public static string FlowsSourceVariable => Localizer.Pick("Variable", "Variable");
+
+    /// <summary>Stopped</summary>
+    public static string FlowsStatusCanceled => Localizer.Pick("Stopped", "Arrêté");
+
+    /// <summary>Completed</summary>
+    public static string FlowsStatusCompleted => Localizer.Pick("Completed", "Terminé");
+
+    /// <summary>Failed: {0}</summary>
+    public static string FlowsStatusFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Failed: {0}", "Échec : {0}"), a0);
+
+    /// <summary>Stop</summary>
+    public static string FlowsStop => Localizer.Pick("Stop", "Arrêter");
+
+    /// <summary>{0} steps · {1} requests · {2} tests passed · {3} failed · {4}</summary>
+    public static string FlowsSummary(object? a0, object? a1, object? a2, object? a3, object? a4) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} steps · {1} requests · {2} tests passed · {3} failed · {4}", "{0} étapes · {1} requêtes · {2} tests réussis · {3} en échec · {4}"), a0, a1, a2, a3, a4);
 
     /// <summary>Flows</summary>
     public static string FlowsTitle => Localizer.Pick("Flows", "Flux");

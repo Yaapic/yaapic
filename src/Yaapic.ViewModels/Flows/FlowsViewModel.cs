@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
+using Yaapic.Core.Runner;
 using Yaapic.Core.Storage;
 using Yaapic.Domain.Collections;
 using Yaapic.Domain.Flows;
@@ -18,6 +19,9 @@ public sealed partial class FlowsViewModel : ObservableObject
     private readonly IFlowStore _store;
     private readonly IDialogService _dialogs;
     private readonly ConsoleViewModel _console;
+    private readonly RunStepExecutor _step;
+    private readonly FlowScriptRunner _scripts;
+    private readonly TimeProvider _time;
     private readonly Dictionary<Guid, FlowDefinition> _definitions = [];
     private FlowDefinition? _saved;
     private FlowListItemViewModel? _selectedFlow;
@@ -30,18 +34,34 @@ public sealed partial class FlowsViewModel : ObservableObject
     /// <summary>Initializes a new instance of the <see cref="FlowsViewModel"/> class.</summary>
     /// <param name="store">The flow store.</param>
     /// <param name="dialogs">The dialog service.</param>
-    /// <param name="console">The console that receives the listing warnings.</param>
-    public FlowsViewModel(IFlowStore store, IDialogService dialogs, ConsoleViewModel console)
+    /// <param name="console">The console that receives the listing warnings and the console lines of the runs.</param>
+    /// <param name="step">The step executor that sends request nodes, built as the Runner's.</param>
+    /// <param name="scripts">The runner of <c>script</c> nodes.</param>
+    /// <param name="time">The clock of the runs.</param>
+    public FlowsViewModel(IFlowStore store, IDialogService dialogs, ConsoleViewModel console, RunStepExecutor step, FlowScriptRunner scripts, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(console);
+        ArgumentNullException.ThrowIfNull(step);
+        ArgumentNullException.ThrowIfNull(scripts);
+        ArgumentNullException.ThrowIfNull(time);
         _store = store;
         _dialogs = dialogs;
         _console = console;
+        _step = step;
+        _scripts = scripts;
+        _time = time;
         Canvas = new FlowCanvasViewModel(new TreeFlowRequestResolver([])) { IsReadOnly = true };
         Inspector = new FlowInspectorViewModel(Canvas);
         Issues = new FlowIssuesViewModel(Canvas);
+        Issues.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(FlowIssuesViewModel.HasErrors))
+            {
+                RunCommand.NotifyCanExecuteChanged();
+            }
+        };
         Canvas.DefinitionChanged += (_, _) => UpdateDirty();
         Inspector.OpenRequestRequested += (_, id) => OpenRequestRequested?.Invoke(this, id);
     }
@@ -95,7 +115,7 @@ public sealed partial class FlowsViewModel : ObservableObject
             return true;
         }
 
-        if (!await ConfirmLeaveAsync())
+        if (IsRunning || !await ConfirmLeaveAsync())
         {
             return false;
         }
@@ -121,7 +141,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         };
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task RefreshAsync()
     {
         FlowListing listing;
@@ -153,11 +173,11 @@ public sealed partial class FlowsViewModel : ObservableObject
         Show(Flows.FirstOrDefault(f => f.Id == keep) ?? Flows.FirstOrDefault());
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task NewFlowAsync() =>
         await StoreAndSelectAsync(FlowDefinition.Create(UniqueName(Strings.FlowsNew)));
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task DuplicateAsync()
     {
         if (_saved is not { } source)
@@ -177,7 +197,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         await StoreAndSelectAsync(copy);
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task DeleteAsync()
     {
         if (_selectedFlow is not { } item || !await _dialogs.ConfirmAsync(Strings.FlowsDeleteTitle, Strings.FlowsDeleteText(item.Name)))
@@ -211,6 +231,11 @@ public sealed partial class FlowsViewModel : ObservableObject
 
     private void Show(FlowListItemViewModel? item)
     {
+        if (item?.Id != _selectedFlow?.Id)
+        {
+            ClearResults();
+        }
+
         _selectedFlow = item;
         _saved = item is null ? null : _definitions[item.Id];
         Canvas.IsReadOnly = _saved is null;
@@ -219,6 +244,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasFlow));
         UpdateDirty();
         item?.IsDirty = IsDirty;
+        RunCommand.NotifyCanExecuteChanged();
     }
 
     // Stores a definition that is not the edited one (new or copied) and selects it.

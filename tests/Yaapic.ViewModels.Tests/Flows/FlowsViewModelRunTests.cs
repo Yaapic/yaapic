@@ -1,0 +1,265 @@
+using System.Text;
+using System.Text.Json;
+using System.Xml.Linq;
+using Yaapic.Core.Flows;
+using Yaapic.Core.Http;
+using Yaapic.Core.Runner;
+using Yaapic.Core.Scripting;
+using Yaapic.Core.Storage;
+using Yaapic.Core.Variables;
+using Yaapic.Domain.Collections;
+using Yaapic.Domain.Environments;
+using Yaapic.Domain.Flows;
+using Yaapic.Domain.Http;
+using Yaapic.Domain.Scripting;
+using Yaapic.Localization;
+using Yaapic.TestDoubles;
+using Yaapic.ViewModels.Console;
+using Yaapic.ViewModels.Flows;
+using Yaapic.ViewModels.Runner;
+
+namespace Yaapic.ViewModels.Tests.Flows;
+
+// Builds a FlowsViewModel on fake senders, as the Runner tests do.
+internal static class FlowsRig
+{
+    public static FlowsViewModel Create(
+        IFlowStore store,
+        FakeDialogService dialogs,
+        ConsoleViewModel console,
+        FakeHttpTransport? transport = null,
+        FakeScriptEngine? engine = null,
+        FakeVariableScopeProvider? provider = null)
+    {
+        transport ??= new FakeHttpTransport((r, _) => Task.FromResult(
+            SendResult.Success(new HttpResponseData(200, "OK", [], [1], TimeSpan.FromMilliseconds(5), r.Url))));
+        ScriptEngineRegistry registry = new();
+        registry.Add(engine ?? new FakeScriptEngine(i => ScriptRunResult.Skipped(i.Phase, i.Origin, i.Block.Language)));
+        var time = new ManualTimeProvider(DateTimeOffset.UnixEpoch);
+        var scopes = new VariableScopeRunSource(provider ?? new FakeVariableScopeProvider());
+        var sender = new RequestSender(transport);
+        return new FlowsViewModel(
+            store,
+            dialogs,
+            console,
+            new RunStepExecutor(new ScriptedRequestSender(sender, registry, time), new FakeScriptChainProvider(), scopes),
+            new FlowScriptRunner(sender, registry, time, scopes),
+            time);
+    }
+}
+
+public sealed class FlowsViewModelRunTests
+{
+    private readonly InMemoryFlowStore _store = new();
+    private readonly FakeDialogService _dialogs = new();
+    private readonly ConsoleViewModel _console = new();
+    private readonly HttpRequestDefinition _request = HttpRequestDefinition.Create("get") with { Url = "http://h/a" };
+    private readonly FlowNode _start = FlowNode.Create(FlowNodeKind.Start, "Start", 0, 0);
+    private readonly FlowNode _call;
+    private readonly FlowNode _check = FlowNode.Create(FlowNodeKind.Assert, "Check", 400, 0) with
+    {
+        Checks = [new FlowCheck(FlowValueSources.Status, "", FlowOperators.Equal, "201")],
+    };
+
+    private readonly FlowNode _end = FlowNode.Create(FlowNodeKind.End, "End", 600, 0);
+
+    public FlowsViewModelRunTests() =>
+        _call = FlowNode.Create(FlowNodeKind.Request, "Call", 200, 0) with { RequestId = _request.Id };
+
+    // start -> call -> check (fails: status is 200) -fail-> end.
+    private FlowDefinition Flow(string name = "flow") => new(
+        Guid.NewGuid(),
+        name,
+        [],
+        [_start, _call, _check, _end],
+        [
+            new FlowEdge(Guid.NewGuid(), _start.Id, FlowPorts.Out, _call.Id),
+            new FlowEdge(Guid.NewGuid(), _call.Id, FlowPorts.Out, _check.Id),
+            new FlowEdge(Guid.NewGuid(), _check.Id, FlowPorts.Fail, _end.Id),
+        ]);
+
+    private async Task<FlowsViewModel> LoadedAsync(FakeHttpTransport? transport = null, FakeScriptEngine? engine = null, FakeVariableScopeProvider? provider = null, params FlowDefinition[] flows)
+    {
+        IEnumerable<FlowDefinition> all = flows.Length == 0 ? [Flow()] : flows;
+        foreach (var flow in all)
+        {
+            await _store.SaveAsync(flow, CancellationToken.None);
+        }
+
+        var vm = FlowsRig.Create(_store, _dialogs, _console, transport, engine, provider);
+        vm.SetTree([CollectionNode.ForRequest(_request)]);
+        await vm.EnsureLoadedAsync();
+        return vm;
+    }
+
+    // A transport that holds the send until the token is canceled.
+    private static FakeHttpTransport HeldOpen() => new(async (_, ct) =>
+    {
+        await Task.Delay(Timeout.Infinite, ct);
+        throw new InvalidOperationException("unreachable");
+    });
+
+    [Fact]
+    public async Task A_run_produces_the_rows_in_order_and_marks_nodes_and_taken_edges()
+    {
+        var vm = await LoadedAsync();
+
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Start", "Call", "Check", "End"], vm.Steps.Select(s => s.NodeName));
+        Assert.Equal(["1", "2", "3", "4"], vm.Steps.Select(s => s.Index));
+        Assert.Equal(["Passed", "Passed", "Failed", "Passed"], vm.Steps.Select(s => s.OutcomeText));
+        Assert.Equal(["", "200", "", ""], vm.Steps.Select(s => s.StatusText));
+        Assert.Equal(FlowTexts.PortLabel(FlowPorts.Fail), vm.Steps[2].PortText);
+        Assert.Equal(FlowTexts.KindName(FlowNodeKind.Assert), vm.Steps[2].KindText);
+        Assert.Single(vm.Steps[2].Tests);
+        Assert.Equal(FlowNodeRunState.Failed, vm.Canvas.Nodes.Single(n => n.Id == _check.Id).RunState);
+        Assert.Equal(FlowNodeRunState.Passed, vm.Canvas.Nodes.Single(n => n.Id == _call.Id).RunState);
+        Assert.All(vm.Canvas.Edges, e => Assert.True(e.IsTaken));
+        Assert.True(vm.HasResult);
+        Assert.Equal(Strings.FlowsStatusCompleted, vm.StatusText);
+        Assert.Equal(Strings.FlowsSummary(4, 1, 0, 1, Yaapic.Core.Responses.ResponseText.FormatDuration(vm.Result!.Duration)), vm.SummaryText);
+        Assert.NotEmpty(_console.Lines);
+    }
+
+    [Fact]
+    public async Task Run_is_disabled_by_a_validation_error()
+    {
+        var vm = await LoadedAsync();
+        Assert.True(vm.RunCommand.CanExecute(null));
+
+        vm.Canvas.Apply(vm.Canvas.Definition with { Nodes = [.. vm.Canvas.Definition.Nodes, FlowNode.Create(FlowNodeKind.Start, "Again", 0, 200)] });
+
+        Assert.True(vm.Issues.HasErrors);
+        Assert.False(vm.RunCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task Running_an_unsaved_edit_runs_it_without_saving()
+    {
+        var vm = await LoadedAsync();
+        var saves = _store.SaveCount;
+        vm.Canvas.Apply(vm.Canvas.Definition with { Name = "edited", Edges = [.. vm.Canvas.Definition.Edges.Take(1)] });
+
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(["Start", "Call"], vm.Steps.Select(s => s.NodeName));
+        Assert.Equal("edited", vm.Result!.FlowName);
+        Assert.Equal(saves, _store.SaveCount);
+        Assert.True(vm.IsDirty);
+    }
+
+    [Fact]
+    public async Task Stop_cancels_and_the_canvas_is_read_only_during_the_run()
+    {
+        var vm = await LoadedAsync(HeldOpen(), flows: [Flow("a"), Flow("b")]);
+        Assert.False(vm.Canvas.IsReadOnly);
+
+        var run = vm.RunCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsRunning);
+        Assert.True(vm.Canvas.IsReadOnly);
+        Assert.False(vm.NewFlowCommand.CanExecute(null));
+        Assert.False(vm.DuplicateCommand.CanExecute(null));
+        Assert.False(vm.DeleteCommand.CanExecute(null));
+        Assert.False(vm.ExportJsonCommand.CanExecute(null));
+        Assert.False(await vm.SelectAsync(vm.Flows[1]));
+        Assert.Equal(FlowNodeRunState.Running, vm.Canvas.Nodes.Single(n => n.Id == _call.Id).RunState);
+        Assert.True(vm.StopCommand.CanExecute(null));
+
+        vm.StopCommand.Execute(null);
+        await run;
+
+        Assert.False(vm.IsRunning);
+        Assert.False(vm.Canvas.IsReadOnly);
+        Assert.True(vm.NewFlowCommand.CanExecute(null));
+        Assert.Equal(RunStatus.Canceled, vm.Result!.Status);
+        Assert.Equal(Strings.FlowsStatusCanceled, vm.StatusText);
+        Assert.Equal(["Start"], vm.Steps.Select(s => s.NodeName));
+    }
+
+    [Fact]
+    public async Task The_failed_filter_keeps_failed_and_error_steps()
+    {
+        var vm = await LoadedAsync();
+        await vm.RunCommand.ExecuteAsync(null);
+
+        vm.Filter = FlowStepFilter.Failed;
+        Assert.Equal(["Check"], vm.VisibleSteps.Select(s => s.NodeName));
+
+        vm.Filter = FlowStepFilter.All;
+        Assert.Equal(4, vm.VisibleSteps.Count);
+    }
+
+    [Fact]
+    public async Task Selecting_a_row_selects_its_node()
+    {
+        var vm = await LoadedAsync();
+        await vm.RunCommand.ExecuteAsync(null);
+
+        vm.SelectedStep = vm.Steps[2];
+
+        Assert.Equal(_check.Id, vm.Canvas.SelectedNode!.Id);
+    }
+
+    [Fact]
+    public async Task Both_exports_go_through_the_save_dialog_with_the_suggested_names()
+    {
+        var vm = await LoadedAsync();
+        Assert.False(vm.ExportJsonCommand.CanExecute(null));
+        await vm.RunCommand.ExecuteAsync(null);
+        var result = vm.Result!;
+
+        await vm.ExportJsonCommand.ExecuteAsync(null);
+        await vm.ExportJUnitCommand.ExecuteAsync(null);
+
+        var (jsonName, json) = _dialogs.SavedFiles[0];
+        Assert.Equal(FlowReportJson.SuggestedFileName(result), jsonName);
+        using (var doc = JsonDocument.Parse(json))
+        {
+            Assert.Equal("yaapic-flow-run/1", doc.RootElement.GetProperty("schema").GetString());
+        }
+
+        var (xmlName, xml) = _dialogs.SavedFiles[1];
+        Assert.Equal(FlowReportJUnit.SuggestedFileName(result), xmlName);
+        Assert.NotEmpty(XDocument.Parse(Encoding.UTF8.GetString(xml)).Descendants("testcase"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Keep_variable_values_decides_whether_an_environment_change_is_persisted(bool keep)
+    {
+        var script = FlowNode.Create(FlowNodeKind.Script, "Set", 200, 0) with { Script = new ScriptBlock(ScriptLanguage.JavaScript, "x();") };
+        var flow = new FlowDefinition(Guid.NewGuid(), "vars", [], [_start, script], [new FlowEdge(Guid.NewGuid(), _start.Id, FlowPorts.Out, script.Id)]);
+        var engine = new FakeScriptEngine(i =>
+        {
+            i.Host.SetVariable(ScriptScope.Environment, "token", "abc");
+            return new ScriptRunResult(i.Phase, i.Origin, i.Block.Language, ScriptRunStatus.Succeeded, null, [], [], TimeSpan.Zero);
+        });
+        var provider = new FakeVariableScopeProvider { Scopes = new VariableScopes(new EnvironmentDefinition(Guid.NewGuid(), "e", []), [], []) };
+        var vm = await LoadedAsync(engine: engine, provider: provider, flows: flow);
+
+        vm.KeepVariableValues = keep;
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(RunStatus.Completed, vm.Result!.Status);
+        Assert.Equal(keep, provider.AppliedBatches.Count > 0);
+    }
+
+    [Fact]
+    public async Task Selecting_another_flow_clears_the_results()
+    {
+        var vm = await LoadedAsync(flows: [Flow("a"), Flow("b")]);
+        await vm.RunCommand.ExecuteAsync(null);
+        Assert.True(vm.HasResult);
+
+        Assert.True(await vm.SelectAsync(vm.Flows[1]));
+
+        Assert.False(vm.HasResult);
+        Assert.Empty(vm.Steps);
+        Assert.Empty(vm.VisibleSteps);
+        Assert.Equal("", vm.StatusText);
+        Assert.All(vm.Canvas.Edges, e => Assert.False(e.IsTaken));
+    }
+}
