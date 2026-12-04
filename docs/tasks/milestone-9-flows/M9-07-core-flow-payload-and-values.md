@@ -1,6 +1,6 @@
 # M9-07: Core: flow payload, value reading and checks
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-04
 
@@ -45,12 +45,12 @@ Running nodes (M9-11), scripts.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/`: every source (status present and missing, header case and several values, body whole, body
+- [x] Tests in `Yaapic.Core.Tests/Flows/`: every source (status present and missing, header case and several values, body whole, body
   path to a string, number, object and array, invalid JSON, unknown path, variable present and missing, text template with two
   variables); every operator met and not met, regex timeout gives not met, `greaterThan`/`lessThan` with integers, decimals, `1e3` and
   non-numbers; `Matches` with `All`, `Any`, none enabled and a disabled failing check; `CheckLabel` generated and custom; `TryListItems`
   for an array (cut at `MaxItems`), an empty array, an object, a non-JSON variable; `FromItem` keeps `RequestId`; `Json` parsed once.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
