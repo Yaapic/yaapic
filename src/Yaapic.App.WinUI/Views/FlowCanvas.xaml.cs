@@ -1,0 +1,409 @@
+using System.Collections.Specialized;
+using System.ComponentModel;
+using System.Numerics;
+using Microsoft.UI.Input;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+using Windows.Foundation;
+using Windows.System;
+using Windows.UI.Core;
+using Yaapic.Core.Flows.Canvas;
+using Yaapic.ViewModels.Flows;
+using Path = Microsoft.UI.Xaml.Shapes.Path;
+
+namespace Yaapic.App.WinUI.Views;
+
+/// <summary>
+/// Draws a <see cref="FlowCanvasViewModel"/> (dotted grid, edges, pending edge, nodes with ports and run badges) and forwards pointer and
+/// key events to it in screen pixels; every interaction decision belongs to the view model.
+/// </summary>
+public sealed partial class FlowCanvas : UserControl
+{
+    /// <summary>Identifies the <see cref="ViewModel"/> dependency property.</summary>
+    public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
+        nameof(ViewModel), typeof(FlowCanvasViewModel), typeof(FlowCanvas),
+        new PropertyMetadata(null, (d, _) => ((FlowCanvas)d).OnViewModelChanged()));
+
+    private const double DotMinZoom = 0.5;
+
+    private readonly Dictionary<FlowEdgeViewModel, EdgeShape> _edges = [];
+    private readonly EdgeShape _pending;
+    private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
+    private FlowCanvasViewModel? _attached;
+    private bool _pressed;
+    private Point _last;
+
+    /// <summary>Initializes the canvas.</summary>
+    public FlowCanvas()
+    {
+        InitializeComponent();
+        _pending = new EdgeShape(PendingPath);
+        Loaded += (_, _) =>
+        {
+            ApplyBrushes();
+            Attach(ViewModel);
+        };
+        Unloaded += (_, _) => Attach(null);
+        ActualThemeChanged += (_, _) => ApplyBrushes();
+        SizeChanged += OnSizeChanged;
+        PointerPressed += OnPointerPressed;
+        PointerMoved += OnPointerMoved;
+        PointerReleased += OnPointerReleased;
+        PointerCaptureLost += OnPointerCaptureLost;
+        PointerWheelChanged += OnPointerWheelChanged;
+        KeyDown += OnKeyDown;
+    }
+
+    /// <summary>Gets or sets the canvas view model drawn by the control.</summary>
+    public FlowCanvasViewModel? ViewModel
+    {
+        get => (FlowCanvasViewModel?)GetValue(ViewModelProperty);
+        set => SetValue(ViewModelProperty, value);
+    }
+
+    private static FlowModifiers Modifiers(VirtualKeyModifiers modifiers) =>
+        (modifiers.HasFlag(VirtualKeyModifiers.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
+        | (modifiers.HasFlag(VirtualKeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None);
+
+    private static bool IsDown(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+
+    private static FlowKey? MapKey(VirtualKey key) => key switch
+    {
+        VirtualKey.Delete => FlowKey.Delete,
+        VirtualKey.Left => FlowKey.Left,
+        VirtualKey.Right => FlowKey.Right,
+        VirtualKey.Up => FlowKey.Up,
+        VirtualKey.Down => FlowKey.Down,
+        VirtualKey.Tab => FlowKey.Tab,
+        VirtualKey.Z => FlowKey.Z,
+        VirtualKey.Y => FlowKey.Y,
+        _ => null,
+    };
+
+    private void OnViewModelChanged()
+    {
+        Bindings.Update();
+        if (IsLoaded)
+        {
+            Attach(ViewModel);
+        }
+    }
+
+    private void Attach(FlowCanvasViewModel? vm)
+    {
+        if (_attached is { } old)
+        {
+            old.PropertyChanged -= OnCanvasChanged;
+            old.Edges.CollectionChanged -= OnEdgesChanged;
+            ClearEdges();
+        }
+
+        _attached = vm;
+        _pressed = false;
+        if (vm is null)
+        {
+            return;
+        }
+
+        vm.PropertyChanged += OnCanvasChanged;
+        vm.Edges.CollectionChanged += OnEdgesChanged;
+        foreach (var edge in vm.Edges)
+        {
+            AddEdge(edge);
+        }
+
+        UpdatePending();
+        if (ActualWidth > 0 && ActualHeight > 0)
+        {
+            vm.SetViewportSize(ActualWidth, ActualHeight);
+        }
+
+        UpdateViewport();
+    }
+
+    // Code lookups only see the application theme, so the brushes come from the dictionary of the displayed theme.
+    private void ApplyBrushes()
+    {
+        _brushes = FlowCanvasBrushes.For(ActualTheme == ElementTheme.Light);
+        Root.Background = _brushes.Background;
+        GridDots.Stroke = _brushes.Dots;
+        PendingPath.Stroke = _brushes.Accent;
+        foreach (var (edge, shape) in _edges)
+        {
+            ApplyEdgeStroke(edge, shape.Path);
+        }
+
+        NodeHost.Brushes = _brushes;
+    }
+
+    private void OnCanvasChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(FlowCanvasViewModel.Zoom) or nameof(FlowCanvasViewModel.OffsetX) or nameof(FlowCanvasViewModel.OffsetY):
+                UpdateViewport();
+                break;
+            case nameof(FlowCanvasViewModel.PendingEdge):
+                UpdatePending();
+                break;
+        }
+    }
+
+    private void UpdateViewport()
+    {
+        if (_attached is not { } vm)
+        {
+            return;
+        }
+
+        // A composition matrix scales the already rasterised content on the GPU; a XAML RenderTransform re-rasterises every node on
+        // each zoom step (4 fps in M9-03). Text is slightly soft above zoom 1, accepted.
+        ElementCompositionPreview.GetElementVisual(ContentLayer).TransformMatrix =
+            Matrix4x4.CreateScale((float)vm.Zoom) * Matrix4x4.CreateTranslation((float)vm.OffsetX, (float)vm.OffsetY, 0);
+        DrawDots(vm);
+    }
+
+    // One horizontal line per grid row with a zero-length round dash every grid step, for the visible area only.
+    private void DrawDots(FlowCanvasViewModel vm)
+    {
+        if (vm.Zoom < DotMinZoom || ActualWidth <= 0)
+        {
+            GridDots.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        GridDots.Visibility = Visibility.Visible;
+        var step = FlowGeometry.Grid * vm.Zoom;
+        GridDots.StrokeDashArray = [0, step / GridDots.StrokeThickness];
+        var x0 = (vm.OffsetX % step) - step;
+        var group = new GeometryGroup();
+        for (var y = (vm.OffsetY % step) - step; y < ActualHeight + step; y += step)
+        {
+            group.Children.Add(new LineGeometry { StartPoint = new Point(x0, y), EndPoint = new Point(ActualWidth + step, y) });
+        }
+
+        GridDots.Data = group;
+    }
+
+    private void UpdatePending()
+    {
+        if (_attached?.PendingEdge is { } curve)
+        {
+            _pending.SetCurve(curve);
+            PendingPath.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            PendingPath.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnEdgesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Move)
+        {
+            return;
+        }
+
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            ClearEdges();
+            foreach (var edge in _attached?.Edges ?? [])
+            {
+                AddEdge(edge);
+            }
+
+            return;
+        }
+
+        foreach (FlowEdgeViewModel edge in e.OldItems ?? Array.Empty<FlowEdgeViewModel>())
+        {
+            RemoveEdge(edge);
+        }
+
+        foreach (FlowEdgeViewModel edge in e.NewItems ?? Array.Empty<FlowEdgeViewModel>())
+        {
+            AddEdge(edge);
+        }
+    }
+
+    private void AddEdge(FlowEdgeViewModel edge)
+    {
+        if (_edges.ContainsKey(edge))
+        {
+            return;
+        }
+
+        var shape = new EdgeShape(new Path());
+        shape.SetCurve(edge.Curve);
+        ApplyEdgeStroke(edge, shape.Path);
+        AutomationProperties.SetName(shape.Path, edge.AccessibleName);
+        edge.PropertyChanged += OnEdgeChanged;
+        _edges[edge] = shape;
+        EdgeLayer.Children.Add(shape.Path);
+    }
+
+    private void RemoveEdge(FlowEdgeViewModel edge)
+    {
+        if (_edges.Remove(edge, out var shape))
+        {
+            edge.PropertyChanged -= OnEdgeChanged;
+            EdgeLayer.Children.Remove(shape.Path);
+        }
+    }
+
+    private void ClearEdges()
+    {
+        foreach (var edge in _edges.Keys)
+        {
+            edge.PropertyChanged -= OnEdgeChanged;
+        }
+
+        _edges.Clear();
+        EdgeLayer.Children.Clear();
+    }
+
+    private void OnEdgeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (sender is not FlowEdgeViewModel edge || !_edges.TryGetValue(edge, out var shape))
+        {
+            return;
+        }
+
+        switch (e.PropertyName)
+        {
+            case nameof(FlowEdgeViewModel.Curve):
+                shape.SetCurve(edge.Curve);
+                break;
+            case nameof(FlowEdgeViewModel.IsSelected) or nameof(FlowEdgeViewModel.IsTaken):
+                ApplyEdgeStroke(edge, shape.Path);
+                break;
+            case nameof(FlowEdgeViewModel.AccessibleName):
+                AutomationProperties.SetName(shape.Path, edge.AccessibleName);
+                break;
+        }
+    }
+
+    private void ApplyEdgeStroke(FlowEdgeViewModel edge, Path path)
+    {
+        path.Stroke = edge.IsSelected || edge.IsTaken ? _brushes.Accent : _brushes.Muted;
+        path.StrokeThickness = edge.IsSelected ? 3 : 2;
+    }
+
+    private void OnSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        Root.Clip = new RectangleGeometry { Rect = new Rect(0, 0, e.NewSize.Width, e.NewSize.Height) };
+        _attached?.SetViewportSize(e.NewSize.Width, e.NewSize.Height);
+        if (_attached is { } vm)
+        {
+            DrawDots(vm);
+        }
+    }
+
+    private void OnPointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (_attached is not { } vm)
+        {
+            return;
+        }
+
+        Focus(FocusState.Pointer);
+        var point = e.GetCurrentPoint(this);
+        var props = point.Properties;
+        var button = props.IsMiddleButtonPressed ? FlowPointerButton.Middle
+            : props.IsRightButtonPressed ? FlowPointerButton.Right
+            : FlowPointerButton.Left;
+        _pressed = CapturePointer(e.Pointer);
+        _last = point.Position;
+        vm.PointerPressed(_last.X, _last.Y, button, Modifiers(e.KeyModifiers));
+        e.Handled = true;
+    }
+
+    private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_pressed || _attached is not { } vm)
+        {
+            return;
+        }
+
+        _last = e.GetCurrentPoint(this).Position;
+        vm.PointerMoved(_last.X, _last.Y);
+        e.Handled = true;
+    }
+
+    private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_pressed || _attached is not { } vm)
+        {
+            return;
+        }
+
+        // Cleared before the release so the capture-lost event it raises does not end the gesture twice.
+        _pressed = false;
+        _last = e.GetCurrentPoint(this).Position;
+        ReleasePointerCapture(e.Pointer);
+        vm.PointerReleased(_last.X, _last.Y);
+        e.Handled = true;
+    }
+
+    private void OnPointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    {
+        if (_pressed && _attached is { } vm)
+        {
+            _pressed = false;
+            vm.PointerReleased(_last.X, _last.Y);
+        }
+    }
+
+    private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    {
+        if (_attached is not { } vm)
+        {
+            return;
+        }
+
+        var point = e.GetCurrentPoint(this);
+        vm.PointerWheel(point.Properties.MouseWheelDelta, point.Position.X, point.Position.Y);
+        e.Handled = true;
+    }
+
+    private void OnKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (_attached is not { } vm || MapKey(e.Key) is not { } key)
+        {
+            return;
+        }
+
+        var modifiers = (IsDown(VirtualKey.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
+            | (IsDown(VirtualKey.Control) ? FlowModifiers.Control : FlowModifiers.None);
+        e.Handled = vm.KeyDown(key, modifiers);
+    }
+
+    /// <summary>A Bézier path whose figure and segment are updated in place.</summary>
+    private sealed class EdgeShape
+    {
+        private readonly PathFigure _figure = new();
+        private readonly BezierSegment _segment = new();
+
+        public EdgeShape(Path path)
+        {
+            Path = path;
+            _figure.Segments.Add(_segment);
+            path.Data = new PathGeometry { Figures = { _figure } };
+        }
+
+        public Path Path { get; }
+
+        public void SetCurve(FlowBezier curve)
+        {
+            _figure.StartPoint = new Point(curve.P0.X, curve.P0.Y);
+            _segment.Point1 = new Point(curve.P1.X, curve.P1.Y);
+            _segment.Point2 = new Point(curve.P2.X, curve.P2.Y);
+            _segment.Point3 = new Point(curve.P3.X, curve.P3.Y);
+        }
+    }
+}

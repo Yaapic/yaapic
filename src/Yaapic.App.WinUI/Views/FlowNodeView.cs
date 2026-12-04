@@ -1,0 +1,241 @@
+using System.ComponentModel;
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Shapes;
+using Yaapic.Domain.Flows;
+using Yaapic.ViewModels.Flows;
+
+namespace Yaapic.App.WinUI.Views;
+
+/// <summary>
+/// One node of <see cref="FlowCanvas"/>: a rounded card (kind glyph, title, summary, warning, run count and badge) with its port dots and
+/// labels, positioned on the node layer from <see cref="FlowNodeViewModel.X"/> and <see cref="FlowNodeViewModel.Y"/> in code-behind
+/// (WinUI does not evaluate bindings in container style setters, ADR 0031).
+/// </summary>
+public sealed partial class FlowNodeView : Canvas
+{
+    private const double PortSize = 10;
+    private const double PortLabelWidth = 150;
+
+    private readonly Border _card = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 3, 8, 0) };
+    private readonly FontIcon _glyph = new() { FontSize = 14, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _title = new()
+    {
+        FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap,
+    };
+
+    private readonly TextBlock _summary = new() { TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = TextWrapping.NoWrap };
+    private readonly FontIcon _warning = new()
+    {
+        Glyph = "", FontSize = 12, Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    private readonly TextBlock _count = new() { Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly Ellipse _ring = new() { Width = 12, Height = 12, StrokeThickness = 2 };
+    private readonly FontIcon _badge = new() { FontSize = 12 };
+    private readonly Grid _badgeHost = new() { Width = 14, Height = 14, Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly List<Ellipse> _dots = [];
+    private readonly List<TextBlock> _labels = [];
+    private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
+    private FlowNodeViewModel? _node;
+
+    /// <summary>Initializes an empty node view; <see cref="FlowNodeHost"/> binds it to a node.</summary>
+    public FlowNodeView()
+    {
+        var resources = Application.Current.Resources;
+        _title.Style = (Style)resources["YaapicBodyStrongTextStyle"];
+        _summary.Style = (Style)resources["YaapicCaptionTextStyle"];
+        _count.Style = (Style)resources["YaapicCaptionTextStyle"];
+        _badgeHost.Children.Add(_ring);
+        _badgeHost.Children.Add(_badge);
+        _ring.HorizontalAlignment = _badge.HorizontalAlignment = HorizontalAlignment.Center;
+        _ring.VerticalAlignment = _badge.VerticalAlignment = VerticalAlignment.Center;
+
+        var header = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition(),
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition { Width = GridLength.Auto },
+            },
+        };
+        Grid.SetColumn(_title, 1);
+        Grid.SetColumn(_warning, 2);
+        Grid.SetColumn(_count, 3);
+        Grid.SetColumn(_badgeHost, 4);
+        header.Children.Add(_glyph);
+        header.Children.Add(_title);
+        header.Children.Add(_warning);
+        header.Children.Add(_count);
+        header.Children.Add(_badgeHost);
+        _card.Child = new StackPanel { Children = { header, _summary } };
+        Children.Add(_card);
+    }
+
+    /// <summary>Shows a node and follows its changes.</summary>
+    /// <param name="node">The node view model.</param>
+    public void Bind(FlowNodeViewModel node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        Unbind();
+        _node = node;
+        Width = _card.Width = node.Width;
+        Height = _card.Height = node.Height;
+        _glyph.Glyph = KindGlyph(node.Kind);
+        BuildPorts(node);
+        node.PropertyChanged += OnNodeChanged;
+        Place();
+        ShowTexts();
+        ShowWarning();
+        ApplyBrushes(_brushes);
+    }
+
+    /// <summary>Stops following the bound node.</summary>
+    public void Unbind()
+    {
+        if (_node is not null)
+        {
+            _node.PropertyChanged -= OnNodeChanged;
+            _node = null;
+        }
+    }
+
+    /// <summary>Applies the brushes of the displayed theme.</summary>
+    /// <param name="brushes">The canvas brushes.</param>
+    internal void ApplyBrushes(FlowCanvasBrushes brushes)
+    {
+        _brushes = brushes;
+        _card.Background = brushes.Card;
+        _summary.Foreground = _count.Foreground = _glyph.Foreground = brushes.Muted;
+        _warning.Foreground = brushes.Warning;
+        _ring.Stroke = brushes.Accent;
+        foreach (var dot in _dots)
+        {
+            dot.Fill = brushes.Muted;
+        }
+
+        foreach (var label in _labels)
+        {
+            label.Foreground = brushes.Muted;
+        }
+
+        ShowSelection();
+        ShowRunState();
+    }
+
+    private static string KindGlyph(FlowNodeKind kind) => kind switch
+    {
+        FlowNodeKind.Start => "", // Play
+        FlowNodeKind.End => "", // Stop
+        FlowNodeKind.Request => "", // Send
+        FlowNodeKind.Script => "", // Code
+        FlowNodeKind.Condition => "", // Switch
+        FlowNodeKind.ForEach => "", // RepeatAll
+        FlowNodeKind.Delay => "", // Recent
+        FlowNodeKind.SetVariable => "", // Edit
+        _ => "", // Checklist (assert)
+    };
+
+    private void BuildPorts(FlowNodeViewModel node)
+    {
+        foreach (var element in _dots.Cast<UIElement>().Concat(_labels))
+        {
+            Children.Remove(element);
+        }
+
+        _dots.Clear();
+        _labels.Clear();
+        var caption = (Style)Application.Current.Resources["YaapicCaptionTextStyle"];
+        foreach (var port in node.Ports)
+        {
+            var dot = new Ellipse { Width = PortSize, Height = PortSize };
+            SetLeft(dot, port.X - PortSize / 2);
+            SetTop(dot, port.Y - PortSize / 2);
+            _dots.Add(dot);
+            Children.Add(dot);
+            if (port.Label.Length > 0)
+            {
+                var label = new TextBlock
+                {
+                    Text = port.Label, Style = caption, Width = PortLabelWidth, TextAlignment = TextAlignment.Right,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                };
+                SetLeft(label, port.X - PortSize - PortLabelWidth);
+                SetTop(label, port.Y - 8);
+                _labels.Add(label);
+                Children.Add(label);
+            }
+        }
+    }
+
+    private void OnNodeChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(FlowNodeViewModel.X) or nameof(FlowNodeViewModel.Y):
+                Place();
+                break;
+            case nameof(FlowNodeViewModel.Title) or nameof(FlowNodeViewModel.Summary) or nameof(FlowNodeViewModel.AccessibleName):
+                ShowTexts();
+                break;
+            case nameof(FlowNodeViewModel.IsSelected):
+                ShowSelection();
+                break;
+            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText):
+                ShowRunState();
+                break;
+            case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
+                ShowWarning();
+                break;
+        }
+    }
+
+    private void Place()
+    {
+        SetLeft(this, _node!.X);
+        SetTop(this, _node.Y);
+    }
+
+    private void ShowTexts()
+    {
+        _title.Text = _node!.Title;
+        _summary.Text = _node.Summary;
+        AutomationProperties.SetName(this, _node.AccessibleName);
+    }
+
+    // The warning is also the node's help text: the content layer is not hit-tested (composition viewport), so no tooltip.
+    private void ShowWarning()
+    {
+        _warning.Visibility = _node!.HasWarning ? Visibility.Visible : Visibility.Collapsed;
+        AutomationProperties.SetHelpText(this, _node.HasWarning ? _node.WarningText : "");
+    }
+
+    private void ShowSelection()
+    {
+        var selected = _node?.IsSelected == true;
+        _card.BorderBrush = selected ? _brushes.Accent : _brushes.Border;
+        _card.BorderThickness = new Thickness(selected ? 2 : 1);
+    }
+
+    private void ShowRunState()
+    {
+        var state = _node?.RunState ?? FlowNodeRunState.None;
+        _count.Text = _node?.RunCountText ?? "";
+        _badgeHost.Visibility = state == FlowNodeRunState.None ? Visibility.Collapsed : Visibility.Visible;
+        _ring.Visibility = state == FlowNodeRunState.Running ? Visibility.Visible : Visibility.Collapsed;
+        (_badge.Glyph, _badge.Foreground) = state switch
+        {
+            FlowNodeRunState.Passed => ("", _brushes.Ok), // CheckMark
+            FlowNodeRunState.Failed => ("", _brushes.Error), // Cancel
+            FlowNodeRunState.Error => ("", _brushes.Error), // Error
+            FlowNodeRunState.Skipped => ("", _brushes.Muted), // Remove
+            _ => ("", _brushes.Muted),
+        };
+    }
+}
