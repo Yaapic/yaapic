@@ -192,7 +192,7 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
 
 ### Out of scope
 
-Importing Postman Flows (undocumented format) and exporting flows; parallel branches; sub-flows (a flow node calling another flow);
-inline requests; rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
+Importing Postman Flows (undocumented format) and exporting flows; parallel branches; inline requests (sub-flows, a flow node calling
+another flow, were added by [ADR 0037](0037-sub-flows.md)); rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
 node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests
 (ADR 0032).

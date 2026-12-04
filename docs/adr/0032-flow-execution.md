@@ -135,4 +135,5 @@ Exit codes are those of ADR 0022: 0 when the summary has no failure, 1 otherwise
 ### Out of scope
 
 Flows in monitors (ADR 0021 keeps running folders; a "monitor a flow" option is a follow-up), flows in load tests, iterations and data
-files for flows, parallel branches, a flow node running another flow, HTML reports, debugging (breakpoints, step by step).
+files for flows, parallel branches, HTML reports, debugging (breakpoints, step by step). A flow node running another flow was added by
+[ADR 0037](0037-sub-flows.md).

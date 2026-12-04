@@ -907,7 +907,10 @@ window section) and ADR 0032 (execution, results, reports, command line), writte
 read them first. Build order: ADRs and the spike, then `any` cards (Domain, Infrastructure, Core, command line, view models,
 composition), then `windows`, then `unix` cards, then the end-to-end tests, docs and the WinUI visual check. Geometry and hit testing
 live in Core (M9-13) and all interaction in the canvas view model (M9-15), so the WinUI and Avalonia canvases only render and forward
-events. Out of scope: flows in monitors and load tests, parallel branches, sub-flows, Postman Flows import.
+events. Sub-flows (a flow used as a `flow` node of another flow, with declared inputs and outputs, an isolated variable scope, cycle
+checks and nested results) were added after M9-21 by [ADR 0037](../adr/0037-sub-flows.md) (M9-90); M9-91 to M9-99 extend the done
+cards without reopening them, and the open cards M9-22 to M9-26 render and test the new node. M9-27 fixes the issues of the M9-21
+smoke test. Out of scope: flows in monitors and load tests, parallel branches, Postman Flows import.
 
 | Card | Title | Platform | Depends on | Status |
 |---|---|---|---|---|
@@ -932,11 +935,22 @@ events. Out of scope: flows in monitors and load tests, parallel branches, sub-f
 | [M9-19](milestone-9-flows/M9-19-viewmodel-composition-flows-section.md) | ViewModel and composition: Flows section, palette and wiring | any | M9-18 | done |
 | [M9-20](milestone-9-flows/M9-20-winui-flow-canvas.md) | WinUI: flow canvas control | windows | M9-03, M9-15 | done |
 | [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | done |
-| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20 | todo |
-| [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22 | todo |
-| [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19 | todo |
-| [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23 | todo |
-| [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25 | todo |
+| [M9-27](milestone-9-flows/M9-27-flows-smoke-test-polish.md) | Flows polish from the WinUI smoke test | any | M9-21 | todo |
+| [M9-90](milestone-9-flows/M9-90-adr-sub-flows.md) | ADR 0037: sub-flows | any | M9-01, M9-02 | done |
+| [M9-91](milestone-9-flows/M9-91-domain-sub-flow-model.md) | Domain: sub-flow node and flow interface | any | M9-90 | todo |
+| [M9-92](milestone-9-flows/M9-92-domain-sub-flow-validation.md) | Domain: sub-flow validation across flows | any | M9-91 | todo |
+| [M9-93](milestone-9-flows/M9-93-infra-sub-flow-file-keys.md) | Infrastructure: sub-flow keys in the flow file | any | M9-91 | todo |
+| [M9-94](milestone-9-flows/M9-94-core-run-sub-flows.md) | Core: run sub-flows | any | M9-92 | todo |
+| [M9-95](milestone-9-flows/M9-95-core-sub-flow-reports.md) | Core: sub-flow steps in the flow reports | any | M9-94 | todo |
+| [M9-96](milestone-9-flows/M9-96-cli-sub-flows.md) | Command line: sub-flows in `yaapic-cli flow` | any | M9-94, M9-95 | todo |
+| [M9-97](milestone-9-flows/M9-97-viewmodel-sub-flow-node-and-interface.md) | ViewModel: sub-flow node, inspector and flow interface | any | M9-92 | todo |
+| [M9-98](milestone-9-flows/M9-98-viewmodel-sub-flow-wiring-and-results.md) | ViewModel: sub-flow wiring, "Open flow" and nested results | any | M9-94, M9-95, M9-97 | todo |
+| [M9-99](milestone-9-flows/M9-99-winui-sub-flows.md) | WinUI: sub-flow node, inspector and nested results | windows | M9-20, M9-21, M9-98 | todo |
+| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20, M9-99 | todo |
+| [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22, M9-27, M9-99 | todo |
+| [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19, M9-96, M9-98 | todo |
+| [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23, M9-96, M9-99 | todo |
+| [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25, M9-27, M9-99 | todo |
 
 ### Plugins
 
@@ -1081,7 +1095,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (100 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
-| M9 | Flows, plugins, optional AI assistant | detailed (86 cards, see above) |
+| M9 | Flows, plugins, optional AI assistant | detailed (97 cards, see above) |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |
 | R | Installer and automatic updates (Velopack), 9 cards, see above | detailed |
 | W | User wiki for 0.5.0 (GitHub wiki, English, screenshots), 23 cards, see above | detailed |

@@ -2,7 +2,7 @@
 
 Status: todo
 Platform: any
-Depends on: M9-14, M9-19
+Depends on: M9-14, M9-19, M9-96, M9-98
 
 ## Goal
 
@@ -27,7 +27,11 @@ scripts, persistence and reports.
   7. a retry loop (condition back to the request) stops at the step guard; Stop during `/delay/2000`;
   8. the JSON and JUnit exports through `FakeDialogService.SavedFiles` parse and contain no secret value;
   9. flow sends do not reach the history store;
-  10. `yaapic-cli flow` on the same workspace: exit 0 for scenario 1, exit 1 for a failing assert, the workspace unchanged.
+  10. `yaapic-cli flow` on the same workspace: exit 0 for scenario 1, exit 1 for a failing assert, the workspace unchanged;
+  11. sub-flows (ADR 0037): scenario 1's login chain saved as a "Login" flow with input `user` and output `token`, called from another
+      flow through a `flow` node that maps `user` and renames `token`; the caller's next request sends the token; the results have
+      the nested steps with `ParentIndex`; the JSON export has `parent` and `subFlow`; the same flow through `yaapic-cli flow` exits 0;
+      after deleting "Login", the caller has a `flowNotFound` issue and `yaapic-cli flow` exits 3.
 - Tests that need the native engines follow the skip rules of the milestone 3 end-to-end tests.
 
 ## Out of scope

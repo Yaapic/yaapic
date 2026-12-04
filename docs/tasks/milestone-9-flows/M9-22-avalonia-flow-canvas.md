@@ -2,7 +2,7 @@
 
 Status: todo
 Platform: unix
-Depends on: M9-03, M9-15, M9-20
+Depends on: M9-03, M9-15, M9-20, M9-99
 
 ## Goal
 
@@ -24,6 +24,8 @@ The Avalonia `FlowCanvas`, matching the WinUI control of M9-20: draws a `FlowCan
   from the view model, `RenderTransformOrigin` top-left). Node template as M9-20 (compiled bindings; `Canvas.Left`/`Canvas.Top`
   bound in the item container theme, which Avalonia supports). Pointer events with capture, `PointerWheelChanged` (`Delta.Y × 120`),
   `KeyDown` mapping, `Bounds` changes -> `SetViewportSize`; focusable with a focus adorner. Code-behind forwards events only.
+- Sub-flow nodes (ADR 0037, M9-99): the `flow` kind shows the `YiFlow` glyph in the header, like the other kind glyphs; its summary
+  and missing-flow warning come from the view model.
 
 ## Out of scope
 
@@ -32,7 +34,7 @@ The Flows view (M9-23).
 ## Acceptance criteria
 
 - [ ] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
-- [ ] Runtime check on macOS or Linux (the M9-20 list); if not possible, say so in Notes and tick only the build and AOT items.
+- [ ] Runtime check on macOS or Linux (the M9-20 list, plus a sub-flow node with its glyph); if not possible, say so in Notes and tick only the build and AOT items.
 - [ ] 0 warnings, all tests green.
 
 ## Suggested commit message
