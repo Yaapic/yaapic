@@ -20,7 +20,7 @@ public class CliArgumentParserTests
     }
 
     [Theory]
-    [InlineData("", "missing command (expected 'run')")]
+    [InlineData("", "missing command (expected 'run' or 'flow')")]
     [InlineData("go", "unknown command 'go'")]
     [InlineData("run --folder F", "missing <workspace>")]
     [InlineData("run ws other --folder F", "unexpected argument 'other'")]
@@ -50,4 +50,34 @@ public class CliArgumentParserTests
 
     [Fact]
     public void Version() => Assert.Equal(CliCommandKind.Version, Parse("--version").Kind);
+
+    [Fact]
+    public void Flow_line_with_both_value_forms_in_any_order()
+    {
+        var r = Parse("flow --flow=Smoke ws --environment dev --reporter junit --output out.xml");
+        Assert.Equal(CliCommandKind.Flow, r.Kind);
+        Assert.Equal(new FlowArguments("ws", "Smoke", "dev", CliReporter.JUnit, "out.xml"), r.Flow);
+        Assert.Equal(new FlowArguments("ws", "F", null, null, null), Parse("flow ws --flow F").Flow);
+    }
+
+    [Theory]
+    [InlineData("flow ws", "missing --flow")]
+    [InlineData("flow --flow F", "missing <workspace>")]
+    [InlineData("flow ws --flow F --output o.xml", "--output needs --reporter")]
+    [InlineData("flow ws --flow F --folder A", "Option '--folder' is not valid for the flow command.")]
+    [InlineData("flow ws --flow F --iterations 2", "Option '--iterations' is not valid for the flow command.")]
+    [InlineData("flow ws --flow F --data d.csv", "Option '--data' is not valid for the flow command.")]
+    [InlineData("flow ws --flow F --delay 1", "Option '--delay' is not valid for the flow command.")]
+    [InlineData("flow ws --flow F --stop-on-failure", "Option '--stop-on-failure' is not valid for the flow command.")]
+    [InlineData("run ws --folder F --flow X", "unknown option '--flow'")]
+    public void Flow_errors(string line, string error)
+    {
+        var r = Parse(line);
+        Assert.Equal(CliCommandKind.Error, r.Kind);
+        Assert.Equal(error, r.Error);
+    }
+
+    [Fact]
+    public void Help_and_version_work_after_flow() =>
+        Assert.Equal([CliCommandKind.Help, CliCommandKind.Version], [Parse("flow ws --help").Kind, Parse("flow --version").Kind]);
 }

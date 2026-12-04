@@ -24,6 +24,7 @@ internal enum CliCommandKind
     Help,
     Version,
     Run,
+    Flow,
     Error,
 }
 
@@ -39,5 +40,8 @@ internal sealed record RunArguments(
     CliReporter? Reporter,
     string? Output);
 
+/// <summary>Parsed options of the <c>flow</c> command.</summary>
+internal sealed record FlowArguments(string Workspace, string Flow, string? Environment, CliReporter? Reporter, string? Output);
+
 /// <summary>Outcome of parsing the command line.</summary>
-internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error);
+internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error, FlowArguments? Flow = null);

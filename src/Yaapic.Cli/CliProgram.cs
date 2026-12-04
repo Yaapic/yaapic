@@ -31,19 +31,23 @@ internal static class CliProgram
                 stderr.WriteLine($"error: {parsed.Error}");
                 stderr.WriteLine("Run 'yaapic-cli --help' for usage.");
                 return Task.FromResult((int)CliExitCode.Usage);
+            case CliCommandKind.Flow:
+                return FlowCommand.ExecuteAsync(parsed.Flow!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
             default:
                 return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
         }
     }
 
     internal static string HelpText(string version) => $"""
-        yaapic-cli {version}: run Yaapic folders from the command line.
+        yaapic-cli {version}: run Yaapic folders and flows from the command line.
 
         Usage:
           yaapic-cli run <workspace> --folder <path> [options]
+          yaapic-cli flow <workspace> --flow <name|id> [options]
           yaapic-cli --help | --version
 
-        Options:
+        Options (flow accepts --flow, --environment, --reporter and --output only):
+          --flow <name|id>       Flow to run, by name or id (flow command, required)
           --folder <path>        Folder to run, e.g. "Collection/Sub" (required)
           --environment <name>   Environment to use (default: none)
           --iterations <n>       1 to 10000 (default: the data row count, else 1)

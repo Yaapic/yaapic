@@ -6,7 +6,7 @@ namespace Yaapic.Cli;
 internal static class CliArgumentParser
 {
     private static readonly HashSet<string> ValueOptions =
-        ["--folder", "--environment", "--iterations", "--data", "--delay", "--reporter", "--output"];
+        ["--flow", "--folder", "--environment", "--iterations", "--data", "--delay", "--reporter", "--output"];
 
     /// <summary>Parses the arguments.</summary>
     /// <param name="args">The command-line arguments.</param>
@@ -18,8 +18,9 @@ internal static class CliArgumentParser
         if (args.Contains("--version"))
             return new(CliCommandKind.Version, null, null);
         if (args.Count == 0)
-            return Fail("missing command (expected 'run')");
-        if (args[0] != "run")
+            return Fail("missing command (expected 'run' or 'flow')");
+        var isFlow = args[0] == "flow";
+        if (args[0] != "run" && !isFlow)
             return Fail($"unknown command '{args[0]}'");
 
         string? workspace = null;
@@ -38,6 +39,10 @@ internal static class CliArgumentParser
 
             var eq = arg.IndexOf('=');
             var name = eq < 0 ? arg : arg[..eq];
+            if (isFlow && name is "--folder" or "--iterations" or "--data" or "--delay" or "--stop-on-failure")
+                return Fail($"Option '{name}' is not valid for the flow command.");
+            if (!isFlow && name == "--flow")
+                return Fail($"unknown option '{name}'");
             if (name == "--stop-on-failure")
             {
                 if (eq >= 0)
@@ -63,6 +68,8 @@ internal static class CliArgumentParser
 
         if (workspace is null)
             return Fail("missing <workspace>");
+        if (isFlow)
+            return ParseFlow(workspace, values);
         if (!values.TryGetValue("--folder", out var folder))
             return Fail("missing --folder");
 
@@ -78,21 +85,38 @@ internal static class CliArgumentParser
         if (values.TryGetValue("--delay", out var d) && !TryInt(d, 0, 60000, out delay))
             return Fail("--delay must be a whole number from 0 to 60000");
 
+        var (reporter, output, error) = ReporterOptions(values);
+        if (error is not null)
+            return Fail(error);
+
+        values.TryGetValue("--environment", out var environment);
+        values.TryGetValue("--data", out var data);
+        return new(CliCommandKind.Run, new RunArguments(workspace, folder, environment, iterations, data, delay, stopOnFailure, reporter, output), null);
+    }
+
+    private static CliParseResult ParseFlow(string workspace, Dictionary<string, string> values)
+    {
+        if (!values.TryGetValue("--flow", out var flow))
+            return Fail("missing --flow");
+        var (reporter, output, error) = ReporterOptions(values);
+        if (error is not null)
+            return Fail(error);
+        values.TryGetValue("--environment", out var environment);
+        return new(CliCommandKind.Flow, null, null, new FlowArguments(workspace, flow, environment, reporter, output));
+    }
+
+    private static (CliReporter? Reporter, string? Output, string? Error) ReporterOptions(Dictionary<string, string> values)
+    {
         CliReporter? reporter = null;
         if (values.TryGetValue("--reporter", out var r))
         {
             reporter = r switch { "junit" => CliReporter.JUnit, "json" => CliReporter.Json, _ => null };
             if (reporter is null)
-                return Fail("--reporter must be junit or json");
+                return (null, null, "--reporter must be junit or json");
         }
 
         values.TryGetValue("--output", out var output);
-        if (output is not null && reporter is null)
-            return Fail("--output needs --reporter");
-
-        values.TryGetValue("--environment", out var environment);
-        values.TryGetValue("--data", out var data);
-        return new(CliCommandKind.Run, new RunArguments(workspace, folder, environment, iterations, data, delay, stopOnFailure, reporter, output), null);
+        return output is not null && reporter is null ? (null, null, "--output needs --reporter") : (reporter, output, null);
     }
 
     private static bool TryInt(string text, int min, int max, out int value) =>
