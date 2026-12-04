@@ -20,7 +20,8 @@ public sealed class ScriptVariableOverlay(VariableScopes initial, bool hasEnviro
     private readonly List<KeyValueEntry> _collection = [.. initial.Collection];
     private readonly List<KeyValueEntry> _globals = [.. initial.Globals];
     private readonly List<KeyValueEntry> _data = [.. initial.Data ?? []];
-    private readonly Dictionary<string, string> _local = new(StringComparer.Ordinal);
+    // Ordered so that the local layer keeps first-write order, also after a removal.
+    private readonly OrderedDictionary<string, string> _local = new(StringComparer.Ordinal);
     private readonly List<VariableChange> _changes = [];
     private readonly List<string> _warnings = [];
 
@@ -29,6 +30,9 @@ public sealed class ScriptVariableOverlay(VariableScopes initial, bool hasEnviro
 
     /// <summary>Gets the warnings raised by writes that fell back to the local layer.</summary>
     public IReadOnlyList<string> Warnings => _warnings;
+
+    /// <summary>Gets a snapshot of the local layer, in first-write order; repeated writes keep the last value, unset names are removed.</summary>
+    public IReadOnlyList<KeyValueEntry> Locals => ToEntries();
 
     /// <summary>Reads a variable.</summary>
     /// <param name="scope">The layer; <see cref="ScriptScope.Layered"/> merges them all, dynamic variables included.</param>

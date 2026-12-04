@@ -76,6 +76,7 @@ public sealed class ScriptedRequestSender(RequestSender sender, ScriptEngineRegi
                 return new ScriptedSendReport(null, runs, overlay.Changes, [.. overlay.Warnings, .. control.Warnings], null, null, [.. sends.NetworkLog])
                 {
                     Skipped = true,
+                    Locals = overlay.Locals,
                     NextRequestSet = control.NextRequestSet,
                     NextRequest = control.NextRequest,
                 };
@@ -108,6 +109,7 @@ public sealed class ScriptedRequestSender(RequestSender sender, ScriptEngineRegi
 
         return new(report, runs, overlay.Changes, [.. overlay.Warnings, .. control.Warnings], null, definition, networkLog)
         {
+            Locals = overlay.Locals,
             NextRequestSet = control.NextRequestSet,
             NextRequest = control.NextRequest,
         };

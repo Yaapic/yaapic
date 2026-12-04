@@ -1,6 +1,6 @@
 # M9-08: Core: script locals in the scripted send report
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-02
 
@@ -27,10 +27,10 @@ Script engines (no change), flows.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Scripting/` (with the fake engine the scripted sender tests use): a pre-request `set` and a
+- [x] Tests in `Yaapic.Core.Tests/Scripting/` (with the fake engine the scripted sender tests use): a pre-request `set` and a
   post-response `set` of another name give both locals in order; setting the same name twice keeps the last value; `unset` removes it;
   a script error gives empty `Locals`; a skip after a `set` keeps it; environment changes still go to `Changes`, not `Locals`.
-- [ ] Existing scripted sender, Runner and load test tests unchanged and green; architecture tests green, 0 warnings, XML docs.
+- [x] Existing scripted sender, Runner and load test tests unchanged and green; architecture tests green, 0 warnings, XML docs.
 
 ## Suggested commit message
 

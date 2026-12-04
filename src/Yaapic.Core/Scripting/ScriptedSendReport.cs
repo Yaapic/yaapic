@@ -30,6 +30,9 @@ public sealed record ScriptedSendReport(
     /// <summary>Gets the next request chosen by a script; <see langword="null"/> with <see cref="NextRequestSet"/> ends the run.</summary>
     public string? NextRequest { get; init; }
 
+    /// <summary>Gets the local variables the scripts left at the end of the send, in first-write order; empty when a script aborted the send.</summary>
+    public IReadOnlyList<KeyValueEntry> Locals { get; init; } = [];
+
     /// <summary>Gets the console entries of every run, in order.</summary>
     public IReadOnlyList<ConsoleEntry> Console => [.. Runs.SelectMany(r => r.Console)];
 
