@@ -1,6 +1,6 @@
 # M9-11: Core: flow runner
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-05, M9-07, M9-09, M9-10
 
@@ -67,7 +67,7 @@ Reports (M9-12), UI, command line.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/FlowRunnerTests.cs` with a fake sender (as the `CollectionRunner` tests) and `FakeTimeProvider`:
+- [x] Tests in `Yaapic.Core.Tests/Flows/FlowRunnerTests.cs` with a fake sender (as the `CollectionRunner` tests) and `FakeTimeProvider`:
   start -> request -> assert (pass and fail paths); a request error routed to `error`, and unrouted (run `Failed`, message); a condition
   branching on status; fan-out runs targets in file order; a node reached twice runs twice; `forEach` over 3 items runs the item branch 3
   times in order with `item`/`itemIndex` set, then `done` once; nested `forEach`; empty array goes to `done`; non-array source errors;
@@ -75,7 +75,7 @@ Reports (M9-12), UI, command line.
   script's local `set` becomes a flow variable; `end` stops pending branches; a cycle hits the step guard; delay waits on the fake clock
   and cancels; cancel during a request gives `Canceled` with the earlier steps; a missing request; a protocol request is `Skipped`;
   progress reports start and end of each node; validation error throws `ArgumentException`.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

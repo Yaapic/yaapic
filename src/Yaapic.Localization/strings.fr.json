@@ -1064,5 +1064,11 @@
   "message.copy": "Copier",
   "message.search": "Rechercher dans les messages",
   "message.resize": "Redimensionner la liste des messages",
-  "message.list": "Messages"
+  "message.list": "Messages",
+  "flow.stepGuard": "Le flux a été arrêté : plus de 10000 étapes (boucle ?)",
+  "flow.nodeFailed": "Le nœud « {0} » a échoué : {1}",
+  "flow.requestMissing": "La requête du nœud « {0} » n'existe plus.",
+  "flow.forEachNotArray": "La source de la boucle n'est pas un tableau JSON.",
+  "flow.assertFailed": "attendu {0} {1}, obtenu {2}",
+  "flow.variableCleared": "Aucune valeur pour « {0} » : la variable a été effacée."
 }

@@ -737,6 +737,28 @@ public static class Strings
     public static string FilesFileOfType(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} file", "Fichier {0}"), a0);
 
+    /// <summary>expected {0} {1}, got {2}</summary>
+    public static string FlowAssertFailed(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("expected {0} {1}, got {2}", "attendu {0} {1}, obtenu {2}"), a0, a1, a2);
+
+    /// <summary>The for-each source is not a JSON array.</summary>
+    public static string FlowForEachNotArray => Localizer.Pick("The for-each source is not a JSON array.", "La source de la boucle n'est pas un tableau JSON.");
+
+    /// <summary>Node '{0}' failed: {1}</summary>
+    public static string FlowNodeFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Node '{0}' failed: {1}", "Le nœud « {0} » a échoué : {1}"), a0, a1);
+
+    /// <summary>The request of node '{0}' no longer exists.</summary>
+    public static string FlowRequestMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The request of node '{0}' no longer exists.", "La requête du nœud « {0} » n'existe plus."), a0);
+
+    /// <summary>The flow was stopped: more than 10000 steps (loop?)</summary>
+    public static string FlowStepGuard => Localizer.Pick("The flow was stopped: more than 10000 steps (loop?)", "Le flux a été arrêté : plus de 10000 étapes (boucle ?)");
+
+    /// <summary>No value for '{0}': the variable was cleared.</summary>
+    public static string FlowVariableCleared(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for '{0}': the variable was cleared.", "Aucune valeur pour « {0} » : la variable a été effacée."), a0);
+
     /// <summary>Field type</summary>
     public static string FormdataFieldType => Localizer.Pick("Field type", "Type de champ");
 

@@ -1064,5 +1064,11 @@
   "message.copy": "Copy",
   "message.search": "Search messages",
   "message.resize": "Resize the message list",
-  "message.list": "Messages"
+  "message.list": "Messages",
+  "flow.stepGuard": "The flow was stopped: more than 10000 steps (loop?)",
+  "flow.nodeFailed": "Node '{0}' failed: {1}",
+  "flow.requestMissing": "The request of node '{0}' no longer exists.",
+  "flow.forEachNotArray": "The for-each source is not a JSON array.",
+  "flow.assertFailed": "expected {0} {1}, got {2}",
+  "flow.variableCleared": "No value for '{0}': the variable was cleared."
 }

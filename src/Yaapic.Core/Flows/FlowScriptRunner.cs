@@ -66,7 +66,7 @@ public sealed class FlowScriptRunner(
         Guid scopeId = input.RequestId ?? Guid.Empty;
         IReadOnlyList<VariableScopeKind> writable = scopes.GetWritableScopes(scopeId);
         var overlay = new ScriptVariableOverlay(
-            state.Overlay(scopes.GetScopes(scopeId), new IterationDataRow(flowVariables)),
+            Scopes(input.RequestId, state, flowVariables),
             writable.Contains(VariableScopeKind.Environment),
             writable.Contains(VariableScopeKind.Collection));
         ScriptSendService sends = new(sender, overlay, limits.MaxSendRequests, time);
@@ -115,6 +115,10 @@ public sealed class FlowScriptRunner(
         string? errorText = run.Succeeded ? null : run.Error?.Message ?? RunStepExecutor.StatusText(run.Status);
         return new FlowScriptOutcome(run, overlay.Locals, console, run.Tests, errorText);
     }
+
+    // The scopes a node sees: the payload request's scopes (none: Guid.Empty), the run's changes, then the flow variables as data.
+    internal VariableScopes Scopes(Guid? requestId, RunVariableState state, IReadOnlyList<KeyValueEntry> flowVariables) =>
+        state.Overlay(scopes.GetScopes(requestId ?? Guid.Empty), new IterationDataRow(flowVariables));
 
     private static ScriptResponse? ToResponse(FlowPayload input)
     {
