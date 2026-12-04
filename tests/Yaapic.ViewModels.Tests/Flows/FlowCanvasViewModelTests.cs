@@ -439,6 +439,8 @@ public sealed class FlowCanvasViewModelTests
         public Dictionary<Guid, RunItem> Items { get; } = [];
 
         public RunItem? Find(Guid requestId) => Items.GetValueOrDefault(requestId);
+
+        public IReadOnlyList<RunItem> All => [.. Items.Values];
     }
 
     private sealed class PointComparer : IEqualityComparer<(double, double)>

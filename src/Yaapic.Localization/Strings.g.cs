@@ -759,9 +759,185 @@ public static class Strings
     public static string FlowVariableCleared(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for '{0}': the variable was cleared.", "Aucune valeur pour « {0} » : la variable a été effacée."), a0);
 
+    /// <summary>Between 0 and 60000 ms</summary>
+    public static string FlowsDelayRange => Localizer.Pick("Between 0 and 60000 ms", "Entre 0 et 60000 ms");
+
     /// <summary>{0} {1} to {2}</summary>
     public static string FlowsEdgeName(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} {1} to {2}", "{0} {1} vers {2}"), a0, a1, a2);
+
+    /// <summary>Add assignment</summary>
+    public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
+
+    /// <summary>Add check</summary>
+    public static string FlowsInspectorAddCheck => Localizer.Pick("Add check", "Ajouter une vérification");
+
+    /// <summary>Add variable</summary>
+    public static string FlowsInspectorAddVariable => Localizer.Pick("Add variable", "Ajouter une variable");
+
+    /// <summary>Assignments</summary>
+    public static string FlowsInspectorAssignments => Localizer.Pick("Assignments", "Affectations");
+
+    /// <summary>Name</summary>
+    public static string FlowsInspectorCheckName => Localizer.Pick("Name", "Nom");
+
+    /// <summary>Checks</summary>
+    public static string FlowsInspectorChecks => Localizer.Pick("Checks", "Vérifications");
+
+    /// <summary>Delay (ms)</summary>
+    public static string FlowsInspectorDelayMs => Localizer.Pick("Delay (ms)", "Délai (ms)");
+
+    /// <summary>Delete</summary>
+    public static string FlowsInspectorDelete => Localizer.Pick("Delete", "Supprimer");
+
+    /// <summary>Connection</summary>
+    public static string FlowsInspectorEdge => Localizer.Pick("Connection", "Liaison");
+
+    /// <summary>Enabled</summary>
+    public static string FlowsInspectorEnabled => Localizer.Pick("Enabled", "Activé");
+
+    /// <summary>Flow name</summary>
+    public static string FlowsInspectorFlowName => Localizer.Pick("Flow name", "Nom du flux");
+
+    /// <summary>Item variable</summary>
+    public static string FlowsInspectorItemVariable => Localizer.Pick("Item variable", "Variable de l'élément");
+
+    /// <summary>Type</summary>
+    public static string FlowsInspectorKind => Localizer.Pick("Type", "Type");
+
+    /// <summary>Label</summary>
+    public static string FlowsInspectorLabel => Localizer.Pick("Label", "Libellé");
+
+    /// <summary>Language</summary>
+    public static string FlowsInspectorLanguage => Localizer.Pick("Language", "Langage");
+
+    /// <summary>Next nodes</summary>
+    public static string FlowsInspectorLinks => Localizer.Pick("Next nodes", "Nœuds suivants");
+
+    /// <summary>Match</summary>
+    public static string FlowsInspectorMatch => Localizer.Pick("Match", "Condition");
+
+    /// <summary>Maximum items</summary>
+    public static string FlowsInspectorMaxItems => Localizer.Pick("Maximum items", "Nombre maximal d'éléments");
+
+    /// <summary>(none)</summary>
+    public static string FlowsInspectorNoLink => Localizer.Pick("(none)", "(aucun)");
+
+    /// <summary>Name</summary>
+    public static string FlowsInspectorNodeName => Localizer.Pick("Name", "Nom");
+
+    /// <summary>Open request</summary>
+    public static string FlowsInspectorOpenRequest => Localizer.Pick("Open request", "Ouvrir la requête");
+
+    /// <summary>Operator</summary>
+    public static string FlowsInspectorOperator => Localizer.Pick("Operator", "Opérateur");
+
+    /// <summary>Remove</summary>
+    public static string FlowsInspectorRemove => Localizer.Pick("Remove", "Retirer");
+
+    /// <summary>Request</summary>
+    public static string FlowsInspectorRequest => Localizer.Pick("Request", "Requête");
+
+    /// <summary>Search requests</summary>
+    public static string FlowsInspectorRequestSearch => Localizer.Pick("Search requests", "Rechercher une requête");
+
+    /// <summary>Script</summary>
+    public static string FlowsInspectorScript => Localizer.Pick("Script", "Script");
+
+    /// <summary>Source</summary>
+    public static string FlowsInspectorSource => Localizer.Pick("Source", "Source");
+
+    /// <summary>Value</summary>
+    public static string FlowsInspectorValue => Localizer.Pick("Value", "Valeur");
+
+    /// <summary>Variable</summary>
+    public static string FlowsInspectorVariableKey => Localizer.Pick("Variable", "Variable");
+
+    /// <summary>Value</summary>
+    public static string FlowsInspectorVariableValue => Localizer.Pick("Value", "Valeur");
+
+    /// <summary>Initial variables</summary>
+    public static string FlowsInspectorVariables => Localizer.Pick("Initial variables", "Variables initiales");
+
+    /// <summary>'{0}': an assignment has an unknown source.</summary>
+    public static string FlowsIssueAssignmentSource(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': an assignment has an unknown source.", "« {0} » : une affectation a une source inconnue."), a0);
+
+    /// <summary>'{0}': an assignment has no variable.</summary>
+    public static string FlowsIssueAssignmentVariable(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': an assignment has no variable.", "« {0} » : une affectation n'a pas de variable."), a0);
+
+    /// <summary>'{0}': a check has an unknown operator.</summary>
+    public static string FlowsIssueCheckOperator(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': a check has an unknown operator.", "« {0} » : une vérification a un opérateur inconnu."), a0);
+
+    /// <summary>'{0}': a check has an unknown source.</summary>
+    public static string FlowsIssueCheckSource(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': a check has an unknown source.", "« {0} » : une vérification a une source inconnue."), a0);
+
+    /// <summary>'{0}': the delay must be between 0 and 60000 ms.</summary>
+    public static string FlowsIssueDelayRange(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the delay must be between 0 and 60000 ms.", "« {0} » : le délai doit être entre 0 et 60000 ms."), a0);
+
+    /// <summary>Two links are identical.</summary>
+    public static string FlowsIssueDuplicateEdge => Localizer.Pick("Two links are identical.", "Deux liens sont identiques.");
+
+    /// <summary>A link ends on the start node.</summary>
+    public static string FlowsIssueEdgeIntoStart => Localizer.Pick("A link ends on the start node.", "Un lien arrive sur le nœud de début.");
+
+    /// <summary>A link joins a node that does not exist.</summary>
+    public static string FlowsIssueEdgeUnknownNode => Localizer.Pick("A link joins a node that does not exist.", "Un lien rejoint un nœud qui n'existe pas.");
+
+    /// <summary>A link leaves a port that does not exist.</summary>
+    public static string FlowsIssueEdgeUnknownPort => Localizer.Pick("A link leaves a port that does not exist.", "Un lien part d'un port qui n'existe pas.");
+
+    /// <summary>'{0}': nothing handles its error port.</summary>
+    public static string FlowsIssueErrorPortOpen(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': nothing handles its error port.", "« {0} » : rien ne gère son port d'erreur."), a0);
+
+    /// <summary>'{0}': nothing handles its fail port.</summary>
+    public static string FlowsIssueFailPortOpen(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': nothing handles its fail port.", "« {0} » : rien ne gère son port d'échec."), a0);
+
+    /// <summary>'{0}': the item variable is blank.</summary>
+    public static string FlowsIssueForEachItemVariable(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the item variable is blank.", "« {0} » : la variable de l'élément est vide."), a0);
+
+    /// <summary>'{0}': the item limit must be between 1 and 10000.</summary>
+    public static string FlowsIssueForEachRange(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the item limit must be between 1 and 10000.", "« {0} » : la limite d'éléments doit être entre 1 et 10000."), a0);
+
+    /// <summary>'{0}': the source is unknown.</summary>
+    public static string FlowsIssueForEachSource(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the source is unknown.", "« {0} » : la source est inconnue."), a0);
+
+    /// <summary>The flow has no start node.</summary>
+    public static string FlowsIssueNoStart => Localizer.Pick("The flow has no start node.", "Le flux n'a pas de nœud de début.");
+
+    /// <summary>'{0}': no request is chosen.</summary>
+    public static string FlowsIssueRequestMissingId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': no request is chosen.", "« {0} » : aucune requête n'est choisie."), a0);
+
+    /// <summary>'{0}': the request no longer exists.</summary>
+    public static string FlowsIssueRequestNotFound(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the request no longer exists.", "« {0} » : la requête n'existe plus."), a0);
+
+    /// <summary>'{0}': the script is empty.</summary>
+    public static string FlowsIssueScriptEmpty(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the script is empty.", "« {0} » : le script est vide."), a0);
+
+    /// <summary>The flow has several start nodes.</summary>
+    public static string FlowsIssueSeveralStarts => Localizer.Pick("The flow has several start nodes.", "Le flux a plusieurs nœuds de début.");
+
+    /// <summary>The flow has too many links.</summary>
+    public static string FlowsIssueTooManyEdges => Localizer.Pick("The flow has too many links.", "Le flux a trop de liens.");
+
+    /// <summary>The flow has too many nodes.</summary>
+    public static string FlowsIssueTooManyNodes => Localizer.Pick("The flow has too many nodes.", "Le flux a trop de nœuds.");
+
+    /// <summary>'{0}' is never reached from the start.</summary>
+    public static string FlowsIssueUnreachable(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' is never reached from the start.", "« {0} » n'est jamais atteint depuis le début."), a0);
 
     /// <summary>Assert</summary>
     public static string FlowsKindAssert => Localizer.Pick("Assert", "Vérification");
@@ -790,12 +966,48 @@ public static class Strings
     /// <summary>Start</summary>
     public static string FlowsKindStart => Localizer.Pick("Start", "Début");
 
+    /// <summary>All checks</summary>
+    public static string FlowsMatchAll => Localizer.Pick("All checks", "Toutes les conditions");
+
+    /// <summary>Any check</summary>
+    public static string FlowsMatchAny => Localizer.Pick("Any check", "Au moins une condition");
+
+    /// <summary>Between 1 and 10000</summary>
+    public static string FlowsMaxItemsRange => Localizer.Pick("Between 1 and 10000", "Entre 1 et 10000");
+
     /// <summary>Missing request</summary>
     public static string FlowsMissingRequest => Localizer.Pick("Missing request", "Requête introuvable");
 
     /// <summary>{0}: {1}</summary>
     public static string FlowsNodeName(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
+
+    /// <summary>contains</summary>
+    public static string FlowsOperatorContains => Localizer.Pick("contains", "contient");
+
+    /// <summary>equals</summary>
+    public static string FlowsOperatorEquals => Localizer.Pick("equals", "égal à");
+
+    /// <summary>exists</summary>
+    public static string FlowsOperatorExists => Localizer.Pick("exists", "existe");
+
+    /// <summary>greater than</summary>
+    public static string FlowsOperatorGreaterThan => Localizer.Pick("greater than", "supérieur à");
+
+    /// <summary>less than</summary>
+    public static string FlowsOperatorLessThan => Localizer.Pick("less than", "inférieur à");
+
+    /// <summary>matches regex</summary>
+    public static string FlowsOperatorMatches => Localizer.Pick("matches regex", "correspond à l'expression");
+
+    /// <summary>is missing</summary>
+    public static string FlowsOperatorMissing => Localizer.Pick("is missing", "est absent");
+
+    /// <summary>does not contain</summary>
+    public static string FlowsOperatorNotContains => Localizer.Pick("does not contain", "ne contient pas");
+
+    /// <summary>not equals</summary>
+    public static string FlowsOperatorNotEquals => Localizer.Pick("not equals", "différent de");
 
     /// <summary>done</summary>
     public static string FlowsPortDone => Localizer.Pick("done", "terminé");
@@ -820,6 +1032,25 @@ public static class Strings
 
     /// <summary>true</summary>
     public static string FlowsPortTrue => Localizer.Pick("true", "vrai");
+
+    /// <summary>{0} links: edit them on the canvas</summary>
+    public static string FlowsSeveralLinks(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} links: edit them on the canvas", "{0} liens : modifiez-les sur le canevas"), a0);
+
+    /// <summary>Body</summary>
+    public static string FlowsSourceBody => Localizer.Pick("Body", "Corps");
+
+    /// <summary>Header</summary>
+    public static string FlowsSourceHeader => Localizer.Pick("Header", "En-tête");
+
+    /// <summary>Status</summary>
+    public static string FlowsSourceStatus => Localizer.Pick("Status", "Statut");
+
+    /// <summary>Text</summary>
+    public static string FlowsSourceText => Localizer.Pick("Text", "Texte");
+
+    /// <summary>Variable</summary>
+    public static string FlowsSourceVariable => Localizer.Pick("Variable", "Variable");
 
     /// <summary>Field type</summary>
     public static string FormdataFieldType => Localizer.Pick("Field type", "Type de champ");

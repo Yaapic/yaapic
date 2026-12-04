@@ -10,6 +10,9 @@ public interface IFlowRequestResolver
     /// <param name="requestId">The request id.</param>
     /// <returns>The request with its folder path, or <see langword="null"/> when it no longer exists.</returns>
     RunItem? Find(Guid requestId);
+
+    /// <summary>Gets every request with its folder path.</summary>
+    IReadOnlyList<RunItem> All { get; }
 }
 
 /// <summary>Resolves flow requests from a collection tree, indexed once.</summary>
@@ -37,4 +40,7 @@ public sealed class TreeFlowRequestResolver : IFlowRequestResolver
 
     /// <inheritdoc />
     public RunItem? Find(Guid requestId) => _items.GetValueOrDefault(requestId);
+
+    /// <inheritdoc />
+    public IReadOnlyList<RunItem> All => [.. _items.Values];
 }

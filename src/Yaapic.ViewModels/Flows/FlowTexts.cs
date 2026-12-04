@@ -43,6 +43,36 @@ public static class FlowTexts
         _ => port,
     };
 
+    /// <summary>Gets the display name of a value source.</summary>
+    /// <param name="source">The source, for example <see cref="FlowValueSources.Header"/>.</param>
+    /// <returns>The localized name; the source itself when it is unknown.</returns>
+    public static string SourceName(string source) => source switch
+    {
+        FlowValueSources.Status => Strings.FlowsSourceStatus,
+        FlowValueSources.Header => Strings.FlowsSourceHeader,
+        FlowValueSources.Body => Strings.FlowsSourceBody,
+        FlowValueSources.Variable => Strings.FlowsSourceVariable,
+        FlowValueSources.Text => Strings.FlowsSourceText,
+        _ => source,
+    };
+
+    /// <summary>Gets the display name of a check operator.</summary>
+    /// <param name="op">The operator, for example <see cref="FlowOperators.Contains"/>.</param>
+    /// <returns>The localized name; the operator itself when it is unknown.</returns>
+    public static string OperatorName(string op) => op switch
+    {
+        FlowOperators.Equal => Strings.FlowsOperatorEquals,
+        FlowOperators.NotEqual => Strings.FlowsOperatorNotEquals,
+        FlowOperators.Contains => Strings.FlowsOperatorContains,
+        FlowOperators.NotContains => Strings.FlowsOperatorNotContains,
+        FlowOperators.Matches => Strings.FlowsOperatorMatches,
+        FlowOperators.Exists => Strings.FlowsOperatorExists,
+        FlowOperators.Missing => Strings.FlowsOperatorMissing,
+        FlowOperators.GreaterThan => Strings.FlowsOperatorGreaterThan,
+        FlowOperators.LessThan => Strings.FlowsOperatorLessThan,
+        _ => op,
+    };
+
     /// <summary>Gets the muted second line of a node.</summary>
     /// <param name="node">The node.</param>
     /// <param name="requests">Finds the request of a request node.</param>

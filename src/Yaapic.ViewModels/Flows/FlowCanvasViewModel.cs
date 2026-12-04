@@ -65,6 +65,12 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         Connecting,
     }
 
+    /// <summary>Raised after <see cref="SetRequests"/>.</summary>
+    public event EventHandler? RequestsChanged;
+
+    /// <summary>Gets the resolver of the saved requests named by request nodes.</summary>
+    public IFlowRequestResolver Requests => _requests;
+
     /// <summary>Raised after every change of <see cref="Definition"/>, undoable or not.</summary>
     public event EventHandler? DefinitionChanged;
 
@@ -135,6 +141,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(requests);
         _requests = requests;
         Sync();
+        RequestsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Sets the size of the visible area; fits the flow when a load waits for it.</summary>
