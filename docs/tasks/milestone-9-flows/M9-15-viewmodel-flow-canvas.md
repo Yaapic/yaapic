@@ -1,6 +1,6 @@
 # M9-15: ViewModel: flow canvas interaction
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-05, M9-13
 
@@ -69,14 +69,14 @@ The inspector (M9-16), the list and saving (M9-17), running (M9-18), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs` driving the pointer API in screen pixels at zoom 1 and 2:
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs` driving the pointer API in screen pixels at zoom 1 and 2:
   connect from a port to a node (edge added, `DefinitionChanged`), refused onto `start` and as a duplicate; drag a node (live position,
   snapped on release, edges' curves updated, one undo step); click selects, Ctrl+click toggles, background click clears; pan changes the
   offset; wheel zoom keeps the point under the pointer; Delete keeps `start` and removes edges of deleted nodes; arrows move by 20;
   undo/redo across add, move, connect, delete; `Apply` with the same coalesce key twice is one undo step; Tab wraps; `AddNode` placement
   avoids an occupied position; `SetLink` replaces edges; summaries per kind and the missing-request warning; `MarkStep` sets state,
   count and taken edges; read-only mode refuses edits but pans.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

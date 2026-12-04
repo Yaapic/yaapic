@@ -1,0 +1,36 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Yaapic.Core.Flows.Canvas;
+
+namespace Yaapic.ViewModels.Flows;
+
+/// <summary>An edge of the flow canvas, ready to draw (canvas units).</summary>
+/// <param name="id">The edge id.</param>
+/// <param name="from">The source node id.</param>
+/// <param name="port">The output port of the source node.</param>
+/// <param name="to">The target node id.</param>
+public sealed partial class FlowEdgeViewModel(Guid id, Guid from, string port, Guid to) : ObservableObject
+{
+    [ObservableProperty]
+    private FlowBezier _curve;
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    [ObservableProperty]
+    private bool _isTaken;
+
+    [ObservableProperty]
+    private string _accessibleName = "";
+
+    /// <summary>Gets the edge id.</summary>
+    public Guid Id { get; } = id;
+
+    /// <summary>Gets the source node id.</summary>
+    public Guid From { get; } = from;
+
+    /// <summary>Gets the output port of the source node.</summary>
+    public string Port { get; } = port;
+
+    /// <summary>Gets the target node id.</summary>
+    public Guid To { get; } = to;
+}

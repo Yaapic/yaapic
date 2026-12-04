@@ -759,6 +759,68 @@ public static class Strings
     public static string FlowVariableCleared(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for '{0}': the variable was cleared.", "Aucune valeur pour « {0} » : la variable a été effacée."), a0);
 
+    /// <summary>{0} {1} to {2}</summary>
+    public static string FlowsEdgeName(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} {1} to {2}", "{0} {1} vers {2}"), a0, a1, a2);
+
+    /// <summary>Assert</summary>
+    public static string FlowsKindAssert => Localizer.Pick("Assert", "Vérification");
+
+    /// <summary>Condition</summary>
+    public static string FlowsKindCondition => Localizer.Pick("Condition", "Condition");
+
+    /// <summary>Delay</summary>
+    public static string FlowsKindDelay => Localizer.Pick("Delay", "Délai");
+
+    /// <summary>End</summary>
+    public static string FlowsKindEnd => Localizer.Pick("End", "Fin");
+
+    /// <summary>For each</summary>
+    public static string FlowsKindForEach => Localizer.Pick("For each", "Pour chaque");
+
+    /// <summary>Request</summary>
+    public static string FlowsKindRequest => Localizer.Pick("Request", "Requête");
+
+    /// <summary>Script</summary>
+    public static string FlowsKindScript => Localizer.Pick("Script", "Script");
+
+    /// <summary>Set variable</summary>
+    public static string FlowsKindSetVariable => Localizer.Pick("Set variable", "Définir une variable");
+
+    /// <summary>Start</summary>
+    public static string FlowsKindStart => Localizer.Pick("Start", "Début");
+
+    /// <summary>Missing request</summary>
+    public static string FlowsMissingRequest => Localizer.Pick("Missing request", "Requête introuvable");
+
+    /// <summary>{0}: {1}</summary>
+    public static string FlowsNodeName(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
+
+    /// <summary>done</summary>
+    public static string FlowsPortDone => Localizer.Pick("done", "terminé");
+
+    /// <summary>error</summary>
+    public static string FlowsPortError => Localizer.Pick("error", "erreur");
+
+    /// <summary>fail</summary>
+    public static string FlowsPortFail => Localizer.Pick("fail", "échec");
+
+    /// <summary>false</summary>
+    public static string FlowsPortFalse => Localizer.Pick("false", "faux");
+
+    /// <summary>item</summary>
+    public static string FlowsPortItem => Localizer.Pick("item", "élément");
+
+    /// <summary>out</summary>
+    public static string FlowsPortOut => Localizer.Pick("out", "sortie");
+
+    /// <summary>pass</summary>
+    public static string FlowsPortPass => Localizer.Pick("pass", "réussi");
+
+    /// <summary>true</summary>
+    public static string FlowsPortTrue => Localizer.Pick("true", "vrai");
+
     /// <summary>Field type</summary>
     public static string FormdataFieldType => Localizer.Pick("Field type", "Type de champ");
 

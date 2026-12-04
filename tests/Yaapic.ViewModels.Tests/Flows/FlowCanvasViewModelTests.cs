@@ -1,0 +1,457 @@
+using Yaapic.Core.Flows;
+using Yaapic.Core.Flows.Canvas;
+using Yaapic.Core.Runner;
+using Yaapic.Domain.Flows;
+using Yaapic.Domain.Http;
+using Yaapic.Domain.Scripting;
+using Yaapic.Localization;
+using Yaapic.ViewModels.Flows;
+
+namespace Yaapic.ViewModels.Tests.Flows;
+
+public sealed class FlowCanvasViewModelTests
+{
+    // Start at (40, 120): out port at (240, 172). Request at (300, 120): body 300..500 x 120..208, input (300, 140), out (500, 172).
+    private static readonly FlowNode Start = new(Guid.NewGuid(), FlowNodeKind.Start, "Start", 40, 120);
+    private static readonly FlowNode Login = new(Guid.NewGuid(), FlowNodeKind.Request, "Login", 300, 120);
+
+    private readonly Resolver _requests = new();
+    private readonly FlowCanvasViewModel _vm;
+
+    public FlowCanvasViewModelTests() => _vm = new FlowCanvasViewModel(_requests);
+
+    private static FlowDefinition Flow(params FlowEdge[] edges) => new(Guid.NewGuid(), "Checkout", [], [Start, Login], edges);
+
+    private static FlowEdge Edge(FlowNode from, string port, FlowNode to) => new(Guid.NewGuid(), from.Id, port, to.Id);
+
+    private FlowNodeViewModel Node(Guid id) => _vm.Nodes.Single(n => n.Id == id);
+
+    /// <summary>Zooms to 2 about the screen origin, so screen = canvas × 2.</summary>
+    private void ZoomTo2() => _vm.PointerWheel(120 * 20, 0, 0);
+
+    private void Click(double x, double y, FlowModifiers m = FlowModifiers.None)
+    {
+        _vm.PointerPressed(x, y, FlowPointerButton.Left, m);
+        _vm.PointerReleased(x, y);
+    }
+
+    private void Drag(double x0, double y0, double x1, double y1, FlowPointerButton button = FlowPointerButton.Left)
+    {
+        _vm.PointerPressed(x0, y0, button, FlowModifiers.None);
+        _vm.PointerMoved((x0 + x1) / 2, (y0 + y1) / 2);
+        _vm.PointerMoved(x1, y1);
+        _vm.PointerReleased(x1, y1);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Dragging_from_an_output_port_onto_a_node_adds_the_edge(double zoom)
+    {
+        _vm.Load(Flow());
+        if (zoom == 2)
+        {
+            ZoomTo2();
+        }
+
+        var changes = 0;
+        _vm.DefinitionChanged += (_, _) => changes++;
+        _vm.PointerPressed(240 * zoom, 172 * zoom, FlowPointerButton.Left, FlowModifiers.None);
+        _vm.PointerMoved(280 * zoom, 160 * zoom);
+        Assert.Equal(new FlowPoint(280, 160), _vm.PendingEdge!.Value.P3);
+        _vm.PointerReleased(400 * zoom, 180 * zoom);
+
+        var edge = Assert.Single(_vm.Definition.Edges);
+        Assert.Equal((Start.Id, FlowPorts.Out, Login.Id), (edge.From, edge.Port, edge.To));
+        Assert.Null(_vm.PendingEdge);
+        Assert.Equal(1, changes);
+        Assert.Single(_vm.Edges);
+        Assert.Equal(Strings.FlowsEdgeName("Start", Strings.FlowsPortOut, "Login"), _vm.Edges[0].AccessibleName);
+    }
+
+    [Fact]
+    public void A_connection_onto_start_or_a_duplicate_is_refused()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+
+        Drag(500, 172, 100, 140);
+        Drag(240, 172, 400, 180);
+        Drag(240, 172, 700, 600);
+
+        Assert.Single(_vm.Definition.Edges);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Dragging_a_node_follows_the_pointer_and_snaps_on_release_as_one_undo_step(double zoom)
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        if (zoom == 2)
+        {
+            ZoomTo2();
+        }
+
+        _vm.PointerPressed(400 * zoom, 180 * zoom, FlowPointerButton.Left, FlowModifiers.None);
+        _vm.PointerMoved(433 * zoom, 207 * zoom);
+        var vm = Node(Login.Id);
+        Assert.Equal((333d, 147d), (vm.X, vm.Y), new PointComparer());
+        Assert.Equal(new FlowPoint(333, 167), _vm.Edges[0].Curve.P3, new FlowPointComparer());
+        Assert.Equal(Login, _vm.Definition.FindNode(Login.Id));
+
+        _vm.PointerReleased(433 * zoom, 207 * zoom);
+
+        Assert.Same(vm, Node(Login.Id));
+        Assert.Equal((340d, 140d), (vm.X, vm.Y));
+        Assert.Equal((340d, 140d), (_vm.Definition.FindNode(Login.Id)!.X, _vm.Definition.FindNode(Login.Id)!.Y));
+        Assert.Equal(new FlowPoint(340, 160), _vm.Edges[0].Curve.P3);
+
+        _vm.UndoCommand.Execute(null);
+        Assert.Equal((300d, 120d), (vm.X, vm.Y));
+        Assert.False(_vm.UndoCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Click_selects_control_click_toggles_and_a_background_click_clears()
+    {
+        _vm.Load(Flow());
+        var selections = 0;
+        _vm.SelectionChanged += (_, _) => selections++;
+
+        Click(400, 150);
+        Assert.Equal(Login.Id, _vm.SelectedNode?.Id);
+        Assert.True(Node(Login.Id).IsSelected);
+
+        Click(100, 130, FlowModifiers.Control);
+        Assert.Equal([Login.Id, Start.Id], _vm.SelectedNodeIds);
+        Assert.Null(_vm.SelectedNode);
+
+        Click(400, 150, FlowModifiers.Shift);
+        Assert.Equal(Start.Id, _vm.SelectedNode?.Id);
+        Assert.False(Node(Login.Id).IsSelected);
+
+        Click(700, 600);
+        Assert.Empty(_vm.SelectedNodeIds);
+        Assert.Equal(4, selections);
+        Assert.Single(_vm.Definition.Nodes, n => n.Id == Login.Id && n.X == 300);
+    }
+
+    [Fact]
+    public void Clicking_an_edge_selects_it()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        var mid = _vm.Edges[0].Curve.At(0.5);
+
+        Click(mid.X, mid.Y);
+
+        Assert.Same(_vm.Edges[0], _vm.SelectedEdge);
+        Assert.True(_vm.Edges[0].IsSelected);
+    }
+
+    [Fact]
+    public void Panning_moves_the_offset_and_keeps_the_selection()
+    {
+        _vm.Load(Flow());
+        Click(400, 150);
+
+        Drag(700, 600, 750, 650);
+        Drag(10, 10, 30, 0, FlowPointerButton.Middle);
+
+        Assert.Equal((70d, 40d), (_vm.OffsetX, _vm.OffsetY));
+        Assert.Equal(Login.Id, _vm.SelectedNode?.Id);
+    }
+
+    [Fact]
+    public void The_wheel_zooms_about_the_pointer()
+    {
+        _vm.Load(Flow());
+        _vm.PointerWheel(240, 400, 300);
+
+        Assert.Equal(1.21, _vm.Zoom, 6);
+        Assert.Equal("121 %", _vm.ZoomText);
+        // The canvas point under the pointer stays there: (400 - offset) / zoom = 400.
+        Assert.Equal(400, (400 - _vm.OffsetX) / _vm.Zoom, 6);
+        Assert.Equal(300, (300 - _vm.OffsetY) / _vm.Zoom, 6);
+    }
+
+    [Fact]
+    public void Delete_keeps_start_and_removes_the_edges_of_deleted_nodes()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        Click(400, 150);
+        Click(100, 130, FlowModifiers.Control);
+
+        Assert.True(_vm.KeyDown(FlowKey.Delete, FlowModifiers.None));
+
+        Assert.Equal([Start.Id], _vm.Definition.Nodes.Select(n => n.Id));
+        Assert.Empty(_vm.Definition.Edges);
+        Assert.Empty(_vm.Edges);
+        Assert.Equal(Start.Id, _vm.SelectedNode?.Id);
+        Assert.False(_vm.KeyDown(FlowKey.Delete, FlowModifiers.None));
+    }
+
+    [Fact]
+    public void Delete_removes_the_selected_edge()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        var mid = _vm.Edges[0].Curve.At(0.5);
+        Click(mid.X, mid.Y);
+
+        _vm.DeleteSelectionCommand.Execute(null);
+
+        Assert.Empty(_vm.Definition.Edges);
+        Assert.Equal(2, _vm.Definition.Nodes.Count);
+        Assert.Null(_vm.SelectedEdge);
+    }
+
+    [Fact]
+    public void Arrows_move_the_selected_nodes_by_one_grid_step()
+    {
+        _vm.Load(Flow());
+        Click(400, 150);
+
+        Assert.True(_vm.KeyDown(FlowKey.Right, FlowModifiers.None));
+        Assert.True(_vm.KeyDown(FlowKey.Down, FlowModifiers.None));
+        _vm.KeyDown(FlowKey.Down, FlowModifiers.None);
+        _vm.KeyDown(FlowKey.Left, FlowModifiers.None);
+        _vm.KeyDown(FlowKey.Up, FlowModifiers.None);
+
+        Assert.Equal((300d, 140d), (_vm.Definition.FindNode(Login.Id)!.X, _vm.Definition.FindNode(Login.Id)!.Y));
+        Assert.Equal(140, Node(Login.Id).Y);
+    }
+
+    [Fact]
+    public void Undo_and_redo_walk_across_add_move_connect_and_delete()
+    {
+        _vm.Load(Flow());
+        var states = new List<FlowDefinition> { _vm.Definition };
+
+        _vm.AddNodeCommand.Execute(FlowNodeKind.End);
+        states.Add(_vm.Definition);
+        _vm.KeyDown(FlowKey.Right, FlowModifiers.None);
+        states.Add(_vm.Definition);
+        Drag(240, 172, 400, 180);
+        states.Add(_vm.Definition);
+        Click(400, 150);
+        _vm.KeyDown(FlowKey.Delete, FlowModifiers.None);
+        states.Add(_vm.Definition);
+        Assert.Equal(5, states.Distinct().Count());
+
+        for (var i = states.Count - 2; i >= 0; i--)
+        {
+            Assert.True(_vm.KeyDown(FlowKey.Z, FlowModifiers.Control));
+            Assert.Same(states[i], _vm.Definition);
+        }
+
+        Assert.False(_vm.UndoCommand.CanExecute(null));
+        for (var i = 1; i < states.Count; i++)
+        {
+            _vm.KeyDown(FlowKey.Y, FlowModifiers.Control);
+            Assert.Same(states[i], _vm.Definition);
+        }
+
+        Assert.False(_vm.RedoCommand.CanExecute(null));
+        _vm.UndoCommand.Execute(null);
+        Assert.True(_vm.RedoCommand.CanExecute(null));
+        _vm.KeyDown(FlowKey.Tab, FlowModifiers.None);
+        _vm.KeyDown(FlowKey.Up, FlowModifiers.None);
+        Assert.False(_vm.RedoCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Apply_with_the_same_coalesce_key_is_one_undo_step()
+    {
+        var flow = Flow();
+        _vm.Load(flow);
+
+        _vm.Apply(_vm.Definition with { Name = "C" }, "name");
+        _vm.Apply(_vm.Definition with { Name = "Ch" }, "name");
+        _vm.Apply(_vm.Definition with { Name = "Che" }, "name");
+        _vm.Apply(_vm.Definition with { Name = "Chec" }, "other");
+
+        _vm.UndoCommand.Execute(null);
+        Assert.Equal("Che", _vm.Definition.Name);
+        _vm.UndoCommand.Execute(null);
+        Assert.Same(flow, _vm.Definition);
+    }
+
+    [Fact]
+    public void Tab_selects_the_next_node_and_wraps()
+    {
+        _vm.Load(Flow());
+
+        _vm.KeyDown(FlowKey.Tab, FlowModifiers.None);
+        Assert.Equal(Start.Id, _vm.SelectedNode?.Id);
+        _vm.KeyDown(FlowKey.Tab, FlowModifiers.None);
+        Assert.Equal(Login.Id, _vm.SelectedNode?.Id);
+        _vm.KeyDown(FlowKey.Tab, FlowModifiers.None);
+        Assert.Equal(Start.Id, _vm.SelectedNode?.Id);
+        _vm.KeyDown(FlowKey.Tab, FlowModifiers.Shift);
+        Assert.Equal(Login.Id, _vm.SelectedNode?.Id);
+    }
+
+    [Fact]
+    public void AddNode_places_the_node_at_the_centre_and_avoids_an_occupied_position()
+    {
+        _vm.Load(Flow());
+        _vm.SetViewportSize(800, 600);
+        var centre = FlowGeometry.Snap(new FlowPoint((400 - _vm.OffsetX) / _vm.Zoom, (300 - _vm.OffsetY) / _vm.Zoom));
+
+        _vm.AddNodeCommand.Execute(FlowNodeKind.Delay);
+        _vm.AddNodeCommand.Execute(FlowNodeKind.Delay);
+        _vm.AddNodeCommand.Execute(FlowNodeKind.Start);
+
+        var added = _vm.Definition.Nodes.Skip(2).ToList();
+        Assert.Equal(2, added.Count);
+        Assert.Equal((centre.X, centre.Y), (added[0].X, added[0].Y));
+        Assert.Equal((centre.X + 20, centre.Y + 20), (added[1].X, added[1].Y));
+        Assert.Equal(Strings.FlowsKindDelay, added[1].Name);
+        Assert.Equal(added[1].Id, _vm.SelectedNode?.Id);
+    }
+
+    [Fact]
+    public void SetLink_replaces_the_edges_of_a_port()
+    {
+        var end = new FlowNode(Guid.NewGuid(), FlowNodeKind.End, "End", 600, 120);
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login), Edge(Start, FlowPorts.Out, Login) with { To = end.Id }) with
+        {
+            Nodes = [Start, Login, end],
+        });
+
+        _vm.SetLink(Start.Id, FlowPorts.Out, end.Id);
+        var edge = Assert.Single(_vm.Definition.Edges);
+        Assert.Equal(end.Id, edge.To);
+
+        _vm.SetLink(Start.Id, FlowPorts.Out, null);
+        Assert.Empty(_vm.Definition.Edges);
+        _vm.UndoCommand.Execute(null);
+        Assert.Single(_vm.Definition.Edges);
+    }
+
+    [Fact]
+    public void Summaries_follow_the_kind_and_a_missing_request_warns()
+    {
+        var request = HttpRequestDefinition.Create("Login") with { Method = HttpMethodKind.Post };
+        var gone = Guid.NewGuid();
+        _requests.Items[request.Id] = new RunItem(request, "");
+        FlowNode N(FlowNodeKind kind) => FlowNode.Create(kind, kind.ToString(), 0, 0);
+        var nodes = new[]
+        {
+            N(FlowNodeKind.Start),
+            N(FlowNodeKind.Request) with { RequestId = request.Id },
+            N(FlowNodeKind.Request) with { RequestId = gone },
+            N(FlowNodeKind.Script) with { Script = new ScriptBlock(ScriptLanguage.Lua, "x()") },
+            N(FlowNodeKind.Script),
+            N(FlowNodeKind.Condition) with
+            {
+                Checks = [new FlowCheck("status", "", "equals", "1", false, "off"), new FlowCheck("status", "", "equals", "200", true, "ok"),
+                    new FlowCheck("status", "", "equals", "201")],
+            },
+            N(FlowNodeKind.Assert) with { Checks = [new FlowCheck("status", "", "lessThan", "400", true, "fine")] },
+            N(FlowNodeKind.ForEach) with { ForEach = new FlowForEach("body", "items") },
+            N(FlowNodeKind.Delay) with { DelayMs = 500 },
+            N(FlowNodeKind.SetVariable) with { Assignments = [new FlowAssignment("token", "body", "t"), new FlowAssignment("id", "body", "i")] },
+            N(FlowNodeKind.End),
+        };
+        _vm.Load(new FlowDefinition(Guid.NewGuid(), "f", [], nodes, []));
+
+        Assert.Equal(
+            ["", "POST Login", Strings.FlowsMissingRequest, "Lua", "JavaScript", "ok (+1)", "fine", "body items", "500 ms", "token (+1)", ""],
+            _vm.Nodes.Select(n => n.Summary));
+        Assert.Equal([nodes[2].Id], _vm.Nodes.Where(n => n.HasWarning).Select(n => n.Id));
+        Assert.Equal(Strings.FlowsMissingRequest, _vm.Nodes[2].WarningText);
+        Assert.Equal(Strings.FlowsNodeName(Strings.FlowsKindRequest, "Request"), _vm.Nodes[1].AccessibleName);
+        Assert.Equal([Strings.FlowsPortOut, Strings.FlowsPortError], _vm.Nodes[1].Ports.Where(p => p.IsOutput).Select(p => p.Label));
+        Assert.Equal([""], _vm.Nodes[0].Ports.Select(p => p.Label));
+
+        var resolver = new Resolver();
+        resolver.Items[gone] = new RunItem(HttpRequestDefinition.Create("Back"), "");
+        _vm.SetRequests(resolver);
+        Assert.Equal("GET Back", _vm.Nodes[2].Summary);
+        Assert.False(_vm.Nodes[2].HasWarning);
+    }
+
+    [Fact]
+    public void MarkStep_sets_the_state_the_count_and_the_taken_edges()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        FlowStepResult Step(FlowNode node, FlowStepOutcome outcome, string? port) =>
+            new(0, node.Id, node.Name, node.Kind, outcome, port, TimeSpan.Zero, null, [], [], null);
+
+        _vm.MarkRunning(Start.Id);
+        Assert.Equal(FlowNodeRunState.Running, Node(Start.Id).RunState);
+        _vm.MarkStep(Step(Start, FlowStepOutcome.Passed, FlowPorts.Out));
+        _vm.MarkStep(Step(Login, FlowStepOutcome.Error, FlowPorts.Error));
+        _vm.MarkStep(Step(Login, FlowStepOutcome.Failed, FlowPorts.Error));
+
+        Assert.Equal(FlowNodeRunState.Passed, Node(Start.Id).RunState);
+        Assert.Equal(FlowNodeRunState.Failed, Node(Login.Id).RunState);
+        Assert.Equal("", Node(Start.Id).RunCountText);
+        Assert.Equal("×2", Node(Login.Id).RunCountText);
+        Assert.True(_vm.Edges[0].IsTaken);
+
+        _vm.ResetRunState();
+        Assert.Equal(FlowNodeRunState.None, Node(Login.Id).RunState);
+        Assert.Equal(0, Node(Login.Id).RunCount);
+        Assert.False(_vm.Edges[0].IsTaken);
+    }
+
+    [Fact]
+    public void Read_only_refuses_edits_but_pans_zooms_and_selects()
+    {
+        var flow = Flow(Edge(Start, FlowPorts.Out, Login));
+        _vm.Load(flow);
+        _vm.IsReadOnly = true;
+
+        Drag(400, 180, 460, 240);
+        Drag(500, 172, 100, 140);
+        Assert.False(_vm.KeyDown(FlowKey.Delete, FlowModifiers.None));
+        Assert.False(_vm.KeyDown(FlowKey.Right, FlowModifiers.None));
+        _vm.Apply(flow with { Name = "x" });
+        _vm.SetLink(Start.Id, FlowPorts.Out, null);
+        Assert.False(_vm.AddNodeCommand.CanExecute(FlowNodeKind.End));
+        Assert.False(_vm.DeleteSelectionCommand.CanExecute(null));
+
+        Assert.Same(flow, _vm.Definition);
+        Assert.Equal(300, Node(Login.Id).X);
+        Assert.Equal(Login.Id, _vm.SelectedNode?.Id);
+
+        Drag(700, 600, 720, 610);
+        Assert.Equal((20d, 10d), (_vm.OffsetX, _vm.OffsetY));
+        _vm.PointerWheel(120, 0, 0);
+        Assert.Equal(1.1, _vm.Zoom, 6);
+    }
+
+    [Fact]
+    public void Load_fits_once_the_viewport_size_is_known()
+    {
+        _vm.Load(Flow());
+        Assert.Equal(1, _vm.Zoom);
+
+        _vm.SetViewportSize(400, 300);
+
+        Assert.Equal(FlowViewport.Fit(FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value, 400, 300).Zoom, _vm.Zoom);
+        Assert.True(_vm.Zoom < 1);
+    }
+
+    private sealed class Resolver : IFlowRequestResolver
+    {
+        public Dictionary<Guid, RunItem> Items { get; } = [];
+
+        public RunItem? Find(Guid requestId) => Items.GetValueOrDefault(requestId);
+    }
+
+    private sealed class PointComparer : IEqualityComparer<(double, double)>
+    {
+        public bool Equals((double, double) a, (double, double) b) => Math.Abs(a.Item1 - b.Item1) < 1e-9 && Math.Abs(a.Item2 - b.Item2) < 1e-9;
+
+        public int GetHashCode((double, double) obj) => 0;
+    }
+
+    private sealed class FlowPointComparer : IEqualityComparer<FlowPoint>
+    {
+        public bool Equals(FlowPoint a, FlowPoint b) => Math.Abs(a.X - b.X) < 1e-9 && Math.Abs(a.Y - b.Y) < 1e-9;
+
+        public int GetHashCode(FlowPoint obj) => 0;
+    }
+}
