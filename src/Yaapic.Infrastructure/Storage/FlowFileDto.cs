@@ -13,6 +13,10 @@ internal partial class FlowFileDto
 
     public List<KeyValueDto>? Variables { get; set; }
 
+    public List<FlowInputFileDto>? Inputs { get; set; }
+
+    public List<FlowOutputFileDto>? Outputs { get; set; }
+
     public List<FlowNodeFileDto>? Nodes { get; set; }
 
     public List<FlowEdgeFileDto>? Edges { get; set; }
@@ -44,6 +48,34 @@ internal partial class FlowNodeFileDto
     public int? DelayMs { get; set; }
 
     public List<FlowAssignmentFileDto>? Assignments { get; set; }
+
+    public string? Flow { get; set; }
+
+    public List<FlowAssignmentFileDto>? Inputs { get; set; }
+
+    public List<FlowOutputMappingFileDto>? Outputs { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class FlowInputFileDto
+{
+    public string? Name { get; set; }
+
+    public string? Default { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class FlowOutputFileDto
+{
+    public string? Name { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class FlowOutputMappingFileDto
+{
+    public string? Output { get; set; }
+
+    public string? Variable { get; set; }
 }
 
 [YamlObject(NamingConvention.LowerCamelCase)]

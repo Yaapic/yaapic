@@ -408,11 +408,11 @@ enabled: false
 ## Flow file
 
 Decision record: [ADR 0031](adr/0031-flows.md). Keys: `version: 1`, `id`, `name`, `variables` (`key`, `value`, `enabled`; no secret flag),
-`nodes`, `edges`. Each node: `id`, `kind` (`start`, `end`, `request`, `script`, `condition`, `forEach`, `delay`, `setVariable`,
-`assert`), `name`, `x`, `y` (canvas units, written as integers when whole), then only the keys of its kind: `request` (a request id),
+`inputs` (`name`, `default`), `outputs` (`name`), `nodes`, `edges`. Each node: `id`, `kind` (`start`, `end`, `request`, `script`, `condition`, `forEach`, `delay`, `setVariable`,
+`assert`, `flow`), `name`, `x`, `y` (canvas units, written as integers when whole), then only the keys of its kind: `request` (a request id),
 `script` (`language` `javascript` or `lua`, `source` as a literal block), `match` (`all` or `any`) and `checks` for `condition`, `checks`
 for `assert`, `forEach` (`source`, `name`, `itemVariable`, `maxItems`), `delayMs`, `assignments` (`variable`, `source`, `name`). Each
-check: `source`, `name`, `operator`, `value`, `enabled`, `label`. Each edge: `id`, `from` (node id), `port`, `to` (node id). A node with
+check: `source`, `name`, `operator`, `value`, `enabled`, `label`. The flow-level `inputs` and `outputs` (the flow interface, ADR 0037) are written only when non-empty; an input without `default` is required, an empty `default` is a valid default. A `flow` node has `flow` (the called flow id; a value that is not a GUID reads as no flow), `inputs` (`variable` is the called flow's input name, then `source`, `name`) and `outputs` (`output`, `variable`), the lists only when non-empty. Files without sub-flows are unchanged. Each edge: `id`, `from` (node id), `port`, `to` (node id). A node with
 an unknown `kind` is skipped with a listing warning and the edges that touch it are dropped; a missing or different `version` makes the
 whole file a listing warning. No secrets in flow files. Slugs fall back to `flow`.
 
@@ -458,6 +458,36 @@ edges:
   from: 33333333-3333-3333-3333-333333333333
   port: out
   to: 55555555-5555-5555-5555-555555555555
+```
+
+```yaml
+version: 1
+id: 88888888-8888-8888-8888-888888888888
+name: Login
+variables: []
+inputs:
+- name: user
+  default: alice
+- name: password
+outputs:
+- name: token
+nodes: ...
+```
+
+```yaml
+- id: 99999999-9999-9999-9999-999999999999
+  kind: flow
+  name: Log in
+  x: 300
+  y: 120
+  flow: 88888888-8888-8888-8888-888888888888
+  inputs:
+  - variable: password
+    source: variable
+    name: adminPassword
+  outputs:
+  - output: token
+    variable: authToken
 ```
 
 ## Session file

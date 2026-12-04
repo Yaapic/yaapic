@@ -14,7 +14,7 @@ public static class FlowYamlSerializer
 
     // Node-level keys (indent 2) that VYaml writes as null for the kinds that do not use them.
     private static readonly string[] NullNodeKeys =
-        ["\n  request: null", "\n  script: null", "\n  match: null", "\n  checks: null", "\n  forEach: null", "\n  delayMs: null", "\n  assignments: null"];
+        ["\n  request: null", "\n  script: null", "\n  match: null", "\n  checks: null", "\n  forEach: null", "\n  delayMs: null", "\n  assignments: null", "\n  flow: null", "\n  inputs: null", "\n  outputs: null", "\n  default: null"];
 
     /// <summary>Serializes a flow to YAML with <c>\n</c> line endings and a single trailing newline.</summary>
     /// <param name="flow">The flow to serialize.</param>
@@ -28,6 +28,8 @@ public static class FlowYamlSerializer
             Id = flow.Id.ToString("D"),
             Name = flow.Name,
             Variables = [.. flow.Variables.Select(v => KeyValueMapper.ToDto(v, false))],
+            Inputs = flow.Inputs.Count == 0 ? null : [.. flow.Inputs.Select(i => new FlowInputFileDto { Name = i.Name, Default = i.Default })],
+            Outputs = flow.Outputs.Count == 0 ? null : [.. flow.Outputs.Select(o => new FlowOutputFileDto { Name = o.Name })],
             Nodes = [.. flow.Nodes.Select(ToDto)],
             Edges = [.. flow.Edges.Select(e => new FlowEdgeFileDto
             {
@@ -38,7 +40,7 @@ public static class FlowYamlSerializer
             })],
         };
         var yaml = YamlSerializer.SerializeToString(dto, ScriptSourceFormatter.Options).Replace("\r\n", "\n");
-        yaml = KeyValueMapper.StripNullSecret(yaml);
+        yaml = KeyValueMapper.StripNullSecret(yaml).Replace("\ninputs: null", "").Replace("\noutputs: null", "");
         foreach (var key in NullNodeKeys)
         {
             yaml = yaml.Replace(key, "");
@@ -101,7 +103,11 @@ public static class FlowYamlSerializer
             string.IsNullOrWhiteSpace(dto.Name) ? "Untitled" : dto.Name,
             [.. (dto.Variables ?? []).Select(v => KeyValueMapper.FromDto(v, false))],
             nodes,
-            edges);
+            edges)
+        {
+            Inputs = [.. (dto.Inputs ?? []).Select(i => new FlowInput(i.Name ?? "", i.Default))],
+            Outputs = [.. (dto.Outputs ?? []).Select(o => new FlowOutput(o.Name ?? ""))],
+        };
         return (flow, warnings);
     }
 
@@ -140,6 +146,11 @@ public static class FlowYamlSerializer
                 break;
             case FlowNodeKind.SetVariable:
                 dto.Assignments = [.. n.Assignments.Select(a => new FlowAssignmentFileDto { Variable = a.Variable, Source = a.Source, Name = a.Name })];
+                break;
+            case FlowNodeKind.Flow:
+                dto.Flow = (n.FlowId ?? Guid.Empty).ToString("D");
+                dto.Inputs = n.Inputs.Count == 0 ? null : [.. n.Inputs.Select(a => new FlowAssignmentFileDto { Variable = a.Variable, Source = a.Source, Name = a.Name })];
+                dto.Outputs = n.Outputs.Count == 0 ? null : [.. n.Outputs.Select(o => new FlowOutputMappingFileDto { Output = o.Output, Variable = o.Variable })];
                 break;
         }
 
@@ -188,6 +199,12 @@ public static class FlowYamlSerializer
             FlowNodeKind.SetVariable => node with
             {
                 Assignments = [.. (n.Assignments ?? []).Select(a => new FlowAssignment(a.Variable ?? "", a.Source ?? "", a.Name ?? ""))],
+            },
+            FlowNodeKind.Flow => node with
+            {
+                FlowId = Guid.TryParseExact(n.Flow, "D", out var f) && f != Guid.Empty ? f : null,
+                Inputs = [.. (n.Inputs ?? []).Select(a => new FlowAssignment(a.Variable ?? "", a.Source ?? "", a.Name ?? ""))],
+                Outputs = [.. (n.Outputs ?? []).Select(o => new FlowOutputMapping(o.Output ?? "", o.Variable ?? ""))],
             },
             _ => node,
         };

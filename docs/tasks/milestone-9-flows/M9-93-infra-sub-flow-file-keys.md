@@ -1,6 +1,6 @@
 # M9-93: Infrastructure: sub-flow keys in the flow file
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-91
 
@@ -28,11 +28,11 @@ Validation (M9-91, M9-92), running.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests`: round trip of a flow with inputs (required, empty default, non-empty default) and outputs,
+- [x] Tests in `Yaapic.Infrastructure.Tests`: round trip of a flow with inputs (required, empty default, non-empty default) and outputs,
   and of a `flow` node with input and output mappings; the YAML text of the two ADR 0037 snippets matches expected literals; the M9-06
   expected literal of the ADR 0031 example is unchanged (no new key written); a `flow` node with an invalid GUID reads with a null
   `FlowId`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
 
 ## Suggested commit message
 

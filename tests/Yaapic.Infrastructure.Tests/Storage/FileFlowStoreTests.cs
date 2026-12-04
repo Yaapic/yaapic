@@ -233,4 +233,94 @@ public sealed class FileFlowStoreTests : IDisposable
         Assert.Equal(G('6'), Assert.Single(flow.Edges).Id);
         Assert.Equal(["f.flow.yaml: node 'Warp' has an unknown kind 'teleport' and was skipped."], list.Warnings);
     }
+
+    private static FlowDefinition SubFlowSample() => new FlowDefinition(
+        G('8'), "Login", [], [], [])
+    {
+        Inputs = [new("user", "alice"), new("password", null), new("empty", "")],
+        Outputs = [new("token")],
+    };
+
+    [Fact]
+    public void InterfaceAndFlowNodeRoundTrip()
+    {
+        var flow = SubFlowSample() with
+        {
+            Nodes =
+            [
+                new(G('9'), FlowNodeKind.Flow, "Log in", 300, 120)
+                {
+                    FlowId = G('8'),
+                    Inputs = [new("password", FlowValueSources.Variable, "adminPassword")],
+                    Outputs = [new("token", "authToken")],
+                },
+            ],
+        };
+
+        var (back, warnings) = FlowYamlSerializer.Deserialize(FlowYamlSerializer.Serialize(flow), "x.flow.yaml");
+
+        Assert.Empty(warnings);
+        Assert.True(flow.IsEquivalentTo(back));
+        Assert.Null(back.Inputs[1].Default);
+        Assert.Equal("", back.Inputs[2].Default);
+    }
+
+    [Fact]
+    public void SubFlowYamlMatchesAdrSnippets()
+    {
+        var flow = SubFlowSample() with
+        {
+            Inputs = [new("user", "alice"), new("password", null)],
+            Nodes =
+            [
+                new(G('9'), FlowNodeKind.Flow, "Log in", 300, 120)
+                {
+                    FlowId = G('8'),
+                    Inputs = [new("password", FlowValueSources.Variable, "adminPassword")],
+                    Outputs = [new("token", "authToken")],
+                },
+            ],
+        };
+        const string expected = """
+            version: 1
+            id: 88888888-8888-8888-8888-888888888888
+            name: Login
+            variables: []
+            inputs:
+            - name: user
+              default: alice
+            - name: password
+            outputs:
+            - name: token
+            nodes:
+            - id: 99999999-9999-9999-9999-999999999999
+              kind: flow
+              name: Log in
+              x: 300
+              y: 120
+              flow: 88888888-8888-8888-8888-888888888888
+              inputs:
+              - variable: password
+                source: variable
+                name: adminPassword
+              outputs:
+              - output: token
+                variable: authToken
+            edges: []
+
+            """;
+
+        Assert.Equal(expected.Replace("\r\n", "\n"), FlowYamlSerializer.Serialize(flow));
+    }
+
+    [Fact]
+    public void InvalidFlowGuidReadsAsNull()
+    {
+        var flow = SubFlowSample() with { Nodes = [new(G('9'), FlowNodeKind.Flow, "Log in", 0, 0) { FlowId = G('8') }] };
+        var yaml = FlowYamlSerializer.Serialize(flow).Replace("flow: 88888888-8888-8888-8888-888888888888", "flow: nope");
+
+        var (back, _) = FlowYamlSerializer.Deserialize(yaml, "x.flow.yaml");
+
+        Assert.Null(back.Nodes[0].FlowId);
+    }
 }
