@@ -32,6 +32,12 @@
 | [0028](0028-mock-route-conditions.md) | Conditional matching for mock routes | Accepted |
 | [0029](0029-detachable-automation-views.md) | Detachable automation views (Monitors first) | Accepted |
 | [0030](0030-user-wiki.md) | User documentation as a GitHub wiki | Accepted |
+| [0031](0031-flows.md) | Flows: model, file format and canvas editor | Accepted |
+| [0032](0032-flow-execution.md) | Flow execution, results, reports and command line | Accepted |
+| [0033](0033-plugins.md) | Plugins | Accepted |
+| [0034](0034-plugin-security.md) | Plugin security: sandbox, permissions, trust and secrets | Accepted |
+| [0035](0035-ai-assistant.md) | Optional AI assistant | Accepted |
+| [0036](0036-ai-privacy-and-providers.md) | AI assistant privacy, providers and API keys | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.

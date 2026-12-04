@@ -1,0 +1,195 @@
+# ADR 0031: Flows: model, file format and canvas editor
+
+Status: Accepted
+
+See also: [ADR 0032](0032-flow-execution.md) (how a flow runs, results, reports, command line), [ADR 0018](0018-collection-runner.md),
+[ADR 0009](0009-scripting.md), [ADR 0005](0005-storage-format.md), [ADR 0008](0008-collections-globals-history-storage.md),
+[ADR 0020](0020-mock-servers.md), [ADR 0023](0023-automation-views-in-main-window.md), [ADR 0028](0028-mock-route-conditions.md). The
+Flows cards of milestone 9 (M9-01 to M9-26) implement this ADR and ADR 0032; they are their reference.
+
+## Context
+
+Milestone 9 adds flows: a visual workflow of saved requests and small logic blocks drawn as a graph (nodes joined by edges), in the
+spirit of Postman Flows. A flow chains requests, branches on responses, loops over JSON arrays, waits, sets variables and asserts,
+without writing a script for each step. Yaapic already has everything a flow needs to *send* (`RunStepExecutor`,
+`ScriptedRequestSender`, `RunVariableState`, the variable scopes, the script engines); what is new is the graph model, its file, the
+editor (a pan/zoom canvas on two UI toolkits) and the graph traversal (ADR 0032).
+
+## Options considered
+
+1. **What a flow node references.**
+   - *A saved request by id (chosen).* One source of truth: editing the request in its tab changes every flow that uses it;
+     authentication, scripts of the request and its folders, certificates and settings apply unchanged.
+   - An inline copy of the request inside the flow file. Rejected: duplicates the request editor, drifts from the collection.
+2. **Where flows are stored.**
+   - *Workspace files `flows/<slug>.flow.yaml` (chosen).* Shared through Git like requests, mock servers and monitors (ADR 0020, 0021).
+   - Per-user `.yaapic/` state. Rejected: a flow is team content.
+   - Inside a collection folder. Rejected: a flow may use requests of several collections.
+3. **Node shape in the file.**
+   - *One flat node record with a `kind` and one optional section per kind (chosen),* the pattern of protocol requests (ADR 0024).
+     VYaml generated DTOs, no polymorphic deserialisation, no reflection.
+   - A polymorphic YAML tag per kind. Rejected: VYaml union support needs a type discriminator registry and makes unknown kinds an
+     error instead of a skip.
+4. **Where the canvas logic lives.**
+   - *Geometry and hit testing in Core, interaction state in ViewModels, rendering only in the two App projects (chosen).* One tested
+     implementation; WinUI and Avalonia stay thin and look the same.
+   - A canvas control per toolkit with its own logic. Rejected: two implementations to test by hand and keep in sync.
+   - A graph-editor package. Rejected: none covers both WinUI 3 and Avalonia, and the Avalonia ones use reflection-based bindings.
+5. **Rendering.**
+   - *Built-in panels and shapes: nodes as templated items on a `Canvas`, edges and the grid drawn by a small custom layer (chosen).*
+   - Win2D (WinUI) or direct SkiaSharp (Avalonia). Rejected: a new package per toolkit for a graph of at most 500 nodes.
+
+## Native AOT risks
+
+- File format: VYaml source-generated `[YamlObject]` DTOs, as every other workspace file. No reflection.
+- Canvas: framework controls only (`Canvas`, `ItemsControl`/`ItemsRepeater`, `Path`, `PathGeometry`, `BezierSegment` on WinUI; `Canvas`,
+  `ItemsControl` and a `Control.Render` override on Avalonia). No package.
+- WinUI 3 does not evaluate `{Binding}` in a `Setter` of an item container style, so node positions cannot be bound through
+  `Canvas.Left`/`Canvas.Top` setters; the WinUI canvas positions node containers from code-behind on `PropertyChanged`. The spike
+  M9-03 confirms the approach on both toolkits (300 nodes, 400 edges, pan and zoom, AOT publish with 0 IL2xxx/IL3xxx warnings) before
+  the canvas cards start.
+
+## Decision
+
+### Model (`Yaapic.Domain.Flows`)
+
+- `FlowDefinition`: `Id` (GUID), `Name`, `Variables` (initial flow variables, `KeyValueEntry` list), `Nodes`, `Edges`.
+- `FlowNode`: `Id`, `Kind`, `Name`, `X`, `Y` (top-left corner in canvas units, dip at zoom 1), plus the settings of its kind:
+
+  | Kind (`kind:`) | Settings | Output ports |
+  |---|---|---|
+  | `start` | none | `out` |
+  | `end` | none | none |
+  | `request` | `request`: id of a saved request | `out`, `error` |
+  | `script` | `script`: language (`javascript` or `lua`) and source | `out`, `error` |
+  | `condition` | `match` (`all` or `any`), `checks` | `true`, `false` |
+  | `forEach` | `forEach`: `source`, `name`, `itemVariable`, `maxItems` | `item`, `done` |
+  | `delay` | `delayMs` (0 to 60 000) | `out` |
+  | `setVariable` | `assignments`: `variable`, `source`, `name` | `out` |
+  | `assert` | `checks` | `pass`, `fail` |
+
+  Every kind except `start` has one input port (`in`). The ports of a kind are fixed (`FlowPorts.OutputsOf(kind)`).
+- `FlowEdge`: `Id`, `From` (node id), `Port` (an output port of that node), `To` (node id). An edge carries the **payload** the source
+  node emitted on that port to the target node (ADR 0032, "Payload").
+- **Value sources** (`checks`, `assignments`, `forEach`): `status` (status code of the payload response), `header` (`name` = header,
+  case-insensitive), `body` (`name` = a JSON path in the [ADR 0028](0028-mock-route-conditions.md) syntax, `user.id` or
+  `$.items[0].sku`; empty = the whole body), `variable` (`name` = a variable resolved through every layer, flow variables first),
+  `text` (`name` = a template whose `{{variables}}` are resolved).
+- **Checks** (condition and assert): `source`, `name`, `operator`, `value` (a template, resolved before comparing), `enabled`, `label`
+  (assert only: the test name; empty = generated "{source} {name} {operator} {value}"). Operators: the seven of ADR 0028 (`equals`,
+  `notEquals`, `contains`, `notContains`, `regex`, `exists`, `missing`) plus `greaterThan` and `lessThan` (both sides parsed as invariant
+  numbers; a side that does not parse never matches). Regex options and timeout are those of mock conditions.
+- **Validation** (`FlowValidator`, Domain, pure): errors block a run, warnings do not.
+  - Errors: no `start` node or more than one; an edge whose `From` or `To` is unknown, whose `Port` is not an output of its source kind,
+    or whose target is the `start` node; a duplicate edge (same `From`, `Port`, `To`); a `request` node without a request id; a
+    `script` node with an empty source; a `forEach` node with `maxItems` outside 1 to 10 000 or an empty `itemVariable`; a `delay`
+    outside 0 to 60 000 ms; an unknown `source` or `operator` in an enabled check or assignment; an empty `variable` in an assignment;
+    more than 500 nodes or 1 000 edges.
+  - Warnings: a node not reachable from `start`; a `request` node whose request no longer exists (checked by the view model and the
+    command line against the tree, not by the Domain validator); an `error` or `fail` port without an edge.
+  - Cycles are allowed (retry loops); ADR 0032 bounds them.
+
+### File format
+
+`flows/<slug>.flow.yaml`, `version: 1`, the rules of `docs/file-format.md` (UTF-8 without BOM, `\n`, keys in the order shown, unknown
+keys ignored, a missing or different `version` is an error, multi-line scripts as literal blocks). Slugs fall back to `flow`. Per-kind
+keys are written only for their kind and read back as defaults for the others; a node with an unknown `kind` is skipped and reported as
+a listing warning (a newer Yaapic may add kinds). No secrets in flow files: variables are plain text, like environment values that are
+not secret.
+
+```yaml
+version: 1
+id: 11111111-1111-1111-1111-111111111111
+name: Checkout
+variables:
+- key: user
+  value: alice
+  enabled: true
+nodes:
+- id: 22222222-2222-2222-2222-222222222222
+  kind: start
+  name: Start
+  x: 40
+  y: 120
+- id: 33333333-3333-3333-3333-333333333333
+  kind: request
+  name: Login
+  x: 300
+  y: 120
+  request: 44444444-4444-4444-4444-444444444444
+- id: 55555555-5555-5555-5555-555555555555
+  kind: condition
+  name: Logged in?
+  x: 560
+  y: 120
+  match: all
+  checks:
+  - source: status
+    name: ''
+    operator: lessThan
+    value: '400'
+    enabled: true
+    label: ''
+edges:
+- id: 66666666-6666-6666-6666-666666666666
+  from: 22222222-2222-2222-2222-222222222222
+  port: out
+  to: 33333333-3333-3333-3333-333333333333
+- id: 77777777-7777-7777-7777-777777777777
+  from: 33333333-3333-3333-3333-333333333333
+  port: out
+  to: 55555555-5555-5555-5555-555555555555
+```
+
+Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `name`, `itemVariable` default `item`, `maxItems` default
+1 000), `delayMs:`, `assignments:` (list of `variable`, `source`, `name`). A new flow is created with one `start` node at (40, 120).
+
+### Canvas geometry (`Yaapic.Core.Flows.FlowGeometry`, pure)
+
+- Units are dip at zoom 1. Grid 20; a dropped or added node snaps its top-left corner to the grid.
+- Node size: width 200, height `40 + 24 × max(1, output port count)`. Header: name (first line) and a muted summary (second line:
+  request method and name, "status lessThan 400", "500 ms", ...). Input port at (0, 20). Output port `i` at (200, 52 + 24 × i), its
+  name written left of it (nodes with one `out` port show no name).
+- Edge: cubic Bézier from the output port `p0` to the input port `p3`, control points `p0 + (d, 0)` and `p3 − (d, 0)` with
+  `d = max(40, |p3.x − p0.x| / 2)`.
+- Hit testing in canvas units, tolerances in screen pixels divided by the zoom: port radius 8, edge distance 6 (the curve sampled in 24
+  segments). Priority: port, then node (topmost = last in the list), then edge, then background.
+- Viewport: zoom 0.25 to 2.0, offset in screen pixels; `screen = canvas × zoom + offset`. Mouse wheel: factor 1.1 per notch (delta 120),
+  about the pointer. "Fit": the node bounds plus a 40 margin fit the viewport, zoom at most 1. "100 %" resets the zoom about the centre.
+
+### Editor interaction (`Yaapic.ViewModels.Flows`)
+
+- The views forward pointer and key events in screen coordinates; the canvas view model decides. Press on a port of an output: start
+  a connection (a dashed pending edge follows the pointer); release on a node with an input port: add the edge (refused silently when
+  the validator would reject it). Press on a node: select it (Ctrl or Shift toggles it in the selection) and drag every selected node.
+  Press on an edge: select it. Press on the background with the left button, or anywhere with the middle button: pan; a click on the
+  background without moving clears the selection. Rectangle selection is out of scope.
+- Keyboard: Delete removes the selected nodes (never `start`) with their edges, and the selected edges; arrow keys move the selected
+  nodes by one grid step; Ctrl+Z / Ctrl+Y undo and redo (snapshots of the definition, 50 levels); Tab and Shift+Tab select the next or
+  previous node in list order. Every edge can also be made without a pointer: the inspector lists each output port of the selected node
+  with a "Next node" picker.
+- Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved by one grid step while the place
+  is taken; the new node is selected.
+- Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
+
+### Main window section
+
+- `ShellSection.Flows`: a rail entry between Runner and Load test (icon `YiFlow`, a new icon of the kit, tooltip and accessible name
+  `flows.title` "Flows" / "Flux"), shown as ADR 0023 describes (sidebar and request area hidden, state kept while another section is
+  shown). Palette entries: "Flows" (shows the section) and "New flow" (shows the section and creates a flow).
+- Layout: the flow list on the left (180 dip: New, Duplicate, Delete), the toolbar and canvas in the centre, the inspector on the right
+  (260 dip: the selected node's name and settings, or the flow name and initial variables when nothing is selected), the run results
+  below the canvas (a splitter, collapsed until the first run).
+- Request picker in the inspector: every saved request as "Collection/Folder/Request" with a search box; a missing request shows
+  "Missing request" in the node summary with the warning colour.
+- Saving: a Save button and a dirty marker, as mock servers: switching flows or closing Yaapic with unsaved edits asks Save / Discard /
+  Cancel (`ConfirmUnsavedAsync`). Ctrl+S keeps doing nothing outside the requests section (ADR 0023).
+- Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped) and
+  how many times it ran when more than once; edges taken in the run are drawn with the accent brush.
+
+### Out of scope
+
+Importing Postman Flows (undocumented format) and exporting flows; parallel branches; sub-flows (a flow node calling another flow);
+inline requests; rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
+node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests
+(ADR 0032).
