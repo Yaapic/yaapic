@@ -759,12 +759,31 @@ public static class Strings
     public static string FlowVariableCleared(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for '{0}': the variable was cleared.", "Aucune valeur pour « {0} » : la variable a été effacée."), a0);
 
+    /// <summary>copy</summary>
+    public static string FlowsCopySuffix => Localizer.Pick("copy", "copie");
+
     /// <summary>Between 0 and 60000 ms</summary>
     public static string FlowsDelayRange => Localizer.Pick("Between 0 and 60000 ms", "Entre 0 et 60000 ms");
+
+    /// <summary>Delete</summary>
+    public static string FlowsDelete => Localizer.Pick("Delete", "Supprimer");
+
+    /// <summary>'{0}' will be deleted from the workspace.</summary>
+    public static string FlowsDeleteText(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' will be deleted from the workspace.", "« {0} » sera supprimé de l'espace de travail."), a0);
+
+    /// <summary>Delete flow?</summary>
+    public static string FlowsDeleteTitle => Localizer.Pick("Delete flow?", "Supprimer le flux ?");
+
+    /// <summary>Duplicate</summary>
+    public static string FlowsDuplicate => Localizer.Pick("Duplicate", "Dupliquer");
 
     /// <summary>{0} {1} to {2}</summary>
     public static string FlowsEdgeName(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} {1} to {2}", "{0} {1} vers {2}"), a0, a1, a2);
+
+    /// <summary>No flow yet. Create one to chain requests visually.</summary>
+    public static string FlowsEmpty => Localizer.Pick("No flow yet. Create one to chain requests visually.", "Aucun flux. Créez-en un pour enchaîner des requêtes visuellement.");
 
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
@@ -978,6 +997,9 @@ public static class Strings
     /// <summary>Missing request</summary>
     public static string FlowsMissingRequest => Localizer.Pick("Missing request", "Requête introuvable");
 
+    /// <summary>New flow</summary>
+    public static string FlowsNew => Localizer.Pick("New flow", "Nouveau flux");
+
     /// <summary>{0}: {1}</summary>
     public static string FlowsNodeName(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
@@ -1033,6 +1055,13 @@ public static class Strings
     /// <summary>true</summary>
     public static string FlowsPortTrue => Localizer.Pick("true", "vrai");
 
+    /// <summary>Save</summary>
+    public static string FlowsSave => Localizer.Pick("Save", "Enregistrer");
+
+    /// <summary>The flow could not be saved: {0}</summary>
+    public static string FlowsSaveFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The flow could not be saved: {0}", "Le flux n'a pas pu être enregistré : {0}"), a0);
+
     /// <summary>{0} links: edit them on the canvas</summary>
     public static string FlowsSeveralLinks(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} links: edit them on the canvas", "{0} liens : modifiez-les sur le canevas"), a0);
@@ -1051,6 +1080,9 @@ public static class Strings
 
     /// <summary>Variable</summary>
     public static string FlowsSourceVariable => Localizer.Pick("Variable", "Variable");
+
+    /// <summary>Flows</summary>
+    public static string FlowsTitle => Localizer.Pick("Flows", "Flux");
 
     /// <summary>Field type</summary>
     public static string FormdataFieldType => Localizer.Pick("Field type", "Type de champ");

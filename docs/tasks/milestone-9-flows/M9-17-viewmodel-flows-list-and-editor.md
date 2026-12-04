@@ -1,6 +1,6 @@
 # M9-17: ViewModel: flows list, editing and saving
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-06, M9-16
 
@@ -42,11 +42,11 @@ Running (M9-18), the shell and composition (M9-19), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/FlowsViewModelTests.cs` with `InMemoryFlowStore` and `FakeDialogService`: load and sort;
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/FlowsViewModelTests.cs` with `InMemoryFlowStore` and `FakeDialogService`: load and sort;
   new (unique names, saved, selected, one start node); duplicate (new ids, edges remapped); delete with confirm yes and no; edit makes
   `IsDirty`, save clears it and renames the list item; switching with edits asks and each answer (Save, Discard, Cancel) behaves; a save
   failure keeps `IsDirty` and shows the message; a request tree change refreshes node summaries.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
