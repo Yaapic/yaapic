@@ -17,4 +17,7 @@ public enum ShellSection
 
     /// <summary>The monitors.</summary>
     Monitors,
+
+    /// <summary>The flows (ADR 0031).</summary>
+    Flows,
 }

@@ -1,6 +1,6 @@
 # M9-19: ViewModel and composition: Flows section, palette and wiring
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-18
 
@@ -35,12 +35,12 @@ Views (M9-20 to M9-23).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests` (shell built as in `AutomationShellTests`): `ShowFlowsCommand` disabled when not attached,
+- [x] Tests in `Yaapic.ViewModels.Tests` (shell built as in `AutomationShellTests`): `ShowFlowsCommand` disabled when not attached,
   sets the section and loads the list when attached; the `flows` and `new-flow` palette entries; opening a request from the inspector
   shows the requests section with that tab; close during a flow run asks once; close with an unsaved flow asks Save/Discard/Cancel and
   Cancel keeps Yaapic open; Collections from Flows gives `Requests`.
-- [ ] A composition test (or the existing composition smoke test) resolves `FlowsViewModel`.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green; both front-ends still build.
+- [x] A composition test (or the existing composition smoke test) resolves `FlowsViewModel`.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green; both front-ends still build.
 
 ## Suggested commit message
 

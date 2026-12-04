@@ -363,10 +363,19 @@ public sealed partial class ShellViewModel : ObservableObject, IVaultReloader
     /// <returns><see langword="true"/> when the window may close.</returns>
     public async Task<bool> RequestCloseAsync()
     {
-        if ((Runner?.IsRunning == true || LoadTest?.IsRunning == true)
+        if ((Runner?.IsRunning == true || LoadTest?.IsRunning == true || Flows?.IsRunning == true)
             && !await _dialogs.ConfirmAsync(Strings.ShellCloseRunningTitle, Strings.ShellCloseRunning))
         {
             return false;
+        }
+
+        if (Flows is { IsDirty: true })
+        {
+            Section = ShellSection.Flows;
+            if (!await Flows.ConfirmLeaveAsync())
+            {
+                return false;
+            }
         }
 
         foreach (var tab in Tabs.Tabs.ToList())

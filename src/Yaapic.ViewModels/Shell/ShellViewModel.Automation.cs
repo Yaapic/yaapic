@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Yaapic.Domain.Collections;
 using Yaapic.Localization;
 using Yaapic.ViewModels.Collections;
+using Yaapic.ViewModels.Flows;
 using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
@@ -22,6 +23,7 @@ public sealed partial class ShellViewModel
     [NotifyPropertyChangedFor(nameof(IsLoadTestSection))]
     [NotifyPropertyChangedFor(nameof(IsMockServersSection))]
     [NotifyPropertyChangedFor(nameof(IsMonitorsSection))]
+    [NotifyPropertyChangedFor(nameof(IsFlowsSection))]
     [NotifyPropertyChangedFor(nameof(IsCollectionsSelected))]
     [NotifyPropertyChangedFor(nameof(IsHistorySelected))]
     private ShellSection _section = ShellSection.Requests;
@@ -40,6 +42,51 @@ public sealed partial class ShellViewModel
 
     /// <summary>Gets a value indicating whether the main area shows the monitors.</summary>
     public bool IsMonitorsSection => Section == ShellSection.Monitors;
+
+    /// <summary>Gets a value indicating whether the main area shows the flows.</summary>
+    public bool IsFlowsSection => Section == ShellSection.Flows;
+
+    /// <summary>Gets the Flows section view model; null until <see cref="AttachFlows"/> is called.</summary>
+    public FlowsViewModel? Flows { get; private set; }
+
+    /// <summary>Gets a value indicating whether <see cref="AttachFlows"/> was called.</summary>
+    public bool HasFlows => Flows is not null;
+
+    /// <summary>Hands the shell the Flows section view model, which lives as long as the shell; the composition root calls it once.</summary>
+    /// <param name="flows">The Flows section.</param>
+    /// <exception cref="InvalidOperationException">Already attached.</exception>
+    public void AttachFlows(FlowsViewModel flows)
+    {
+        ArgumentNullException.ThrowIfNull(flows);
+        if (HasFlows)
+        {
+            throw new InvalidOperationException("The Flows section is already attached.");
+        }
+
+        Flows = flows;
+        flows.OpenRequestRequested += (_, id) => Collections.OpenRequest(id);
+        Collections.Refreshed += (_, _) => flows.SetTree(Collections.Tree);
+        flows.SetTree(Collections.Tree);
+        OnPropertyChanged(nameof(Flows));
+        OnPropertyChanged(nameof(HasFlows));
+        ShowFlowsCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Shows the flows in the main area and loads their list the first time; does nothing when the section is not attached.</summary>
+    /// <returns>A task that completes when the list is loaded.</returns>
+    public async Task RequestFlowsAsync()
+    {
+        if (Flows is null)
+        {
+            return;
+        }
+
+        Section = ShellSection.Flows;
+        await Flows.EnsureLoadedAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(HasFlows))]
+    private Task ShowFlowsAsync() => RequestFlowsAsync();
 
     /// <summary>Gets a value indicating whether the Collections rail entry is the selected one.</summary>
     public bool IsCollectionsSelected => IsRequestsSection && Mode == SidebarMode.Collections;

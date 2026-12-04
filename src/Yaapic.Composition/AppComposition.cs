@@ -7,6 +7,7 @@ using Yaapic.Core.Export.Bruno;
 using Yaapic.Core.Export.Insomnia;
 using Yaapic.Core.Export.OpenApi;
 using Yaapic.Core.Export.Postman;
+using Yaapic.Core.Flows;
 using Yaapic.Core.Http;
 using Yaapic.Core.Import;
 using Yaapic.Core.Import.Bruno;
@@ -40,6 +41,7 @@ using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Collections;
 using Yaapic.ViewModels.Console;
 using Yaapic.ViewModels.Environments;
+using Yaapic.ViewModels.Flows;
 using Yaapic.ViewModels.History;
 using Yaapic.ViewModels.Import;
 using Yaapic.ViewModels.LoadTesting;
@@ -139,7 +141,8 @@ public static class AppComposition
             engines.Add(engine);
         }
 
-        var scriptedSender = new ScriptedRequestSender(sender, engines, time, new SecretRedactor(vault));
+        var redactor = new SecretRedactor(vault);
+        var scriptedSender = new ScriptedRequestSender(sender, engines, time, redactor);
         var console = new ConsoleViewModel(dialogs);
         var environmentStore = new SecretAwareEnvironmentStore(new FileEnvironmentStore(workspaceRoot), vault);
         var globalsStore = new SecretAwareGlobalsStore(new FileGlobalsStore(workspaceRoot), vault);
@@ -170,7 +173,11 @@ public static class AppComposition
         reloader.Target = shell;
         shell.AttachTools(() => new CertificatesViewModel(certificateStore, vault, dialogs), () => new JwtDecoderViewModel(time));
         var importReader = AttachImportExport(shell, dialogs, vault, requestStore, collectionStore, environmentStore, globalsStore);
-        AttachAutomation(shell, workspaceRoot, dialogs, importReader, scriptedSender, collections, scopes, console, collectionStore, environmentStore, time);
+        var runSource = new VariableScopeRunSource(scopes);
+        var step = new RunStepExecutor(scriptedSender, new CollectionTreeScriptChainProvider(collections), runSource);
+        AttachAutomation(shell, workspaceRoot, dialogs, importReader, step, runSource, scopes, console, collectionStore, environmentStore, time);
+        shell.AttachFlows(new FlowsViewModel(
+            new FileFlowStore(workspaceRoot), dialogs, console, step, new FlowScriptRunner(sender, engines, time, runSource, redactor), time));
         shell.Own(realTransport);
         shell.Own(certificates);
         shell.AttachPalette(new CommandPaletteViewModel(
@@ -211,11 +218,9 @@ public static class AppComposition
     // One clock for every M6 service; nothing listens or runs until the user starts it (the scheduler only ticks over saved monitors).
     private static void AttachAutomation(
         ShellViewModel shell, string workspaceRoot, IDialogService dialogs, FileImportInputReader importReader,
-        ScriptedRequestSender scriptedSender, CollectionTreeViewModel collections, VariableScopeProvider scopes, ConsoleViewModel console,
+        RunStepExecutor step, VariableScopeRunSource runSource, VariableScopeProvider scopes, ConsoleViewModel console,
         ICollectionStore collectionStore, IEnvironmentStore environmentStore, TimeProvider time)
     {
-        var runSource = new VariableScopeRunSource(scopes);
-        var step = new RunStepExecutor(scriptedSender, new CollectionTreeScriptChainProvider(collections), runSource);
         var runner = new RunnerViewModel(new RunnerSetupViewModel(importReader, dialogs), new CollectionRunner(step, time), console, dialogs);
         var load = new LoadTestViewModel(new RunnerSetupViewModel(importReader, dialogs), new LoadTestRunner(step, runSource, time), scopes, dialogs);
 

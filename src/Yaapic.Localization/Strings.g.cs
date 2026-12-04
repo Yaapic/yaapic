@@ -3393,8 +3393,8 @@ public static class Strings
     /// <summary>Updates</summary>
     public static string SettingsUpdates => Localizer.Pick("Updates", "Mises à jour");
 
-    /// <summary>A collection run or a load test is still in progress. Closing Yaapic stops it and its results are lost.</summary>
-    public static string ShellCloseRunning => Localizer.Pick("A collection run or a load test is still in progress. Closing Yaapic stops it and its results are lost.", "Une exécution de collection ou un test de charge est encore en cours. Fermer Yaapic l'arrête et ses résultats sont perdus.");
+    /// <summary>A collection run, a flow run or a load test is still in progress. Closing Yaapic stops it and its results are lost.</summary>
+    public static string ShellCloseRunning => Localizer.Pick("A collection run, a flow run or a load test is still in progress. Closing Yaapic stops it and its results are lost.", "Une exécution de collection, un flux ou un test de charge est encore en cours. Fermer Yaapic l'arrête et ses résultats sont perdus.");
 
     /// <summary>Close Yaapic?</summary>
     public static string ShellCloseRunningTitle => Localizer.Pick("Close Yaapic?", "Fermer Yaapic ?");
