@@ -29,4 +29,7 @@ public enum FlowNodeKind
 
     /// <summary>Records test results from checks.</summary>
     Assert,
+
+    /// <summary>Runs another flow as a sub-flow (ADR 0037).</summary>
+    Flow,
 }

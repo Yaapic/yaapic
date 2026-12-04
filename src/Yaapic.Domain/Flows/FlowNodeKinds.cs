@@ -3,7 +3,7 @@ namespace Yaapic.Domain.Flows;
 /// <summary>File names of the node kinds.</summary>
 public static class FlowNodeKinds
 {
-    private static readonly string[] Names = ["start", "end", "request", "script", "condition", "forEach", "delay", "setVariable", "assert"];
+    private static readonly string[] Names = ["start", "end", "request", "script", "condition", "forEach", "delay", "setVariable", "assert", "flow"];
 
     /// <summary>Gets the file name of a kind.</summary>
     /// <param name="kind">The kind.</param>

@@ -45,6 +45,9 @@ public static class FlowValidator
             }
         }
 
+        CheckInterface(flow.Inputs.Select(i => i.Name), issues);
+        CheckInterface(flow.Outputs.Select(o => o.Name), issues);
+
         foreach (var n in nodes)
         {
             CheckNode(flow, n, issues);
@@ -151,23 +154,19 @@ public static class FlowValidator
 
                 break;
             case FlowNodeKind.SetVariable:
-                foreach (var a in n.Assignments)
+                CheckAssignments(n.Assignments, Err);
+                break;
+            case FlowNodeKind.Flow:
+                if (n.FlowId is null || n.FlowId == Guid.Empty)
                 {
-                    if (string.IsNullOrWhiteSpace(a.Variable))
-                    {
-                        Err(FlowIssueCodes.AssignmentVariable);
-                    }
-
-                    if (!FlowValueSources.All.Contains(a.Source))
-                    {
-                        Err(FlowIssueCodes.AssignmentSource);
-                    }
+                    Err(FlowIssueCodes.SubFlowMissingId);
                 }
 
+                CheckAssignments(n.Inputs, Err);
                 break;
         }
 
-        if (n.Kind is FlowNodeKind.Request or FlowNodeKind.Script && !HasEdge(flow, n.Id, FlowPorts.Error))
+        if (n.Kind is FlowNodeKind.Request or FlowNodeKind.Script or FlowNodeKind.Flow && !HasEdge(flow, n.Id, FlowPorts.Error))
         {
             issues.Add(Warning(FlowIssueCodes.ErrorPortOpen, n.Id));
         }
@@ -175,6 +174,34 @@ public static class FlowValidator
         if (n.Kind == FlowNodeKind.Assert && !HasEdge(flow, n.Id, FlowPorts.Fail))
         {
             issues.Add(Warning(FlowIssueCodes.FailPortOpen, n.Id));
+        }
+    }
+
+    private static void CheckAssignments(IReadOnlyList<FlowAssignment> rows, Action<string> err)
+    {
+        foreach (var a in rows)
+        {
+            if (string.IsNullOrWhiteSpace(a.Variable))
+            {
+                err(FlowIssueCodes.AssignmentVariable);
+            }
+
+            if (!FlowValueSources.All.Contains(a.Source))
+            {
+                err(FlowIssueCodes.AssignmentSource);
+            }
+        }
+    }
+
+    private static void CheckInterface(IEnumerable<string> names, List<FlowIssue> issues)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var name in names)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name != name.Trim() || !seen.Add(name))
+            {
+                issues.Add(Error(FlowIssueCodes.InterfaceName));
+            }
         }
     }
 

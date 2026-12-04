@@ -31,6 +31,15 @@ public sealed record FlowNode(Guid Id, FlowNodeKind Kind, string Name, double X,
     /// <summary>Gets the assignments of a set-variable node.</summary>
     public IReadOnlyList<FlowAssignment> Assignments { get; init; } = [];
 
+    /// <summary>Gets the called flow of a flow node.</summary>
+    public Guid? FlowId { get; init; }
+
+    /// <summary>Gets the input mappings of a flow node (<c>Variable</c> is the called flow's input name).</summary>
+    public IReadOnlyList<FlowAssignment> Inputs { get; init; } = [];
+
+    /// <summary>Gets the output mappings of a flow node.</summary>
+    public IReadOnlyList<FlowOutputMapping> Outputs { get; init; } = [];
+
     /// <summary>Creates a node with the defaults of its kind.</summary>
     /// <param name="kind">The node kind.</param>
     /// <param name="name">The display name.</param>
@@ -56,5 +65,6 @@ public sealed record FlowNode(Guid Id, FlowNodeKind Kind, string Name, double X,
         Id == other.Id && Kind == other.Kind && Name == other.Name && X == other.X && Y == other.Y
         && RequestId == other.RequestId && Equals(Script, other.Script) && Match == other.Match
         && Checks.SequenceEqual(other.Checks) && Equals(ForEach, other.ForEach) && DelayMs == other.DelayMs
-        && Assignments.SequenceEqual(other.Assignments);
+        && Assignments.SequenceEqual(other.Assignments) && FlowId == other.FlowId
+        && Inputs.SequenceEqual(other.Inputs) && Outputs.SequenceEqual(other.Outputs);
 }

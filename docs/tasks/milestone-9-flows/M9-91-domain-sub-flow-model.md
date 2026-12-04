@@ -1,6 +1,6 @@
 # M9-91: Domain: sub-flow node and flow interface
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-90
 
@@ -37,11 +37,11 @@ Cross-flow validation (M9-92), the file format (M9-93), running.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Flows/`: `OutputsOf(Flow)` and `HasInput(Flow)`; `flow` file name round trip; `FlowInput.IsRequired`;
+- [x] Tests in `Yaapic.Domain.Tests/Flows/`: `OutputsOf(Flow)` and `HasInput(Flow)`; `flow` file name round trip; `FlowInput.IsRequired`;
   `IsEquivalentTo` false when `FlowId`, an input mapping, an output mapping, a flow input default (null vs empty) or a flow output
   differs; `Validate`: `subFlowMissingId`, `interfaceName` (blank, padded, duplicate input, duplicate output), an input row with an
   empty variable and with an unknown source, `errorPortOpen` on a `flow` node; a valid flow with a `flow` node has no issue.
-- [ ] Existing M9-04/M9-05 tests unchanged and green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Existing M9-04/M9-05 tests unchanged and green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

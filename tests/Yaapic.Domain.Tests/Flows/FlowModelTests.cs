@@ -15,6 +15,7 @@ public class FlowModelTests
     [InlineData(FlowNodeKind.Delay, "out")]
     [InlineData(FlowNodeKind.SetVariable, "out")]
     [InlineData(FlowNodeKind.Assert, "pass,fail")]
+    [InlineData(FlowNodeKind.Flow, "out,error")]
     public void OutputsOf(FlowNodeKind kind, string expected) => Assert.Equal(expected, string.Join(",", FlowPorts.OutputsOf(kind)));
 
     [Fact]
@@ -105,5 +106,42 @@ public class FlowModelTests
         Assert.True(FlowOperators.NeedsValue("greaterThan"));
         Assert.Equal(9, FlowOperators.All.Count);
         Assert.Contains("lessThan", FlowOperators.All);
+    }
+
+    [Fact]
+    public void Flow_kind_file_name_round_trips()
+    {
+        Assert.Equal("flow", FlowNodeKinds.ToFileName(FlowNodeKind.Flow));
+        Assert.True(FlowNodeKinds.TryParse("flow", out var kind));
+        Assert.Equal(FlowNodeKind.Flow, kind);
+        Assert.True(FlowPorts.HasInput(FlowNodeKind.Flow));
+    }
+
+    [Fact]
+    public void FlowInput_is_required_only_without_default()
+    {
+        Assert.True(new FlowInput("a", null).IsRequired);
+        Assert.False(new FlowInput("a", "").IsRequired);
+    }
+
+    [Fact]
+    public void IsEquivalentTo_sees_sub_flow_members()
+    {
+        var id = Guid.NewGuid();
+        var node = FlowNode.Create(FlowNodeKind.Flow, "f", 0, 0) with
+        {
+            FlowId = id,
+            Inputs = [new FlowAssignment("a", FlowValueSources.Variable, "x")],
+            Outputs = [new FlowOutputMapping("o", "v")],
+        };
+        Assert.True(node.IsEquivalentTo(node with { }));
+        Assert.False(node.IsEquivalentTo(node with { FlowId = Guid.NewGuid() }));
+        Assert.False(node.IsEquivalentTo(node with { Inputs = [new FlowAssignment("b", FlowValueSources.Variable, "x")] }));
+        Assert.False(node.IsEquivalentTo(node with { Outputs = [new FlowOutputMapping("o", "w")] }));
+
+        var flow = FlowDefinition.Create("f") with { Inputs = [new FlowInput("a", null)], Outputs = [new FlowOutput("o")] };
+        Assert.True(flow.IsEquivalentTo(flow with { }));
+        Assert.False(flow.IsEquivalentTo(flow with { Inputs = [new FlowInput("a", "")] }));
+        Assert.False(flow.IsEquivalentTo(flow with { Outputs = [new FlowOutput("p")] }));
     }
 }

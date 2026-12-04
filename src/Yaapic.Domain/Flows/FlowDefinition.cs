@@ -10,6 +10,12 @@ namespace Yaapic.Domain.Flows;
 /// <param name="Edges">The edges.</param>
 public sealed record FlowDefinition(Guid Id, string Name, IReadOnlyList<KeyValueEntry> Variables, IReadOnlyList<FlowNode> Nodes, IReadOnlyList<FlowEdge> Edges)
 {
+    /// <summary>Gets the declared inputs of the flow.</summary>
+    public IReadOnlyList<FlowInput> Inputs { get; init; } = [];
+
+    /// <summary>Gets the declared outputs of the flow.</summary>
+    public IReadOnlyList<FlowOutput> Outputs { get; init; } = [];
+
     /// <summary>Creates a flow holding only a start node.</summary>
     /// <param name="name">The display name.</param>
     /// <returns>The new flow.</returns>
@@ -26,5 +32,6 @@ public sealed record FlowDefinition(Guid Id, string Name, IReadOnlyList<KeyValue
     /// <returns><see langword="true"/> when every member is equal.</returns>
     public bool IsEquivalentTo(FlowDefinition other) =>
         Id == other.Id && Name == other.Name && Variables.SequenceEqual(other.Variables) && Edges.SequenceEqual(other.Edges)
+        && Inputs.SequenceEqual(other.Inputs) && Outputs.SequenceEqual(other.Outputs)
         && Nodes.Count == other.Nodes.Count && Nodes.Zip(other.Nodes).All(p => p.First.IsEquivalentTo(p.Second));
 }

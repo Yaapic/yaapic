@@ -66,6 +66,30 @@ public static class FlowIssueCodes
     /// <summary>An assert node has nothing on its fail port.</summary>
     public const string FailPortOpen = "failPortOpen";
 
+    /// <summary>A flow node has no flow.</summary>
+    public const string SubFlowMissingId = "subFlowMissingId";
+
+    /// <summary>An input or output name is blank, padded or duplicated.</summary>
+    public const string InterfaceName = "interfaceName";
+
+    /// <summary>A flow node points to a flow that does not exist (added by callers).</summary>
+    public const string FlowNotFound = "flowNotFound";
+
+    /// <summary>A flow node closes a cycle of sub-flows (added by callers).</summary>
+    public const string SubFlowCycle = "subFlowCycle";
+
+    /// <summary>A flow node calls a flow that has errors (added by callers).</summary>
+    public const string SubFlowInvalid = "subFlowInvalid";
+
+    /// <summary>A flow node leaves a required input of the called flow unmapped (added by callers).</summary>
+    public const string SubFlowInputMissing = "subFlowInputMissing";
+
+    /// <summary>A flow node maps an input the called flow does not declare (added by callers).</summary>
+    public const string SubFlowInputUnknown = "subFlowInputUnknown";
+
+    /// <summary>A flow node reads an output the called flow does not declare (added by callers).</summary>
+    public const string SubFlowOutputUnknown = "subFlowOutputUnknown";
+
     /// <summary>A request node points to a request missing from the tree (added by callers).</summary>
     public const string RequestNotFound = "requestNotFound";
 }

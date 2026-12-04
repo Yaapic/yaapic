@@ -937,7 +937,7 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | done |
 | [M9-27](milestone-9-flows/M9-27-flows-smoke-test-polish.md) | Flows polish from the WinUI smoke test | any | M9-21 | todo |
 | [M9-90](milestone-9-flows/M9-90-adr-sub-flows.md) | ADR 0037: sub-flows | any | M9-01, M9-02 | done |
-| [M9-91](milestone-9-flows/M9-91-domain-sub-flow-model.md) | Domain: sub-flow node and flow interface | any | M9-90 | todo |
+| [M9-91](milestone-9-flows/M9-91-domain-sub-flow-model.md) | Domain: sub-flow node and flow interface | any | M9-90 | done |
 | [M9-92](milestone-9-flows/M9-92-domain-sub-flow-validation.md) | Domain: sub-flow validation across flows | any | M9-91 | todo |
 | [M9-93](milestone-9-flows/M9-93-infra-sub-flow-file-keys.md) | Infrastructure: sub-flow keys in the flow file | any | M9-91 | todo |
 | [M9-94](milestone-9-flows/M9-94-core-run-sub-flows.md) | Core: run sub-flows | any | M9-92 | todo |

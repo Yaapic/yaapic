@@ -43,7 +43,7 @@ public static class FlowPorts
     public static IReadOnlyList<string> OutputsOf(FlowNodeKind kind) => kind switch
     {
         FlowNodeKind.Start or FlowNodeKind.Delay or FlowNodeKind.SetVariable => OutOnly,
-        FlowNodeKind.Request or FlowNodeKind.Script => OutError,
+        FlowNodeKind.Request or FlowNodeKind.Script or FlowNodeKind.Flow => OutError,
         FlowNodeKind.Condition => TrueFalse,
         FlowNodeKind.ForEach => ItemDone,
         FlowNodeKind.Assert => PassFail,

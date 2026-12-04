@@ -171,4 +171,52 @@ public class FlowValidatorTests
         Assert.False(FlowValidator.CanConnect(flow, cond.Id, FlowPorts.True, start.Id));
         Assert.False(FlowValidator.CanConnect(flow, start.Id, FlowPorts.Out, cond.Id));
     }
+
+    private static FlowNode Sub() => N(FlowNodeKind.Flow) with { FlowId = Guid.NewGuid() };
+
+    [Fact]
+    public void Flow_node_valid_has_no_issue()
+    {
+        var start = N(FlowNodeKind.Start);
+        var sub = Sub() with { Inputs = [new FlowAssignment("a", FlowValueSources.Variable, "x")] };
+        var end = N(FlowNodeKind.End);
+        var flow = Flow([start, sub, end], E(start, FlowPorts.Out, sub), E(sub, FlowPorts.Out, end), E(sub, FlowPorts.Error, end));
+
+        Assert.Empty(FlowValidator.Validate(flow));
+    }
+
+    [Fact]
+    public void Flow_node_without_id_is_an_error() =>
+        Assert.True(Has(Around(N(FlowNodeKind.Flow)), FlowIssueCodes.SubFlowMissingId));
+
+    [Fact]
+    public void Flow_node_input_rows_are_checked()
+    {
+        Assert.True(Has(Around(Sub() with { Inputs = [new FlowAssignment("", FlowValueSources.Variable, "x")] }), FlowIssueCodes.AssignmentVariable));
+        Assert.True(Has(Around(Sub() with { Inputs = [new FlowAssignment("a", "nope", "x")] }), FlowIssueCodes.AssignmentSource));
+    }
+
+    [Fact]
+    public void Flow_node_open_error_port_warns() =>
+        Assert.Contains(FlowValidator.Validate(Around(Sub())), i => i.Code == FlowIssueCodes.ErrorPortOpen && i.Severity == FlowIssueSeverity.Warning);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" a")]
+    [InlineData("a ")]
+    public void Blank_or_padded_interface_names_are_errors(string name)
+    {
+        var flow = FlowDefinition.Create("f");
+        Assert.True(Has(flow with { Inputs = [new FlowInput(name, null)] }, FlowIssueCodes.InterfaceName));
+        Assert.True(Has(flow with { Outputs = [new FlowOutput(name)] }, FlowIssueCodes.InterfaceName));
+    }
+
+    [Fact]
+    public void Duplicate_interface_names_are_errors()
+    {
+        var flow = FlowDefinition.Create("f");
+        Assert.True(Has(flow with { Inputs = [new FlowInput("a", null), new FlowInput("a", "1")] }, FlowIssueCodes.InterfaceName));
+        Assert.True(Has(flow with { Outputs = [new FlowOutput("a"), new FlowOutput("a")] }, FlowIssueCodes.InterfaceName));
+        Assert.False(Has(flow with { Inputs = [new FlowInput("a", null)], Outputs = [new FlowOutput("a")] }, FlowIssueCodes.InterfaceName));
+    }
 }

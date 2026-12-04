@@ -21,6 +21,9 @@ public static class FlowLimits
     /// <summary>The default for-each item bound.</summary>
     public const int DefaultForEachItems = 1000;
 
+    /// <summary>The deepest chain of sub-flows.</summary>
+    public const int MaxSubFlowDepth = 8;
+
     /// <summary>The canvas grid step, in canvas units.</summary>
     public const int Grid = 20;
 }
