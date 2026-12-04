@@ -43,8 +43,9 @@ public static class ExportPackager
 
     /// <summary>Builds a file-system safe name: lowercase, other characters collapsed to <c>-</c>, at most 60 characters.</summary>
     /// <param name="name">The name.</param>
-    /// <returns>The safe name, or <c>export</c> when nothing is left.</returns>
-    public static string SafeFileName(string name)
+    /// <param name="fallback">The name used when nothing is left.</param>
+    /// <returns>The safe name, or <paramref name="fallback"/> when nothing is left.</returns>
+    public static string SafeFileName(string name, string fallback = "export")
     {
         ArgumentNullException.ThrowIfNull(name);
         var sb = new StringBuilder();
@@ -56,7 +57,7 @@ public static class ExportPackager
 
         var slug = sb.ToString().Trim('-');
         if (slug.Length > MaxSlugLength) slug = slug[..MaxSlugLength].TrimEnd('-');
-        return slug.Length == 0 ? "export" : slug;
+        return slug.Length == 0 ? fallback : slug;
     }
 
     /// <summary>Returns a path not yet used, appending <c>-2</c>, <c>-3</c> before the extension on a clash, and records it.</summary>

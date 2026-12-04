@@ -124,16 +124,16 @@ public static class RunReportJson
         w.WriteEndObject();
     }
 
-    private static void Str(Utf8JsonWriter w, string key, string? value)
+    internal static void Str(Utf8JsonWriter w, string key, string? value)
     {
         if (value is null) w.WriteNull(key);
         else w.WriteString(key, value);
     }
 
-    private static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
+    internal static string Camel(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
-    private static long Ms(TimeSpan span) => (long)Math.Round(span.TotalMilliseconds, MidpointRounding.AwayFromZero);
+    internal static long Ms(TimeSpan span) => (long)Math.Round(span.TotalMilliseconds, MidpointRounding.AwayFromZero);
 
-    private static string Time(DateTimeOffset at) =>
+    internal static string Time(DateTimeOffset at) =>
         at.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
 }
