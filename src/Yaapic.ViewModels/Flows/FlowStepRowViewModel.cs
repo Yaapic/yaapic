@@ -63,6 +63,10 @@ public sealed class FlowStepRowViewModel(FlowStepResult step)
     /// <summary>Gets the error text, or <see langword="null"/>.</summary>
     public string? Error => Step.Error;
 
+    /// <summary>Gets "index node outcome", which list items expose as their accessible name.</summary>
+    /// <returns>The row text.</returns>
+    public override string ToString() => $"{Index} {NodeName} {OutcomeText}";
+
     internal bool Matches(FlowStepFilter filter) =>
         filter == FlowStepFilter.All || Outcome is FlowStepOutcome.Failed or FlowStepOutcome.Error;
 }

@@ -187,6 +187,25 @@
               <Grid>
                 <Rectangle Width="3" Height="16" RadiusX="2" RadiusY="2" HorizontalAlignment="Left"
                            VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                           Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsFlowsSection), Mode=OneWay}"/>
+                <Border Width="36" Height="36" CornerRadius="6" Background="{ThemeResource YaapicAccentFillBrush}"
+                        Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsFlowsSection), Mode=OneWay}"/>
+                <Button Style="{StaticResource YaapicRailButtonStyle}" HorizontalAlignment="Center"
+                        AutomationProperties.AutomationId="RailFlows"
+                        AutomationProperties.Name="{x:Bind loc:Strings.FlowsTitle}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsTitle}"
+                        Command="{x:Bind ViewModel.ShowFlowsCommand, Mode=OneWay}">
+                  <Viewbox Width="20" Height="20">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="{StaticResource YiFlow}" StrokeThickness="1.8" StrokeLineJoin="Round"
+                            StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            Stroke="{x:Bind p:BrushMap.RailSelected(ViewModel.IsFlowsSection), Mode=OneWay}"/>
+                    </Canvas>
+                  </Viewbox>
+                </Button>
+              </Grid>
+              <Grid>
+                <Rectangle Width="3" Height="16" RadiusX="2" RadiusY="2" HorizontalAlignment="Left"
+                           VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
                            Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadTestSection), Mode=OneWay}"/>
                 <Border Width="36" Height="36" CornerRadius="6" Background="{ThemeResource YaapicAccentFillBrush}"
                         Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadTestSection), Mode=OneWay}"/>
@@ -435,6 +454,8 @@
       </Grid>
       <v:RunnerView ViewModel="{x:Bind ViewModel.Runner, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.RunnerTitle}"
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsRunnerSection), Mode=OneWay}"/>
+      <v:FlowsView ViewModel="{x:Bind ViewModel.Flows, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsTitle}"
+             Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsFlowsSection), Mode=OneWay}"/>
       <v:LoadTestView ViewModel="{x:Bind ViewModel.LoadTest, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.LoadTitle}"
              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsLoadTestSection), Mode=OneWay}"/>
       <v:MockServersView ViewModel="{x:Bind ViewModel.Mocks, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MockTitle}"

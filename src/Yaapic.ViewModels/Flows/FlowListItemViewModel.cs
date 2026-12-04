@@ -23,4 +23,8 @@ public sealed partial class FlowListItemViewModel : ObservableObject
 
     /// <summary>Gets the flow identifier.</summary>
     public Guid Id { get; }
+
+    /// <summary>Gets the flow name, which list items expose as their accessible name.</summary>
+    /// <returns>The flow name.</returns>
+    public override string ToString() => Name;
 }

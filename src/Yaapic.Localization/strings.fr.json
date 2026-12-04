@@ -1184,5 +1184,16 @@
   "flows.status.canceled": "Arrêté",
   "flows.status.failed": "Échec : {0}",
   "flows.exportJson": "Exporter en JSON",
-  "flows.exportJUnit": "Exporter en JUnit"
+  "flows.exportJUnit": "Exporter en JUnit",
+  "flows.undo": "Annuler",
+  "flows.redo": "Rétablir",
+  "flows.addNode": "Ajouter un nœud",
+  "flows.fit": "Ajuster à la vue",
+  "flows.zoomIn": "Zoom avant",
+  "flows.zoomOut": "Zoom arrière",
+  "flows.zoomReset": "100 %",
+  "flows.canvas": "Canevas du flux. Tab sélectionne le nœud suivant, Échap quitte le canevas.",
+  "flows.issues": "Problèmes",
+  "flows.resizeResults": "Redimensionner le panneau des résultats",
+  "flows.steps": "Étapes"
 }

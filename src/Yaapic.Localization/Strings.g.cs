@@ -759,6 +759,12 @@ public static class Strings
     public static string FlowVariableCleared(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for '{0}': the variable was cleared.", "Aucune valeur pour « {0} » : la variable a été effacée."), a0);
 
+    /// <summary>Add node</summary>
+    public static string FlowsAddNode => Localizer.Pick("Add node", "Ajouter un nœud");
+
+    /// <summary>Flow canvas. Tab selects the next node, Escape leaves the canvas.</summary>
+    public static string FlowsCanvas => Localizer.Pick("Flow canvas. Tab selects the next node, Escape leaves the canvas.", "Canevas du flux. Tab sélectionne le nœud suivant, Échap quitte le canevas.");
+
     /// <summary>copy</summary>
     public static string FlowsCopySuffix => Localizer.Pick("copy", "copie");
 
@@ -796,6 +802,9 @@ public static class Strings
 
     /// <summary>Failed</summary>
     public static string FlowsFilterFailed => Localizer.Pick("Failed", "Échecs");
+
+    /// <summary>Fit to view</summary>
+    public static string FlowsFit => Localizer.Pick("Fit to view", "Ajuster à la vue");
 
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
@@ -970,6 +979,9 @@ public static class Strings
     public static string FlowsIssueUnreachable(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' is never reached from the start.", "« {0} » n'est jamais atteint depuis le début."), a0);
 
+    /// <summary>Issues</summary>
+    public static string FlowsIssues => Localizer.Pick("Issues", "Problèmes");
+
     /// <summary>Keep variable values</summary>
     public static string FlowsKeepValues => Localizer.Pick("Keep variable values", "Conserver les valeurs des variables");
 
@@ -1070,6 +1082,12 @@ public static class Strings
     /// <summary>true</summary>
     public static string FlowsPortTrue => Localizer.Pick("true", "vrai");
 
+    /// <summary>Redo</summary>
+    public static string FlowsRedo => Localizer.Pick("Redo", "Rétablir");
+
+    /// <summary>Resize the results panel</summary>
+    public static string FlowsResizeResults => Localizer.Pick("Resize the results panel", "Redimensionner le panneau des résultats");
+
     /// <summary>Results</summary>
     public static string FlowsResults => Localizer.Pick("Results", "Résultats");
 
@@ -1112,6 +1130,9 @@ public static class Strings
     public static string FlowsStatusFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Failed: {0}", "Échec : {0}"), a0);
 
+    /// <summary>Steps</summary>
+    public static string FlowsSteps => Localizer.Pick("Steps", "Étapes");
+
     /// <summary>Stop</summary>
     public static string FlowsStop => Localizer.Pick("Stop", "Arrêter");
 
@@ -1121,6 +1142,18 @@ public static class Strings
 
     /// <summary>Flows</summary>
     public static string FlowsTitle => Localizer.Pick("Flows", "Flux");
+
+    /// <summary>Undo</summary>
+    public static string FlowsUndo => Localizer.Pick("Undo", "Annuler");
+
+    /// <summary>Zoom in</summary>
+    public static string FlowsZoomIn => Localizer.Pick("Zoom in", "Zoom avant");
+
+    /// <summary>Zoom out</summary>
+    public static string FlowsZoomOut => Localizer.Pick("Zoom out", "Zoom arrière");
+
+    /// <summary>100 %</summary>
+    public static string FlowsZoomReset => Localizer.Pick("100 %", "100 %");
 
     /// <summary>Field type</summary>
     public static string FormdataFieldType => Localizer.Pick("Field type", "Type de champ");

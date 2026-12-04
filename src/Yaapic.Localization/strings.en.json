@@ -1184,5 +1184,16 @@
   "flows.status.canceled": "Stopped",
   "flows.status.failed": "Failed: {0}",
   "flows.exportJson": "Export JSON",
-  "flows.exportJUnit": "Export JUnit"
+  "flows.exportJUnit": "Export JUnit",
+  "flows.undo": "Undo",
+  "flows.redo": "Redo",
+  "flows.addNode": "Add node",
+  "flows.fit": "Fit to view",
+  "flows.zoomIn": "Zoom in",
+  "flows.zoomOut": "Zoom out",
+  "flows.zoomReset": "100 %",
+  "flows.canvas": "Flow canvas. Tab selects the next node, Escape leaves the canvas.",
+  "flows.issues": "Issues",
+  "flows.resizeResults": "Resize the results panel",
+  "flows.steps": "Steps"
 }
