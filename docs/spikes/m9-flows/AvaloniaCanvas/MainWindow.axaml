@@ -1,0 +1,42 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:FlowSpike"
+        x:Class="FlowSpike.MainWindow"
+        x:DataType="local:CanvasVm"
+        Title="AvaloniaCanvas (a)" Width="1600" Height="1000" Background="#202020">
+  <Panel x:Name="Root" ClipToBounds="True" Background="#202020">
+    <local:EdgeLayer x:Name="Edges" />
+    <ItemsControl x:Name="Nodes" ItemsSource="{Binding Nodes}" RenderTransformOrigin="0,0">
+      <ItemsControl.RenderTransform>
+        <MatrixTransform />
+      </ItemsControl.RenderTransform>
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <Canvas />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemContainerTheme>
+        <ControlTheme TargetType="ContentPresenter" x:DataType="local:NodeVm">
+          <Setter Property="Canvas.Left" Value="{Binding X}" />
+          <Setter Property="Canvas.Top" Value="{Binding Y}" />
+        </ControlTheme>
+      </ItemsControl.ItemContainerTheme>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="local:NodeVm">
+          <Canvas Width="200" Height="64" AutomationProperties.Name="{Binding Title}">
+            <Border Width="200" Height="64" CornerRadius="8" Background="#2B2B2B" BorderBrush="#505050" BorderThickness="1"
+                    Padding="12,8">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="White" />
+                <TextBlock Text="{Binding Summary}" Foreground="#8C8C8C" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Border>
+            <Ellipse Canvas.Left="-5" Canvas.Top="15" Width="10" Height="10" Fill="#4CC2FF" />
+            <Ellipse Canvas.Left="195" Canvas.Top="31" Width="10" Height="10" Fill="#4CC2FF" />
+            <Ellipse Canvas.Left="195" Canvas.Top="47" Width="10" Height="10" Fill="#4CC2FF" />
+          </Canvas>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Panel>
+</Window>

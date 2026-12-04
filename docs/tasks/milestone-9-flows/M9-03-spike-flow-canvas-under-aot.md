@@ -1,6 +1,6 @@
 # M9-03: Spike: flow canvas on WinUI and Avalonia under Native AOT
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-01
 
@@ -42,10 +42,24 @@ Yaapic production code; the Core geometry (M9-13) and the view model (M9-15).
 
 ## Acceptance criteria
 
-- [ ] The spike programs and `docs/spikes/m9-flows.md` committed; the document gives the warnings, frame times, run results and the
+- [x] The spike programs and `docs/spikes/m9-flows.md` committed; the document gives the warnings, frame times, run results and the
   three decisions.
-- [ ] `Yaapic.sln` unchanged, build still 0 warnings; no process left running.
+- [x] `Yaapic.sln` unchanged, build still 0 warnings; no process left running.
 
 ## Suggested commit message
 
 `docs(spike): check the flow canvas on WinUI and Avalonia under Native AOT`
+
+## Notes
+
+Results in [`docs/spikes/m9-flows.md`](../../spikes/m9-flows.md). Decisions (1) to (3) follow the plan (WinUI variant (a), Avalonia
+variant (a), WinUI edges as `Path` elements). Two techniques differ from the plan and were updated in M9-20, M9-22 and ADR 0031
+("Native AOT risks"):
+
+- WinUI: the viewport is a composition `TransformMatrix` on the content visual, not a `CompositeTransform` (4 fps while zooming
+  with the XAML transform, 60 fps with the composition matrix; text slightly soft above zoom 1).
+- Avalonia: edges batched in one geometry for the static edges plus one for the edges of moving nodes, not one `DrawGeometry` per
+  edge (10 fps with 400 separate draws, 52 to 61 fps batched).
+
+Also found: under AOT an `ItemsPanelTemplate` read from resources in C# fails its cast on WinUI (set the panel in XAML). Not verified:
+pointer pan/zoom/drag by hand (the benchmark drives the same view-model methods), Avalonia on macOS or Linux.

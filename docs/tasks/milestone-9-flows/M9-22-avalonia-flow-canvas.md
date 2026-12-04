@@ -12,8 +12,11 @@ The Avalonia `FlowCanvas`, matching the WinUI control of M9-20: draws a `FlowCan
 
 - Read first: M9-20 (layers, styles, badges, events), `docs/spikes/m9-flows.md` (Avalonia technique), M9-15;
   `src/Yaapic.App.Avalonia/Controls/LineChart.cs` (`Render` override, `AffectsRender`, brushes from resources).
-- `src/Yaapic.App.Avalonia/Controls/FlowEdgeLayer.cs` (`Control`): `Render` draws the dotted grid for the visible area, every edge as a
-  cubic Bézier (`StreamGeometry`, same strokes as WinUI) and the dashed pending edge, applying the view model's zoom and offset itself;
+- `src/Yaapic.App.Avalonia/Controls/FlowEdgeLayer.cs` (`Control`): `Render` draws the dotted grid for the visible area, the edges as
+  cubic Béziers (same strokes as WinUI) and the dashed pending edge. **Edges are batched** (M9-03: one `DrawGeometry` per edge runs at
+  10 fps with 400 edges): one `StreamGeometry` holding every plain edge not attached to a node being moved, rebuilt only when that set
+  changes, one `StreamGeometry` for the plain edges attached to moving nodes, rebuilt on each move, and one geometry per other stroke
+  (taken, selected) drawn on top. It applies the view model's zoom and offset itself and
   re-renders on viewport, `Edges` collection, `Curve`, `IsTaken`, `IsSelected` and `PendingEdge` changes (subscriptions released when the
   view model changes).
 - `src/Yaapic.App.Avalonia/Views/FlowCanvas.axaml(.cs)` (`UserControl`, `ViewModel` styled property): a clipped `Panel` with the

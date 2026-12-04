@@ -46,8 +46,11 @@ editor (a pan/zoom canvas on two UI toolkits) and the graph traversal (ADR 0032)
   `ItemsControl` and a `Control.Render` override on Avalonia). No package.
 - WinUI 3 does not evaluate `{Binding}` in a `Setter` of an item container style, so node positions cannot be bound through
   `Canvas.Left`/`Canvas.Top` setters; the WinUI canvas positions node containers from code-behind on `PropertyChanged`. The spike
-  M9-03 confirms the approach on both toolkits (300 nodes, 400 edges, pan and zoom, AOT publish with 0 IL2xxx/IL3xxx warnings) before
-  the canvas cards start.
+  M9-03 ([`docs/spikes/m9-flows.md`](../spikes/m9-flows.md)) confirmed the approach on both toolkits (300 nodes, 400 edges, pan and
+  zoom, AOT publish with 0 IL2xxx/IL3xxx warnings, no trimming root) with two adjustments: on WinUI the viewport is a composition
+  `TransformMatrix` on the content visual, not a XAML `RenderTransform` (whose scale changes re-rasterise every node, 4 fps while
+  zooming), and on Avalonia the edges are drawn in a few batched geometries, not one `DrawGeometry` per edge (10 fps with 400 edges).
+  On WinUI an `ItemsPanelTemplate` read from resources in C# fails its cast under AOT; panels are set in XAML.
 
 ## Decision
 
