@@ -1,6 +1,6 @@
 # M9-04: Domain: flow model
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-01, M9-02
 
@@ -49,10 +49,10 @@ Validation (M9-05), file format (M9-06), execution.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Flows/`: `OutputsOf` for each kind; `HasInput`; kind file names round trip and an unknown name fails;
+- [x] Tests in `Yaapic.Domain.Tests/Flows/`: `OutputsOf` for each kind; `HasInput`; kind file names round trip and an unknown name fails;
   `FlowNode.Create` defaults per kind; `FlowDefinition.Create` (one start at (40, 120)); `IsEquivalentTo` true for copies and false when
   a check, an assignment, a position or an edge differs; `NeedsValue`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

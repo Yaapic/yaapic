@@ -914,7 +914,7 @@ events. Out of scope: flows in monitors and load tests, parallel branches, sub-f
 | [M9-01](milestone-9-flows/M9-01-adr-flows.md) | ADR 0031: flows: model, file format and canvas editor | any | none | done |
 | [M9-02](milestone-9-flows/M9-02-adr-flow-execution.md) | ADR 0032: flow execution, results, reports and command line | any | M9-01 | done |
 | [M9-03](milestone-9-flows/M9-03-spike-flow-canvas-under-aot.md) | Spike: flow canvas on WinUI and Avalonia under Native AOT | any | M9-01 | done |
-| [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | todo |
+| [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | done |
 | [M9-05](milestone-9-flows/M9-05-domain-flow-validator.md) | Domain: flow validator | any | M9-04 | todo |
 | [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | todo |
 | [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | todo |
