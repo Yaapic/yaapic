@@ -895,6 +895,141 @@ cases), so no card needs a design choice. Shared types: `RequestProtocol` and th
 | [M7-73](milestone-7-protocols/M7-73-scripts-and-runner-for-protocol-requests.md) | Scripts, tests and the Runner for protocol requests | any | M7-52 | blocked |
 | [M7-74](milestone-7-protocols/M7-74-graphql-subscriptions.md) | GraphQL subscriptions | any | M7-47 | blocked |
 
+## Milestone 9: Flows, plugins and optional AI assistant
+
+### Flows
+
+Scope: flows, a visual workflow of saved requests and logic nodes (start, end, request, script, condition, for-each, delay, set variable,
+assert) joined by edges that carry the previous response, drawn on a pan/zoom canvas in a new Flows section of the main window, stored
+as `flows/<slug>.flow.yaml`, run sequentially through the Runner's `RunStepExecutor` with flow variables as the iteration data layer,
+with JSON and JUnit reports and a `yaapic-cli flow` command. The decisions are in ADR 0031 (model, file format, canvas editor, main
+window section) and ADR 0032 (execution, results, reports, command line), written by M9-01 and M9-02, and the canvas AOT spike M9-03;
+read them first. Build order: ADRs and the spike, then `any` cards (Domain, Infrastructure, Core, command line, view models,
+composition), then `windows`, then `unix` cards, then the end-to-end tests, docs and the WinUI visual check. Geometry and hit testing
+live in Core (M9-13) and all interaction in the canvas view model (M9-15), so the WinUI and Avalonia canvases only render and forward
+events. Out of scope: flows in monitors and load tests, parallel branches, sub-flows, Postman Flows import.
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [M9-01](milestone-9-flows/M9-01-adr-flows.md) | ADR 0031: flows: model, file format and canvas editor | any | none | done |
+| [M9-02](milestone-9-flows/M9-02-adr-flow-execution.md) | ADR 0032: flow execution, results, reports and command line | any | M9-01 | done |
+| [M9-03](milestone-9-flows/M9-03-spike-flow-canvas-under-aot.md) | Spike: flow canvas on WinUI and Avalonia under Native AOT | any | M9-01 | todo |
+| [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | todo |
+| [M9-05](milestone-9-flows/M9-05-domain-flow-validator.md) | Domain: flow validator | any | M9-04 | todo |
+| [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | todo |
+| [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | todo |
+| [M9-08](milestone-9-flows/M9-08-core-script-locals-in-send-report.md) | Core: script locals in the scripted send report | any | M9-02 | todo |
+| [M9-09](milestone-9-flows/M9-09-core-flow-run-results.md) | Core: flow run results, summary and progress | any | M9-04 | todo |
+| [M9-10](milestone-9-flows/M9-10-core-flow-script-runner.md) | Core: flow script node runner | any | M9-07, M9-08, M9-09 | todo |
+| [M9-11](milestone-9-flows/M9-11-core-flow-runner.md) | Core: flow runner | any | M9-05, M9-07, M9-09, M9-10 | todo |
+| [M9-12](milestone-9-flows/M9-12-core-flow-reports.md) | Core: flow run reports (JSON and JUnit) | any | M9-09 | todo |
+| [M9-13](milestone-9-flows/M9-13-core-flow-geometry.md) | Core: flow canvas geometry and hit testing | any | M9-04 | todo |
+| [M9-14](milestone-9-flows/M9-14-cli-flow-command.md) | Command line: `yaapic-cli flow` | any | M9-06, M9-11, M9-12 | todo |
+| [M9-15](milestone-9-flows/M9-15-viewmodel-flow-canvas.md) | ViewModel: flow canvas interaction | any | M9-05, M9-13 | todo |
+| [M9-16](milestone-9-flows/M9-16-viewmodel-flow-inspector.md) | ViewModel: flow inspector and issues | any | M9-15 | todo |
+| [M9-17](milestone-9-flows/M9-17-viewmodel-flows-list-and-editor.md) | ViewModel: flows list, editing and saving | any | M9-06, M9-16 | todo |
+| [M9-18](milestone-9-flows/M9-18-viewmodel-flow-run-and-results.md) | ViewModel: flow run and results | any | M9-11, M9-12, M9-17 | todo |
+| [M9-19](milestone-9-flows/M9-19-viewmodel-composition-flows-section.md) | ViewModel and composition: Flows section, palette and wiring | any | M9-18 | todo |
+| [M9-20](milestone-9-flows/M9-20-winui-flow-canvas.md) | WinUI: flow canvas control | windows | M9-03, M9-15 | todo |
+| [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | todo |
+| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20 | todo |
+| [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22 | todo |
+| [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19 | todo |
+| [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23 | todo |
+| [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25 | todo |
+
+### Plugins
+
+Plugins scope: script plugins on the shipped QuickJS-NG and Lua engines plus declarative contributions (Native AOT rules out .NET
+assembly loading; native, process and WebAssembly plugins are rejected or deferred). A plugin is a folder with `plugin.yaml` and one
+entry script, installed for the user (`<user data dir>/Yaapic/plugins/`) or shared in the workspace (`<workspace>/plugins/`), packaged
+as a `.yaapic-plugin` ZIP. Extension points: code generators, importers, exporters, authentication methods (`AuthKind.Plugin`) and
+script snippets, bridged to the existing ports so the views, Runner, monitors and CLI need no special case. Security: sandboxed engines
+with a plugin-only prelude, per-call limits, default-deny permissions (only `network` host patterns, usable by auth methods only), no
+vault, variable or file API, and per-user approval bound to the version and a content hash (no code runs before approval; no signing
+in v1). A Plugins section in the main window (WinUI and Avalonia), `yaapic-cli run` options and `yaapic-cli plugin validate|pack`.
+Decisions in [ADR 0033](../adr/0033-plugins.md) and [ADR 0034](../adr/0034-plugin-security.md) (written with the cards by M9-30 and
+M9-31, hence `done`), and the AOT spike M9-32; read them first. Build order: spike, Core model and storage, runtime and host,
+contributions and adapters, view models and composition, CLI, `windows`, `unix`, samples and end-to-end tests, docs.
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [M9-30](milestone-9-plugins/M9-30-adr-plugins.md) | ADR 0033: plugins | any | none | done |
+| [M9-31](milestone-9-plugins/M9-31-adr-plugin-security.md) | ADR 0034: plugin security | any | M9-30 | done |
+| [M9-32](milestone-9-plugins/M9-32-spike-plugin-calls-under-aot.md) | Spike: plugin function calls on QuickJS-NG and Lua under Native AOT | any | M9-30, M9-31 | todo |
+| [M9-33](milestone-9-plugins/M9-33-core-network-host-patterns.md) | Core: network host patterns and permission policy | any | M9-31 | todo |
+| [M9-34](milestone-9-plugins/M9-34-core-plugin-manifest.md) | Core: plugin manifest model, parser and validation | any | M9-30, M9-33 | todo |
+| [M9-35](milestone-9-plugins/M9-35-core-package-rules-and-hash.md) | Core: plugin package rules and content hash | any | M9-31 | todo |
+| [M9-36](milestone-9-plugins/M9-36-plugin-state-store.md) | Core and Infrastructure: plugin state store | any | M9-31 | todo |
+| [M9-37](milestone-9-plugins/M9-37-plugin-folder-store-and-zip-packages.md) | Core and Infrastructure: plugin folder store and ZIP packages | any | M9-35, M9-36 | todo |
+| [M9-38](milestone-9-plugins/M9-38-core-plugin-catalog.md) | Core: plugin catalog and states | any | M9-34, M9-35, M9-36, M9-37 | todo |
+| [M9-39](milestone-9-plugins/M9-39-core-plugin-runtime-port.md) | Core: plugin runtime port, host contract and limits | any | M9-32 | todo |
+| [M9-40](milestone-9-plugins/M9-40-core-plugin-host-services.md) | Core: plugin host services (crypto, encoding, gated HTTP) | any | M9-33, M9-38, M9-39 | todo |
+| [M9-41](milestone-9-plugins/M9-41-scripting-javascript-plugin-runtime.md) | Scripting: JavaScript plugin runtime | any | M9-32, M9-39 | todo |
+| [M9-42](milestone-9-plugins/M9-42-scripting-lua-plugin-runtime.md) | Scripting: Lua plugin runtime | any | M9-41 | todo |
+| [M9-43](milestone-9-plugins/M9-43-core-live-plugin-contributions.md) | Core: live plugin contributions in the registries | any | M9-38, M9-40 | todo |
+| [M9-44](milestone-9-plugins/M9-44-core-plugin-code-generators.md) | Core: plugin code generators | any | M9-43 | todo |
+| [M9-45](milestone-9-plugins/M9-45-core-plugin-importers-and-exporters.md) | Core: plugin importers and exporters | any | M9-43 | todo |
+| [M9-46](milestone-9-plugins/M9-46-domain-yaml-plugin-auth.md) | Domain and YAML: plugin authentication | any | M9-30 | todo |
+| [M9-47](milestone-9-plugins/M9-47-core-plugin-auth-method.md) | Core: plugin authentication method | any | M9-40, M9-43, M9-46 | todo |
+| [M9-48](milestone-9-plugins/M9-48-plugin-snippets.md) | Plugin snippets in the script editors | any | M9-43 | todo |
+| [M9-49](milestone-9-plugins/M9-49-core-plugin-manager.md) | Core: plugin manager (install, approve, enable, remove) | any | M9-38 | todo |
+| [M9-50](milestone-9-plugins/M9-50-viewmodel-plugins-manager.md) | ViewModel: plugins manager and consent | any | M9-49 | todo |
+| [M9-51](milestone-9-plugins/M9-51-viewmodel-plugin-auth-form.md) | ViewModel: plugin authentication in the Auth tab | any | M9-46, M9-47 | todo |
+| [M9-52](milestone-9-plugins/M9-52-shell-section-palette-and-composition.md) | ViewModel and composition: Plugins section, palette and wiring | any | M9-41, M9-42, M9-44, M9-45, M9-47, M9-48, M9-50, M9-51 | todo |
+| [M9-53](milestone-9-plugins/M9-53-cli-plugins.md) | CLI: plugins in runs and the `plugin` command | any | M9-37, M9-47, M9-52 | todo |
+| [M9-54](milestone-9-plugins/M9-54-winui-plugins-view.md) | WinUI: Plugins view, rail entry and consent dialog | windows | M9-52 | todo |
+| [M9-55](milestone-9-plugins/M9-55-winui-plugin-auth-form.md) | WinUI: plugin authentication form | windows | M9-52 | todo |
+| [M9-56](milestone-9-plugins/M9-56-avalonia-plugins-view.md) | Avalonia: Plugins view, rail entry and consent dialog | unix | M9-52, M9-54 | todo |
+| [M9-57](milestone-9-plugins/M9-57-avalonia-plugin-auth-form.md) | Avalonia: plugin authentication form | unix | M9-52, M9-55 | todo |
+| [M9-58](milestone-9-plugins/M9-58-sample-plugins-and-end-to-end.md) | Sample plugins and end-to-end tests | any | M9-52, M9-53 | todo |
+| [M9-59](milestone-9-plugins/M9-59-plugins-docs.md) | Plugins docs | any | M9-54, M9-55, M9-56, M9-57, M9-58 | todo |
+
+### Optional AI assistant
+
+Scope (optional AI assistant track): an assistant that is **off by default** and sends nothing until the user turns it on for a
+workspace and consents; providers over plain `HttpClient` (Anthropic Messages API, any OpenAI-compatible endpoint including local Ollama
+and LM Studio) streaming through the milestone 7 `SseReader`; API keys in the workspace vault; a redacted, minimal context (templated
+request, response excerpt, never variable or vault values) shown in a preview before it is sent; features: generate a request from a
+description or pasted documentation (a pasted cURL command is converted locally), explain a response or error, generate tests and
+assertions, write documentation, chat; every result is a proposal applied through a reviewed diff, never sent or run automatically; a
+right-docked assistant panel. The decisions are in ADR 0035 (assistant) and ADR 0036 (privacy, providers, keys), written by M9-60 and
+M9-61; read them first. Build order: ADRs, Core and Infrastructure (M9-62 to M9-75), view models (M9-76 to M9-80), composition (M9-81),
+WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88) and docs (M9-89). No new package.
+
+| Card | Title | Platform | Depends on | Status |
+|---|---|---|---|---|
+| [M9-60](milestone-9-ai/M9-60-adr-ai-assistant.md) | ADR 0035: optional AI assistant | any | none | done |
+| [M9-61](milestone-9-ai/M9-61-adr-ai-privacy-and-providers.md) | ADR 0036: AI privacy, providers and API keys | any | M9-60 | done |
+| [M9-62](milestone-9-ai/M9-62-core-ai-provider-port.md) | Core: AI provider port and stream model | any | M9-61 | todo |
+| [M9-63](milestone-9-ai/M9-63-core-ai-settings-model.md) | Core: AI settings model and readiness | any | M9-62 | todo |
+| [M9-64](milestone-9-ai/M9-64-infra-ai-settings-file-store.md) | Infrastructure: AI settings file store | any | M9-63 | todo |
+| [M9-65](milestone-9-ai/M9-65-core-ai-keys-in-vault.md) | Core: AI provider keys in the vault | any | M9-62 | todo |
+| [M9-66](milestone-9-ai/M9-66-core-ai-redactor.md) | Core: AI context redaction | any | M9-62 | todo |
+| [M9-67](milestone-9-ai/M9-67-core-ai-context-builder.md) | Core: AI context builder | any | M9-66 | todo |
+| [M9-68](milestone-9-ai/M9-68-core-ai-prompts-and-preview.md) | Core: AI prompts and outbound preview | any | M9-67 | todo |
+| [M9-69](milestone-9-ai/M9-69-core-ai-proposal-parser.md) | Core: AI answer parsing into proposals | any | M9-62 | todo |
+| [M9-70](milestone-9-ai/M9-70-infra-anthropic-provider.md) | Infrastructure: Anthropic Messages provider | any | M9-62 | todo |
+| [M9-71](milestone-9-ai/M9-71-infra-openai-compatible-provider.md) | Infrastructure: OpenAI-compatible provider | any | M9-62, M9-70 | todo |
+| [M9-72](milestone-9-ai/M9-72-core-ai-assistant-service.md) | Core: AI assistant service and conversation | any | M9-63, M9-65, M9-68, M9-69 | todo |
+| [M9-73](milestone-9-ai/M9-73-core-ai-generate-request.md) | Core: generate a request (with the local cURL short-cut) | any | M9-72 | todo |
+| [M9-74](milestone-9-ai/M9-74-core-ai-task-contexts.md) | Core: context recipes for explain, tests, documentation and chat | any | M9-72 | todo |
+| [M9-75](milestone-9-ai/M9-75-core-ai-proposal-diff-and-apply.md) | Core: proposal diffs and application | any | M9-69 | todo |
+| [M9-76](milestone-9-ai/M9-76-viewmodel-ai-settings.md) | ViewModel: AI settings | any | M9-64, M9-72 | todo |
+| [M9-77](milestone-9-ai/M9-77-viewmodel-ai-enable-consent-and-key.md) | ViewModel: turning the assistant on, consent and API key | any | M9-76 | todo |
+| [M9-78](milestone-9-ai/M9-78-viewmodel-assistant-panel.md) | ViewModel: assistant panel | any | M9-74, M9-75 | todo |
+| [M9-79](milestone-9-ai/M9-79-viewmodel-preview-and-review.md) | ViewModel: outbound preview and proposal review | any | M9-78 | todo |
+| [M9-80](milestone-9-ai/M9-80-viewmodel-shell-and-editor-entry-points.md) | ViewModel: shell and editor entry points | any | M9-73, M9-79 | todo |
+| [M9-81](milestone-9-ai/M9-81-composition-ai-wiring.md) | Composition: wire the AI services | any | M9-70, M9-71, M9-77, M9-80 | todo |
+| [M9-82](milestone-9-ai/M9-82-winui-ai-settings-dialog.md) | WinUI: AI settings dialog | windows | M9-81 | todo |
+| [M9-83](milestone-9-ai/M9-83-winui-assistant-panel.md) | WinUI: assistant panel | windows | M9-82 | todo |
+| [M9-84](milestone-9-ai/M9-84-winui-preview-review-and-entry-points.md) | WinUI: preview and review dialogs, editor entry points | windows | M9-83 | todo |
+| [M9-85](milestone-9-ai/M9-85-avalonia-ai-settings-window.md) | Avalonia: AI settings window | unix | M9-81, M9-82 | todo |
+| [M9-86](milestone-9-ai/M9-86-avalonia-assistant-panel.md) | Avalonia: assistant panel | unix | M9-85, M9-83 | todo |
+| [M9-87](milestone-9-ai/M9-87-avalonia-preview-review-and-entry-points.md) | Avalonia: preview and review windows, editor entry points | unix | M9-86, M9-84 | todo |
+| [M9-88](milestone-9-ai/M9-88-winui-visual-verification.md) | WinUI visual verification of the AI assistant | windows | M9-84 | todo |
+| [M9-89](milestone-9-ai/M9-89-ai-assistant-docs.md) | AI assistant docs | any | M9-81, M9-84, M9-87, M9-88 | todo |
+
 ## Wiki: user documentation
 
 Requested 2026-12-02: a user-facing GitHub wiki for Yaapic 0.5.0, in English, with English screenshots of the app, written one card per
@@ -946,7 +1081,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (100 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
-| M9 | Flows, plugins, optional AI assistant | planned |
+| M9 | Flows, plugins, optional AI assistant | detailed (86 cards, see above) |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |
 | R | Installer and automatic updates (Velopack), 9 cards, see above | detailed |
 | W | User wiki for 0.5.0 (GitHub wiki, English, screenshots), 23 cards, see above | detailed |
