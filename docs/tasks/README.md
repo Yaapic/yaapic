@@ -916,7 +916,7 @@ events. Out of scope: flows in monitors and load tests, parallel branches, sub-f
 | [M9-03](milestone-9-flows/M9-03-spike-flow-canvas-under-aot.md) | Spike: flow canvas on WinUI and Avalonia under Native AOT | any | M9-01 | done |
 | [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | done |
 | [M9-05](milestone-9-flows/M9-05-domain-flow-validator.md) | Domain: flow validator | any | M9-04 | done |
-| [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | todo |
+| [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | done |
 | [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | todo |
 | [M9-08](milestone-9-flows/M9-08-core-script-locals-in-send-report.md) | Core: script locals in the scripted send report | any | M9-02 | todo |
 | [M9-09](milestone-9-flows/M9-09-core-flow-run-results.md) | Core: flow run results, summary and progress | any | M9-04 | todo |

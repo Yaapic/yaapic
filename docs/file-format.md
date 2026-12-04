@@ -19,6 +19,7 @@ Decision records: [ADR 0005](adr/0005-storage-format.md), [ADR 0008](adr/0008-co
   environments/<slug>.env.yaml    one environment per file
   mocks/<slug>.mock.yaml          one mock server per file
   monitors/<slug>.monitor.yaml    one monitor per file
+  flows/<slug>.flow.yaml          one flow per file
 ```
 
 A directory under `requests/` without `folder.yaml` is ignored and reported as a listing error. Siblings are sorted
@@ -402,6 +403,61 @@ folderId: 22222222-2222-2222-2222-222222222222
 environmentId: 33333333-3333-3333-3333-333333333333
 intervalMinutes: 15
 enabled: false
+```
+
+## Flow file
+
+Decision record: [ADR 0031](adr/0031-flows.md). Keys: `version: 1`, `id`, `name`, `variables` (`key`, `value`, `enabled`; no secret flag),
+`nodes`, `edges`. Each node: `id`, `kind` (`start`, `end`, `request`, `script`, `condition`, `forEach`, `delay`, `setVariable`,
+`assert`), `name`, `x`, `y` (canvas units, written as integers when whole), then only the keys of its kind: `request` (a request id),
+`script` (`language` `javascript` or `lua`, `source` as a literal block), `match` (`all` or `any`) and `checks` for `condition`, `checks`
+for `assert`, `forEach` (`source`, `name`, `itemVariable`, `maxItems`), `delayMs`, `assignments` (`variable`, `source`, `name`). Each
+check: `source`, `name`, `operator`, `value`, `enabled`, `label`. Each edge: `id`, `from` (node id), `port`, `to` (node id). A node with
+an unknown `kind` is skipped with a listing warning and the edges that touch it are dropped; a missing or different `version` makes the
+whole file a listing warning. No secrets in flow files. Slugs fall back to `flow`.
+
+```yaml
+version: 1
+id: 11111111-1111-1111-1111-111111111111
+name: Checkout
+variables:
+- key: user
+  value: alice
+  enabled: true
+nodes:
+- id: 22222222-2222-2222-2222-222222222222
+  kind: start
+  name: Start
+  x: 40
+  y: 120
+- id: 33333333-3333-3333-3333-333333333333
+  kind: request
+  name: Login
+  x: 300
+  y: 120
+  request: 44444444-4444-4444-4444-444444444444
+- id: 55555555-5555-5555-5555-555555555555
+  kind: condition
+  name: Logged in?
+  x: 560
+  y: 120
+  match: all
+  checks:
+  - source: status
+    name: ""
+    operator: lessThan
+    value: "400"
+    enabled: true
+    label: ""
+edges:
+- id: 66666666-6666-6666-6666-666666666666
+  from: 22222222-2222-2222-2222-222222222222
+  port: out
+  to: 33333333-3333-3333-3333-333333333333
+- id: 77777777-7777-7777-7777-777777777777
+  from: 33333333-3333-3333-3333-333333333333
+  port: out
+  to: 55555555-5555-5555-5555-555555555555
 ```
 
 ## Session file
