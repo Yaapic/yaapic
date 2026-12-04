@@ -1,6 +1,6 @@
 # M9-94: Core: run sub-flows
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-92
 
@@ -53,7 +53,7 @@ Reports (M9-95), the command line (M9-96), UI.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/FlowRunnerSubFlowTests.cs` (fake sender, `FakeTimeProvider`): a child request sees a mapped
+- [x] Tests in `Yaapic.Core.Tests/Flows/FlowRunnerSubFlowTests.cs` (fake sender, `FakeTimeProvider`): a child request sees a mapped
   input in its URL and the input default when unmapped; the child does not see a caller flow variable that is not mapped; a declared
   output is copied (same name and renamed), an undeclared child variable is not, an unset output warns; the child's `end` does not end
   the caller (the node after the `flow` node runs) and its input payload reaches `out`; a nested assert failure makes the `flow` step
@@ -62,7 +62,7 @@ Reports (M9-95), the command line (M9-96), UI.
   `ArgumentException` (`subFlowCycle`); the step guard counts nested steps (a child loop stops the whole run); cancel inside the child
   gives `Canceled` with the earlier steps; step indexes are in start order with `ParentIndex`/`Depth` set, and the list is sorted;
   progress depth; a flow without `flow` nodes gives the same results as before (existing tests green).
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

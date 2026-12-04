@@ -744,9 +744,17 @@ public static class Strings
     /// <summary>The for-each source is not a JSON array.</summary>
     public static string FlowForEachNotArray => Localizer.Pick("The for-each source is not a JSON array.", "La source de la boucle n'est pas un tableau JSON.");
 
+    /// <summary>No value for input '{0}' of flow '{1}'.</summary>
+    public static string FlowInputNoValue(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("No value for input '{0}' of flow '{1}'.", "Aucune valeur pour l'entrée « {0} » du flux « {1} »."), a0, a1);
+
     /// <summary>Node '{0}' failed: {1}</summary>
     public static string FlowNodeFailed(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Node '{0}' failed: {1}", "Le nœud « {0} » a échoué : {1}"), a0, a1);
+
+    /// <summary>Output '{0}' of flow '{1}' was not set.</summary>
+    public static string FlowOutputNotSet(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Output '{0}' of flow '{1}' was not set.", "La sortie « {0} » du flux « {1} » n'a pas été définie."), a0, a1);
 
     /// <summary>The request of node '{0}' no longer exists.</summary>
     public static string FlowRequestMissing(object? a0) =>
@@ -754,6 +762,17 @@ public static class Strings
 
     /// <summary>The flow was stopped: more than 10000 steps (loop?)</summary>
     public static string FlowStepGuard => Localizer.Pick("The flow was stopped: more than 10000 steps (loop?)", "Le flux a été arrêté : plus de 10000 étapes (boucle ?)");
+
+    /// <summary>Sub-flows are nested more than 8 levels deep.</summary>
+    public static string FlowSubFlowDepth => Localizer.Pick("Sub-flows are nested more than 8 levels deep.", "Les sous-flux sont imbriqués sur plus de 8 niveaux.");
+
+    /// <summary>The flow '{0}' cannot run: it has errors.</summary>
+    public static string FlowSubFlowInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The flow '{0}' cannot run: it has errors.", "Le flux « {0} » ne peut pas s'exécuter : il contient des erreurs."), a0);
+
+    /// <summary>The flow of node '{0}' no longer exists.</summary>
+    public static string FlowSubFlowMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The flow of node '{0}' no longer exists.", "Le flux du nœud « {0} » n'existe plus."), a0);
 
     /// <summary>No value for '{0}': the variable was cleared.</summary>
     public static string FlowVariableCleared(object? a0) =>

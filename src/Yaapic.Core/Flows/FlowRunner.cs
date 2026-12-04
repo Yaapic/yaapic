@@ -34,16 +34,28 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
     {
         ArgumentNullException.ThrowIfNull(flow);
         ArgumentNullException.ThrowIfNull(options);
-        if (FlowValidator.Validate(flow).FirstOrDefault(i => i.Severity == FlowIssueSeverity.Error) is { } issue)
+        IReadOnlyList<FlowDefinition> flows = (options.Flows as ListFlowResolver)?.Flows ?? [];
+        if (FlowValidator.Validate(flow).Concat(FlowValidator.ValidateCalls(flow, flows)).FirstOrDefault(i => i.Severity == FlowIssueSeverity.Error) is { } issue)
         {
             throw new ArgumentException(issue.Code, nameof(flow));
         }
 
         DateTimeOffset startedAt = _time.GetUtcNow();
         long started = _time.GetTimestamp();
-        var run = new Run(this, flow, options, progress, ct);
-        (RunStatus status, string? error) = await run.ExecuteAsync().ConfigureAwait(false);
-        return new FlowRunResult(flow.Id, flow.Name, startedAt, _time.GetElapsedTime(started), status, error, run.Steps, [.. run.Variables.Select(v => v.Key)]);
+        var context = new RunContext(this, options, progress, ct);
+        var run = new Run(context, flow, [.. flow.Variables.Where(v => v.Enabled)], 0, null);
+        RunStatus status;
+        string? error;
+        try
+        {
+            (status, error, _) = await run.LoopAsync().ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            (status, error) = (RunStatus.Canceled, null);
+        }
+
+        return new FlowRunResult(flow.Id, flow.Name, startedAt, _time.GetElapsedTime(started), status, error, context.Steps, [.. run.Variables.Select(v => v.Key)]);
     }
 
     private abstract record Work;
@@ -61,37 +73,56 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
         IReadOnlyList<ConsoleEntry>? Console = null,
         string? Error = null,
         RunRequestResult? Request = null,
-        IReadOnlyList<JsonElement>? Items = null);
+        IReadOnlyList<JsonElement>? Items = null,
+        Guid? CalledFlowId = null,
+        string? CalledFlowName = null);
 
-    private sealed class Run(FlowRunner owner, FlowDefinition flow, FlowRunOptions options, IProgress<FlowRunProgress>? progress, CancellationToken ct)
+    // How a traversal ended; EndInput is the input payload of the end node that ended it, if any.
+    private readonly record struct RunEnd(RunStatus Status, string? Error, FlowPayload? EndInput);
+
+    // What every traversal of one run shares, the root flow and its sub-flows alike.
+    private sealed class RunContext(FlowRunner owner, FlowRunOptions options, IProgress<FlowRunProgress>? progress, CancellationToken ct)
     {
-        private readonly Stack<Work> _stack = new();
-        private readonly RunVariableState _state = new();
+        public FlowRunner Owner { get; } = owner;
 
+        public FlowRunOptions Options { get; } = options;
+
+        public IProgress<FlowRunProgress>? Progress { get; } = progress;
+
+        public CancellationToken Ct { get; } = ct;
+
+        public RunVariableState State { get; } = new();
+
+        // The steps sorted by index; a flow step is inserted before the nested steps that finished first.
         public List<FlowStepResult> Steps { get; } = [];
 
-        public List<KeyValueEntry> Variables { get; } = [.. flow.Variables.Where(v => v.Enabled)];
+        // The number of steps started so far: the next step index.
+        public int Started { get; set; }
 
-        public async Task<(RunStatus Status, string? Error)> ExecuteAsync()
-        {
-            try
-            {
-                return await LoopAsync().ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                return (RunStatus.Canceled, null);
-            }
-        }
+        // Set when the step guard stops the run, so every enclosing traversal ends with it.
+        public RunEnd? Halt { get; set; }
 
-        private async Task<(RunStatus Status, string? Error)> LoopAsync()
+        public void Add(FlowStepResult step) => Steps.Insert(Steps.FindLastIndex(s => s.Index < step.Index) + 1, step);
+    }
+
+    private sealed class Run(RunContext context, FlowDefinition flow, List<KeyValueEntry> variables, int depth, int? parentIndex)
+    {
+        private readonly Stack<Work> _stack = new();
+        private readonly FlowRunner _owner = context.Owner;
+        private readonly FlowRunOptions _options = context.Options;
+        private readonly CancellationToken _ct = context.Ct;
+        private readonly RunVariableState _state = context.State;
+
+        public List<KeyValueEntry> Variables { get; } = variables;
+
+        public async Task<RunEnd> LoopAsync()
         {
             _stack.Push(new Visit(flow.Nodes.Single(n => n.Kind == FlowNodeKind.Start), FlowPayload.Empty));
             while (_stack.TryPop(out Work? work))
             {
-                if (ct.IsCancellationRequested)
+                if (_ct.IsCancellationRequested)
                 {
-                    return (RunStatus.Canceled, null);
+                    return new(RunStatus.Canceled, null, null);
                 }
 
                 if (work is ForEachFrame frame)
@@ -101,33 +132,41 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 }
 
                 var (node, input) = (Visit)work;
-                if (Steps.Count >= FlowLimits.MaxSteps)
+                if (context.Started >= FlowLimits.MaxSteps)
                 {
-                    return (RunStatus.Failed, Strings.FlowStepGuard);
+                    context.Halt = new RunEnd(RunStatus.Failed, Strings.FlowStepGuard, null);
+                    return context.Halt.Value;
                 }
 
-                progress?.Report(new FlowRunProgress(null, node.Id, Steps.Count));
-                long started = owner._time.GetTimestamp();
-                NodeOutcome? done = await ExecuteNodeAsync(node, input).ConfigureAwait(false);
-                if (done is null || ct.IsCancellationRequested)
+                int index = context.Started++;
+                context.Progress?.Report(new FlowRunProgress(null, node.Id, context.Steps.Count, depth));
+                long started = _owner._time.GetTimestamp();
+                NodeOutcome? done = await ExecuteNodeAsync(node, input, index).ConfigureAwait(false);
+                if (done is null || _ct.IsCancellationRequested)
                 {
-                    return (RunStatus.Canceled, null);
+                    return context.Halt ?? new(RunStatus.Canceled, null, null);
                 }
 
                 bool unrouted = done.Outcome == FlowStepOutcome.Error && !Targets(node, FlowPorts.Error).Any();
                 var result = new FlowStepResult(
-                    Steps.Count, node.Id, node.Name, node.Kind, done.Outcome, unrouted ? null : done.Port, owner._time.GetElapsedTime(started),
-                    done.Request, done.Tests ?? [], done.Console ?? [], done.Error);
-                Steps.Add(result);
-                progress?.Report(new FlowRunProgress(result, null, Steps.Count));
+                    index, node.Id, node.Name, node.Kind, done.Outcome, unrouted ? null : done.Port, _owner._time.GetElapsedTime(started),
+                    done.Request, done.Tests ?? [], done.Console ?? [], done.Error)
+                {
+                    ParentIndex = parentIndex,
+                    Depth = depth,
+                    CalledFlowId = done.CalledFlowId,
+                    CalledFlowName = done.CalledFlowName,
+                };
+                context.Add(result);
+                context.Progress?.Report(new FlowRunProgress(result, null, context.Steps.Count, depth));
                 if (unrouted)
                 {
-                    return (RunStatus.Failed, Strings.FlowNodeFailed(node.Name, done.Error));
+                    return new(RunStatus.Failed, Strings.FlowNodeFailed(node.Name, done.Error), null);
                 }
 
                 if (node.Kind == FlowNodeKind.End)
                 {
-                    return (RunStatus.Completed, null);
+                    return new(RunStatus.Completed, null, input);
                 }
 
                 if (done.Items is { } items)
@@ -140,7 +179,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 }
             }
 
-            return (RunStatus.Completed, null);
+            return new(RunStatus.Completed, null, null);
         }
 
         private void NextItem(ForEachFrame frame)
@@ -159,11 +198,13 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             PushTargets(frame.Node, FlowPorts.Item, FlowPayload.FromItem(item, frame.Input));
         }
 
-        // Null when the node was canceled.
-        private async Task<NodeOutcome?> ExecuteNodeAsync(FlowNode node, FlowPayload input)
+        // Null when the node was canceled or the step guard stopped the run.
+        private async Task<NodeOutcome?> ExecuteNodeAsync(FlowNode node, FlowPayload input, int index)
         {
             switch (node.Kind)
             {
+                case FlowNodeKind.Flow:
+                    return await SubFlowAsync(node, input, index).ConfigureAwait(false);
                 case FlowNodeKind.Start:
                     return new(FlowStepOutcome.Passed, FlowPorts.Out, FlowPayload.Empty);
                 case FlowNodeKind.End:
@@ -180,24 +221,100 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 case FlowNodeKind.SetVariable:
                     return SetVariables(node, input);
                 case FlowNodeKind.Delay:
-                    await Task.Delay(TimeSpan.FromMilliseconds(node.DelayMs), owner._time, ct).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromMilliseconds(node.DelayMs), _owner._time, _ct).ConfigureAwait(false);
                     return new(FlowStepOutcome.Passed, FlowPorts.Out, input);
                 default:
                     return ForEach(node, input);
             }
         }
 
+        // ADR 0037 "Execution": a nested traversal with its own flow variables, inputs in, outputs out.
+        private async Task<NodeOutcome?> SubFlowAsync(FlowNode node, FlowPayload input, int index)
+        {
+            FlowDefinition? child = node.FlowId is { } id ? _options.Flows?.Find(id) : null;
+            NodeOutcome Fail(string error) =>
+                new(FlowStepOutcome.Error, FlowPorts.Error, input with { Error = error }, Error: error, CalledFlowId: node.FlowId, CalledFlowName: child?.Name);
+
+            if (depth + 1 > FlowLimits.MaxSubFlowDepth)
+            {
+                return Fail(Strings.FlowSubFlowDepth);
+            }
+
+            if (child is null)
+            {
+                return Fail(Strings.FlowSubFlowMissing(node.Name));
+            }
+
+            if (!FlowValidator.CanRun(FlowValidator.Validate(child)))
+            {
+                return Fail(Strings.FlowSubFlowInvalid(child.Name));
+            }
+
+            List<ConsoleEntry> console = [];
+            var run = new Run(context, child, [.. child.Variables.Where(v => v.Enabled)], depth + 1, index);
+            IVariableSource source = Source(input);
+            foreach (FlowInput declared in child.Inputs)
+            {
+                IReadOnlyList<string> values = node.Inputs.FirstOrDefault(a => a.Variable == declared.Name) is { } row
+                    ? FlowValueReader.Read(row.Source, row.Name, input, source)
+                    : [];
+                if ((values.Count > 0 ? values[0] : declared.Default) is { } value)
+                {
+                    run.Set(declared.Name, value);
+                }
+                else
+                {
+                    console.Add(Warn(Strings.FlowInputNoValue(declared.Name, child.Name)));
+                }
+            }
+
+            RunEnd end = await run.LoopAsync().ConfigureAwait(false);
+            if (end.Status == RunStatus.Canceled || context.Halt is not null)
+            {
+                return null;
+            }
+
+            if (end.Status == RunStatus.Failed)
+            {
+                return Fail(end.Error!) with { Console = console };
+            }
+
+            foreach (FlowOutput declared in child.Outputs)
+            {
+                FlowOutputMapping? row = node.Outputs.FirstOrDefault(o => o.Output == declared.Name);
+                if (row is { Variable: "" })
+                {
+                    continue;
+                }
+
+                if (run.Variables.FirstOrDefault(v => v.Key == declared.Name) is { } set)
+                {
+                    Set(row?.Variable ?? declared.Name, set.Value);
+                }
+                else
+                {
+                    console.Add(Warn(Strings.FlowOutputNotSet(declared.Name, child.Name)));
+                }
+            }
+
+            bool failed = context.Steps.Any(s => s.Index > index && s.Outcome is FlowStepOutcome.Failed or FlowStepOutcome.Error);
+            return new(failed ? FlowStepOutcome.Failed : FlowStepOutcome.Passed, FlowPorts.Out, end.EndInput ?? input,
+                Console: console, CalledFlowId: child.Id, CalledFlowName: child.Name);
+        }
+
+        private ConsoleEntry Warn(string message) => new(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, message);
+
         private async Task<NodeOutcome?> RequestAsync(FlowNode node)
         {
             Guid? id = node.RequestId;
-            if ((id is { } requestId ? owner._requests.Find(requestId) : null) is not { } item)
+            if ((id is { } requestId ? _owner._requests.Find(requestId) : null) is not { } item)
             {
                 string missing = Strings.FlowRequestMissing(node.Name);
                 return new(FlowStepOutcome.Error, FlowPorts.Error, new FlowPayload(null, [], null, id, missing), Error: missing);
             }
 
-            RunStepResult executed = await owner._step.ExecuteAsync(
-                item, _state, new ScriptRunContext(0, 1, [.. Variables], InRunner: false), options.PersistVariables, options.Limits, ct).ConfigureAwait(false);
+            RunStepResult executed = await _owner._step.ExecuteAsync(
+                item, _state, new ScriptRunContext(0, 1, [.. Variables], InRunner: false), _options.PersistVariables, _options.Limits, _ct).ConfigureAwait(false);
             if (executed.IsCanceled)
             {
                 return null;
@@ -225,7 +342,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
 
         private async Task<NodeOutcome?> ScriptAsync(FlowNode node, FlowPayload input)
         {
-            FlowScriptOutcome run = await owner._scripts.RunAsync(node, input, _state, [.. Variables], options.PersistVariables, options.Limits, ct).ConfigureAwait(false);
+            FlowScriptOutcome run = await _owner._scripts.RunAsync(node, input, _state, [.. Variables], _options.PersistVariables, _options.Limits, _ct).ConfigureAwait(false);
             if (run.Run.Status == ScriptRunStatus.Canceled)
             {
                 return null;
@@ -267,7 +384,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 else
                 {
                     Variables.RemoveAll(v => v.Key == assignment.Variable);
-                    console.Add(new ConsoleEntry(owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(assignment.Variable)));
+                    console.Add(new ConsoleEntry(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(assignment.Variable)));
                 }
             }
 
@@ -284,7 +401,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             return new(FlowStepOutcome.Passed, items.Count > 0 ? FlowPorts.Item : FlowPorts.Done, input, Items: items);
         }
 
-        private IVariableSource Source(FlowPayload input) => owner._scripts.Scopes(input.RequestId, _state, Variables).CreateSource();
+        private IVariableSource Source(FlowPayload input) => _owner._scripts.Scopes(input.RequestId, _state, Variables).CreateSource();
 
         private IEnumerable<FlowEdge> Targets(FlowNode node, string port) => flow.Edges.Where(e => e.From == node.Id && e.Port == port);
 
