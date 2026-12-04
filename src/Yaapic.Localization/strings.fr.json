@@ -275,6 +275,7 @@
   "codeGeneration.unresolved": "Variables non résolues : {0}",
 
   "script.line": "ligne {0}",
+  "script.originFlow": "Flux : {0}",
   "script.originPostResponse": "post-réponse · {0}",
   "script.originPreRequest": "pré-requête · {0}",
   "script.setNextRequestOutsideRunner": "yaapic.execution.setNextRequest n'a aucun effet en dehors du Runner",

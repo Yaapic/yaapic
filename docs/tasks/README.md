@@ -920,7 +920,7 @@ events. Out of scope: flows in monitors and load tests, parallel branches, sub-f
 | [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | done |
 | [M9-08](milestone-9-flows/M9-08-core-script-locals-in-send-report.md) | Core: script locals in the scripted send report | any | M9-02 | done |
 | [M9-09](milestone-9-flows/M9-09-core-flow-run-results.md) | Core: flow run results, summary and progress | any | M9-04 | done |
-| [M9-10](milestone-9-flows/M9-10-core-flow-script-runner.md) | Core: flow script node runner | any | M9-07, M9-08, M9-09 | todo |
+| [M9-10](milestone-9-flows/M9-10-core-flow-script-runner.md) | Core: flow script node runner | any | M9-07, M9-08, M9-09 | done |
 | [M9-11](milestone-9-flows/M9-11-core-flow-runner.md) | Core: flow runner | any | M9-05, M9-07, M9-09, M9-10 | todo |
 | [M9-12](milestone-9-flows/M9-12-core-flow-reports.md) | Core: flow run reports (JSON and JUnit) | any | M9-09 | todo |
 | [M9-13](milestone-9-flows/M9-13-core-flow-geometry.md) | Core: flow canvas geometry and hit testing | any | M9-04 | todo |

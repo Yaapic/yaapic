@@ -2842,6 +2842,10 @@ public static class Strings
     public static string ScriptLine(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("line {0}", "ligne {0}"), a0);
 
+    /// <summary>Flow: {0}</summary>
+    public static string ScriptOriginFlow(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Flow: {0}", "Flux : {0}"), a0);
+
     /// <summary>post-response · {0}</summary>
     public static string ScriptOriginPostResponse(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("post-response · {0}", "post-réponse · {0}"), a0);

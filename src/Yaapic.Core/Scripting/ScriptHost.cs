@@ -22,13 +22,16 @@ internal sealed class ScriptHost(
     /// </summary>
     public CancellationToken CancellationToken { get; set; }
 
+    /// <summary>Gets the phase of the running script; <see langword="null"/> infers it from the response (a flow script node runs post-response without one).</summary>
+    public ScriptPhase? Phase { get; init; }
+
     public ScriptInfo Info => info with { Iteration = run.Iteration, IterationCount = run.IterationCount };
 
     public IReadOnlyList<KeyValueEntry> IterationData => run.Data;
 
     public void SetNextRequest(string? nameOrId) => control.SetNextRequest(nameOrId, run.InRunner);
 
-    public void SkipRequest() => control.SkipRequest(response is null ? ScriptPhase.PreRequest : ScriptPhase.PostResponse);
+    public void SkipRequest() => control.SkipRequest(Phase ?? (response is null ? ScriptPhase.PreRequest : ScriptPhase.PostResponse));
 
     public ScriptRequest Request => request;
 

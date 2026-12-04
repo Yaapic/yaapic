@@ -111,7 +111,7 @@ public sealed class RunStepExecutor(ScriptedRequestSender sender, IScriptChainPr
         return report.Report?.Result.Failure?.Message;
     }
 
-    private static string StatusText(ScriptRunStatus status) => status switch
+    internal static string StatusText(ScriptRunStatus status) => status switch
     {
         ScriptRunStatus.Canceled => Strings.ScriptStatusCanceled,
         ScriptRunStatus.TimedOut => Strings.ScriptStatusTimedOut,
