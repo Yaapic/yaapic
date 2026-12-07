@@ -6,6 +6,7 @@ using Avalonia.Controls.Shapes;
 using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Yaapic.App.Avalonia.Controls;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
@@ -51,6 +52,7 @@ public sealed class FlowNodeView : Canvas
     private readonly List<Ellipse> _dots = [];
     private readonly List<TextBlock> _labels = [];
     private FlowNodeViewModel? _node;
+    private FlowCanvasViewModel? _canvas;
 
     /// <summary>Initializes an empty node view; it binds itself when its data context is set.</summary>
     public FlowNodeView()
@@ -83,7 +85,25 @@ public sealed class FlowNodeView : Canvas
         _card.Child = new StackPanel { Children = { header, _summary } };
         Children.Add(_card);
         DataContextChanged += (_, _) => Bind(DataContext as FlowNodeViewModel);
-        AttachedToVisualTree += (_, _) => ApplyBrushes();
+        AttachedToVisualTree += (_, _) =>
+        {
+            ApplyBrushes();
+            _canvas = this.FindAncestorOfType<FlowCanvas>()?.ViewModel;
+            if (_canvas is not null)
+            {
+                _canvas.PropertyChanged += OnCanvasChanged;
+            }
+
+            ShowSelection();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            if (_canvas is not null)
+            {
+                _canvas.PropertyChanged -= OnCanvasChanged;
+                _canvas = null;
+            }
+        };
         ActualThemeVariantChanged += (_, _) => ApplyBrushes();
     }
 
@@ -215,11 +235,20 @@ public sealed class FlowNodeView : Canvas
         AutomationProperties.SetHelpText(this, _node.HasWarning ? _node.WarningText : "");
     }
 
+    private void OnCanvasChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FlowCanvasViewModel.Zoom) && _node?.IsSelected == true)
+        {
+            ShowSelection();
+        }
+    }
+
     private void ShowSelection()
     {
         var selected = _node?.IsSelected == true;
         _card.BorderBrush = FlowBrushes.Find(this, selected ? "YaapicAccentFillBrush" : "YaapicBorderDefaultBrush");
-        _card.BorderThickness = new Thickness(selected ? 2 : 1);
+        // The canvas scales the node by the zoom: widen the outline so it stays about 2 px on screen when zoomed out.
+        _card.BorderThickness = new Thickness(selected ? Math.Max(2, 2 / (_canvas?.Zoom ?? 1)) : 1);
     }
 
     private void ShowRunState()

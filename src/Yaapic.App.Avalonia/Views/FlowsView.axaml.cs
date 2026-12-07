@@ -9,11 +9,12 @@ namespace Yaapic.App.Avalonia.Views;
 /// <summary>The Flows section: flow list, toolbar, canvas, results panel and inspector (ADR 0031). The code-behind forwards events only.</summary>
 public sealed partial class FlowsView : UserControl
 {
-    private const double ResultsHeight = 260;
+    private const double FirstResultsHeight = 260;
     private const double MinResults = 120;
 
     private FlowsViewModel? _vm;
     private bool _syncing;
+    private double _resultsHeight = double.NaN;
 
     /// <summary>Initializes the view.</summary>
     public FlowsView()
@@ -64,7 +65,7 @@ public sealed partial class FlowsView : UserControl
             case nameof(FlowsViewModel.SelectedFlow):
                 SyncFlowSelection();
                 break;
-            case nameof(FlowsViewModel.IsRunning) or nameof(FlowsViewModel.HasResult):
+            case nameof(FlowsViewModel.IsRunning) or nameof(FlowsViewModel.HasResult) or nameof(FlowsViewModel.IsResultsExpanded):
                 SyncResults();
                 break;
         }
@@ -95,20 +96,34 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
-    // The results panel shows from the first step of a run; its row is auto-sized while hidden and a pixel height once shown (the splitter resizes it).
+    // The results panel shows from the first step of a run. Collapsed, it is its header row (Auto, no splitter); open, its last height,
+    // first min(260, 35 % of the centre column) (the splitter resizes it).
     private void SyncResults()
     {
         var show = _vm is { IsRunning: true } or { HasResult: true };
-        if (show == ResultsPanel.IsVisible)
+        var open = show && _vm!.IsResultsExpanded;
+        var grid = (Grid)ResultsPanel.Parent!;
+        var row = grid.RowDefinitions[3];
+        if (!open && row.Height.IsAbsolute && row.ActualHeight > 0)
         {
-            return;
+            _resultsHeight = row.ActualHeight;
         }
 
         ResultsPanel.IsVisible = show;
-        Splitter.IsVisible = show;
-        var row = ((Grid)ResultsPanel.Parent!).RowDefinitions[3];
-        row.MinHeight = show ? MinResults : 0;
-        row.Height = show ? new GridLength(ResultsHeight) : GridLength.Auto;
+        Splitter.IsVisible = open;
+        row.MinHeight = open ? MinResults : 0;
+        if (!open)
+        {
+            row.Height = GridLength.Auto;
+            return;
+        }
+
+        if (double.IsNaN(_resultsHeight))
+        {
+            _resultsHeight = grid.Bounds.Height > 0 ? Math.Max(MinResults, Math.Min(FirstResultsHeight, grid.Bounds.Height * 0.35)) : FirstResultsHeight;
+        }
+
+        row.Height = new GridLength(_resultsHeight);
     }
 
     // Keeps the list selection in step with the view model (a canceled switch, a deleted flow, a new one).

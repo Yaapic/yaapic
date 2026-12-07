@@ -82,12 +82,18 @@
       <GridSplitter x:Name="Splitter" Grid.Row="2" Height="5" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
                     Background="{DynamicResource YaapicBorderDefaultBrush}" AutomationProperties.Name="{x:Static loc:Strings.FlowsResizeResults}"
                     IsVisible="False" />
-      <Grid x:Name="ResultsPanel" Grid.Row="3" Margin="12,8" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="6" IsVisible="False">
-        <StackPanel>
-          <TextBlock TextWrapping="Wrap" Classes="bodyStrong" AutomationProperties.LiveSetting="Polite" Text="{Binding StatusText}" />
-          <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding SummaryText}" />
-        </StackPanel>
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <Grid x:Name="ResultsPanel" Grid.Row="3" Margin="12,8" RowDefinitions="Auto,*" IsVisible="False">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel>
+            <TextBlock TextWrapping="Wrap" Classes="bodyStrong" AutomationProperties.LiveSetting="Polite" Text="{Binding StatusText}" />
+            <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding SummaryText}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="icon" VerticalAlignment="Top" Command="{Binding ToggleResultsCommand}"
+                  Content="{Binding IsResultsExpanded, Converter={x:Static p:FlowMap.ResultsChevron}}"
+                  AutomationProperties.Name="{Binding ToggleResultsText}" ToolTip.Tip="{Binding ToggleResultsText}" />
+        </Grid>
+        <Grid Grid.Row="1" Margin="0,6,0,0" RowDefinitions="Auto,*,Auto" RowSpacing="6" IsVisible="{Binding IsResultsExpanded}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <ListBox x:Name="FilterChips" Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Center"
                    SelectedIndex="{Binding Filter, Converter={x:Static p:FlowMap.FilterIndex}, Mode=OneWay}"
                    AutomationProperties.Name="{x:Static loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
@@ -101,7 +107,7 @@
                     Command="{Binding ExportJUnitCommand}" />
           </StackPanel>
         </Grid>
-        <ListBox Grid.Row="2" AutomationProperties.Name="{x:Static loc:Strings.FlowsSteps}"
+        <ListBox Grid.Row="1" AutomationProperties.Name="{x:Static loc:Strings.FlowsSteps}"
                  ItemsSource="{Binding VisibleSteps}" SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="f:FlowStepRowViewModel">
@@ -126,7 +132,7 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-        <ScrollViewer Grid.Row="3" MaxHeight="110" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ScrollViewer Grid.Row="2" MaxHeight="110" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
           <StackPanel Spacing="4">
             <SelectableTextBlock TextWrapping="Wrap" Classes="codeSmall" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding SelectedStep.Error}"
                                  IsVisible="{Binding SelectedStep.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -154,6 +160,7 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
       </Grid>
     </Grid>
 
@@ -302,8 +309,9 @@
             </AutoCompleteBox>
             <Button Content="{x:Static loc:Strings.FlowsInspectorOpenFlow}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenFlow}"
                     Command="{Binding Inspector.OpenFlowCommand}" />
-            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorInputs}"
-                       IsVisible="{Binding Inspector.InputRows.Count, Converter={x:Static p:FlowMap.Positive}}" />
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Header="{Binding Inspector.InputsHeader}"
+                      IsExpanded="{Binding Inspector.IsInputsExpanded, Mode=TwoWay}"
+                      IsVisible="{Binding Inspector.InputRows.Count, Converter={x:Static p:FlowMap.Positive}}">
             <ItemsControl ItemsSource="{Binding Inspector.InputRows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowInputMappingViewModel">
@@ -324,14 +332,16 @@
                                 Tag="{Binding}" ItemsSource="{Binding SourceChoices}"
                                 Loaded="OnInputSourceLoaded" SelectionChanged="OnInputSourceChanged" />
                       <TextBox PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
-                               Text="{Binding Name, Mode=TwoWay}" />
+                               IsEnabled="{Binding IsValueEnabled}" Text="{Binding Name, Mode=TwoWay}" />
                     </StackPanel>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorOutputs}"
-                       IsVisible="{Binding Inspector.OutputRows.Count, Converter={x:Static p:FlowMap.Positive}}" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Header="{Binding Inspector.OutputsHeader}"
+                      IsExpanded="{Binding Inspector.IsOutputsExpanded, Mode=TwoWay}"
+                      IsVisible="{Binding Inspector.OutputRows.Count, Converter={x:Static p:FlowMap.Positive}}">
             <ItemsControl ItemsSource="{Binding Inspector.OutputRows}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowOutputMappingViewModel">
@@ -349,6 +359,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            </Expander>
           </StackPanel>
 
           <!-- Script -->

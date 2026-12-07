@@ -75,6 +75,9 @@ public static class FlowMap
     /// <summary>Gets a converter from an expanded flag to the chevron of a results row.</summary>
     public static FuncValueConverter<bool, string> Chevron { get; } = new(e => e ? "▾" : "▸");
 
+    /// <summary>Gets the glyph of the results header button: down while the results are open (collapse), up while collapsed (expand).</summary>
+    public static FuncValueConverter<bool, string> ResultsChevron { get; } = new(e => e ? "⌄" : "⌃");
+
     /// <summary>Gets a converter from a required flag to the marker appended to an input name.</summary>
     public static FuncValueConverter<bool, string> RequiredMarker { get; } = new(r => r ? " *" : "");
 }
