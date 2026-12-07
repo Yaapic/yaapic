@@ -24,6 +24,7 @@ public static class FlowTexts
         FlowNodeKind.Delay => Strings.FlowsKindDelay,
         FlowNodeKind.SetVariable => Strings.FlowsKindSetVariable,
         FlowNodeKind.Assert => Strings.FlowsKindAssert,
+        FlowNodeKind.Flow => Strings.FlowsKindFlow,
         _ => kind.ToString(),
     };
 
@@ -76,11 +77,13 @@ public static class FlowTexts
     /// <summary>Gets the muted second line of a node.</summary>
     /// <param name="node">The node.</param>
     /// <param name="requests">Finds the request of a request node.</param>
-    /// <returns>The summary; <see cref="Strings.FlowsMissingRequest"/> for a request node whose request is unknown.</returns>
-    public static string Summary(FlowNode node, IFlowRequestResolver requests)
+    /// <param name="flows">The workspace flows, to name the called flow of a flow node.</param>
+    /// <returns>The summary; <see cref="Strings.FlowsMissingRequest"/> for a request node whose request is unknown, <see cref="Strings.FlowsMissingFlow"/> for a flow node whose flow is unknown.</returns>
+    public static string Summary(FlowNode node, IFlowRequestResolver requests, IReadOnlyList<FlowDefinition> flows)
     {
         ArgumentNullException.ThrowIfNull(node);
         ArgumentNullException.ThrowIfNull(requests);
+        ArgumentNullException.ThrowIfNull(flows);
         return node.Kind switch
         {
             FlowNodeKind.Request => FindRequest(node, requests) is { } item
@@ -91,6 +94,7 @@ public static class FlowTexts
             FlowNodeKind.ForEach => node.ForEach is { } f ? $"{f.Source} {f.Name}".TrimEnd() : "",
             FlowNodeKind.Delay => $"{node.DelayMs} ms",
             FlowNodeKind.SetVariable => FirstAndMore([.. node.Assignments.Select(a => a.Variable)]),
+            FlowNodeKind.Flow => node.FlowId is null ? "" : FindFlow(node, flows)?.Name ?? Strings.FlowsMissingFlow,
             _ => "",
         };
     }
@@ -105,6 +109,20 @@ public static class FlowTexts
         ArgumentNullException.ThrowIfNull(requests);
         return node.Kind == FlowNodeKind.Request && FindRequest(node, requests) is null;
     }
+
+    /// <summary>Gets a value indicating whether a node is a flow node whose called flow is unknown.</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="flows">The workspace flows.</param>
+    /// <returns><see langword="true"/> for a flow node with a flow id that matches no flow.</returns>
+    public static bool IsMissingFlow(FlowNode node, IReadOnlyList<FlowDefinition> flows)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(flows);
+        return node.Kind == FlowNodeKind.Flow && node.FlowId is not null && FindFlow(node, flows) is null;
+    }
+
+    private static FlowDefinition? FindFlow(FlowNode node, IReadOnlyList<FlowDefinition> flows) =>
+        flows.FirstOrDefault(f => f.Id == node.FlowId);
 
     private static RunItem? FindRequest(FlowNode node, IFlowRequestResolver requests) =>
         node.RequestId is { } id ? requests.Find(id) : null;

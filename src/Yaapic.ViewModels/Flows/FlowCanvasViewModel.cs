@@ -24,6 +24,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     private readonly List<Guid> _selectedNodes = [];
     private readonly Dictionary<Guid, FlowPoint> _dragOrigins = [];
     private IFlowRequestResolver _requests;
+    private IReadOnlyList<FlowDefinition> _flows = [];
     private FlowDefinition _flow = new(Guid.Empty, "", [], [], []);
     private FlowViewport _viewport = FlowViewport.Default;
     private double _width;
@@ -68,8 +69,14 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     /// <summary>Raised after <see cref="SetRequests"/>.</summary>
     public event EventHandler? RequestsChanged;
 
+    /// <summary>Raised after <see cref="SetFlows"/>.</summary>
+    public event EventHandler? FlowsChanged;
+
     /// <summary>Gets the resolver of the saved requests named by request nodes.</summary>
     public IFlowRequestResolver Requests => _requests;
+
+    /// <summary>Gets the saved flows of the workspace that flow nodes can call.</summary>
+    public IReadOnlyList<FlowDefinition> Flows => _flows;
 
     /// <summary>Raised after every change of <see cref="Definition"/>, undoable or not.</summary>
     public event EventHandler? DefinitionChanged;
@@ -142,6 +149,16 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         _requests = requests;
         Sync();
         RequestsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Replaces the saved workspace flows and refreshes the summaries and warnings of flow nodes.</summary>
+    /// <param name="flows">The saved flows.</param>
+    public void SetFlows(IReadOnlyList<FlowDefinition> flows)
+    {
+        ArgumentNullException.ThrowIfNull(flows);
+        _flows = flows;
+        Sync();
+        FlowsChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Sets the size of the visible area; fits the flow when a load waits for it.</summary>
@@ -698,9 +715,10 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
             vm.Title = node.Name;
             vm.X = node.X;
             vm.Y = node.Y;
-            vm.Summary = FlowTexts.Summary(node, _requests);
-            vm.HasWarning = FlowTexts.IsMissingRequest(node, _requests);
-            vm.WarningText = vm.HasWarning ? Strings.FlowsMissingRequest : "";
+            vm.Summary = FlowTexts.Summary(node, _requests, _flows);
+            var missingRequest = FlowTexts.IsMissingRequest(node, _requests);
+            vm.HasWarning = missingRequest || FlowTexts.IsMissingFlow(node, _flows);
+            vm.WarningText = missingRequest ? Strings.FlowsMissingRequest : vm.HasWarning ? Strings.FlowsMissingFlow : "";
         }
 
         SyncEdges();

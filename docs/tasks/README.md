@@ -943,7 +943,7 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-94](milestone-9-flows/M9-94-core-run-sub-flows.md) | Core: run sub-flows | any | M9-92 | done |
 | [M9-95](milestone-9-flows/M9-95-core-sub-flow-reports.md) | Core: sub-flow steps in the flow reports | any | M9-94 | done |
 | [M9-96](milestone-9-flows/M9-96-cli-sub-flows.md) | Command line: sub-flows in `yaapic-cli flow` | any | M9-94, M9-95 | done |
-| [M9-97](milestone-9-flows/M9-97-viewmodel-sub-flow-node-and-interface.md) | ViewModel: sub-flow node, inspector and flow interface | any | M9-92 | todo |
+| [M9-97](milestone-9-flows/M9-97-viewmodel-sub-flow-node-and-interface.md) | ViewModel: sub-flow node, inspector and flow interface | any | M9-92 | done |
 | [M9-98](milestone-9-flows/M9-98-viewmodel-sub-flow-wiring-and-results.md) | ViewModel: sub-flow wiring, "Open flow" and nested results | any | M9-94, M9-95, M9-97 | todo |
 | [M9-99](milestone-9-flows/M9-99-winui-sub-flows.md) | WinUI: sub-flow node, inspector and nested results | windows | M9-20, M9-21, M9-98 | todo |
 | [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20, M9-99 | todo |

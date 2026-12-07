@@ -22,6 +22,7 @@ public sealed partial class FlowIssuesViewModel : ObservableObject
         _canvas = canvas;
         canvas.DefinitionChanged += (_, _) => Recompute();
         canvas.RequestsChanged += (_, _) => Recompute();
+        canvas.FlowsChanged += (_, _) => Recompute();
         Recompute();
     }
 
@@ -40,7 +41,7 @@ public sealed partial class FlowIssuesViewModel : ObservableObject
     private void Recompute()
     {
         var flow = _canvas.Definition;
-        var rows = FlowValidator.Validate(flow).Select(i => new FlowIssueRow(i.Severity, Text(i.Code, NodeName(flow, i.NodeId)), i.NodeId)).ToList();
+        var rows = FlowValidator.Validate(flow).Concat(FlowValidator.ValidateCalls(flow, _canvas.Flows)).OrderBy(i => i.Severity).Select(i => new FlowIssueRow(i.Severity, Text(i.Code, NodeName(flow, i.NodeId)), i.NodeId)).ToList();
         rows.AddRange(flow.Nodes
             .Where(n => n.Kind == FlowNodeKind.Request && n.RequestId is { } id && _canvas.Requests.Find(id) is null)
             .Select(n => new FlowIssueRow(FlowIssueSeverity.Warning, Text(FlowIssueCodes.RequestNotFound, n.Name), n.Id)));
@@ -73,6 +74,14 @@ public sealed partial class FlowIssuesViewModel : ObservableObject
         FlowIssueCodes.ErrorPortOpen => Strings.FlowsIssueErrorPortOpen(node),
         FlowIssueCodes.FailPortOpen => Strings.FlowsIssueFailPortOpen(node),
         FlowIssueCodes.RequestNotFound => Strings.FlowsIssueRequestNotFound(node),
+        FlowIssueCodes.SubFlowMissingId => Strings.FlowsIssueSubFlowMissingId(node),
+        FlowIssueCodes.InterfaceName => Strings.FlowsIssueInterfaceName,
+        FlowIssueCodes.FlowNotFound => Strings.FlowsIssueFlowNotFound(node),
+        FlowIssueCodes.SubFlowCycle => Strings.FlowsIssueSubFlowCycle(node),
+        FlowIssueCodes.SubFlowInvalid => Strings.FlowsIssueSubFlowInvalid(node),
+        FlowIssueCodes.SubFlowInputMissing => Strings.FlowsIssueSubFlowInputMissing(node),
+        FlowIssueCodes.SubFlowInputUnknown => Strings.FlowsIssueSubFlowInputUnknown(node),
+        FlowIssueCodes.SubFlowOutputUnknown => Strings.FlowsIssueSubFlowOutputUnknown(node),
         _ => code,
     };
 }

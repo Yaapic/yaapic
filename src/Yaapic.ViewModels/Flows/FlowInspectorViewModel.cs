@@ -97,6 +97,7 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
             }
         };
         canvas.RequestsChanged += (_, _) => Refresh();
+        canvas.FlowsChanged += (_, _) => Refresh();
         canvas.PropertyChanged += OnCanvasPropertyChanged;
         Refresh();
     }
@@ -333,6 +334,7 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
             CanDelete = !_canvas.IsReadOnly && (Mode == FlowInspectorMode.Edge || (node is not null && node.Kind != FlowNodeKind.Start));
             FlowName = flow.Name;
             Rebuild(Variables, flow.Variables.Select(v => new FlowVariableRowViewModel(v.Key, v.Value, OnVariableChanged, RemoveVariable)));
+            LoadInterface(flow);
             LoadNode(node);
         }
         finally
@@ -361,6 +363,7 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
         DelayError = "";
         Rebuild(Checks, (node?.Checks ?? []).Select(c => new FlowCheckViewModel(c, OnCheckChanged, RemoveCheck)));
         Rebuild(Assignments, (node?.Assignments ?? []).Select(a => new FlowAssignmentViewModel(a, OnAssignmentChanged, RemoveAssignment)));
+        LoadSubFlow(node);
         RefreshLinks();
     }
 

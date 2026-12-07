@@ -1,6 +1,6 @@
 # M9-97: ViewModel: sub-flow node, inspector and flow interface
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-92
 
@@ -49,13 +49,13 @@ Wiring the flow list, "Open flow" handling and run results (M9-98), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/`: adding a Sub-flow node; summary with the called name and the missing-flow warning
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/`: adding a Sub-flow node; summary with the called name and the missing-flow warning
   after `SetFlows` without it; the picker excludes the edited flow and filters; selecting sets `FlowId`; `OpenFlowCommand` raises its
   event and is disabled for a missing flow; input rows follow the called flow's interface (required marker, placeholder), mapping one
   stores a `FlowAssignment`, clearing the source removes it, a stale row shows and removes; output rows store only renamed or emptied
   targets; flow-mode interface editing (add, rename, required toggle, remove) updates `Definition` with one undo step per field; the
   issues list shows `flowNotFound` and `subFlowCycle` and selecting one selects the node; read-only refuses the new edits.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
