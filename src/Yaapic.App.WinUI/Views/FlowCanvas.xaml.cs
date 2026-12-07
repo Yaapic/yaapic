@@ -37,6 +37,8 @@ public sealed partial class FlowCanvas : UserControl
     private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
     private bool _pressed;
     private Point _last;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _dashTimer;
+    private long _dashStart;
 
     /// <summary>Initializes the canvas.</summary>
     public FlowCanvas()
@@ -102,6 +104,7 @@ public sealed partial class FlowCanvas : UserControl
             old.PropertyChanged -= OnCanvasChanged;
             old.Edges.CollectionChanged -= OnEdgesChanged;
             ClearEdges();
+            StopDashTimer();
         }
 
         _attached = vm;
@@ -126,6 +129,7 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         UpdateViewport();
+        UpdateDashTimer();
     }
 
     private void SyncReduceMotion()
@@ -164,6 +168,7 @@ public sealed partial class FlowCanvas : UserControl
                 break;
             case nameof(FlowCanvasViewModel.IsRunAnimated) or nameof(FlowCanvasViewModel.ReduceMotion):
                 NodeHost.SetMotion(((FlowCanvasViewModel)sender!).IsRunAnimated, ((FlowCanvasViewModel)sender).ReduceMotion);
+                UpdateDashTimer();
                 break;
         }
     }
@@ -180,6 +185,11 @@ public sealed partial class FlowCanvas : UserControl
         ElementCompositionPreview.GetElementVisual(ContentLayer).TransformMatrix =
             Matrix4x4.CreateScale((float)vm.Zoom) * Matrix4x4.CreateTranslation((float)vm.OffsetX, (float)vm.OffsetY, 0);
         NodeHost.Zoom = vm.Zoom;
+        foreach (var (edge, shape) in _edges)
+        {
+            ApplyEdgeStroke(edge, shape.Path);
+        }
+
         DrawDots(vm);
     }
 
@@ -261,6 +271,7 @@ public sealed partial class FlowCanvas : UserControl
         edge.PropertyChanged += OnEdgeChanged;
         _edges[edge] = shape;
         EdgeLayer.Children.Add(shape.Path);
+        UpdateDashTimer();
     }
 
     private void RemoveEdge(FlowEdgeViewModel edge)
@@ -269,6 +280,7 @@ public sealed partial class FlowCanvas : UserControl
         {
             edge.PropertyChanged -= OnEdgeChanged;
             EdgeLayer.Children.Remove(shape.Path);
+            UpdateDashTimer();
         }
     }
 
@@ -295,8 +307,9 @@ public sealed partial class FlowCanvas : UserControl
             case nameof(FlowEdgeViewModel.Curve):
                 shape.SetCurve(edge.Curve);
                 break;
-            case nameof(FlowEdgeViewModel.IsSelected) or nameof(FlowEdgeViewModel.IsTaken):
+            case nameof(FlowEdgeViewModel.IsSelected) or nameof(FlowEdgeViewModel.RunState) or nameof(FlowEdgeViewModel.RunStateText):
                 ApplyEdgeStroke(edge, shape.Path);
+                UpdateDashTimer();
                 break;
             case nameof(FlowEdgeViewModel.AccessibleName):
                 AutomationProperties.SetName(shape.Path, edge.AccessibleName);
@@ -306,8 +319,60 @@ public sealed partial class FlowCanvas : UserControl
 
     private void ApplyEdgeStroke(FlowEdgeViewModel edge, Path path)
     {
-        path.Stroke = edge.IsSelected || edge.IsTaken ? _brushes.Accent : _brushes.Muted;
-        path.StrokeThickness = edge.IsSelected ? 3 : 2;
+        var state = edge.RunState;
+        var active = state == FlowEdgeRunState.Active;
+        path.Stroke = edge.IsSelected || active ? _brushes.Accent
+            : state == FlowEdgeRunState.Taken ? _brushes.Ok
+            : state == FlowEdgeRunState.Failed ? _brushes.Error
+            : _brushes.Muted;
+        var thickness = edge.IsSelected || active ? 3.0 : 2.0;
+        // The layer is scaled by the zoom: dividing keeps the arrival readable at low zoom (floor = the base thickness).
+        if (active || state == FlowEdgeRunState.Taken)
+        {
+            thickness *= Math.Max(1, 1 / (_attached?.Zoom ?? 1));
+        }
+
+        path.StrokeThickness = thickness;
+        path.Opacity = state == FlowEdgeRunState.NotTaken ? FlowRunMotion.NotReachedOpacity : 1;
+        path.StrokeDashArray = active ? [.. FlowRunMotion.ActiveDash] : null;
+        AutomationProperties.SetItemStatus(path, edge.RunStateText);
+    }
+
+    private void UpdateDashTimer()
+    {
+        var need = _attached is { IsRunAnimated: true, ReduceMotion: false }
+            && _edges.Keys.Any(e => e.RunState == FlowEdgeRunState.Active);
+        if (!need)
+        {
+            StopDashTimer();
+            return;
+        }
+
+        if (_dashTimer is null)
+        {
+            _dashTimer = DispatcherQueue.CreateTimer();
+            _dashTimer.Interval = TimeSpan.FromMilliseconds(16);
+            _dashTimer.Tick += (_, _) => MarchDashes();
+            _dashStart = Environment.TickCount64;
+        }
+
+        _dashTimer.Start();
+    }
+
+    private void StopDashTimer() => _dashTimer?.Stop();
+
+    // One dash period (dash + gap, in stroke widths) travels toward the target in DashPeriodMs.
+    private void MarchDashes()
+    {
+        var period = FlowRunMotion.ActiveDash.Sum();
+        var phase = (Environment.TickCount64 - _dashStart) % FlowRunMotion.DashPeriodMs / (double)FlowRunMotion.DashPeriodMs;
+        foreach (var (edge, shape) in _edges)
+        {
+            if (edge.RunState == FlowEdgeRunState.Active)
+            {
+                shape.Path.StrokeDashOffset = -phase * period;
+            }
+        }
     }
 
     private void OnSizeChanged(object sender, SizeChangedEventArgs e)

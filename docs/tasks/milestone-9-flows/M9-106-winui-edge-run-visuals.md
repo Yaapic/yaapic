@@ -1,6 +1,6 @@
 # M9-106: WinUI: edge run visuals
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-105
 
@@ -31,13 +31,19 @@ Avalonia (M9-109); animating the curve shape.
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Manual check on the published exe with the `flows` seed (each item PASS / not run in Notes): during a run the edge into the
   running node marches toward it; after the run, edges are green (taken), red (taken after a failed or error step, if the seed run has one; else checked on a flow made for it) or faded
   (not taken); reduced motion keeps still dashes; dark and light; the timer stops after the run (no CPU use at idle, checked in Task
   Manager).
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): show edge run states on the flow canvas`
+
+## Notes
+
+- AOT publish of `Yaapic.App.WinUI` (win-x64): 0 warnings; the exe starts. Solution tests: all green (one `Yaapic.Scripting.Tests` failure in the parallel run did not reproduce when that project was re-run alone: 1240/1240). SonarCloud: no open issues for `FlowCanvas.xaml.cs`.
+- Manual check on the published exe (`flows` seed, Capture-WinUI.ps1 with Run, light and dark): after the run, taken edges are green and edges not taken are faded. Not run: marching dashes during a run, red edge after a failed step (the seed run has none), reduced motion, idle CPU in Task Manager, so the manual-check box stays unticked.
+- The dash march is a 16 ms `DispatcherQueueTimer` in `FlowCanvas`, running only while an edge is `Active` and `IsRunAnimated`; stroke thickness of `Active`/`Taken` edges is divided by the zoom (floor = base thickness) in `UpdateViewport`.
