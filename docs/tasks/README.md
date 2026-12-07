@@ -962,6 +962,8 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-108](milestone-9-flows/M9-108-avalonia-node-run-visuals.md) | Avalonia: node run visuals | unix | M9-105, M9-107 | done |
 | [M9-109](milestone-9-flows/M9-109-avalonia-edge-run-visuals.md) | Avalonia: edge run visuals | unix | M9-106, M9-108 | done |
 | [M9-110](milestone-9-flows/M9-110-docs-and-screenshots-run-visuals.md) | Docs and WinUI screenshots: flow fixes and run visuals | windows | M9-104, M9-106, M9-107, M9-109 | done |
+| [M9-111](milestone-9-flows/M9-111-winui-sub-flow-picker-search-placeholder.md) | WinUI: "Search flows" placeholder in the sub-flow inspector | windows | M9-110 | todo |
+| [M9-112](milestone-9-flows/M9-112-avalonia-sub-flow-picker-search-placeholder.md) | Avalonia: "Search flows" placeholder in the sub-flow inspector | unix | M9-111 | todo |
 
 Flows fixes and run visuals (requested 2026-12-07, cards M9-100 to M9-110 `todo`). The five defects M9-26 left open
 (`docs/screenshots/m9/README.md`) are fixed: backward edges routed near their nodes and Fit including the edges (M9-100); a collapsible
@@ -971,6 +973,10 @@ runs, nodes and edges show their state with colour and motion (running pulse, pa
 travelled, taken, taken after a failure, not taken). The state rules and motion flags live in the canvas view model (M9-103, tested);
 the views only draw them (WinUI M9-105/M9-106, Avalonia M9-108/M9-109), follow the dark/light theme tokens, honour reduced motion
 (Windows "Animation effects"; `YAAPIC_REDUCE_MOTION` on Avalonia) and stay Native AOT warning-free. Docs and screenshots: M9-110.
+
+Sub-flow picker placeholder (requested 2026-12-07, cards M9-111 and M9-112 `todo`). The defect left open by M9-110 is a label bug: the
+selected flow name is shown, but the empty flow search box under it uses "Flow" as placeholder and reads as an unset Flow combo box. No
+view-model change; a "Search flows" string and the WinUI view with the retaken screenshots (M9-111), then the Avalonia view (M9-112).
 
 ### Plugins
 
