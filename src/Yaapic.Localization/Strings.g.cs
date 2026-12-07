@@ -1229,9 +1229,33 @@ public static class Strings
     /// <summary>Stop</summary>
     public static string FlowsStop => Localizer.Pick("Stop", "Arrêter");
 
-    /// <summary>{0} steps · {1} requests · {2} tests passed · {3} failed · {4}</summary>
-    public static string FlowsSummary(object? a0, object? a1, object? a2, object? a3, object? a4) =>
-        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} steps · {1} requests · {2} tests passed · {3} failed · {4}", "{0} étapes · {1} requêtes · {2} tests réussis · {3} en échec · {4}"), a0, a1, a2, a3, a4);
+    /// <summary>{0} failed</summary>
+    public static string FlowsSummaryFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} failed", "{0} en échec"), a0);
+
+    /// <summary>{0} test passed</summary>
+    public static string FlowsSummaryPassedOne(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} test passed", "{0} test réussi"), a0);
+
+    /// <summary>{0} tests passed</summary>
+    public static string FlowsSummaryPassedOther(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} tests passed", "{0} tests réussis"), a0);
+
+    /// <summary>{0} request</summary>
+    public static string FlowsSummaryRequestsOne(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} request", "{0} requête"), a0);
+
+    /// <summary>{0} requests</summary>
+    public static string FlowsSummaryRequestsOther(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} requests", "{0} requêtes"), a0);
+
+    /// <summary>{0} step</summary>
+    public static string FlowsSummaryStepsOne(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} step", "{0} étape"), a0);
+
+    /// <summary>{0} steps</summary>
+    public static string FlowsSummaryStepsOther(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} steps", "{0} étapes"), a0);
 
     /// <summary>Flows</summary>
     public static string FlowsTitle => Localizer.Pick("Flows", "Flux");

@@ -171,8 +171,8 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   nodes by one grid step; Ctrl+Z / Ctrl+Y undo and redo (snapshots of the definition, 50 levels); Tab and Shift+Tab select the next or
   previous node in list order. Every edge can also be made without a pointer: the inspector lists each output port of the selected node
   with a "Next node" picker.
-- Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved by one grid step while the place
-  is taken; the new node is selected.
+- Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved down one grid step at a time while
+  the place (grown by one grid step on each side) overlaps a node, at most 100 steps; the new node is selected.
 - Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
 
 ### Main window section

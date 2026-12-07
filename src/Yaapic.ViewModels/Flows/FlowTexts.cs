@@ -28,6 +28,14 @@ public static class FlowTexts
         _ => kind.ToString(),
     };
 
+    /// <summary>Picks the singular or plural text for a count: singular for 1 in English, for 0 and 1 in French.</summary>
+    /// <param name="n">The count.</param>
+    /// <param name="one">The singular text.</param>
+    /// <param name="other">The plural text.</param>
+    /// <returns>The text to show.</returns>
+    public static string Count(int n, string one, string other) =>
+        n == 1 || (n == 0 && Localizer.Current == UiLanguage.French) ? one : other;
+
     /// <summary>Gets the display label of an output port.</summary>
     /// <param name="port">The port name, for example <see cref="FlowPorts.Error"/>.</param>
     /// <returns>The localized label; the port name itself when it is unknown.</returns>

@@ -1,6 +1,6 @@
 # M9-27: Flows polish from the WinUI smoke test
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-21
 
@@ -36,11 +36,11 @@ The CLI summary line (English plain text, unchanged); Avalonia (gets the fixes t
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/`: summary text for 0, 1 and 2 steps/requests/tests in English and French; New and
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/`: summary text for 0, 1 and 2 steps/requests/tests in English and French; New and
   Duplicate with unsaved edits ask first, and Cancel leaves the store and the list unchanged; adding three nodes in a row gives three
   non-overlapping rectangles; a height reduction keeps the centre point, and refits when it would hide a node that was visible.
-- [ ] Manual check on the WinUI published exe (PASS / not run in Notes): the four issues no longer reproduce.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Manual check on the WinUI published exe (PASS / not run in Notes): the four issues no longer reproduce. Not run (covered by view model tests).
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -215,4 +215,42 @@ public sealed class FlowsViewModelTests
 
         Assert.Equal(request.Id, opened);
     }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(2, true)]
+    public void Summary_counts_use_singular_only_for_one_in_english(int n, bool plural) =>
+        Assert.Equal(plural, FlowTexts.Count(n, "one", "other") == "other");
+
+    [Theory]
+    [InlineData(UnsavedChoice.Cancel, 1, "a")]
+    [InlineData(UnsavedChoice.Save, 2, "z")]
+    [InlineData(UnsavedChoice.Discard, 2, "a")]
+    public async Task NewFlowWithEditsAsksFirst(UnsavedChoice answer, int count, string savedName)
+    {
+        var vm = await LoadedAsync("a");
+        Rename(vm, "z");
+        _dialogs.UnsavedAnswer = answer;
+
+        await vm.NewFlowCommand.ExecuteAsync(null);
+
+        Assert.Equal(["z"], _dialogs.UnsavedPrompts);
+        var stored = (await _store.ListAsync(CancellationToken.None)).Flows;
+        Assert.Equal(count, stored.Count);
+        Assert.Contains(stored, f => f.Name == savedName);
+        Assert.Equal(count, vm.Flows.Count);
+    }
+
+    [Fact]
+    public async Task DuplicateWithEditsCanceledChangesNothing()
+    {
+        var vm = await LoadedAsync("a");
+        Rename(vm, "z");
+
+        await vm.DuplicateCommand.ExecuteAsync(null);
+
+        Assert.Single(vm.Flows);
+        Assert.Single((await _store.ListAsync(CancellationToken.None)).Flows);
+    }
 }

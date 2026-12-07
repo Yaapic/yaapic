@@ -118,7 +118,7 @@ public sealed class FlowsViewModelRunTests
         Assert.All(vm.Canvas.Edges, e => Assert.True(e.IsTaken));
         Assert.True(vm.HasResult);
         Assert.Equal(Strings.FlowsStatusCompleted, vm.StatusText);
-        Assert.Equal(Strings.FlowsSummary(4, 1, 0, 1, Yaapic.Core.Responses.ResponseText.FormatDuration(vm.Result!.Duration)), vm.SummaryText);
+        Assert.Equal($"4 steps · 1 request · 0 tests passed · 1 failed · {Yaapic.Core.Responses.ResponseText.FormatDuration(vm.Result!.Duration)}", vm.SummaryText);
         Assert.NotEmpty(_console.Lines);
     }
 

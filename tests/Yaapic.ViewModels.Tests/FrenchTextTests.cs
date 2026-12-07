@@ -42,4 +42,11 @@ public sealed class FrenchTextTests : IDisposable
         Assert.Equal("Nouvelle requête", Strings.RequestNewName);
         Assert.Equal("Envoyer la requête", Strings.PaletteSendRequest);
     }
+
+    [Theory]
+    [InlineData(0, "0 test réussi")]
+    [InlineData(1, "1 test réussi")]
+    [InlineData(2, "2 tests réussis")]
+    public void Flow_summary_plurals_follow_french_rules(int n, string expected) =>
+        Assert.Equal(expected, Yaapic.ViewModels.Flows.FlowTexts.Count(n, Strings.FlowsSummaryPassedOne(n), Strings.FlowsSummaryPassedOther(n)));
 }

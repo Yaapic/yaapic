@@ -24,6 +24,8 @@ public sealed class FlowCanvasViewModelTests
 
     private static FlowEdge Edge(FlowNode from, string port, FlowNode to) => new(Guid.NewGuid(), from.Id, port, to.Id);
 
+    private FlowViewport Viewport => new(_vm.Zoom, _vm.OffsetX, _vm.OffsetY);
+
     private FlowNodeViewModel Node(Guid id) => _vm.Nodes.Single(n => n.Id == id);
 
     /// <summary>Zooms to 2 about the screen origin, so screen = canvas × 2.</summary>
@@ -303,8 +305,8 @@ public sealed class FlowCanvasViewModelTests
 
         var added = _vm.Definition.Nodes.Skip(2).ToList();
         Assert.Equal(2, added.Count);
-        Assert.Equal((centre.X, centre.Y), (added[0].X, added[0].Y));
-        Assert.Equal((centre.X + 20, centre.Y + 20), (added[1].X, added[1].Y));
+        Assert.Equal((centre.X, 240), (added[0].X, added[0].Y)); // the centre overlaps the request node, so it moves down
+        Assert.True(added[1].Y > added[0].Y);
         Assert.Equal(Strings.FlowsKindDelay, added[1].Name);
         Assert.Equal(added[1].Id, _vm.SelectedNode?.Id);
     }
@@ -432,6 +434,58 @@ public sealed class FlowCanvasViewModelTests
 
         Assert.Equal(FlowViewport.Fit(FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value, 400, 300).Zoom, _vm.Zoom);
         Assert.True(_vm.Zoom < 1);
+    }
+
+    [Fact]
+    public void Added_nodes_do_not_overlap()
+    {
+        _vm.Load(Flow());
+        _vm.SetViewportSize(800, 600);
+        for (var i = 0; i < 3; i++)
+        {
+            _vm.AddNodeCommand.Execute(FlowNodeKind.Delay);
+        }
+
+        var rects = _vm.Definition.Nodes.Select(FlowGeometry.Bounds).ToList();
+        for (var i = 0; i < rects.Count; i++)
+        {
+            for (var j = i + 1; j < rects.Count; j++)
+            {
+                var (a, b) = (rects[i], rects[j]);
+                Assert.False(a.X < b.X + b.Width && a.X + a.Width > b.X && a.Y < b.Y + b.Height && a.Y + a.Height > b.Y);
+            }
+        }
+    }
+
+    [Fact]
+    public void Shrinking_the_height_keeps_the_centre_point()
+    {
+        _vm.Load(Flow());
+        _vm.SetViewportSize(800, 600);
+        _vm.PointerPressed(10, 10, FlowPointerButton.Middle, FlowModifiers.None);
+        _vm.PointerMoved(-500, 10);
+        _vm.PointerReleased(-500, 10);
+        var before = Viewport.ToCanvas(new FlowPoint(400, 300));
+
+        _vm.SetViewportSize(800, 400);
+
+        var after = Viewport.ToCanvas(new FlowPoint(400, 200));
+        Assert.Equal(before.X, after.X, 6);
+        Assert.Equal(before.Y, after.Y, 6);
+    }
+
+    [Fact]
+    public void Shrinking_the_height_refits_when_a_visible_node_would_be_hidden()
+    {
+        _vm.Load(Flow());
+        _vm.SetViewportSize(800, 600);
+        var fitted = Viewport;
+
+        _vm.SetViewportSize(800, 60);
+
+        Assert.NotEqual(fitted.Zoom, Viewport.Zoom);
+        var bottom = Viewport.ToScreen(new FlowPoint(0, FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value.Y + FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value.Height)).Y;
+        Assert.True(bottom <= 60);
     }
 
     private sealed class Resolver : IFlowRequestResolver

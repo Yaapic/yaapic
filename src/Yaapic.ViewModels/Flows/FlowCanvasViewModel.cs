@@ -166,12 +166,34 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     /// <param name="height">The height, in screen pixels.</param>
     public void SetViewportSize(double width, double height)
     {
+        var (oldWidth, oldHeight) = (_width, _height);
+        var bounds = FlowGeometry.ContentBounds(_flow.Nodes);
+        var wasVisible = bounds is { } b0 && IsVisible(b0);
         _width = width;
         _height = height;
         if (_fitPending)
         {
             Fit();
+            return;
         }
+
+        if (oldWidth <= 0 || oldHeight <= 0)
+        {
+            return;
+        }
+
+        SetViewport(_viewport.PanBy((width - oldWidth) / 2, (height - oldHeight) / 2));
+        if (wasVisible && bounds is { } b1 && !IsVisible(b1))
+        {
+            Fit();
+        }
+    }
+
+    private bool IsVisible(FlowRect r)
+    {
+        var tl = _viewport.ToScreen(new FlowPoint(r.X, r.Y));
+        var br = _viewport.ToScreen(new FlowPoint(r.X + r.Width, r.Y + r.Height));
+        return tl.X >= 0 && tl.Y >= 0 && br.X <= _width && br.Y <= _height;
     }
 
     /// <summary>Handles a pointer press.</summary>
@@ -437,9 +459,10 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         }
 
         var p = FlowGeometry.Snap(_viewport.ToCanvas(new FlowPoint(_width / 2, _height / 2)));
-        while (_flow.Nodes.Any(n => n.X == p.X && n.Y == p.Y))
+        var size = FlowGeometry.NodeHeight(kind);
+        for (var i = 0; i < 100 && Overlaps(p, size); i++)
         {
-            p = new FlowPoint(p.X + FlowGeometry.Grid, p.Y + FlowGeometry.Grid);
+            p = new FlowPoint(p.X, p.Y + FlowGeometry.Grid);
         }
 
         var node = FlowNode.Create(kind, FlowTexts.KindName(kind), p.X, p.Y);
@@ -447,6 +470,17 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         {
             Select(node.Id);
         }
+    }
+
+    private bool Overlaps(FlowPoint p, double height)
+    {
+        const double Margin = FlowGeometry.Grid;
+        return _flow.Nodes.Any(n =>
+        {
+            var b = FlowGeometry.Bounds(n);
+            return p.X < b.X + b.Width + Margin && p.X + FlowGeometry.NodeWidth + Margin > b.X
+                && p.Y < b.Y + b.Height + Margin && p.Y + height + Margin > b.Y;
+        });
     }
 
     [RelayCommand(CanExecute = nameof(CanEdit))]

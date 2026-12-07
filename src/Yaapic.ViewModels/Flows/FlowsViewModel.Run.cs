@@ -141,7 +141,12 @@ public sealed partial class FlowsViewModel
 
         Result = result;
         var s = FlowRunSummary.From(result);
-        SummaryText = Strings.FlowsSummary(s.Steps, s.RequestsSent, s.TestsPassed, s.TestsFailed, ResponseText.FormatDuration(s.Duration));
+        SummaryText = string.Join(" · ",
+            FlowTexts.Count(s.Steps, Strings.FlowsSummaryStepsOne(s.Steps), Strings.FlowsSummaryStepsOther(s.Steps)),
+            FlowTexts.Count(s.RequestsSent, Strings.FlowsSummaryRequestsOne(s.RequestsSent), Strings.FlowsSummaryRequestsOther(s.RequestsSent)),
+            FlowTexts.Count(s.TestsPassed, Strings.FlowsSummaryPassedOne(s.TestsPassed), Strings.FlowsSummaryPassedOther(s.TestsPassed)),
+            Strings.FlowsSummaryFailed(s.TestsFailed),
+            ResponseText.FormatDuration(s.Duration));
         StatusText = result.Status switch
         {
             RunStatus.Completed => Strings.FlowsStatusCompleted,

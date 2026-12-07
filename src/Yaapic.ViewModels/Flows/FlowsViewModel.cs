@@ -176,13 +176,18 @@ public sealed partial class FlowsViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
-    private async Task NewFlowAsync() =>
-        await StoreAndSelectAsync(FlowDefinition.Create(UniqueName(Strings.FlowsNew)));
+    private async Task NewFlowAsync()
+    {
+        if (await ConfirmLeaveAsync())
+        {
+            await StoreAndSelectAsync(FlowDefinition.Create(UniqueName(Strings.FlowsNew)));
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task DuplicateAsync()
     {
-        if (_saved is not { } source)
+        if (_saved is null || !await ConfirmLeaveAsync() || _saved is not { } source)
         {
             return;
         }
@@ -268,7 +273,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         var item = new FlowListItemViewModel(flow);
         Flows.Add(item);
         Sort();
-        await SelectAsync(item);
+        Show(item);
     }
 
     private async Task<bool> SaveEditedAsync()
