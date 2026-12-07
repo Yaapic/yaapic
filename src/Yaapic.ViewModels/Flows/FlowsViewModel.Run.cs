@@ -150,6 +150,7 @@ public sealed partial class FlowsViewModel
             Canvas.IsReadOnly = _saved is null;
         }
 
+        Canvas.EndRun(result.Status);
         Result = result;
         var s = FlowRunSummary.From(result);
         SummaryText = string.Join(" · ",

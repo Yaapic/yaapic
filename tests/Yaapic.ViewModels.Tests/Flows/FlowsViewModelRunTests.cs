@@ -123,6 +123,20 @@ public sealed class FlowsViewModelRunTests
     }
 
     [Fact]
+    public async Task A_finished_run_leaves_the_canvas_finished_with_unvisited_nodes_not_reached()
+    {
+        var orphan = FlowNode.Create(FlowNodeKind.End, "Orphan", 600, 200);
+        var flow = Flow() with { Nodes = [_start, _call, _check, _end, orphan] };
+        var vm = await LoadedAsync(flows: flow);
+
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(FlowRunPhase.Finished, vm.Canvas.RunPhase);
+        Assert.Equal(FlowNodeRunState.NotReached, vm.Canvas.Nodes.Single(n => n.Id == orphan.Id).RunState);
+        Assert.Equal(FlowNodeRunState.Passed, vm.Canvas.Nodes.Single(n => n.Id == _call.Id).RunState);
+    }
+
+    [Fact]
     public async Task Run_is_disabled_by_a_validation_error()
     {
         var vm = await LoadedAsync();

@@ -373,6 +373,126 @@ public sealed class FlowCanvasViewModelTests
         Assert.False(_vm.Nodes[2].HasWarning);
     }
 
+    private static FlowStepResult StepOf(FlowNode node, FlowStepOutcome outcome, string? port) =>
+        new(0, node.Id, node.Name, node.Kind, outcome, port, TimeSpan.Zero, null, [], [], null);
+
+    private void ScriptedRun(FlowNode end, FlowEdge[] edges)
+    {
+        _vm.Load(new FlowDefinition(Guid.NewGuid(), "Run", [], [Start, Login, Cond, end], edges));
+    }
+
+    private static readonly FlowNode Cond = new(Guid.NewGuid(), FlowNodeKind.Condition, "Cond", 600, 120);
+
+    [Fact]
+    public void A_scripted_run_gives_the_node_and_edge_states_with_one_active_edge()
+    {
+        var end = new FlowNode(Guid.NewGuid(), FlowNodeKind.End, "End", 900, 120);
+        FlowEdge[] edges = [Edge(Start, FlowPorts.Out, Login), Edge(Login, FlowPorts.Out, Cond), Edge(Cond, FlowPorts.True, end), Edge(Cond, FlowPorts.False, Login)];
+        ScriptedRun(end, edges);
+        Assert.Equal(FlowRunPhase.Idle, _vm.RunPhase);
+
+        _vm.MarkRunning(Start.Id);
+        Assert.Equal(FlowRunPhase.Running, _vm.RunPhase);
+        Assert.DoesNotContain(_vm.Edges, e => e.RunState == FlowEdgeRunState.Active);
+        _vm.MarkStep(StepOf(Start, FlowStepOutcome.Passed, FlowPorts.Out));
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[0].RunState);
+        _vm.MarkRunning(Login.Id);
+        Assert.Equal(FlowEdgeRunState.Active, _vm.Edges[0].RunState);
+        Assert.Equal(FlowNodeRunState.Running, Node(Login.Id).RunState);
+        _vm.MarkStep(StepOf(Login, FlowStepOutcome.Passed, FlowPorts.Out));
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[0].RunState);
+        _vm.MarkRunning(Cond.Id);
+        Assert.Single(_vm.Edges, e => e.RunState == FlowEdgeRunState.Active);
+        _vm.MarkStep(StepOf(Cond, FlowStepOutcome.Failed, FlowPorts.False));
+        Assert.Equal(FlowEdgeRunState.Failed, _vm.Edges[3].RunState);
+        Assert.Equal(FlowEdgeRunState.None, _vm.Edges[2].RunState);
+
+        // The loop back re-runs Login: the last taken state wins and the count grows.
+        _vm.MarkRunning(Login.Id);
+        Assert.Equal(FlowEdgeRunState.Active, _vm.Edges[3].RunState);
+        _vm.MarkStep(StepOf(Login, FlowStepOutcome.Passed, FlowPorts.Out));
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[1].RunState);
+        Assert.Equal(FlowEdgeRunState.Failed, _vm.Edges[3].RunState);
+        Assert.Equal("×2", Node(Login.Id).RunCountText);
+
+        _vm.EndRun(RunStatus.Completed);
+        Assert.Equal(FlowRunPhase.Finished, _vm.RunPhase);
+        Assert.Equal(FlowNodeRunState.NotReached, Node(end.Id).RunState);
+        Assert.Equal(FlowEdgeRunState.NotTaken, _vm.Edges[2].RunState);
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[0].RunState);
+
+        _vm.Load(_vm.Definition);
+        Assert.Equal(FlowRunPhase.Idle, _vm.RunPhase);
+        Assert.All(_vm.Nodes, n => Assert.Equal(FlowNodeRunState.None, n.RunState));
+        Assert.All(_vm.Edges, e => Assert.Equal(FlowEdgeRunState.None, e.RunState));
+    }
+
+    [Theory]
+    [InlineData(RunStatus.Canceled, FlowNodeRunState.Skipped)]
+    [InlineData(RunStatus.Stopped, FlowNodeRunState.Skipped)]
+    [InlineData(RunStatus.Failed, FlowNodeRunState.Error)]
+    public void EndRun_settles_the_running_node_and_active_edge(RunStatus status, FlowNodeRunState expected)
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        _vm.MarkRunning(Start.Id);
+        _vm.MarkStep(StepOf(Start, FlowStepOutcome.Passed, FlowPorts.Out));
+        _vm.MarkRunning(Login.Id);
+
+        _vm.EndRun(status);
+
+        Assert.Equal(expected, Node(Login.Id).RunState);
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[0].RunState);
+        _vm.ResetRunState();
+        Assert.Equal(FlowRunPhase.Idle, _vm.RunPhase);
+        Assert.Equal(FlowEdgeRunState.None, _vm.Edges[0].RunState);
+    }
+
+    [Fact]
+    public void IsRunAnimated_and_the_run_notifications_follow_the_phase_and_reduced_motion()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        var changed = new List<string?>();
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        var edgeChanged = new List<string?>();
+        _vm.Edges[0].PropertyChanged += (_, e) => edgeChanged.Add(e.PropertyName);
+        var nodeChanged = new List<string?>();
+        Node(Start.Id).PropertyChanged += (_, e) => nodeChanged.Add(e.PropertyName);
+
+        Assert.False(_vm.IsRunAnimated);
+        _vm.MarkRunning(Start.Id);
+        Assert.True(_vm.IsRunAnimated);
+        _vm.ReduceMotion = true;
+        Assert.False(_vm.IsRunAnimated);
+        _vm.ReduceMotion = false;
+        _vm.MarkStep(StepOf(Start, FlowStepOutcome.Passed, FlowPorts.Out));
+        _vm.EndRun(RunStatus.Completed);
+        Assert.False(_vm.IsRunAnimated);
+
+        Assert.Contains(nameof(FlowCanvasViewModel.RunPhase), changed);
+        Assert.Contains(nameof(FlowCanvasViewModel.IsRunAnimated), changed);
+        Assert.Contains(nameof(FlowEdgeViewModel.RunState), edgeChanged);
+        Assert.Contains(nameof(FlowEdgeViewModel.IsTaken), edgeChanged);
+        Assert.Contains(nameof(FlowEdgeViewModel.RunStateText), edgeChanged);
+        Assert.Contains(nameof(FlowNodeViewModel.RunStateText), nodeChanged);
+    }
+
+    [Fact]
+    public void Run_state_texts_are_localized()
+    {
+        _vm.Load(Flow(Edge(Start, FlowPorts.Out, Login)));
+        Assert.Equal("", Node(Start.Id).RunStateText);
+        Assert.Equal("", _vm.Edges[0].RunStateText);
+        Assert.Equal("Running", Strings.FlowsRunRunning);
+        Assert.Equal("Not reached", Strings.FlowsRunNotReached);
+        Assert.Equal("Taken after a failure", Strings.FlowsRunTakenAfterFailure);
+        _vm.MarkRunning(Start.Id);
+        Assert.Equal("Running", Node(Start.Id).RunStateText);
+        _vm.EndRun(RunStatus.Completed);
+        Assert.Equal("Skipped", Node(Start.Id).RunStateText);
+        Assert.Equal("Not reached", Node(Login.Id).RunStateText);
+        Assert.Equal("Not taken", _vm.Edges[0].RunStateText);
+    }
+
     [Fact]
     public void MarkStep_sets_the_state_the_count_and_the_taken_edges()
     {
@@ -391,6 +511,7 @@ public sealed class FlowCanvasViewModelTests
         Assert.Equal("", Node(Start.Id).RunCountText);
         Assert.Equal("×2", Node(Login.Id).RunCountText);
         Assert.True(_vm.Edges[0].IsTaken);
+        Assert.Equal(FlowEdgeRunState.Taken, _vm.Edges[0].RunState);
 
         _vm.ResetRunState();
         Assert.Equal(FlowNodeRunState.None, Node(Login.Id).RunState);

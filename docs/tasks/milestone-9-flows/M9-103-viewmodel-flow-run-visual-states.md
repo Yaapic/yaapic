@@ -1,6 +1,6 @@
 # M9-103: ViewModel: run visual states of nodes and edges
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-101
 
@@ -57,15 +57,15 @@ Drawing (M9-105 to M9-109); nested sub-flow nodes inside the called flow (the ca
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs`: a scripted progress sequence (start → request passed on `out` →
+- [x] `tests/Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs`: a scripted progress sequence (start → request passed on `out` →
   condition running → condition failed on `false` → end) gives the expected node and edge states after each call, including one
   `Active` edge at a time; a for-each loop re-running a node keeps the last taken state and counts; `EndRun(Completed)` marks unvisited
   nodes `NotReached` and untaken edges `NotTaken`; `EndRun(Canceled)` turns the running node `Skipped`, `EndRun(Failed)` turns it
   `Error`; `ResetRunState` and `Load` return to `Idle` with every state `None`.
-- [ ] `IsRunAnimated` is true only while running without `ReduceMotion`; property-change notifications for `RunPhase`, `IsRunAnimated`,
+- [x] `IsRunAnimated` is true only while running without `ReduceMotion`; property-change notifications for `RunPhase`, `IsRunAnimated`,
   `RunState`, `IsTaken` and `RunStateText` (node and edge) are raised; the texts in English and French.
-- [ ] `FlowsViewModelRunTests.cs`: after a run (fake step executor), the canvas is `Finished` and unvisited nodes are `NotReached`.
-- [ ] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; ADR 0031 updated.
+- [x] `FlowsViewModelRunTests.cs`: after a run (fake step executor), the canvas is `Finished` and unvisited nodes are `NotReached`.
+- [x] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; ADR 0031 updated.
 
 ## Suggested commit message
 

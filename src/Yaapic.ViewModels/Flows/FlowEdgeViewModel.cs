@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Yaapic.Core.Flows.Canvas;
+using Yaapic.Localization;
 
 namespace Yaapic.ViewModels.Flows;
 
@@ -17,10 +18,25 @@ public sealed partial class FlowEdgeViewModel(Guid id, Guid from, string port, G
     private bool _isSelected;
 
     [ObservableProperty]
-    private bool _isTaken;
+    [NotifyPropertyChangedFor(nameof(IsTaken))]
+    [NotifyPropertyChangedFor(nameof(RunStateText))]
+    private FlowEdgeRunState _runState;
 
     [ObservableProperty]
     private string _accessibleName = "";
+
+    /// <summary>Gets a value indicating whether the run travelled or is travelling this edge.</summary>
+    public bool IsTaken => RunState is FlowEdgeRunState.Active or FlowEdgeRunState.Taken or FlowEdgeRunState.Failed;
+
+    /// <summary>Gets the run state as text (empty when there is none), for the automation status.</summary>
+    public string RunStateText => RunState switch
+    {
+        FlowEdgeRunState.Active => Strings.FlowsRunRunning,
+        FlowEdgeRunState.Taken => Strings.FlowsRunTaken,
+        FlowEdgeRunState.Failed => Strings.FlowsRunTakenAfterFailure,
+        FlowEdgeRunState.NotTaken => Strings.FlowsRunNotTaken,
+        _ => "",
+    };
 
     /// <summary>Gets the edge id.</summary>
     public Guid Id { get; } = id;

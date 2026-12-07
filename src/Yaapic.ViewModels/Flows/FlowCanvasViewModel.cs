@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
 using Yaapic.Core.Flows.Canvas;
+using Yaapic.Core.Runner;
 using Yaapic.Domain.Flows;
 using Yaapic.Localization;
 
@@ -26,6 +27,8 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     private readonly Stack<FlowDefinition> _redo = new();
     private readonly List<Guid> _selectedNodes = [];
     private readonly Dictionary<Guid, FlowPoint> _dragOrigins = [];
+    private readonly List<FlowEdgeViewModel> _lastTaken = [];
+    private readonly Dictionary<Guid, FlowEdgeRunState> _takenState = [];
     private IFlowRequestResolver _requests;
     private IReadOnlyList<FlowDefinition> _flows = [];
     private FlowDefinition _flow = new(Guid.Empty, "", [], [], []);
@@ -46,6 +49,14 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
 
     [ObservableProperty]
     private FlowBezier? _pendingEdge;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRunAnimated))]
+    private FlowRunPhase _runPhase;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRunAnimated))]
+    private bool _reduceMotion;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddNodeCommand))]
@@ -115,6 +126,9 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     /// <summary>Gets the selected edge, or <see langword="null"/>.</summary>
     public FlowEdgeViewModel? SelectedEdge => _selectedEdge is { } id ? Edges.FirstOrDefault(e => e.Id == id) : null;
 
+    /// <summary>Gets a value indicating whether the run visuals animate: a run in progress and no reduced-motion request.</summary>
+    public bool IsRunAnimated => RunPhase == FlowRunPhase.Running && !ReduceMotion;
+
     /// <summary>Gets the ids of the selected nodes, in selection order.</summary>
     public IReadOnlyList<Guid> SelectedNodeIds => [.. _selectedNodes];
 
@@ -132,6 +146,9 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         Edges.Clear();
         SetSelection([], null);
         SetFlow(flow);
+        _lastTaken.Clear();
+        _takenState.Clear();
+        RunPhase = FlowRunPhase.Idle;
         _fitPending = true;
         _fitted = false;
         Fit();
@@ -434,7 +451,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         }
     }
 
-    /// <summary>Clears the run badges, counts and taken edges.</summary>
+    /// <summary>Clears the run badges, counts and edge states.</summary>
     public void ResetRunState()
     {
         foreach (var n in Nodes)
@@ -445,14 +462,25 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
 
         foreach (var e in Edges)
         {
-            e.IsTaken = false;
+            e.RunState = FlowEdgeRunState.None;
         }
+
+        _lastTaken.Clear();
+        _takenState.Clear();
+        RunPhase = FlowRunPhase.Idle;
     }
 
-    /// <summary>Shows a node as running.</summary>
+    /// <summary>Shows a node as running and the edges that led to it as active.</summary>
     /// <param name="nodeId">The node id.</param>
     public void MarkRunning(Guid nodeId)
     {
+        RestoreActiveEdges();
+        RunPhase = FlowRunPhase.Running;
+        foreach (var e in _lastTaken.Where(e => e.To == nodeId))
+        {
+            e.RunState = FlowEdgeRunState.Active;
+        }
+
         if (FindNodeVm(nodeId) is { } vm)
         {
             vm.RunState = FlowNodeRunState.Running;
@@ -464,6 +492,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     public void MarkStep(FlowStepResult step)
     {
         ArgumentNullException.ThrowIfNull(step);
+        RestoreActiveEdges();
         if (FindNodeVm(step.NodeId) is { } vm)
         {
             vm.RunState = step.Outcome switch
@@ -476,9 +505,47 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
             vm.RunCount++;
         }
 
+        var state = step.Outcome is FlowStepOutcome.Failed or FlowStepOutcome.Error ? FlowEdgeRunState.Failed : FlowEdgeRunState.Taken;
+        _lastTaken.Clear();
         foreach (var e in Edges.Where(e => e.From == step.NodeId && e.Port == step.Port))
         {
-            e.IsTaken = true;
+            e.RunState = state;
+            _takenState[e.Id] = state;
+            _lastTaken.Add(e);
+        }
+    }
+
+    /// <summary>Ends the run: settles active edges, the node still running and everything never reached.</summary>
+    /// <param name="status">How the run ended.</param>
+    public void EndRun(RunStatus status)
+    {
+        RestoreActiveEdges();
+        foreach (var n in Nodes)
+        {
+            if (n.RunState == FlowNodeRunState.Running)
+            {
+                n.RunState = status == RunStatus.Failed ? FlowNodeRunState.Error : FlowNodeRunState.Skipped;
+            }
+            else if (n.RunState == FlowNodeRunState.None)
+            {
+                n.RunState = FlowNodeRunState.NotReached;
+            }
+        }
+
+        foreach (var e in Edges.Where(e => e.RunState == FlowEdgeRunState.None))
+        {
+            e.RunState = FlowEdgeRunState.NotTaken;
+        }
+
+        _lastTaken.Clear();
+        RunPhase = FlowRunPhase.Finished;
+    }
+
+    private void RestoreActiveEdges()
+    {
+        foreach (var e in Edges.Where(e => e.RunState == FlowEdgeRunState.Active))
+        {
+            e.RunState = _takenState.GetValueOrDefault(e.Id, FlowEdgeRunState.Taken);
         }
     }
 

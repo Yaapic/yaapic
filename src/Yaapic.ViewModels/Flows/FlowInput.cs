@@ -75,4 +75,58 @@ public enum FlowNodeRunState
 
     /// <summary>The last step was skipped.</summary>
     Skipped,
+
+    /// <summary>The run ended before reaching the node.</summary>
+    NotReached,
+}
+
+/// <summary>The run state of an edge.</summary>
+public enum FlowEdgeRunState
+{
+    /// <summary>No run, or not shown.</summary>
+    None,
+
+    /// <summary>Being travelled now.</summary>
+    Active,
+
+    /// <summary>Taken by the run.</summary>
+    Taken,
+
+    /// <summary>Taken after a failed or errored step.</summary>
+    Failed,
+
+    /// <summary>The run ended without taking it.</summary>
+    NotTaken,
+}
+
+/// <summary>The phase of the current run on the canvas.</summary>
+public enum FlowRunPhase
+{
+    /// <summary>No run shown.</summary>
+    Idle,
+
+    /// <summary>A run is in progress.</summary>
+    Running,
+
+    /// <summary>The run ended and its result is shown.</summary>
+    Finished,
+}
+
+/// <summary>Motion constants shared by both views so the run visuals match.</summary>
+public static class FlowRunMotion
+{
+    /// <summary>Pulse period of the running node glow, in milliseconds.</summary>
+    public const int PulsePeriodMs = 1200;
+
+    /// <summary>Dash march period of the active edge, in milliseconds.</summary>
+    public const int DashPeriodMs = 800;
+
+    /// <summary>Duration of a colour change, in milliseconds.</summary>
+    public const int StateFadeMs = 150;
+
+    /// <summary>Opacity of a node the run never reached.</summary>
+    public const double NotReachedOpacity = 0.45;
+
+    /// <summary>Gets the dash pattern (dash, gap) of the active edge, in stroke widths.</summary>
+    public static IReadOnlyList<double> ActiveDash { get; } = [6, 4];
 }

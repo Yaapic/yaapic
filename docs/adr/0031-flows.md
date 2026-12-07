@@ -188,8 +188,11 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   "Missing request" in the node summary with the warning colour.
 - Saving: a Save button and a dirty marker, as mock servers: switching flows or closing Yaapic with unsaved edits asks Save / Discard /
   Cancel (`ConfirmUnsavedAsync`). Ctrl+S keeps doing nothing outside the requests section (ADR 0023).
-- Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped) and
-  how many times it ran when more than once; edges taken in the run are drawn with the accent brush.
+- Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped, or
+  not reached once the run ended without visiting it) and how many times it ran when more than once. Edges are active (being travelled,
+  dash march), taken, taken after a failure, or not taken. The canvas view model decides every state; the views only draw them. With the
+  operating system's reduced-motion setting there is no pulse, dash march or fade, only the colours. Colour is never the only cue: each
+  state has a badge glyph and a text exposed as the automation status.
 
 ### Out of scope
 

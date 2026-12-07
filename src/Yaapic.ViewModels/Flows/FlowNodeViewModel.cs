@@ -26,6 +26,7 @@ public sealed partial class FlowNodeViewModel : ObservableObject
     private bool _isSelected;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RunStateText))]
     private FlowNodeRunState _runState;
 
     [ObservableProperty]
@@ -78,7 +79,19 @@ public sealed partial class FlowNodeViewModel : ObservableObject
     /// <summary>Gets the input port (when the kind has one) then the output ports.</summary>
     public IReadOnlyList<FlowPortViewModel> Ports { get; }
 
-    /// <summary>Gets how many times the node ran, as "×n" when more than once; else empty.</summary>
+    /// <summary>Gets the run state as text (empty when there is none), for the automation status.</summary>
+    public string RunStateText => RunState switch
+    {
+        FlowNodeRunState.Running => Strings.FlowsRunRunning,
+        FlowNodeRunState.Passed => Strings.RunnerOutcomePassed,
+        FlowNodeRunState.Failed => Strings.RunnerOutcomeFailed,
+        FlowNodeRunState.Error => Strings.RunnerOutcomeError,
+        FlowNodeRunState.Skipped => Strings.RunnerOutcomeSkipped,
+        FlowNodeRunState.NotReached => Strings.FlowsRunNotReached,
+        _ => "",
+    };
+
+    /// <summary>Gets the run count text, empty unless the node ran more than once.</summary>
     public string RunCountText => RunCount > 1 ? "×" + RunCount.ToString(CultureInfo.CurrentCulture) : "";
 
     /// <summary>Gets the accessible name, "{kind}: {name}".</summary>

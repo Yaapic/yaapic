@@ -1208,6 +1208,21 @@ public static class Strings
     /// <summary>Run</summary>
     public static string FlowsRun => Localizer.Pick("Run", "Exécuter");
 
+    /// <summary>Not reached</summary>
+    public static string FlowsRunNotReached => Localizer.Pick("Not reached", "Non atteint");
+
+    /// <summary>Not taken</summary>
+    public static string FlowsRunNotTaken => Localizer.Pick("Not taken", "Non emprunté");
+
+    /// <summary>Running</summary>
+    public static string FlowsRunRunning => Localizer.Pick("Running", "En cours");
+
+    /// <summary>Taken</summary>
+    public static string FlowsRunTaken => Localizer.Pick("Taken", "Emprunté");
+
+    /// <summary>Taken after a failure</summary>
+    public static string FlowsRunTakenAfterFailure => Localizer.Pick("Taken after a failure", "Emprunté après un échec");
+
     /// <summary>Save</summary>
     public static string FlowsSave => Localizer.Pick("Save", "Enregistrer");
 
