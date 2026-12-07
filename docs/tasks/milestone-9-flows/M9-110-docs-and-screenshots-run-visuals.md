@@ -1,6 +1,6 @@
 # M9-110: Docs and WinUI screenshots: flow fixes and run visuals
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-104, M9-106, M9-107, M9-109
 
@@ -32,9 +32,17 @@ Avalonia screenshots; video captures of the animation.
 
 ## Acceptance criteria
 
-- [ ] Wiki page(s), screenshots, README and wiki images committed; every M9-26 defect marked fixed with its commit.
-- [ ] No process left running; 0 warnings, all tests green.
+- [x] Wiki page(s), screenshots, README and wiki images committed; every M9-26 defect marked fixed with its commit.
+- [x] No process left running; 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `docs: document flow run visuals and retake the flows screenshots`
+
+## Notes
+
+- Seed (`Capture-WinUI.ps1`, `flows`): added a 3 s "Wait" delay node between "Log in" and "Create user", and a `fail` edge from "Check created" to "Stop", so a run can be caught in progress and a red edge after a failure exists. Result steps are now 17 and a full run takes about 3 s. `Capture-M9.ps1` waits 9.5 s after Run, and has the new `running` and `results-collapsed` screens; its French entries had an operator-precedence bug (`'x', $a + 'y'`) that made them fail, fixed.
+- Seen on the published AOT exe: the running node pulses (cyan outline), the edge into it shows marching dashes, taken edges are green, the failed node is red and the edge leaving its `fail` port is red, not-taken edges are faded. Screenshots are stills, so the motion itself is confirmed by eye on a live run only (pulse and dash segment visible in `running-*`).
+- Wiki: `docs/wiki/Flows.md` "Run a flow" and "Results" updated (colours, badges, reduced motion, collapsing, 100 % reveal) and `26-flows-running.png` added; there is no French wiki page. Colour names in the wiki (green, red, grey) match the captures. ADR 0031 checked: it matches what shipped.
+- Capture runs overlapping in time make captures fail (shared stub port); run them one at a time.
+- Not verified (left as they are in M9-105/M9-106): "Animation effects" off, idle CPU of the dash timer, Accessibility Insights, 50-node smoothness, and the macOS/Linux checks of M9-107/108/109.

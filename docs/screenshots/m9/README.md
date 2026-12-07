@@ -1,7 +1,7 @@
 # Milestone 9 screenshots (Flows view)
 
 Taken from the Native AOT WinUI build (1440 x 900) by `tools/screenshots/Capture-M9.ps1` on the `flows` seed of `Capture-WinUI.ps1`:
-the flows "Checkout" (start, two requests, condition, for each, set variable, script, a "Log in" sub-flow, assert, two ends), "Login"
+the flows "Checkout" (start, two requests, condition, for each, set variable, script, a "Log in" sub-flow, a 3 s "Wait" delay node, assert, two ends; the failed assertion leads to "Stop"), "Login"
 (inputs `user` and `password`, output `token`, one request) and "Draft" (a request node with no request), against the loopback stub on
 `127.0.0.1:5199`. Every screen exists in `-dark` and `-light`, English; the French ones are `canvas-fr.png` and `results-fr.png`.
 
@@ -12,24 +12,30 @@ the flows "Checkout" (start, two requests, condition, for each, set variable, sc
 | `inspector-request-*`, `-condition-`, `-foreach-`, `-script-`, `-subflow-` | one node selected, its inspector (the sub-flow one shows the input mapping table) |
 | `settings-*` | the Login flow settings: the Inputs and Outputs tables |
 | `connection-*` | a connection being drawn from the error port of "Create user" |
-| `results-*` | a finished run: badges, taken edges, nested sub-flow rows (the "Log in" row is expanded) |
-| `results-failed-*` | the same run scrolled to the failed "Check created" step, clicked |
+| `results-*` | a finished run: node and edge states, badges, nested sub-flow rows (the "Log in" row is expanded) |
+| `results-failed-*` | the same run filtered on Failed, the "Check created" row clicked: row highlighted, node revealed at 100 %, red edge after the failure |
+| `running-*` | a run paused on the "Wait" node (about 2 s in): pulsing node, marching dashes on the edge into it, taken edges green |
+| `results-collapsed-*` | a finished run with the results panel collapsed: the canvas is refitted and the summary stays visible |
 | `issues-*` | the Draft flow with an error in the issues list |
 
-The wiki pictures `docs/wiki/images/26-flows-*.png` are copies of `results-light`, `inspector-request-light` and `results-failed-light`.
+The wiki pictures `docs/wiki/images/26-flows-*.png` are copies of `results-light`, `inspector-request-light` and `results-failed-light`; `26-flows-running.png` is `running-light`.
 
-## Defects found
+## Defects found and fixed
 
-No defect blocks the view; nothing was fixed in this card, so the items below are left open.
+All five defects of the first capture (M9-26) are fixed; the screenshots above were retaken after the fixes (M9-110).
 
-1. **Backward connections.** A connection whose target lies to the left of its source (for example "Each user" done to "Log in" in the
-   seed) leaves the node, swings far out and crosses the canvas; it can leave the visible area although Fit shows every node. Left open
-   (layout of the seed is the cause here; routing of backward edges is a design choice of ADR 0031).
-2. **Canvas size with the results panel.** The results panel (260 px) leaves a canvas strip where Fit shrinks the 11-node flow to 30 %
-   and the node text is unreadable; the splitter resizes it. Left open.
-3. **Failed step selection.** Clicking a step row in the results list gives no visible marker on the matching node at the fitted zoom
-   (30 %), and the clicked row shows no visible selection highlight in the capture. Left open, not investigated further.
-4. **Unmapped sub-flow input.** The source combo box of an input that has a default but no mapping (`user` on "Log in") is blank
-   instead of saying the default is used. Left open.
-5. **Inspector length.** At 1440 x 900 the sub-flow inspector (inputs and outputs mapping tables) scrolls; its Outputs table is below
-   the fold. Expected, listed for information.
+1. **Backward connections.** A connection to a node on the left used to swing far out and leave the visible area. Fixed in M9-100
+   (commit `50431c2`): backward edges are routed near their nodes and Fit includes the edges. `canvas-*`.
+2. **Canvas size with the results panel.** The results panel squeezed the canvas (Fit gave 30 %). Fixed in M9-101 (`a3bb3ee`, the
+   panel collapses and the view is refitted while fitted) and M9-104 (`68734b2`, WinUI chevron, first height `min(260, 35 %)`).
+   `results-*` (44 %) and `results-collapsed-*`.
+3. **Failed step selection.** The capture clicked a canvas node instead of the row (a script error, found in M9-104); the row also
+   lacked a clear highlight and the node was not shown. Fixed in M9-101 (`a3bb3ee`, the clicked step is revealed) and M9-104
+   (`68734b2`, selected row indicator, selection outline sized to the zoom). `results-failed-*`.
+4. **Unmapped sub-flow input.** The source combo of an input with a default but no mapping was blank. Fixed in M9-102 (`173856c`) and
+   M9-104 (`68734b2`): it reads "Default: alice" and the value box is disabled. `inspector-subflow-*`.
+5. **Inspector length.** The sub-flow inspector scrolled and hid its Outputs table. Fixed in M9-102 (`173856c`) and M9-104
+   (`68734b2`): Inputs and Outputs are collapsible sections.
+
+Still open: the Flow combo box of the sub-flow inspector shows its placeholder "Flow" instead of the chosen flow "Login" (noticed in
+`inspector-subflow-*`, not part of the M9-26 list).

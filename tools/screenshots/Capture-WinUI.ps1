@@ -158,8 +158,8 @@ try {
             (N 7 'flow' 'Log in' 40 340 "  flow: bbbbbbbb-0000-0000-0000-000000000001`n  inputs:`n  - variable: password`n    source: text`n    name: s3cret`n  outputs:`n  - output: token`n    variable: authToken`n") +
             (N 8 'request' 'Create user' 280 340 "  request: 11111111-0000-0000-0000-000000000002`n") +
             (N 9 'assert' 'Check created' 520 340 ("  checks:`n" + (Chk 'status' '' 'equals' '200'))) +
-            (N 10 'end' 'Done' 760 480) + (N 11 'end' 'Stop' 520 200)
-        $edges = (E 1 1 'out' 2) + (E 2 2 'out' 3) + (E 3 3 'true' 4) + (E 4 3 'false' 11) + (E 5 4 'item' 5) + (E 6 5 'out' 6) + (E 7 4 'done' 7) + (E 8 7 'out' 8) + (E 9 8 'out' 9) + (E 10 9 'pass' 10)
+            (N 10 'end' 'Done' 760 480) + (N 11 'end' 'Stop' 520 200) + (N 12 'delay' 'Wait' 160 480 "  delayMs: 3000`n")
+        $edges = (E 1 1 'out' 2) + (E 2 2 'out' 3) + (E 3 3 'true' 4) + (E 4 3 'false' 11) + (E 5 4 'item' 5) + (E 6 5 'out' 6) + (E 7 4 'done' 7) + (E 8 7 'out' 12) + (E 11 12 'out' 8) + (E 12 9 'fail' 11) + (E 9 8 'out' 9) + (E 10 9 'pass' 10)
         [IO.File]::WriteAllText("$flowDir\checkout.flow.yaml", "version: 1`nid: aaaaaaaa-0000-0000-0000-000000000001`nname: Checkout`nvariables:`n- key: region`n  value: eu`n  enabled: true`nnodes:`n$nodes" + "edges:`n$edges", [Text.UTF8Encoding]::new($false))
         # "Draft": a request node with no request chosen, which is a validation error in the issues list.
         [IO.File]::WriteAllText("$flowDir\draft.flow.yaml", "version: 1`nid: cccccccc-0000-0000-0000-000000000001`nname: Draft`nvariables: []`nnodes:`n- id: cccccccc-0000-0000-0001-000000000001`n  kind: start`n  name: Start`n  x: 40`n  y: 60`n- id: cccccccc-0000-0000-0001-000000000002`n  kind: request`n  name: Fetch profile`n  x: 300`n  y: 40`n  request: `"`"`nedges:`n- id: cccccccc-0000-0000-0002-000000000001`n  from: cccccccc-0000-0000-0001-000000000001`n  port: out`n  to: cccccccc-0000-0000-0001-000000000002`n", [Text.UTF8Encoding]::new($false))

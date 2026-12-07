@@ -22,8 +22,10 @@ $screens = [ordered]@{
     'inspector-subflow'   = @('-Steps', (& $node 'Sub-flow: Log in'))
     'settings'            = @('-Steps', ($open + 'clickitem:@FlowList:2|wait:1000'))
     'connection'          = @('-Steps', ($open + 'dragport:Request: Create user,1,60,110|wait:300'))
-    'results'             = @('-Steps', ($open + 'invoke:Run|wait:6000|scrollto:9 Log in|wait:500'))
-    'results-failed'      = @('-Steps', ($open + 'invoke:Run|wait:6000|clickitem:@FilterChips:1|wait:700|clickitem:@StepList:-1|wait:900'))
+    'results'             = @('-Steps', ($open + 'invoke:Run|wait:9500|scrollto:9 Log in|wait:500'))
+    'results-failed'      = @('-Steps', ($open + 'invoke:Run|wait:9500|clickitem:@FilterChips:1|wait:700|clickitem:@StepList:-1|wait:900'))
+    'running'             = @('-Steps', ($open + 'invoke:Run|wait:2200'))
+    'results-collapsed'   = @('-Steps', ($open + 'invoke:Run|wait:9500|invoke:Hide results|wait:900'))
     'issues'              = @('-Steps', ($open + 'clickitem:@FlowList:1|wait:1000'))
 }
 foreach ($name in $screens.Keys) {
@@ -39,7 +41,7 @@ foreach ($name in $screens.Keys) {
     }
 }
 if (-not $Only -or $Only -eq 'french') {
-    foreach ($f in @(@('canvas-fr', $open + 'wait:500'), @('results-fr', $open + 'invoke:Exécuter|wait:6000|scrollto:9 Log in|wait:500'))) {
+    foreach ($f in @(@('canvas-fr', ($open + 'wait:500')), @('results-fr', ($open + 'invoke:Exécuter|wait:9500|scrollto:9 Log in|wait:500')))) {
         $done = $false
         for ($try = 1; $try -le 3 -and -not $done; $try++) {
             & pwsh -NoProfile -File $capture -Theme dark -Language french -Seed flows -Steps $f[1] -Out (Join-Path $Out "$($f[0]).png")

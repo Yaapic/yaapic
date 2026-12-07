@@ -109,8 +109,17 @@ are affected; their Sub-flow nodes then show **Missing flow**.
 
 ## Run a flow
 
-1. Select **Run**. Each node shows a badge: running, passed, failed, error or skipped, and a count when it ran more than once. Links
-   taken during the run are highlighted.
+1. Select **Run**. Each node shows its state as a colour and a badge (and a count when it ran more than once):
+   - running: a pulsing outline;
+   - passed: green;
+   - failed or error: red;
+   - skipped: grey;
+   - not reached: dimmed.
+
+   Links have colours too: the link being travelled now is animated with marching dashes, links taken are green, a link taken after a
+   failure is red, and links not taken are faded. The badges and the status read by a screen reader carry the same information, so
+   colour is never the only signal. Animations follow the Windows **Animation effects** setting; on macOS and Linux set
+   `YAAPIC_REDUCE_MOTION=1` to turn them off.
 2. Select **Stop** to end the run early. The status is **Stopped** and the steps already done stay in the results.
 
 Only one flow runs at a time. You can show another section while it runs. **Keep variable values** saves changes that scripts make to the
@@ -122,8 +131,10 @@ and are listed. Warnings, such as a node that is never reached or a request that
 ## Results
 
 The **Results** panel below the canvas lists every step in order with its outcome, the port it took and its duration, and a summary
-(steps, requests, tests passed, failures). Use **All** and **Failed** to filter. Select a step to select its node. A Sub-flow step
+(steps, requests, tests passed, failures). Use **All** and **Failed** to filter. Select a step to select its node and show it at 100 %. Use the arrow at the top right of the panel to collapse it and give the canvas more room. A Sub-flow step
 holds the steps of the called flow, indented below it, and can be collapsed.
+
+![The canvas while a run is paused on a Wait node: the running node pulses and the links taken so far are highlighted](images/26-flows-running.png)
 
 ![The Results panel after a run: the steps of the Log in sub-flow, a passed request and a failed Check created assertion](images/26-flows-results-failed.png)
 
