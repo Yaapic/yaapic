@@ -141,9 +141,9 @@ public sealed class RunOutputTests : IDisposable
     public async Task A_canceled_run_gives_130_and_still_writes_the_report()
     {
         Folder();
-        Request("A", "/delay/2000");
+        Request("A", "/delay/10000");
         var file = Path.Combine(_cwd, "c.json");
-        using var cts = new CancellationTokenSource(300);
+        using var cts = new CancellationTokenSource(2000); // cold CI runners need well over 300 ms to print the first line
         var (code, o, _) = await Run(["--reporter", "json", "--output", file], ct: cts.Token);
         Assert.Equal(130, code);
         Assert.StartsWith("Running", o, StringComparison.Ordinal);
