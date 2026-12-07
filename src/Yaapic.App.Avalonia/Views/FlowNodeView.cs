@@ -1,11 +1,13 @@
 using System.ComponentModel;
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Yaapic.App.Avalonia.Controls;
 using Yaapic.Domain.Flows;
@@ -37,6 +39,7 @@ public sealed class FlowNodeView : Canvas
     private static readonly Geometry Triangle = Geometry.Parse("M12 4l9 16h-18zM12 10v4M12 17v1");
 
     private readonly Border _card = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 3, 8, 0) };
+    private readonly Border _glow = new() { CornerRadius = new CornerRadius(10), IsVisible = false, IsHitTestVisible = false };
     private readonly Path _glyph = Icon(14);
     private readonly TextBlock _title = new()
     {
@@ -53,6 +56,7 @@ public sealed class FlowNodeView : Canvas
     private readonly List<TextBlock> _labels = [];
     private FlowNodeViewModel? _node;
     private FlowCanvasViewModel? _canvas;
+    private CancellationTokenSource? _pulse;
 
     /// <summary>Initializes an empty node view; it binds itself when its data context is set.</summary>
     public FlowNodeView()
@@ -83,6 +87,9 @@ public sealed class FlowNodeView : Canvas
         header.Children.Add(_count);
         header.Children.Add(_badgeHost);
         _card.Child = new StackPanel { Children = { header, _summary } };
+        SetLeft(_glow, -4);
+        SetTop(_glow, -4);
+        Children.Add(_glow);
         Children.Add(_card);
         DataContextChanged += (_, _) => Bind(DataContext as FlowNodeViewModel);
         AttachedToVisualTree += (_, _) =>
@@ -94,6 +101,7 @@ public sealed class FlowNodeView : Canvas
                 _canvas.PropertyChanged += OnCanvasChanged;
             }
 
+            ApplyMotion();
             ShowSelection();
         };
         DetachedFromVisualTree += (_, _) =>
@@ -103,6 +111,8 @@ public sealed class FlowNodeView : Canvas
                 _canvas.PropertyChanged -= OnCanvasChanged;
                 _canvas = null;
             }
+
+            StopPulse();
         };
         ActualThemeVariantChanged += (_, _) => ApplyBrushes();
     }
@@ -142,6 +152,8 @@ public sealed class FlowNodeView : Canvas
 
         Width = _card.Width = node.Width;
         Height = _card.Height = node.Height;
+        _glow.Width = node.Width + 8;
+        _glow.Height = node.Height + 8;
         _glyph.Data = KindGeometry(node.Kind);
         BuildPorts(node);
         node.PropertyChanged += OnNodeChanged;
@@ -153,7 +165,7 @@ public sealed class FlowNodeView : Canvas
     private void ApplyBrushes()
     {
         var muted = FlowBrushes.Find(this, "YaapicTextSecondaryBrush");
-        _card.Background = FlowBrushes.Find(this, "YaapicSurfaceRaisedBrush");
+        _glow.Background = FlowBrushes.Find(this, "YaapicAccentFillBrush");
         _title.Foreground = FlowBrushes.Find(this, "YaapicTextPrimaryBrush");
         _summary.Foreground = _count.Foreground = _glyph.Stroke = muted;
         _warning.Stroke = FlowBrushes.Find(this, "YaapicWarningBrush");
@@ -213,7 +225,7 @@ public sealed class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.IsSelected):
                 ShowSelection();
                 break;
-            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText):
+            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
                 ShowRunState();
                 break;
             case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
@@ -241,20 +253,50 @@ public sealed class FlowNodeView : Canvas
         {
             ShowSelection();
         }
+        else if (e.PropertyName is nameof(FlowCanvasViewModel.IsRunAnimated) or nameof(FlowCanvasViewModel.ReduceMotion))
+        {
+            ApplyMotion();
+        }
+    }
+
+    private void ApplyMotion()
+    {
+        _card.Transitions = _canvas?.ReduceMotion == true
+            ? null
+            : [new BrushTransition { Property = Border.BackgroundProperty, Duration = TimeSpan.FromMilliseconds(FlowRunMotion.StateFadeMs) }];
+        ShowRunState();
     }
 
     private void ShowSelection()
     {
         var selected = _node?.IsSelected == true;
-        _card.BorderBrush = FlowBrushes.Find(this, selected ? "YaapicAccentFillBrush" : "YaapicBorderDefaultBrush");
+        var stateKey = (_node?.RunState ?? FlowNodeRunState.None) switch
+        {
+            FlowNodeRunState.Running => "YaapicAccentFillBrush",
+            FlowNodeRunState.Passed => "YaapicSuccessBrush",
+            FlowNodeRunState.Failed or FlowNodeRunState.Error => "YaapicDangerBrush",
+            FlowNodeRunState.Skipped => "YaapicTextSecondaryBrush",
+            _ => null,
+        };
+        _card.BorderBrush = FlowBrushes.Find(this, selected ? "YaapicAccentFillBrush" : stateKey ?? "YaapicBorderDefaultBrush");
         // The canvas scales the node by the zoom: widen the outline so it stays about 2 px on screen when zoomed out.
-        _card.BorderThickness = new Thickness(selected ? Math.Max(2, 2 / (_canvas?.Zoom ?? 1)) : 1);
+        _card.BorderThickness = new Thickness(selected || stateKey is not null ? Math.Max(2, 2 / (_canvas?.Zoom ?? 1)) : 1);
     }
 
     private void ShowRunState()
     {
         var state = _node?.RunState ?? FlowNodeRunState.None;
         _count.Text = _node?.RunCountText ?? "";
+        ShowSelection();
+        _card.Background = FlowBrushes.Find(this, state switch
+        {
+            FlowNodeRunState.Passed => "YaapicSuccessBackgroundBrush",
+            FlowNodeRunState.Failed or FlowNodeRunState.Error => "YaapicDangerBackgroundBrush",
+            _ => "YaapicSurfaceRaisedBrush",
+        });
+        Opacity = state == FlowNodeRunState.NotReached ? FlowRunMotion.NotReachedOpacity : 1;
+        AutomationProperties.SetItemStatus(this, _node?.RunStateText ?? "");
+        ShowGlow(state == FlowNodeRunState.Running);
         _badgeHost.IsVisible = state != FlowNodeRunState.None;
         _ring.IsVisible = state == FlowNodeRunState.Running;
         _badge.IsVisible = state != FlowNodeRunState.Running;
@@ -265,5 +307,43 @@ public sealed class FlowNodeView : Canvas
             FlowNodeRunState.Error => (Exclamation, FlowBrushes.Find(this, "YaapicDangerBrush")),
             _ => (Dash, FlowBrushes.Find(this, "YaapicTextSecondaryBrush")),
         };
+    }
+
+    private void ShowGlow(bool running)
+    {
+        _glow.IsVisible = running;
+        var pulse = running && _canvas?.IsRunAnimated == true;
+        if (pulse == (_pulse is not null))
+        {
+            return;
+        }
+
+        StopPulse();
+        _glow.Opacity = 0.6;
+        if (!pulse)
+        {
+            return;
+        }
+
+        _pulse = new CancellationTokenSource();
+        var animation = new Animation
+        {
+            Duration = TimeSpan.FromMilliseconds(FlowRunMotion.PulsePeriodMs),
+            IterationCount = IterationCount.Infinite,
+            Children =
+            {
+                new KeyFrame { Cue = new Cue(0), Setters = { new Setter(OpacityProperty, 0.25) } },
+                new KeyFrame { Cue = new Cue(0.5), Setters = { new Setter(OpacityProperty, 0.8) } },
+                new KeyFrame { Cue = new Cue(1), Setters = { new Setter(OpacityProperty, 0.25) } },
+            },
+        };
+        _ = animation.RunAsync(_glow, _pulse.Token);
+    }
+
+    private void StopPulse()
+    {
+        _pulse?.Cancel();
+        _pulse?.Dispose();
+        _pulse = null;
     }
 }

@@ -167,6 +167,8 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         vm.PropertyChanged += OnCanvasChanged;
+        // shortcut: Avalonia exposes no reduced-motion setting, the environment variable is the only source; upgrade when it does.
+        vm.ReduceMotion = Environment.GetEnvironmentVariable("YAAPIC_REDUCE_MOTION") is "1" or "true";
         if (Bounds.Width > 0 && Bounds.Height > 0)
         {
             vm.SetViewportSize(Bounds.Width, Bounds.Height);

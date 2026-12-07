@@ -1,6 +1,6 @@
 # M9-108: Avalonia: node run visuals
 
-Status: todo
+Status: done
 Platform: unix
 Depends on: M9-105, M9-107
 
@@ -31,11 +31,18 @@ Edges (M9-109).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
+- [x] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
 - [ ] Runtime check on macOS or Linux (the M9-105 manual list, reduced motion through the variable); if not possible, say so in Notes
   and tick only the build and AOT items.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(avalonia): show node run states on the flow canvas`
+
+## Notes
+
+- Avalonia 12.1.5 has `Animation` (`RunAsync`, `IterationCount.Infinite`), `KeyFrame`/`Cue` and `BrushTransition`; used as the card describes. `RequestAnimationFrame` was not needed.
+- AOT publish of `Yaapic.App.Avalonia` (win-x64): no IL2xxx/IL3xxx warnings; the exe starts (with `YAAPIC_REDUCE_MOTION=1`) and was stopped.
+- The node view reads `IsRunAnimated`/`ReduceMotion` from the canvas view model it already finds as an ancestor (no host forwarding); `FlowCanvas.Attach` sets `ReduceMotion` from `YAAPIC_REDUCE_MOTION`.
+- Not run: the visual runtime check (pulse, tints, reduced motion, dark/light) on macOS/Linux or on Windows; only build, tests and AOT start were verified, so the runtime box stays unticked.
