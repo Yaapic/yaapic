@@ -1,6 +1,6 @@
 # M9-95: Core: sub-flow steps in the flow reports
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-94
 
@@ -24,10 +24,10 @@ The UI and the command line output.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/`: the M9-12 expected literals are unchanged; a fixed result with a `flow` step and two nested
+- [x] Tests in `Yaapic.Core.Tests/Flows/`: the M9-12 expected literals are unchanged; a fixed result with a `flow` step and two nested
   steps (one nested two levels deep) gives an expected JSON literal (with `parent` and `subFlow`) and an expected JUnit literal (suite
   names with the path, `flow` property); both parse.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -192,4 +192,54 @@ public class FlowReportTests
         Assert.Equal("flow-20260102-030405.json", FlowReportJson.SuggestedFileName(Sample("???")));
         Assert.Equal("flow-20260102-030405.xml", FlowReportJUnit.SuggestedFileName(Sample("")));
     }
+
+    private static FlowRunResult Nested()
+    {
+        var inner = Guid.Parse("00000000-0000-0000-0000-0000000000a1");
+        var deep = Guid.Parse("00000000-0000-0000-0000-0000000000a2");
+        var steps = new[]
+        {
+            new FlowStepResult(0, Id(1), "Outer", FlowNodeKind.Flow, FlowStepOutcome.Passed, "out", TimeSpan.Zero, null, [], [], null)
+                { CalledFlowId = inner, CalledFlowName = "Inner" },
+            new FlowStepResult(1, Id(2), "Mid", FlowNodeKind.Flow, FlowStepOutcome.Passed, "out", TimeSpan.Zero, null, [], [], null)
+                { ParentIndex = 0, Depth = 1, CalledFlowId = deep, CalledFlowName = "Deep" },
+            new FlowStepResult(2, Id(3), "Leaf", FlowNodeKind.Assert, FlowStepOutcome.Passed, null, TimeSpan.Zero, null,
+                [new TestResult("ok", true, null, TimeSpan.Zero, "x")], [], null) { ParentIndex = 1, Depth = 2 },
+            new FlowStepResult(3, Id(4), "Direct", FlowNodeKind.Assert, FlowStepOutcome.Passed, null, TimeSpan.Zero, null,
+                [new TestResult("ok", true, null, TimeSpan.Zero, "x")], [], null) { ParentIndex = 0, Depth = 1 },
+        };
+        return Sample() with { Steps = steps };
+    }
+
+    [Fact]
+    public void Json_writes_parent_and_sub_flow_on_nested_steps_only()
+    {
+        var bytes = FlowReportJson.Write(Nested());
+        using var doc = JsonDocument.Parse(bytes);
+        var s = doc.RootElement.GetProperty("steps");
+        Assert.False(s[0].TryGetProperty("parent", out _));
+        Assert.Equal("00000000-0000-0000-0000-0000000000a1", s[0].GetProperty("subFlow").GetProperty("id").GetString());
+        Assert.Equal("Inner", s[0].GetProperty("subFlow").GetProperty("name").GetString());
+        Assert.Equal(0, s[1].GetProperty("parent").GetInt32());
+        Assert.Equal("Deep", s[1].GetProperty("subFlow").GetProperty("name").GetString());
+        Assert.Equal(1, s[2].GetProperty("parent").GetInt32());
+        Assert.False(s[2].TryGetProperty("subFlow", out _));
+        var text = Text(bytes).ReplaceLineEndings("\n");
+        Assert.Contains("\"index\": 1,\n      \"parent\": 0,\n", text);
+        Assert.Contains("\"kind\": \"flow\",\n      \"subFlow\": {\n        \"id\": \"00000000-0000-0000-0000-0000000000a2\",\n        \"name\": \"Deep\"\n      },\n      \"outcome\"", text);
+    }
+
+    [Fact]
+    public void JUnit_names_nested_suites_with_their_path_and_flow_property()
+    {
+        var text = Text(FlowReportJUnit.Write(Nested())).ReplaceLineEndings("\n");
+        Assert.Contains("<testsuite name=\"2 / Outer / Mid / Leaf\"", text);
+        Assert.Contains("<testsuite name=\"3 / Outer / Direct\"", text);
+        Assert.Contains("<property name=\"flow\" value=\"Deep\" />", text);
+        Assert.Contains("<property name=\"flow\" value=\"Inner\" />", text);
+        using var reader = XmlReader.Create(new MemoryStream(FlowReportJUnit.Write(Nested())));
+        while (reader.Read())
+        {
+        }
+    }
 }

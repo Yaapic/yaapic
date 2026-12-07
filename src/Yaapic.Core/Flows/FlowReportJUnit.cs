@@ -37,7 +37,8 @@ public static class FlowReportJUnit
             w.WriteAttributeString("failures", RunReportJUnit.Num(steps.Sum(static s => s.Tests.Count(static t => !t.Passed))));
             w.WriteAttributeString("errors", RunReportJUnit.Num(steps.Count(static s => s.Error is not null)));
             w.WriteAttributeString("time", RunReportJUnit.Seconds(result.Duration));
-            foreach (var s in steps) WriteSuite(w, s, stamp);
+            var byIndex = result.Steps.ToDictionary(static s => s.Index);
+            foreach (var s in steps) WriteSuite(w, s, stamp, byIndex);
             w.WriteEndElement();
             w.WriteEndDocument();
         }
@@ -58,9 +59,12 @@ public static class FlowReportJUnit
 
     private static int Count(FlowStepResult s) => s.Tests.Count + (s.Error is null ? 0 : 1);
 
-    private static void WriteSuite(XmlWriter w, FlowStepResult s, string stamp)
+    private static void WriteSuite(XmlWriter w, FlowStepResult s, string stamp, Dictionary<int, FlowStepResult> byIndex)
     {
-        var className = RunReportJUnit.Clean($"{s.Index} / {s.NodeName}");
+        var path = new List<string>();
+        for (var p = s.ParentIndex; p is { } i && byIndex.TryGetValue(i, out var parent); p = parent.ParentIndex) path.Insert(0, parent.NodeName);
+        path.Add(s.NodeName);
+        var className = RunReportJUnit.Clean($"{s.Index} / {string.Join(" / ", path)}");
         w.WriteStartElement("testsuite");
         w.WriteAttributeString("name", className);
         w.WriteAttributeString("tests", RunReportJUnit.Num(Count(s)));
@@ -70,6 +74,8 @@ public static class FlowReportJUnit
         w.WriteAttributeString("timestamp", stamp);
         w.WriteStartElement("properties");
         RunReportJUnit.Property(w, "kind", FlowNodeKinds.ToFileName(s.Kind));
+        if (s.ParentIndex is { } pi && byIndex.TryGetValue(pi, out var enclosing) && enclosing.CalledFlowName is { } flowName)
+            RunReportJUnit.Property(w, "flow", flowName);
         if (s.Request is { } q)
         {
             RunReportJUnit.Property(w, "method", q.Method.ToString().ToUpperInvariant());

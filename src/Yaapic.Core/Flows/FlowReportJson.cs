@@ -77,9 +77,18 @@ public static class FlowReportJson
     {
         w.WriteStartObject();
         w.WriteNumber("index", s.Index);
+        if (s.ParentIndex is { } parent) w.WriteNumber("parent", parent);
         w.WriteString("nodeId", s.NodeId.ToString("D", CultureInfo.InvariantCulture));
         w.WriteString("name", s.NodeName);
         w.WriteString("kind", FlowNodeKinds.ToFileName(s.Kind));
+        if (s.CalledFlowId is { } called)
+        {
+            w.WriteStartObject("subFlow");
+            w.WriteString("id", called.ToString("D", CultureInfo.InvariantCulture));
+            RunReportJson.Str(w, "name", s.CalledFlowName);
+            w.WriteEndObject();
+        }
+
         w.WriteString("outcome", RunReportJson.Camel(s.Outcome.ToString()));
         RunReportJson.Str(w, "port", s.Port);
         w.WriteNumber("durationMs", RunReportJson.Ms(s.Duration));
