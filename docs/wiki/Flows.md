@@ -5,7 +5,7 @@ a variable. Use it when a test needs several requests in order and a script for 
 
 **Before you start:** a workspace with saved requests (the Bookstore API sample works) and the servers they call.
 
-<!-- Screenshot (M9-26): the Flows view with a flow of four nodes on the canvas, the inspector open and the results below -->
+![The Flows view with the Checkout flow on the canvas, the flow settings on the right and the results of a run below](images/26-flows-overview.png)
 
 ## Create a flow
 
@@ -45,7 +45,7 @@ Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while selecting to select several nodes
 You can also make every link without a pointer: select a node and, under **Next nodes** in the inspector, pick the node that follows
 each of its output ports.
 
-<!-- Screenshot (M9-26): the inspector of a Request node with the request picker -->
+![The inspector of a Request node: its name, the request picker, the Open request button and the next node of each output port](images/26-flows-request-inspector.png)
 
 ## Node kinds
 
@@ -125,7 +125,7 @@ The **Results** panel below the canvas lists every step in order with its outcom
 (steps, requests, tests passed, failures). Use **All** and **Failed** to filter. Select a step to select its node. A Sub-flow step
 holds the steps of the called flow, indented below it, and can be collapsed.
 
-<!-- Screenshot (M9-26): the Results panel after a run with one failed assertion -->
+![The Results panel after a run: the steps of the Log in sub-flow, a passed request and a failed Check created assertion](images/26-flows-results-failed.png)
 
 ## Export a report
 

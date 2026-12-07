@@ -141,6 +141,36 @@ try {
             [IO.File]::WriteAllText("$proto\$k.request.yaml", "version: 1`nid: $id`n" + $m7[$k], [Text.UTF8Encoding]::new($false)) }
         $Servers = $true
     }
+    if ($Seed -contains 'flows') {
+        # Milestone 9 flows: "Checkout" (start, two requests, condition, for each, set variable, script, sub-flow "Log in", assert, two ends) and
+        # "Login" (an input, an output, one request), all against the loopback stub on 127.0.0.1:5199 (a "sign-in" request is added to the fixture).
+        [IO.File]::WriteAllText((Join-Path $temp 'requests\sign-in.request.yaml'), "version: 1`nid: 11111111-0000-0000-0000-000000000020`nname: Sign in`nmethod: GET`nurl: `"{{baseUrl}}/token`"`nparams: []`nheaders: []`nbody:`n  type: none`n  contentType: json`n  text: `"`"`n", [Text.UTF8Encoding]::new($false))
+        $flowDir = Join-Path $temp 'flows'; New-Item -ItemType Directory $flowDir | Out-Null
+        function N($i, $kind, $name, $x, $y, $extra = '') { "- id: aaaaaaaa-0000-0000-0001-{0:d12}`n  kind: $kind`n  name: $name`n  x: $x`n  y: $y`n$extra" -f $i }
+        function E($i, $from, $port, $to) { "- id: aaaaaaaa-0000-0000-0002-{0:d12}`n  from: aaaaaaaa-0000-0000-0001-{1:d12}`n  port: $port`n  to: aaaaaaaa-0000-0000-0001-{2:d12}`n" -f $i, $from, $to }
+        function Chk($src, $name, $op, $val) { "  - source: $src`n    name: `"$name`"`n    operator: $op`n    value: `"$val`"`n    enabled: true`n    label: `"`"`n" }
+        $nodes = (N 1 'start' 'Start' 40 60) +
+            (N 2 'request' 'List users' 280 40 "  request: 11111111-0000-0000-0000-000000000001`n") +
+            (N 3 'condition' 'Status ok?' 520 40 ("  match: all`n  checks:`n" + (Chk 'status' '' 'lessThan' '400'))) +
+            (N 4 'forEach' 'Each user' 760 40 "  forEach:`n    source: body`n    name: `"`$`"`n    itemVariable: user`n    maxItems: 1000`n") +
+            (N 5 'setVariable' 'Remember name' 760 200 "  assignments:`n  - variable: userName`n    source: variable`n    name: user`n") +
+            (N 6 'script' 'Log user' 760 340 "  script:`n    language: javascript`n    source: |`n      console.log(`"Processing a user`");`n") +
+            (N 7 'flow' 'Log in' 40 340 "  flow: bbbbbbbb-0000-0000-0000-000000000001`n  inputs:`n  - variable: password`n    source: text`n    name: s3cret`n  outputs:`n  - output: token`n    variable: authToken`n") +
+            (N 8 'request' 'Create user' 280 340 "  request: 11111111-0000-0000-0000-000000000002`n") +
+            (N 9 'assert' 'Check created' 520 340 ("  checks:`n" + (Chk 'status' '' 'equals' '200'))) +
+            (N 10 'end' 'Done' 760 480) + (N 11 'end' 'Stop' 520 200)
+        $edges = (E 1 1 'out' 2) + (E 2 2 'out' 3) + (E 3 3 'true' 4) + (E 4 3 'false' 11) + (E 5 4 'item' 5) + (E 6 5 'out' 6) + (E 7 4 'done' 7) + (E 8 7 'out' 8) + (E 9 8 'out' 9) + (E 10 9 'pass' 10)
+        [IO.File]::WriteAllText("$flowDir\checkout.flow.yaml", "version: 1`nid: aaaaaaaa-0000-0000-0000-000000000001`nname: Checkout`nvariables:`n- key: region`n  value: eu`n  enabled: true`nnodes:`n$nodes" + "edges:`n$edges", [Text.UTF8Encoding]::new($false))
+        # "Draft": a request node with no request chosen, which is a validation error in the issues list.
+        [IO.File]::WriteAllText("$flowDir\draft.flow.yaml", "version: 1`nid: cccccccc-0000-0000-0000-000000000001`nname: Draft`nvariables: []`nnodes:`n- id: cccccccc-0000-0000-0001-000000000001`n  kind: start`n  name: Start`n  x: 40`n  y: 60`n- id: cccccccc-0000-0000-0001-000000000002`n  kind: request`n  name: Fetch profile`n  x: 300`n  y: 40`n  request: `"`"`nedges:`n- id: cccccccc-0000-0000-0002-000000000001`n  from: cccccccc-0000-0000-0001-000000000001`n  port: out`n  to: cccccccc-0000-0000-0001-000000000002`n", [Text.UTF8Encoding]::new($false))
+        function L($i, $kind, $name, $x, $y, $extra = '') { "- id: bbbbbbbb-0000-0000-0001-{0:d12}`n  kind: $kind`n  name: $name`n  x: $x`n  y: $y`n$extra" -f $i }
+        $lnodes = (L 1 'start' 'Start' 40 60) + (L 2 'request' 'Sign in' 280 40 "  request: 11111111-0000-0000-0000-000000000020`n") +
+            (L 3 'setVariable' 'Keep token' 520 40 "  assignments:`n  - variable: token`n    source: body`n    name: access_token`n") + (L 4 'end' 'End' 760 40)
+        $ledges = "- id: bbbbbbbb-0000-0000-0002-000000000001`n  from: bbbbbbbb-0000-0000-0001-000000000001`n  port: out`n  to: bbbbbbbb-0000-0000-0001-000000000002`n" +
+            "- id: bbbbbbbb-0000-0000-0002-000000000002`n  from: bbbbbbbb-0000-0000-0001-000000000002`n  port: out`n  to: bbbbbbbb-0000-0000-0001-000000000003`n" +
+            "- id: bbbbbbbb-0000-0000-0002-000000000003`n  from: bbbbbbbb-0000-0000-0001-000000000003`n  port: out`n  to: bbbbbbbb-0000-0000-0001-000000000004`n"
+        [IO.File]::WriteAllText("$flowDir\login.flow.yaml", "version: 1`nid: bbbbbbbb-0000-0000-0000-000000000001`nname: Login`nvariables: []`ninputs:`n- name: user`n  default: alice`n- name: password`noutputs:`n- name: token`nnodes:`n$lnodes" + "edges:`n$ledges", [Text.UTF8Encoding]::new($false))
+    }
     if ($Servers) { $serversProc = Start-ProtocolServers }
     $session = Join-Path $temp '.yaapic\session.yaml'
     if ($Workspace -and (Test-Path $session) -and -not $PSBoundParameters.ContainsKey('Request')) { $keepSession = $true }
@@ -298,6 +328,23 @@ try {
                 $br = $all[$idx].Current.BoundingRectangle
                 & $guard; [void][Win32]::SetCursorPos([int]($br.X + $br.Width / 2) - 6, [int]($br.Y + $br.Height / 2)); Start-Sleep -Milliseconds 200
                 [Win32]::mouse_event(1, 6, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200; [Win32]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); [Win32]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 700
+            }
+            'dragport' { # dragport:<node name part>,<output row>,<dx>,<dy>: presses the mouse on that output port of a canvas node and moves it by (dx,dy) window pixels, leaving the button down (a connection being drawn).
+                $np, $row, $dx, $dy = $arg -split ','
+                $el = & $byName $np; if (-not $el) { throw "Step '$step': node not found." }
+                $br = $el.Current.BoundingRectangle; $sc = $br.Width / 200
+                $px = [int]($br.X + $br.Width); $py = [int]($br.Y + (40 + 12 + 24 * [int]$row) * $sc)
+                & $guard; [void][Win32]::SetCursorPos($px - 6, $py); Start-Sleep -Milliseconds 200
+                [void][Win32]::SetCursorPos($px, $py); [Win32]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+                [Win32]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 300
+                foreach ($i in 1..8) { [void][Win32]::SetCursorPos($px + [int]([int]$dx * $i / 8), $py + [int]([int]$dy * $i / 8)); [Win32]::mouse_event(1, 1, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 120 }
+                Start-Sleep -Milliseconds 500
+            }
+            'scrollto' { # scrollto:<name part>: scrolls the first element whose name contains the text into view (a row of a virtualized list).
+                $all = @(); foreach ($r in $roots) { $all += @($r.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) | Where-Object { $_.Current.Name -like "*$arg*" -and $_.Current.ControlType -eq [Windows.Automation.ControlType]::ListItem }) }
+                if (-not $all) { throw "Step '$step': element not found." }
+                $sp = $null; if ($all[0].TryGetCurrentPattern([Windows.Automation.ScrollItemPattern]::Pattern, [ref]$sp)) { $sp.ScrollIntoView() } else { throw "Step '$step': element cannot be scrolled." }
+                Start-Sleep -Milliseconds 600
             }
             'setvalue' { # setvalue:<edit name part>=<text>: types a number into a NumberBox (its edit is named "<header> Minimal... Maximal...") and tabs out.
                 $part, $text = $arg -split '=', 2
