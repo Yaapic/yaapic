@@ -1,6 +1,6 @@
 # M9-104: WinUI: results panel, step reveal and sub-flow inspector fixes
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-100, M9-101, M9-102
 
@@ -37,13 +37,21 @@ Avalonia (M9-107); run visuals (M9-105, M9-106); new screenshots (M9-110).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Manual check on the published exe with the `flows` seed of `tools/screenshots/Capture-WinUI.ps1` at 1440 × 900 (each item PASS /
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Manual check on the published exe with the `flows` seed of `tools/screenshots/Capture-WinUI.ps1` at 1440 × 900 (each item PASS /
   not run in Notes): the backward "Each user" edge stays near its nodes; collapsing the results after Fit makes the flow larger and
   readable; clicking the failed "Check created" row highlights the row and shows the node selected at 100 %; the "user" input of "Log
   in" shows "Default: …"; collapsing Inputs shows the Outputs table without scrolling; dark, light and French.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `fix(winui): collapsible flow results, visible step selection and sub-flow inspector sections`
+
+## Notes
+
+- AOT publish of `Yaapic.App.WinUI` (win-x64): no IL2xxx/IL3xxx warnings; the exe starts. `dotnet build` of the project alone needs a platform (AnyCPU is refused by the Windows App SDK), so the publish is the build check.
+- Manual check at 1440 x 900 on the published exe, `flows` seed: backward "Each user" edge near its nodes PASS; collapsing the results after the run grows the fitted flow (30 % to 44 %) PASS; clicking the failed "Check created" row highlights the row (accent indicator) and the node is selected at 100 % PASS; "user" input of "Log in" shows "Default: alice" with the value box disabled PASS; collapsing Inputs shows the Outputs table without scrolling PASS; dark, light (French) PASS.
+- Defect 3 cause: the list item style was fine. The M9-26 capture used `clickitem:15 Check created:0`, which clicks the first element whose name contains the text (a canvas node), so the row was never clicked. `tools/screenshots/Capture-M9.ps1` now filters on "Failed" and clicks the last `@StepList` row.
+- Selection outline: `FlowNodeView` uses `max(2, 2 / zoom)` dip, fed by `FlowNodeHost.Zoom` from `FlowCanvas.UpdateViewport`.
+- Results panel: chevron button in the header, `FlowMap.ResultsChevron/ResultsSpacing`, `VisibilityMap.WhenOpen/WhenShown`; first height `min(260, 35 %)` of the centre column.

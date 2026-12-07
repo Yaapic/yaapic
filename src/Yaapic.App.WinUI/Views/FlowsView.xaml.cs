@@ -21,8 +21,9 @@ public sealed partial class FlowsView : UserControl
     private const double MinResults = 120;
     private const double MinCanvas = 120;
     private const double SplitterStep = 16;
+    private const double FirstResultsHeight = 260;
 
-
+    private double _resultsHeight = double.NaN;
     private bool _syncing;
     private bool _dragging;
     private double _lastY;
@@ -81,6 +82,9 @@ public sealed partial class FlowsView : UserControl
         {
             case nameof(FlowsViewModel.SelectedFlow):
                 SyncFlowSelection();
+                break;
+            case nameof(FlowsViewModel.IsResultsExpanded) or nameof(FlowsViewModel.IsRunning) or nameof(FlowsViewModel.HasResult):
+                ApplyResultsHeight();
                 break;
             case nameof(FlowsViewModel.Filter):
                 Sync(() => FilterChips.SelectedIndex = (int)(ViewModel?.Filter ?? FlowStepFilter.All));
@@ -378,6 +382,24 @@ public sealed partial class FlowsView : UserControl
     private void ResizeResults(double delta)
     {
         var max = Math.Max(MinResults, CanvasView.ActualHeight + ResultsPanel.ActualHeight - MinCanvas);
-        ResultsPanel.Height = Math.Clamp(ResultsPanel.ActualHeight + delta, MinResults, max);
+        _resultsHeight = Math.Clamp(ResultsPanel.ActualHeight + delta, MinResults, max);
+        ResultsPanel.Height = _resultsHeight;
+    }
+
+    // Collapsed: the panel is only its header row (Auto). Open: its last height, first 35 % of the centre column up to 260 dip.
+    private void ApplyResultsHeight()
+    {
+        if (ViewModel?.IsResultsExpanded != true)
+        {
+            ResultsPanel.Height = double.NaN;
+            return;
+        }
+
+        if (double.IsNaN(_resultsHeight) && ((FrameworkElement)ResultsPanel.Parent).ActualHeight is > 0 and var centre)
+        {
+            _resultsHeight = Math.Max(MinResults, Math.Min(FirstResultsHeight, centre * 0.35));
+        }
+
+        ResultsPanel.Height = double.IsNaN(_resultsHeight) ? FirstResultsHeight : _resultsHeight;
     }
 }

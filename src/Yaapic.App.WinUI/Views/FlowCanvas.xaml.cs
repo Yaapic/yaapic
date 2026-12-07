@@ -164,6 +164,7 @@ public sealed partial class FlowCanvas : UserControl
         // each zoom step (4 fps in M9-03). Text is slightly soft above zoom 1, accepted.
         ElementCompositionPreview.GetElementVisual(ContentLayer).TransformMatrix =
             Matrix4x4.CreateScale((float)vm.Zoom) * Matrix4x4.CreateTranslation((float)vm.OffsetX, (float)vm.OffsetY, 0);
+        NodeHost.Zoom = vm.Zoom;
         DrawDots(vm);
     }
 

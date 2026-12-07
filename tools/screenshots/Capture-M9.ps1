@@ -23,7 +23,7 @@ $screens = [ordered]@{
     'settings'            = @('-Steps', ($open + 'clickitem:@FlowList:2|wait:1000'))
     'connection'          = @('-Steps', ($open + 'dragport:Request: Create user,1,60,110|wait:300'))
     'results'             = @('-Steps', ($open + 'invoke:Run|wait:6000|scrollto:9 Log in|wait:500'))
-    'results-failed'      = @('-Steps', ($open + 'invoke:Run|wait:6000|scrollto:15 Check created|clickitem:15 Check created:0|wait:900'))
+    'results-failed'      = @('-Steps', ($open + 'invoke:Run|wait:6000|clickitem:@FilterChips:1|wait:700|clickitem:@StepList:-1|wait:900'))
     'issues'              = @('-Steps', ($open + 'clickitem:@FlowList:1|wait:1000'))
 }
 foreach ($name in $screens.Keys) {

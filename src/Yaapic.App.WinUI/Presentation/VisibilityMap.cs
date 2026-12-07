@@ -56,6 +56,19 @@ public static class VisibilityMap
     /// <returns>The visibility.</returns>
     public static Visibility WhenPositive(int count) => count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Gets <see cref="Visibility.Visible"/> when either of the first two flags and the third flag are <see langword="true"/>.</summary>
+    /// <param name="first">The first flag.</param>
+    /// <param name="second">The second flag.</param>
+    /// <param name="open">The flag that must also be set.</param>
+    /// <returns>The visibility.</returns>
+    public static Visibility WhenOpen(bool first, bool second, bool open) => (first || second) && open ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Gets <see cref="Visibility.Visible"/> when the value is not <see langword="null"/> and the flag is <see langword="true"/>.</summary>
+    /// <param name="value">The value to test.</param>
+    /// <param name="shown">The flag that must also be set.</param>
+    /// <returns>The visibility.</returns>
+    public static Visibility WhenShown(object? value, bool shown) => value is not null && shown ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>Gets <see cref="Visibility.Visible"/> when either flag is <see langword="true"/>.</summary>
     /// <param name="first">The first flag.</param>
     /// <param name="second">The second flag.</param>

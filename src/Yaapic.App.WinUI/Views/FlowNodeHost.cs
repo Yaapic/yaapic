@@ -11,6 +11,7 @@ namespace Yaapic.App.WinUI.Views;
 public sealed partial class FlowNodeHost : ItemsControl
 {
     private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
+    private double _zoom = 1;
 
     /// <summary>Sets the brushes of every node; called by the canvas on load and theme changes.</summary>
     internal FlowCanvasBrushes Brushes
@@ -30,6 +31,29 @@ public sealed partial class FlowNodeHost : ItemsControl
         }
     }
 
+    /// <summary>Sets the canvas zoom of every node; called by the canvas when the viewport changes.</summary>
+    internal double Zoom
+    {
+        set
+        {
+            if (value == _zoom)
+            {
+                return;
+            }
+
+            _zoom = value;
+            if (ItemsPanelRoot is not { } panel)
+            {
+                return;
+            }
+
+            foreach (var child in panel.Children)
+            {
+                (child as FlowNodeView)?.ApplyZoom(value);
+            }
+        }
+    }
+
     /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new FlowNodeView();
 
@@ -41,6 +65,7 @@ public sealed partial class FlowNodeHost : ItemsControl
     {
         var view = (FlowNodeView)element;
         view.ApplyBrushes(_brushes);
+        view.ApplyZoom(_zoom);
         view.Bind((FlowNodeViewModel)item);
     }
 

@@ -41,6 +41,7 @@ public sealed partial class FlowNodeView : Canvas
     private readonly List<TextBlock> _labels = [];
     private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
     private FlowNodeViewModel? _node;
+    private double _zoom = 1;
 
     /// <summary>Initializes an empty node view; <see cref="FlowNodeHost"/> binds it to a node.</summary>
     public FlowNodeView()
@@ -221,7 +222,19 @@ public sealed partial class FlowNodeView : Canvas
     {
         var selected = _node?.IsSelected == true;
         _card.BorderBrush = selected ? _brushes.Accent : _brushes.Border;
-        _card.BorderThickness = new Thickness(selected ? 2 : 1);
+        // The canvas scales the node by the zoom: widen the outline so it stays about 2 px on screen when zoomed out.
+        _card.BorderThickness = new Thickness(selected ? Math.Max(2, 2 / _zoom) : 1);
+    }
+
+    /// <summary>Sets the canvas zoom the selection outline compensates for.</summary>
+    /// <param name="zoom">The canvas zoom factor.</param>
+    internal void ApplyZoom(double zoom)
+    {
+        _zoom = zoom;
+        if (_node?.IsSelected == true)
+        {
+            ShowSelection();
+        }
     }
 
     private void ShowRunState()

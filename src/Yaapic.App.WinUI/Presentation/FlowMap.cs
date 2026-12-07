@@ -114,6 +114,16 @@ public static class FlowMap
     /// <returns>A margin with only a left side.</returns>
     public static Thickness Indent(double indent) => new(indent, 0, 0, 0);
 
+    /// <summary>Gets the chevron of the results panel button.</summary>
+    /// <param name="expanded">Whether the panel is open.</param>
+    /// <returns>A Segoe Fluent chevron glyph: down to hide an open panel, up to show a collapsed one.</returns>
+    public static string ResultsChevron(bool expanded) => expanded ? "" : "";
+
+    /// <summary>Gets the row spacing of the results panel.</summary>
+    /// <param name="expanded">Whether the panel is open.</param>
+    /// <returns>The spacing in dip; none when only the header row is shown.</returns>
+    public static double ResultsSpacing(bool expanded) => expanded ? 6 : 0;
+
     /// <summary>Gets the chevron of a results row that groups nested steps.</summary>
     /// <param name="expanded">Whether the nested rows are shown.</param>
     /// <returns>A Segoe Fluent chevron glyph.</returns>
