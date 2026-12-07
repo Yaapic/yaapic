@@ -946,7 +946,7 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-97](milestone-9-flows/M9-97-viewmodel-sub-flow-node-and-interface.md) | ViewModel: sub-flow node, inspector and flow interface | any | M9-92 | done |
 | [M9-98](milestone-9-flows/M9-98-viewmodel-sub-flow-wiring-and-results.md) | ViewModel: sub-flow wiring, "Open flow" and nested results | any | M9-94, M9-95, M9-97 | done |
 | [M9-99](milestone-9-flows/M9-99-winui-sub-flows.md) | WinUI: sub-flow node, inspector and nested results | windows | M9-20, M9-21, M9-98 | done |
-| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20, M9-99 | todo |
+| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20, M9-99 | done |
 | [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22, M9-27, M9-99 | todo |
 | [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19, M9-96, M9-98 | done |
 | [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23, M9-96, M9-99 | todo |

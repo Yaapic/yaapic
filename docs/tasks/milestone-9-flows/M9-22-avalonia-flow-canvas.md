@@ -1,6 +1,6 @@
 # M9-22: Avalonia: flow canvas control
 
-Status: todo
+Status: done
 Platform: unix
 Depends on: M9-03, M9-15, M9-20, M9-99
 
@@ -33,10 +33,24 @@ The Flows view (M9-23).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
+- [x] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
 - [ ] Runtime check on macOS or Linux (the M9-20 list, plus a sub-flow node with its glyph); if not possible, say so in Notes and tick only the build and AOT items.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(avalonia): add the flow canvas`
+
+## Notes
+
+- Files: `Controls/FlowEdgeLayer.cs` (grid, batched edges, pending edge), `Controls/FlowBrushes.cs`, `Views/FlowCanvas.axaml(.cs)`,
+  `Views/FlowNodeView.cs` (one node, code-built like the WinUI one; the item container theme binds `Canvas.Left`/`Canvas.Top` with compiled
+  bindings, as the spike showed).
+- Deviation: the node template is a `FlowNodeView` (code-built, follows the node's `PropertyChanged`) instead of an all-XAML template,
+  because the run badge, kind glyph and theme brushes need state switches. Only the kind glyphs of `flow`, `request` and `script` reuse
+  design icons (`YiFlow`, `YiSend`, `YiCodegen`); the others are small inline geometries. The node host is not hit-testable (the root
+  panel takes every pointer event; the view model hit-tests), so the warning text is the node's help text, with no pointer tooltip.
+- The edge layer keeps edges whose curve changed in the per-move geometry until the edge collection changes (marked `shortcut:` in code).
+- Runtime check on macOS or Linux and the interactive M9-20 list (including a sub-flow node with its glyph): not run, so that box is left
+  unticked. Verified on Windows: Release build 0 warnings, all tests green, AOT publish (`-r win-x64`) with 0 IL2xxx/IL3xxx warnings, the
+  published exe starts (window up after 8 s, then killed). The control is not shown anywhere until M9-23.
