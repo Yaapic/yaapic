@@ -960,7 +960,7 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-106](milestone-9-flows/M9-106-winui-edge-run-visuals.md) | WinUI: edge run visuals | windows | M9-105 | done |
 | [M9-107](milestone-9-flows/M9-107-avalonia-flows-defect-fixes.md) | Avalonia: results panel, step reveal and sub-flow inspector fixes | unix | M9-104 | done |
 | [M9-108](milestone-9-flows/M9-108-avalonia-node-run-visuals.md) | Avalonia: node run visuals | unix | M9-105, M9-107 | done |
-| [M9-109](milestone-9-flows/M9-109-avalonia-edge-run-visuals.md) | Avalonia: edge run visuals | unix | M9-106, M9-108 | todo |
+| [M9-109](milestone-9-flows/M9-109-avalonia-edge-run-visuals.md) | Avalonia: edge run visuals | unix | M9-106, M9-108 | done |
 | [M9-110](milestone-9-flows/M9-110-docs-and-screenshots-run-visuals.md) | Docs and WinUI screenshots: flow fixes and run visuals | windows | M9-104, M9-106, M9-107, M9-109 | todo |
 
 Flows fixes and run visuals (requested 2026-12-07, cards M9-100 to M9-110 `todo`). The five defects M9-26 left open

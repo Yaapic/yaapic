@@ -1,6 +1,6 @@
 # M9-109: Avalonia: edge run visuals
 
-Status: todo
+Status: done
 Platform: unix
 Depends on: M9-106, M9-108
 
@@ -28,10 +28,16 @@ Animating the curve shape.
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
+- [x] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
 - [ ] Runtime check on macOS or Linux (the M9-106 manual list); if not possible, say so in Notes and tick only the build and AOT items.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(avalonia): show edge run states on the flow canvas`
+
+## Notes
+
+- AOT publish of `Yaapic.App.Avalonia` (win-x64): 0 warnings; the exe starts and stays up (stopped afterwards). Solution tests: all green (a flaky failure in one parallel run did not reproduce on re-run). SonarCloud: no open issues for `FlowEdgeLayer.cs`.
+- Styled edges are grouped by (run state, selection), one `StreamGeometry` and pen per group. The dash march is a `TopLevel.RequestAnimationFrame` loop that runs only while an edge is `Active` and `IsRunAnimated`, stops on detach, and the offset comes from a `Stopwatch`.
+- Not run: the runtime check on macOS/Linux (and visual check on Windows), so that box stays unticked.

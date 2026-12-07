@@ -3,6 +3,8 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.VisualTree;
+using System.Diagnostics;
 using Yaapic.Core.Flows.Canvas;
 using Yaapic.ViewModels.Flows;
 
@@ -25,6 +27,8 @@ public sealed class FlowEdgeLayer : Control
     private FlowCanvasViewModel? _attached;
     private StreamGeometry? _static;
     private StreamGeometry? _dynamic;
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private bool _marching;
 
     static FlowEdgeLayer()
     {
@@ -60,10 +64,7 @@ public sealed class FlowEdgeLayer : Control
             var plain = new Pen(muted, 2);
             context.DrawGeometry(null, plain, _static);
             context.DrawGeometry(null, plain, _dynamic);
-            foreach (var edge in vm.Edges.Where(IsStyled))
-            {
-                context.DrawGeometry(null, new Pen(accent, edge.IsSelected ? 3 : 2), Build(e => e == edge));
-            }
+            DrawStyled(context, vm);
 
             if (vm.PendingEdge is { } pending)
             {
@@ -78,7 +79,83 @@ public sealed class FlowEdgeLayer : Control
         }
     }
 
-    private static bool IsStyled(FlowEdgeViewModel edge) => edge.IsSelected || edge.IsTaken;
+    private static bool IsStyled(FlowEdgeViewModel edge) => edge.IsSelected || edge.RunState != FlowEdgeRunState.None;
+
+    // Styled edges are grouped by (run state, selection): one geometry and pen per group, at most a handful per frame.
+    private void DrawStyled(DrawingContext context, FlowCanvasViewModel vm)
+    {
+        var accent = FlowBrushes.Find(this, "YaapicAccentFillBrush");
+        var groups = vm.Edges.Where(IsStyled).GroupBy(e => (e.RunState, e.IsSelected));
+        foreach (var group in groups)
+        {
+            var (state, selected) = group.Key;
+            var active = state == FlowEdgeRunState.Active;
+            var brush = selected || active ? accent
+                : state == FlowEdgeRunState.Taken ? FlowBrushes.Find(this, "YaapicSuccessBrush")
+                : state == FlowEdgeRunState.Failed ? FlowBrushes.Find(this, "YaapicDangerBrush")
+                : FlowBrushes.Find(this, "YaapicTextSecondaryBrush");
+            var thickness = selected || active ? 3.0 : 2.0;
+            // The layer is scaled by the zoom: dividing keeps the arrival readable at low zoom (floor = the base thickness).
+            if (active || state == FlowEdgeRunState.Taken)
+            {
+                thickness *= Math.Max(1, 1 / vm.Zoom);
+            }
+
+            DashStyle? dash = null;
+            if (active)
+            {
+                var period = FlowRunMotion.ActiveDash.Sum();
+                var phase = _clock.ElapsedMilliseconds % FlowRunMotion.DashPeriodMs / (double)FlowRunMotion.DashPeriodMs;
+                dash = new DashStyle([.. FlowRunMotion.ActiveDash], vm.IsRunAnimated ? -phase * period : 0);
+            }
+
+            var geometry = new StreamGeometry();
+            using (var g = geometry.Open())
+            {
+                foreach (var edge in group)
+                {
+                    Figure(g, edge.Curve);
+                }
+            }
+
+            using (context.PushOpacity(state == FlowEdgeRunState.NotTaken ? FlowRunMotion.NotReachedOpacity : 1))
+            {
+                context.DrawGeometry(null, new Pen(brush, thickness, dash), geometry);
+            }
+        }
+    }
+
+    // Marches the dashes of the active edge: a frame loop that runs only while an edge is active and the run is animated.
+    private void UpdateMarch()
+    {
+        var need = _attached is { IsRunAnimated: true } vm && vm.Edges.Any(e => e.RunState == FlowEdgeRunState.Active);
+        if (!need || _marching || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        _marching = true;
+        top.RequestAnimationFrame(Tick);
+
+        void Tick(TimeSpan _)
+        {
+            if (_attached is not { IsRunAnimated: true } v || !v.Edges.Any(e => e.RunState == FlowEdgeRunState.Active) || !this.IsAttachedToVisualTree())
+            {
+                _marching = false;
+                return;
+            }
+
+            InvalidateVisual();
+            top.RequestAnimationFrame(Tick);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        UpdateMarch();
+    }
 
     private static void Figure(StreamGeometryContext g, FlowBezier c)
     {
@@ -150,6 +227,7 @@ public sealed class FlowEdgeLayer : Control
         _moving.Clear();
         _static = _dynamic = null;
         InvalidateVisual();
+        UpdateMarch();
     }
 
     private void OnCanvasChanged(object? sender, PropertyChangedEventArgs e)
@@ -158,6 +236,11 @@ public sealed class FlowEdgeLayer : Control
             or nameof(FlowCanvasViewModel.PendingEdge))
         {
             InvalidateVisual();
+        }
+        else if (e.PropertyName == nameof(FlowCanvasViewModel.IsRunAnimated))
+        {
+            InvalidateVisual();
+            UpdateMarch();
         }
     }
 
@@ -200,9 +283,10 @@ public sealed class FlowEdgeLayer : Control
                 _dynamic = null;
                 InvalidateVisual();
                 break;
-            case nameof(FlowEdgeViewModel.IsSelected) or nameof(FlowEdgeViewModel.IsTaken):
+            case nameof(FlowEdgeViewModel.IsSelected) or nameof(FlowEdgeViewModel.RunState):
                 _static = _dynamic = null;
                 InvalidateVisual();
+                UpdateMarch();
                 break;
         }
     }
