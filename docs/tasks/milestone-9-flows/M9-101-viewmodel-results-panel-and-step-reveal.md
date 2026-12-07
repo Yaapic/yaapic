@@ -1,6 +1,6 @@
 # M9-101: ViewModel: collapsible results, refit on resize and step reveal
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-27
 
@@ -37,12 +37,12 @@ selection outline.
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs`: `Reveal` at zoom 0.3 gives zoom 1 with the node centre at the
+- [x] `tests/Yaapic.ViewModels.Tests/Flows/FlowCanvasViewModelTests.cs`: `Reveal` at zoom 0.3 gives zoom 1 with the node centre at the
   viewport centre; at zoom 1 with the node visible the viewport does not move; at zoom 1 with the node off screen it pans without zooming;
   after `Fit`, a taller viewport refits (zoom grows); after a pan, a taller viewport keeps the centre and the zoom (M9-27 tests green).
-- [ ] `FlowsViewModelRunTests.cs`: selecting a nested step reveals its top-level flow node; `IsResultsExpanded` survives a second run;
+- [x] `FlowsViewModelRunTests.cs`: selecting a nested step reveals its top-level flow node; `IsResultsExpanded` survives a second run;
   `ToggleResultsCommand` flips it and `ToggleResultsText` follows, in English and French.
-- [ ] Localization tests green (both JSON files have the new keys); 0 warnings, XML docs, all tests green.
+- [x] Localization tests green (both JSON files have the new keys); 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

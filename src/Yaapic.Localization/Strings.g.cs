@@ -1184,6 +1184,12 @@ public static class Strings
     /// <summary>Results</summary>
     public static string FlowsResults => Localizer.Pick("Results", "Résultats");
 
+    /// <summary>Hide results</summary>
+    public static string FlowsResultsHide => Localizer.Pick("Hide results", "Masquer les résultats");
+
+    /// <summary>Show results</summary>
+    public static string FlowsResultsShow => Localizer.Pick("Show results", "Afficher les résultats");
+
     /// <summary>Run</summary>
     public static string FlowsRun => Localizer.Pick("Run", "Exécuter");
 

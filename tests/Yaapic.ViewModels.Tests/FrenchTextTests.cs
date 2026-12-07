@@ -36,6 +36,13 @@ public sealed class FrenchTextTests : IDisposable
     }
 
     [Fact]
+    public void The_results_toggle_text_is_in_french()
+    {
+        Assert.Equal("Masquer les résultats", Strings.FlowsResultsHide);
+        Assert.Equal("Afficher les résultats", Strings.FlowsResultsShow);
+    }
+
+    [Fact]
     public void Test_status_and_script_statuses_are_in_french()
     {
         Assert.Equal("Moteur indisponible", Strings.ScriptStatusUnavailable);

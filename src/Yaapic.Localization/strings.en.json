@@ -1204,6 +1204,8 @@
   "flows.stop": "Stop",
   "flows.keepValues": "Keep variable values",
   "flows.results": "Results",
+  "flows.results.hide": "Hide results",
+  "flows.results.show": "Show results",
   "flows.filter.all": "All",
   "flows.filter.failed": "Failed",
   "flows.summary.steps.one": "{0} step",

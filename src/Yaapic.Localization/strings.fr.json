@@ -1204,6 +1204,8 @@
   "flows.stop": "Arrêter",
   "flows.keepValues": "Conserver les valeurs des variables",
   "flows.results": "Résultats",
+  "flows.results.hide": "Masquer les résultats",
+  "flows.results.show": "Afficher les résultats",
   "flows.filter.all": "Tout",
   "flows.filter.failed": "Échecs",
   "flows.summary.steps.one": "{0} étape",

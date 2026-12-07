@@ -19,6 +19,9 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     private const double ClickSlop = 3;
     private const double ButtonZoomFactor = 1.2;
 
+    /// <summary>The zoom under which <see cref="Reveal"/> zooms to 1 so the node is readable.</summary>
+    public const double RevealZoom = 0.75;
+
     private readonly List<FlowDefinition> _undo = [];
     private readonly Stack<FlowDefinition> _redo = new();
     private readonly List<Guid> _selectedNodes = [];
@@ -30,6 +33,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     private double _width;
     private double _height;
     private bool _fitPending;
+    private bool _fitted;
     private string? _lastCoalesceKey;
     private Guid? _selectedEdge;
 
@@ -129,6 +133,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         SetSelection([], null);
         SetFlow(flow);
         _fitPending = true;
+        _fitted = false;
         Fit();
     }
 
@@ -179,6 +184,12 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
 
         if (oldWidth <= 0 || oldHeight <= 0)
         {
+            return;
+        }
+
+        if (_fitted && (width != oldWidth || height != oldHeight))
+        {
+            Fit();
             return;
         }
 
@@ -380,6 +391,27 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         }
     }
 
+    /// <summary>Selects one node and brings it into view, at zoom 1 when the canvas is zoomed out below <see cref="RevealZoom"/>.</summary>
+    /// <param name="nodeId">The node id.</param>
+    public void Reveal(Guid nodeId)
+    {
+        var node = _flow.FindNode(nodeId);
+        if (node is null)
+        {
+            return;
+        }
+
+        if (Zoom >= RevealZoom || _width <= 0 || _height <= 0)
+        {
+            Select(nodeId);
+            return;
+        }
+
+        SetSelection([nodeId], null);
+        var b = FlowGeometry.Bounds(node);
+        SetViewport(new FlowViewport(1, _width / 2 - (b.X + b.Width / 2), _height / 2 - (b.Y + b.Height / 2)));
+    }
+
     /// <summary>Replaces every edge of an output port by one edge to <paramref name="to"/> (none when null), as one undo step.</summary>
     /// <param name="from">The source node id.</param>
     /// <param name="port">The output port.</param>
@@ -526,6 +558,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         if (FlowGeometry.ContentBounds(_flow) is { } bounds)
         {
             SetViewport(FlowViewport.Fit(bounds, _width, _height));
+            _fitted = true;
         }
     }
 
@@ -707,6 +740,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         }
 
         _viewport = viewport;
+        _fitted = false;
         OnPropertyChanged(nameof(Zoom));
         OnPropertyChanged(nameof(OffsetX));
         OnPropertyChanged(nameof(OffsetY));

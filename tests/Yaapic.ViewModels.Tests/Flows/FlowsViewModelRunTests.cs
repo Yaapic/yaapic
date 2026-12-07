@@ -203,6 +203,35 @@ public sealed class FlowsViewModelRunTests
     }
 
     [Fact]
+    public async Task Results_panel_is_expanded_by_default_survives_a_run_and_toggles()
+    {
+        var vm = await LoadedAsync();
+        Assert.True(vm.IsResultsExpanded);
+        Assert.Equal(Strings.FlowsResultsHide, vm.ToggleResultsText);
+
+        vm.ToggleResultsCommand.Execute(null);
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsResultsExpanded);
+        Assert.Equal("Show results", vm.ToggleResultsText);
+        vm.ToggleResultsCommand.Execute(null);
+        Assert.Equal("Hide results", vm.ToggleResultsText);
+    }
+
+    [Fact]
+    public async Task Selecting_a_row_reveals_its_node_at_a_readable_zoom()
+    {
+        var vm = await LoadedAsync();
+        vm.Canvas.SetViewportSize(100, 60);
+        await vm.RunCommand.ExecuteAsync(null);
+        Assert.True(vm.Canvas.Zoom < FlowCanvasViewModel.RevealZoom);
+
+        vm.SelectedStep = vm.Steps[2];
+
+        Assert.Equal(1, vm.Canvas.Zoom);
+    }
+
+    [Fact]
     public async Task Both_exports_go_through_the_save_dialog_with_the_suggested_names()
     {
         var vm = await LoadedAsync();

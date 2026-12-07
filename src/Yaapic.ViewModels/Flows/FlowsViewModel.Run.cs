@@ -46,6 +46,17 @@ public sealed partial class FlowsViewModel
     [ObservableProperty]
     private string _statusText = "";
 
+    /// <summary>Gets or sets a value indicating whether the results panel shows its steps and details; kept for the session.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToggleResultsText))]
+    private bool _isResultsExpanded = true;
+
+    /// <summary>Gets the name of <see cref="ToggleResultsCommand"/>: "Hide results" when expanded, "Show results" otherwise.</summary>
+    public string ToggleResultsText => IsResultsExpanded ? Strings.FlowsResultsHide : Strings.FlowsResultsShow;
+
+    [RelayCommand]
+    private void ToggleResults() => IsResultsExpanded = !IsResultsExpanded;
+
     /// <summary>Gets a value indicating whether no run is going on.</summary>
     public bool IsIdle => !IsRunning;
 
@@ -108,7 +119,7 @@ public sealed partial class FlowsViewModel
 
         if (row is not null)
         {
-            Canvas.Select(row.Step.NodeId);
+            Canvas.Reveal(row.Step.NodeId);
         }
     }
 

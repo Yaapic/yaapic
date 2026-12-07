@@ -952,7 +952,7 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23, M9-96, M9-99 | done |
 | [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25, M9-27, M9-99 | done |
 | [M9-100](milestone-9-flows/M9-100-core-backward-edges-and-fit.md) | Core: backward edge routing and edge-aware Fit | any | M9-27 | done |
-| [M9-101](milestone-9-flows/M9-101-viewmodel-results-panel-and-step-reveal.md) | ViewModel: collapsible results, refit on resize and step reveal | any | M9-27 | todo |
+| [M9-101](milestone-9-flows/M9-101-viewmodel-results-panel-and-step-reveal.md) | ViewModel: collapsible results, refit on resize and step reveal | any | M9-27 | done |
 | [M9-102](milestone-9-flows/M9-102-viewmodel-sub-flow-input-default-and-sections.md) | ViewModel: "default" input choice and collapsible mapping sections | any | M9-98 | todo |
 | [M9-103](milestone-9-flows/M9-103-viewmodel-flow-run-visual-states.md) | ViewModel: run visual states of nodes and edges | any | M9-101 | todo |
 | [M9-104](milestone-9-flows/M9-104-winui-flows-defect-fixes.md) | WinUI: results panel, step reveal and sub-flow inspector fixes | windows | M9-100, M9-101, M9-102 | todo |

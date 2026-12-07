@@ -507,6 +507,77 @@ public sealed class FlowCanvasViewModelTests
         Assert.True(bottom <= 60);
     }
 
+    private FlowDefinition Wide(out FlowNode far)
+    {
+        var near = FlowNode.Create(FlowNodeKind.Delay, "n", 0, 0);
+        far = FlowNode.Create(FlowNodeKind.Delay, "f", 2000, 1000);
+        return new FlowDefinition(Guid.NewGuid(), "f", [], [near, far], []);
+    }
+
+    private static FlowPoint Centre(FlowNode n)
+    {
+        var b = FlowGeometry.Bounds(n);
+        return new FlowPoint(b.X + b.Width / 2, b.Y + b.Height / 2);
+    }
+
+    [Fact]
+    public void Reveal_zooms_to_one_and_centres_the_node_when_zoomed_out()
+    {
+        _vm.Load(Wide(out var far));
+        _vm.SetViewportSize(800, 600);
+        Assert.True(_vm.Zoom < FlowCanvasViewModel.RevealZoom);
+
+        _vm.Reveal(far.Id);
+
+        Assert.Equal(1, _vm.Zoom);
+        var s = Viewport.ToScreen(Centre(far));
+        Assert.Equal(400, s.X, 6);
+        Assert.Equal(300, s.Y, 6);
+        Assert.Equal(far.Id, _vm.SelectedNode!.Id);
+    }
+
+    [Fact]
+    public void Reveal_does_not_move_a_visible_node_at_zoom_one_and_pans_an_off_screen_one()
+    {
+        var a = FlowNode.Create(FlowNodeKind.Delay, "a", 100, 100);
+        var b = FlowNode.Create(FlowNodeKind.Delay, "b", 3000, 100);
+        _vm.Load(new FlowDefinition(Guid.NewGuid(), "f", [], [a, b], []));
+        _vm.SetViewportSize(800, 600);
+        _vm.ZoomInCommand.Execute(null);
+        _vm.ResetZoomCommand.Execute(null);
+        Assert.Equal(1, _vm.Zoom);
+        _vm.Reveal(a.Id);
+        var before = Viewport;
+        _vm.Reveal(a.Id);
+        Assert.Equal(before, Viewport);
+
+        _vm.Reveal(b.Id);
+
+        Assert.Equal(1, _vm.Zoom);
+        Assert.Equal(400, Viewport.ToScreen(Centre(b)).X, 6);
+    }
+
+    [Fact]
+    public void A_fitted_flow_refits_on_a_taller_viewport_but_a_panned_one_keeps_its_view()
+    {
+        _vm.Load(Wide(out _));
+        _vm.SetViewportSize(800, 300);
+        var small = _vm.Zoom;
+        _vm.SetViewportSize(800, 900);
+        Assert.True(_vm.Zoom > small);
+
+        _vm.PointerPressed(10, 10, FlowPointerButton.Middle, FlowModifiers.None);
+        _vm.PointerMoved(60, 10);
+        _vm.PointerReleased(60, 10);
+        var panned = _vm.Zoom;
+        var centre = Viewport.ToCanvas(new FlowPoint(400, 450));
+        _vm.SetViewportSize(800, 1200);
+
+        Assert.Equal(panned, _vm.Zoom);
+        var after = Viewport.ToCanvas(new FlowPoint(400, 600));
+        Assert.Equal(centre.Y, after.Y, 6);
+    }
+
     private sealed class Resolver : IFlowRequestResolver
     {
         public Dictionary<Guid, RunItem> Items { get; } = [];
