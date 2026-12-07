@@ -4,7 +4,6 @@ using Avalonia.Animation;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
-using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -12,6 +11,7 @@ using Avalonia.VisualTree;
 using Yaapic.App.Avalonia.Controls;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
+using Path = Avalonia.Controls.Shapes.Path;
 
 namespace Yaapic.App.Avalonia.Views;
 
@@ -43,7 +43,10 @@ public sealed class FlowNodeView : Canvas
     private readonly Path _glyph = Icon(14);
     private readonly TextBlock _title = new()
     {
-        FontWeight = FontWeight.SemiBold, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center,
+        FontWeight = FontWeight.SemiBold,
+        FontSize = 13,
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        VerticalAlignment = VerticalAlignment.Center,
     };
 
     private readonly TextBlock _summary = new() { FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
@@ -119,8 +122,13 @@ public sealed class FlowNodeView : Canvas
 
     private static Path Icon(double size) => new()
     {
-        Width = size, Height = size, Stretch = Stretch.Uniform, StrokeThickness = 1.8, StrokeJoin = PenLineJoin.Round,
-        StrokeLineCap = PenLineCap.Round, VerticalAlignment = VerticalAlignment.Center,
+        Width = size,
+        Height = size,
+        Stretch = Stretch.Uniform,
+        StrokeThickness = 1.8,
+        StrokeJoin = PenLineJoin.Round,
+        StrokeLineCap = PenLineCap.Round,
+        VerticalAlignment = VerticalAlignment.Center,
     };
 
     private static Geometry KindGeometry(FlowNodeKind kind) => kind switch
@@ -204,7 +212,10 @@ public sealed class FlowNodeView : Canvas
             {
                 var label = new TextBlock
                 {
-                    Text = port.Label, FontSize = 11, Width = PortLabelWidth, TextAlignment = TextAlignment.Right,
+                    Text = port.Label,
+                    FontSize = 11,
+                    Width = PortLabelWidth,
+                    TextAlignment = TextAlignment.Right,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                 };
                 SetLeft(label, port.X - PortSize - PortLabelWidth);
