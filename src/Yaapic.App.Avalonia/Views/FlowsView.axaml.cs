@@ -1,0 +1,308 @@
+using System.ComponentModel;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Yaapic.Domain.Flows;
+using Yaapic.ViewModels.Flows;
+
+namespace Yaapic.App.Avalonia.Views;
+
+/// <summary>The Flows section: flow list, toolbar, canvas, results panel and inspector (ADR 0031). The code-behind forwards events only.</summary>
+public sealed partial class FlowsView : UserControl
+{
+    private const double ResultsHeight = 260;
+    private const double MinResults = 120;
+
+    private FlowsViewModel? _vm;
+    private bool _syncing;
+
+    /// <summary>Initializes the view.</summary>
+    public FlowsView()
+    {
+        InitializeComponent();
+        foreach (var kind in Enum.GetValues<FlowNodeKind>().Where(k => k != FlowNodeKind.Start))
+        {
+            var item = new MenuItem { Header = FlowTexts.KindName(kind) };
+            item.Click += (_, _) => _vm?.Canvas.AddNodeCommand.Execute(kind);
+            ((MenuFlyout)AddNodeButton.Flyout!).Items.Add(item);
+        }
+
+        foreach (var choice in FlowInspectorViewModel.Languages)
+        {
+            ScriptLanguages.Items.Add(new ListBoxItem { Content = choice.Label });
+        }
+
+        DataContextChanged += (_, _) => OnViewModelChanged();
+    }
+
+    private void OnViewModelChanged()
+    {
+        if (_vm is { } old)
+        {
+            old.PropertyChanged -= OnViewModelPropertyChanged;
+            old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
+            old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
+        }
+
+        _vm = DataContext as FlowsViewModel;
+        if (_vm is { } vm)
+        {
+            vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
+            vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
+        }
+
+        SyncFlowSelection();
+        SyncPickers();
+        SyncResults();
+        OnAddNodeCanExecuteChanged(null, EventArgs.Empty);
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(FlowsViewModel.SelectedFlow):
+                SyncFlowSelection();
+                break;
+            case nameof(FlowsViewModel.IsRunning) or nameof(FlowsViewModel.HasResult):
+                SyncResults();
+                break;
+        }
+    }
+
+    private void OnInspectorPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(FlowInspectorViewModel.ScriptLanguage) or nameof(FlowInspectorViewModel.Match)
+            or nameof(FlowInspectorViewModel.ForEachSource) or nameof(FlowInspectorViewModel.NodeKind))
+        {
+            SyncPickers();
+        }
+    }
+
+    private void OnAddNodeCanExecuteChanged(object? sender, EventArgs e) =>
+        AddNodeButton.IsEnabled = _vm?.Canvas.AddNodeCommand.CanExecute(FlowNodeKind.End) == true;
+
+    private void Sync(Action apply)
+    {
+        _syncing = true;
+        try
+        {
+            apply();
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    // The results panel shows from the first step of a run; its row is auto-sized while hidden and a pixel height once shown (the splitter resizes it).
+    private void SyncResults()
+    {
+        var show = _vm is { IsRunning: true } or { HasResult: true };
+        if (show == ResultsPanel.IsVisible)
+        {
+            return;
+        }
+
+        ResultsPanel.IsVisible = show;
+        Splitter.IsVisible = show;
+        var row = ((Grid)ResultsPanel.Parent!).RowDefinitions[3];
+        row.MinHeight = show ? MinResults : 0;
+        row.Height = show ? new GridLength(ResultsHeight) : GridLength.Auto;
+    }
+
+    // Keeps the list selection in step with the view model (a canceled switch, a deleted flow, a new one).
+    private void SyncFlowSelection() => Sync(() => FlowList.SelectedItem = _vm?.SelectedFlow);
+
+    // The match and source pickers are value based (enums cannot cross into XAML under Native AOT).
+    private void SyncPickers() => Sync(() =>
+    {
+        if (_vm?.Inspector is not { } inspector)
+        {
+            return;
+        }
+
+        MatchBox.SelectedItem = FlowInspectorViewModel.Matches.FirstOrDefault(c => c.Value == inspector.Match);
+        ForEachSourceBox.SelectedItem = FlowInspectorViewModel.Sources.FirstOrDefault(c => c.Value == inspector.ForEachSource);
+    });
+
+    private async void OnFlowSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_syncing || _vm is not { } vm)
+        {
+            return;
+        }
+
+        // Only a user click reaches here; the view model asks about unsaved edits and may refuse.
+        if (!await vm.SelectAsync((FlowListItemViewModel?)FlowList.SelectedItem))
+        {
+            SyncFlowSelection();
+        }
+    }
+
+    private void OnFilterChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && _vm is { } vm && FilterChips.SelectedIndex >= 0)
+        {
+            vm.Filter = (FlowStepFilter)FilterChips.SelectedIndex;
+        }
+    }
+
+    private void OnIssueSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_syncing || IssueList.SelectedItem is not FlowIssueRow row)
+        {
+            return;
+        }
+
+        _vm?.Issues.SelectIssueCommand.Execute(row);
+        Sync(() => IssueList.SelectedItem = null);
+    }
+
+    private void OnRequestSearchFocused(object? sender, RoutedEventArgs e) => RequestSearch.IsDropDownOpen = true;
+
+    private void OnRequestSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            vm.Inspector.RequestSearch = RequestSearch.Text ?? "";
+        }
+    }
+
+    private void OnRequestChosen(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_vm is { } vm && RequestSearch.SelectedItem is FlowRequestChoice choice)
+        {
+            vm.Inspector.SelectedRequest = choice;
+        }
+    }
+
+    private void OnFlowSearchFocused(object? sender, RoutedEventArgs e) => FlowSearch.IsDropDownOpen = true;
+
+    private void OnFlowSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            vm.Inspector.FlowSearch = FlowSearch.Text ?? "";
+        }
+    }
+
+    private void OnFlowChosen(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_vm is { } vm && FlowSearch.SelectedItem is CalledFlowChoice choice)
+        {
+            vm.Inspector.SelectedFlowChoice = choice;
+        }
+    }
+
+    private void OnScriptLanguageChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && _vm is { } vm && ScriptLanguages.SelectedIndex >= 0)
+        {
+            vm.Inspector.ScriptLanguage = FlowInspectorViewModel.Languages[ScriptLanguages.SelectedIndex].Language;
+        }
+    }
+
+    private void OnMatchChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && _vm is { } vm && MatchBox.SelectedItem is FlowMatchChoice choice)
+        {
+            vm.Inspector.Match = choice.Value;
+        }
+    }
+
+    private void OnForEachSourceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && _vm is { } vm && ForEachSourceBox.SelectedItem is FlowChoice choice)
+        {
+            vm.Inspector.ForEachSource = choice.Value;
+        }
+    }
+
+    // An emptied box reads null: the out-of-range value is reported by the inspector's error line.
+    private static int Read(decimal? value) => value is { } v ? (int)v : -1;
+
+    private void OnMaxItemsChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            vm.Inspector.MaxItems = Read(e.NewValue);
+        }
+    }
+
+    private void OnDelayChanged(object? sender, NumericUpDownValueChangedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            vm.Inspector.DelayMs = Read(e.NewValue);
+        }
+    }
+
+    // The rows share the static choice lists: select the row's value on load and write the pick back.
+    private void SelectChoice(object? sender, string? value)
+    {
+        var box = (ComboBox)sender!;
+        Sync(() => box.SelectedItem = box.Items.OfType<FlowChoice>().FirstOrDefault(c => c.Value == value));
+    }
+
+    private void OnInputSourceLoaded(object? sender, RoutedEventArgs e) =>
+        SelectChoice(sender, ((FlowInputMappingViewModel)((ComboBox)sender!).Tag!).Source);
+
+    private void OnCheckSourceLoaded(object? sender, RoutedEventArgs e) =>
+        SelectChoice(sender, ((FlowCheckViewModel)((ComboBox)sender!).Tag!).Source);
+
+    private void OnCheckOperatorLoaded(object? sender, RoutedEventArgs e) =>
+        SelectChoice(sender, ((FlowCheckViewModel)((ComboBox)sender!).Tag!).Operator);
+
+    private void OnAssignmentSourceLoaded(object? sender, RoutedEventArgs e) =>
+        SelectChoice(sender, ((FlowAssignmentViewModel)((ComboBox)sender!).Tag!).Source);
+
+    private void OnInputSourceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowInputMappingViewModel row, SelectedItem: FlowChoice choice })
+        {
+            row.Source = choice.Value;
+        }
+    }
+
+    private void OnCheckSourceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowCheckViewModel check, SelectedItem: FlowChoice choice })
+        {
+            check.Source = choice.Value;
+        }
+    }
+
+    private void OnCheckOperatorChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowCheckViewModel check, SelectedItem: FlowChoice choice })
+        {
+            check.Operator = choice.Value;
+        }
+    }
+
+    private void OnAssignmentSourceChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowAssignmentViewModel assignment, SelectedItem: FlowChoice choice })
+        {
+            assignment.Source = choice.Value;
+        }
+    }
+
+    private void OnCheckLabelLoaded(object? sender, RoutedEventArgs e) =>
+        ((Control)sender!).IsVisible = _vm?.Inspector.ShowCheckLabel == true;
+
+    private void OnLinkLoaded(object? sender, RoutedEventArgs e)
+    {
+        var box = (ComboBox)sender!;
+        Sync(() => box.SelectedItem = ((FlowPortLinkViewModel)box.Tag!).SelectedTarget);
+    }
+
+    private void OnLinkChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowPortLinkViewModel link, SelectedItem: FlowLinkChoice choice } && choice != link.SelectedTarget)
+        {
+            link.SelectedTarget = choice;
+        }
+    }
+}

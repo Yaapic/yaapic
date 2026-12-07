@@ -1,0 +1,516 @@
+<UserControl
+    xmlns:loc="using:Yaapic.Localization" xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="using:Yaapic.App.Avalonia.Presentation"
+    xmlns:v="using:Yaapic.App.Avalonia.Views"
+    xmlns:f="using:Yaapic.ViewModels.Flows"
+    xmlns:rt="using:Yaapic.ViewModels.Responses"
+    x:Class="Yaapic.App.Avalonia.Views.FlowsView"
+    x:DataType="f:FlowsViewModel"
+    x:CompileBindings="True">
+  <Grid ColumnDefinitions="180,*,220">
+    <!-- Flows -->
+    <Grid Margin="12" RowDefinitions="*,Auto" RowSpacing="8" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
+      <ListBox x:Name="FlowList" Background="Transparent" AutomationProperties.Name="{x:Static loc:Strings.FlowsTitle}"
+               ItemsSource="{Binding Flows}" SelectionChanged="OnFlowSelectionChanged">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="f:FlowListItemViewModel">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+              <Ellipse Grid.Column="1" Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource YaapicAccentFillBrush}"
+                       AutomationProperties.Name="{x:Static loc:Strings.CommonUnsavedChanges}" IsVisible="{Binding IsDirty}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel Spacing="12" VerticalAlignment="Center" IsVisible="{Binding !HasFlow}">
+        <TextBlock TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                   Text="{x:Static loc:Strings.FlowsEmpty}" />
+        <Button HorizontalAlignment="Center" Classes="accent" Content="{x:Static loc:Strings.FlowsNew}"
+                AutomationProperties.Name="{x:Static loc:Strings.FlowsNew}" Command="{Binding NewFlowCommand}" />
+      </StackPanel>
+      <StackPanel Grid.Row="1" Spacing="8">
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="accent" Content="{x:Static loc:Strings.FlowsNew}"
+                AutomationProperties.Name="{x:Static loc:Strings.FlowsNew}" Command="{Binding NewFlowCommand}" />
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsDuplicate}"
+                AutomationProperties.Name="{x:Static loc:Strings.FlowsDuplicate}" Command="{Binding DuplicateCommand}" />
+        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="danger" Content="{x:Static loc:Strings.FlowsDelete}"
+                AutomationProperties.Name="{x:Static loc:Strings.FlowsDelete}" Command="{Binding DeleteCommand}" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Toolbar, canvas and results -->
+    <Grid Grid.Column="1" MinWidth="360" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding HasFlow}">
+      <StackPanel Spacing="4" Background="{DynamicResource YaapicSurfaceBaseBrush}">
+        <StackPanel Margin="8,6,8,0" Orientation="Horizontal" Spacing="8">
+          <Button MinWidth="72" HorizontalContentAlignment="Center" Classes="accent" Content="{x:Static loc:Strings.FlowsRun}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRun}" Command="{Binding RunCommand}" IsVisible="{Binding !IsRunning}" />
+          <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsStop}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsStop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+          <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsSave}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsSave}" Command="{Binding SaveCommand}" />
+          <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource YaapicAccentFillBrush}"
+                   AutomationProperties.Name="{x:Static loc:Strings.CommonUnsavedChanges}" IsVisible="{Binding IsDirty}" />
+          <CheckBox VerticalAlignment="Center" Content="{x:Static loc:Strings.FlowsKeepValues}" IsChecked="{Binding KeepVariableValues, Mode=TwoWay}" />
+        </StackPanel>
+        <StackPanel Margin="8,0,8,6" Orientation="Horizontal" Spacing="2">
+          <Button Classes="icon" Content="↶" Command="{Binding Canvas.UndoCommand}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsUndo}" ToolTip.Tip="{x:Static loc:Strings.FlowsUndo}" />
+          <Button Classes="icon" Content="↷" Command="{Binding Canvas.RedoCommand}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRedo}" ToolTip.Tip="{x:Static loc:Strings.FlowsRedo}" />
+          <DropDownButton x:Name="AddNodeButton" Content="{x:Static loc:Strings.FlowsAddNode}" AutomationProperties.Name="{x:Static loc:Strings.FlowsAddNode}">
+            <DropDownButton.Flyout>
+              <MenuFlyout Placement="Bottom" />
+            </DropDownButton.Flyout>
+          </DropDownButton>
+          <Button Classes="icon" Content="⤢" Command="{Binding Canvas.FitCommand}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFit}" />
+          <Button Classes="icon" Content="−" Command="{Binding Canvas.ZoomOutCommand}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomOut}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomOut}" />
+          <TextBlock MinWidth="40" VerticalAlignment="Center" TextAlignment="Center" Classes="codeSmall" Text="{Binding Canvas.ZoomText}" />
+          <Button Classes="icon" Content="+" Command="{Binding Canvas.ZoomInCommand}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomIn}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomIn}" />
+          <Button Content="{x:Static loc:Strings.FlowsZoomReset}" AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomReset}"
+                  Command="{Binding Canvas.ResetZoomCommand}" />
+        </StackPanel>
+      </StackPanel>
+
+      <v:FlowCanvas x:Name="CanvasView" Grid.Row="1" MinHeight="120" ViewModel="{Binding Canvas}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsCanvas}" />
+
+      <!-- Results: shown from the first step of a run; the code-behind sizes the row. -->
+      <GridSplitter x:Name="Splitter" Grid.Row="2" Height="5" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                    Background="{DynamicResource YaapicBorderDefaultBrush}" AutomationProperties.Name="{x:Static loc:Strings.FlowsResizeResults}"
+                    IsVisible="False" />
+      <Grid x:Name="ResultsPanel" Grid.Row="3" Margin="12,8" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="6" IsVisible="False">
+        <StackPanel>
+          <TextBlock TextWrapping="Wrap" Classes="bodyStrong" AutomationProperties.LiveSetting="Polite" Text="{Binding StatusText}" />
+          <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding SummaryText}" />
+        </StackPanel>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <ListBox x:Name="FilterChips" Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Center"
+                   SelectedIndex="{Binding Filter, Converter={x:Static p:FlowMap.FilterIndex}, Mode=OneWay}"
+                   AutomationProperties.Name="{x:Static loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
+            <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterAll}" />
+            <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterFailed}" />
+          </ListBox>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="{x:Static loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Static loc:Strings.FlowsExportJson}"
+                    Command="{Binding ExportJsonCommand}" />
+            <Button Content="{x:Static loc:Strings.FlowsExportJUnit}" AutomationProperties.Name="{x:Static loc:Strings.FlowsExportJUnit}"
+                    Command="{Binding ExportJUnitCommand}" />
+          </StackPanel>
+        </Grid>
+        <ListBox Grid.Row="2" AutomationProperties.Name="{x:Static loc:Strings.FlowsSteps}"
+                 ItemsSource="{Binding VisibleSteps}" SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="f:FlowStepRowViewModel">
+              <Grid ColumnDefinitions="20,24,52,*,Auto" ColumnSpacing="8" Margin="{Binding Indent, Converter={x:Static p:FlowMap.Indent}}">
+                <Button Width="20" Height="20" MinWidth="0" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0"
+                        Command="{Binding ToggleCommand}" AutomationProperties.Name="{Binding NodeName}" IsVisible="{Binding HasChildren}"
+                        Content="{Binding IsExpanded, Converter={x:Static p:FlowMap.Chevron}}" />
+                <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding Index}" />
+                <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="caption" FontWeight="SemiBold"
+                           Foreground="{Binding Outcome, Converter={x:Static p:FlowMap.Outcome}}" Text="{Binding OutcomeText}" />
+                <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                  <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding NodeName}" />
+                  <TextBlock TextTrimming="CharacterEllipsis" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}">
+                    <Run Text="{Binding KindText}" /><Run Text=" " /><Run Text="{Binding CalledFlowText}" /><Run Text=" → " /><Run Text="{Binding PortText}" />
+                  </TextBlock>
+                </StackPanel>
+                <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                  <TextBlock HorizontalAlignment="Right" Classes="codeSmall" Text="{Binding StatusText}" />
+                  <TextBlock HorizontalAlignment="Right" Classes="codeSmall" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding DurationText}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <ScrollViewer Grid.Row="3" MaxHeight="110" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <StackPanel Spacing="4">
+            <SelectableTextBlock TextWrapping="Wrap" Classes="codeSmall" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding SelectedStep.Error}"
+                                 IsVisible="{Binding SelectedStep.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ItemsControl ItemsSource="{Binding SelectedStep.Tests, Converter={x:Static p:RunnerMap.Tests}}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="rt:TestResultItemViewModel">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <TextBlock Classes="bodyStrong" Text="{Binding Symbol}" AutomationProperties.Name="{Binding StatusText}"
+                               Foreground="{Binding Passed, Converter={x:Static p:FlowMap.TestBrush}}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock TextWrapping="Wrap" Text="{Binding Name}" />
+                      <SelectableTextBlock TextWrapping="Wrap" Classes="codeSmall" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding Message}"
+                                           IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding SelectedStep.Console}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <SelectableTextBlock TextWrapping="Wrap" Classes="codeSmall" Text="{Binding}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+
+    <!-- Inspector -->
+    <ScrollViewer Grid.Column="2" IsVisible="{Binding HasFlow}" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
+      <StackPanel Margin="12" Spacing="12">
+
+        <!-- The flow -->
+        <StackPanel Spacing="8" IsVisible="{Binding Inspector.Mode, Converter={x:Static p:FlowMap.IsFlowMode}}">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{x:Static loc:Strings.FlowsInspectorFlowName}" />
+            <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorFlowName}" Text="{Binding Inspector.FlowName, Mode=TwoWay}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBlock VerticalAlignment="Center" Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorVariables}" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding Inspector.AddVariableCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorAddVariable}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorAddVariable}">
+              <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Inspector.Variables}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowVariableRowViewModel">
+                <Grid Margin="0,0,0,4" ColumnDefinitions="*,*,Auto" ColumnSpacing="4">
+                  <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableKey}"
+                           AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableKey}" Text="{Binding Key, Mode=TwoWay}" />
+                  <TextBox Grid.Column="1" MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableValue}"
+                           AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableValue}" Text="{Binding Value, Mode=TwoWay}" />
+                  <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}"
+                          AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                    <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBlock VerticalAlignment="Center" Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorInputs}" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding Inspector.AddInputCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorAddInput}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorAddInput}">
+              <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Inspector.Inputs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowInterfaceInputViewModel">
+                <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
+                  <StackPanel Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                      <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                               AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}" Text="{Binding Name, Mode=TwoWay}" />
+                      <Button Grid.Column="1" Classes="icon" Command="{Binding RemoveCommand}"
+                              AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                        <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                      </Button>
+                    </Grid>
+                    <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorDefault}"
+                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorDefault}" Text="{Binding Default, Mode=TwoWay}" />
+                    <CheckBox Content="{x:Static loc:Strings.FlowsInspectorRequired}" IsChecked="{Binding IsRequired, Mode=TwoWay}" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBlock VerticalAlignment="Center" Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorOutputs}" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding Inspector.AddOutputCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorAddOutput}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorAddOutput}">
+              <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Inspector.Outputs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowInterfaceOutputViewModel">
+                <Grid Margin="0,0,0,4" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                  <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                           AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}" Text="{Binding Name, Mode=TwoWay}" />
+                  <Button Grid.Column="1" Classes="icon" Command="{Binding RemoveCommand}"
+                          AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                    <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsIssues}"
+                     IsVisible="{Binding Issues.Issues.Count, Converter={x:Static p:FlowMap.Positive}}" />
+          <ListBox x:Name="IssueList" Background="Transparent" AutomationProperties.Name="{x:Static loc:Strings.FlowsIssues}"
+                   ItemsSource="{Binding Issues.Issues}" SelectionChanged="OnIssueSelected">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowIssueRow">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4">
+                  <TextBlock VerticalAlignment="Top" Text="{Binding Severity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                             Foreground="{Binding Severity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+                  <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="caption" Text="{Binding Text}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+
+        <!-- The selected node -->
+        <StackPanel Spacing="8" IsVisible="{Binding Inspector.Mode, Converter={x:Static p:FlowMap.IsNodeMode}}">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{x:Static loc:Strings.FlowsInspectorNodeName}" />
+            <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorNodeName}" Text="{Binding Inspector.NodeName, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{x:Static loc:Strings.FlowsInspectorKind}" />
+            <TextBlock Text="{Binding Inspector.KindText}" />
+          </StackPanel>
+
+          <!-- Request -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsRequest}}">
+            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorRequest}" />
+            <TextBlock TextWrapping="Wrap" Classes="codeSmall" Text="{Binding Inspector.SelectedRequest.Path}" />
+            <AutoCompleteBox x:Name="RequestSearch" FilterMode="None" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorRequestSearch}"
+                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRequestSearch}"
+                             ItemsSource="{Binding Inspector.RequestChoices}"
+                             TextChanged="OnRequestSearchChanged" SelectionChanged="OnRequestChosen" GotFocus="OnRequestSearchFocused">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowRequestChoice">
+                  <TextBlock TextTrimming="CharacterEllipsis">
+                    <Run Text="{Binding Method}" FontWeight="SemiBold" /><Run Text=" " /><Run Text="{Binding Path}" />
+                  </TextBlock>
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+            </AutoCompleteBox>
+            <Button Content="{x:Static loc:Strings.FlowsInspectorOpenRequest}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenRequest}"
+                    Command="{Binding Inspector.OpenRequestCommand}" />
+          </StackPanel>
+
+          <!-- Sub-flow -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsSubFlow}}">
+            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorFlow}" />
+            <TextBlock TextWrapping="Wrap" Classes="codeSmall" Text="{Binding Inspector.SelectedFlowChoice.Name}" />
+            <AutoCompleteBox x:Name="FlowSearch" FilterMode="None" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorFlow}"
+                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorFlow}"
+                             ItemsSource="{Binding Inspector.FlowChoices}"
+                             TextChanged="OnFlowSearchChanged" SelectionChanged="OnFlowChosen" GotFocus="OnFlowSearchFocused">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate x:DataType="f:CalledFlowChoice">
+                  <TextBlock TextTrimming="CharacterEllipsis" Text="{Binding Name}" />
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+            </AutoCompleteBox>
+            <Button Content="{x:Static loc:Strings.FlowsInspectorOpenFlow}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenFlow}"
+                    Command="{Binding Inspector.OpenFlowCommand}" />
+            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorInputs}"
+                       IsVisible="{Binding Inspector.InputRows.Count, Converter={x:Static p:FlowMap.Positive}}" />
+            <ItemsControl ItemsSource="{Binding Inspector.InputRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowInputMappingViewModel">
+                  <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                        <TextBlock VerticalAlignment="Center" Text="⚠" Foreground="{DynamicResource YaapicWarningBrush}"
+                                   AutomationProperties.Name="{Binding StaleText}" ToolTip.Tip="{Binding StaleText}" IsVisible="{Binding IsStale}" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding InputName}" FontWeight="SemiBold" /><Run Text="{Binding IsRequired, Converter={x:Static p:FlowMap.RequiredMarker}}" />
+                        </TextBlock>
+                        <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}" IsVisible="{Binding IsStale}"
+                                AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                          <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                        </Button>
+                      </Grid>
+                      <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
+                                Tag="{Binding}" ItemsSource="{x:Static f:FlowInputMappingViewModel.Sources}"
+                                Loaded="OnInputSourceLoaded" SelectionChanged="OnInputSourceChanged" />
+                      <TextBox PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
+                               Text="{Binding Name, Mode=TwoWay}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorOutputs}"
+                       IsVisible="{Binding Inspector.OutputRows.Count, Converter={x:Static p:FlowMap.Positive}}" />
+            <ItemsControl ItemsSource="{Binding Inspector.OutputRows}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowOutputMappingViewModel">
+                  <Grid Margin="0,0,0,8" ColumnDefinitions="Auto,*,*,Auto" ColumnSpacing="4">
+                    <TextBlock VerticalAlignment="Center" Text="⚠" Foreground="{DynamicResource YaapicWarningBrush}"
+                               AutomationProperties.Name="{Binding StaleText}" ToolTip.Tip="{Binding StaleText}" IsVisible="{Binding IsStale}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding OutputName}" />
+                    <TextBox Grid.Column="2" MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableKey}"
+                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableKey}" Text="{Binding Variable, Mode=TwoWay}" />
+                    <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}" IsVisible="{Binding IsStale}"
+                            AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                      <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Script -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsScript}}">
+            <ListBox x:Name="ScriptLanguages" Classes="segmented" HorizontalAlignment="Left"
+                     SelectedIndex="{Binding Inspector.ScriptLanguage, Converter={x:Static p:EditorMap.LanguageIndex}, Mode=OneWay}"
+                     AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorLanguage}" SelectionChanged="OnScriptLanguageChanged" />
+            <Border Height="220" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
+              <v:CodeEditorView EnableScriptCompletion="True" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorScript}"
+                                EditorLanguage="{Binding Inspector.ScriptLanguage, Converter={x:Static p:EditorMap.ScriptEditorLanguage}}"
+                                Text="{Binding Inspector.ScriptSource, Mode=TwoWay}" />
+            </Border>
+          </StackPanel>
+
+          <!-- Condition and assert -->
+          <StackPanel Spacing="2" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsCondition}}">
+            <TextBlock Text="{x:Static loc:Strings.FlowsInspectorMatch}" />
+            <ComboBox x:Name="MatchBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorMatch}"
+                      ItemsSource="{x:Static f:FlowInspectorViewModel.Matches}" SelectionChanged="OnMatchChanged" />
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.HasChecks}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBlock VerticalAlignment="Center" Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorChecks}" />
+              <Button Grid.Column="1" Classes="icon" Command="{Binding Inspector.AddCheckCommand}"
+                      AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorAddCheck}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorAddCheck}">
+                <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
+              </Button>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Inspector.Checks}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowCheckViewModel">
+                  <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                        <CheckBox MinWidth="0" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorEnabled}"
+                                  ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorEnabled}" IsChecked="{Binding Enabled, Mode=TwoWay}" />
+                        <!-- The choices are applied and read back in the code-behind. -->
+                        <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
+                                  Tag="{Binding}" ItemsSource="{x:Static f:FlowCheckViewModel.Sources}"
+                                  Loaded="OnCheckSourceLoaded" SelectionChanged="OnCheckSourceChanged" />
+                        <Button Grid.Column="2" Classes="icon" Command="{Binding RemoveCommand}"
+                                AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                          <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                        </Button>
+                      </Grid>
+                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                               IsEnabled="{Binding IsNameEnabled}" Text="{Binding Name, Mode=TwoWay}" />
+                      <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOperator}"
+                                Tag="{Binding}" ItemsSource="{x:Static f:FlowCheckViewModel.Operators}"
+                                Loaded="OnCheckOperatorLoaded" SelectionChanged="OnCheckOperatorChanged" />
+                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorValue}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
+                               IsEnabled="{Binding IsValueEnabled}" Text="{Binding Value, Mode=TwoWay}" />
+                      <!-- Assert nodes only: the visibility is set on load from the inspector. -->
+                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorLabel}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorLabel}"
+                               Text="{Binding Label, Mode=TwoWay}" Loaded="OnCheckLabelLoaded" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- For each -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsForEach}}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{x:Static loc:Strings.FlowsInspectorSource}" />
+              <ComboBox x:Name="ForEachSourceBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
+                        ItemsSource="{x:Static f:FlowInspectorViewModel.Sources}" SelectionChanged="OnForEachSourceChanged" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{x:Static loc:Strings.FlowsInspectorCheckName}" />
+              <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}" Text="{Binding Inspector.ForEachName, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{x:Static loc:Strings.FlowsInspectorItemVariable}" />
+              <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorItemVariable}" Text="{Binding Inspector.ItemVariable, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Spacing="2">
+              <TextBlock Text="{x:Static loc:Strings.FlowsInspectorMaxItems}" />
+              <NumericUpDown Minimum="-1" Maximum="1000000" FormatString="0" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorMaxItems}"
+                             Value="{Binding Inspector.MaxItems, Mode=OneWay}" ValueChanged="OnMaxItemsChanged" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding Inspector.MaxItemsError}"
+                       IsVisible="{Binding Inspector.MaxItemsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+
+          <!-- Delay -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsDelay}}">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{x:Static loc:Strings.FlowsInspectorDelayMs}" />
+              <NumericUpDown Minimum="-1" Maximum="100000000" Increment="100" FormatString="0" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorDelayMs}"
+                             Value="{Binding Inspector.DelayMs, Mode=OneWay}" ValueChanged="OnDelayChanged" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding Inspector.DelayError}"
+                       IsVisible="{Binding Inspector.DelayError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </StackPanel>
+
+          <!-- Set variable -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsSetVariable}}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+              <TextBlock VerticalAlignment="Center" Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorAssignments}" />
+              <Button Grid.Column="1" Classes="icon" Command="{Binding Inspector.AddAssignmentCommand}"
+                      AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorAddAssignment}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorAddAssignment}">
+                <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
+              </Button>
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Inspector.Assignments}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowAssignmentViewModel">
+                  <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                        <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableKey}"
+                                 AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableKey}" Text="{Binding Variable, Mode=TwoWay}" />
+                        <Button Grid.Column="1" Classes="icon" Command="{Binding RemoveCommand}"
+                                AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
+                          <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
+                        </Button>
+                      </Grid>
+                      <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
+                                Tag="{Binding}" ItemsSource="{x:Static f:FlowAssignmentViewModel.Sources}"
+                                Loaded="OnAssignmentSourceLoaded" SelectionChanged="OnAssignmentSourceChanged" />
+                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                               Text="{Binding Name, Mode=TwoWay}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- Next nodes -->
+          <StackPanel Spacing="6" IsVisible="{Binding Inspector.Links.Count, Converter={x:Static p:FlowMap.Positive}}">
+            <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorLinks}" />
+            <ItemsControl ItemsSource="{Binding Inspector.Links}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowPortLinkViewModel">
+                  <StackPanel Margin="0,0,0,6" Spacing="2">
+                    <TextBlock Text="{Binding PortLabel}" />
+                    <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding PortLabel}"
+                              Tag="{Binding}" ItemsSource="{Binding Choices}"
+                              Loaded="OnLinkLoaded" SelectionChanged="OnLinkChanged" />
+                    <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                               Text="{Binding SeveralText}" IsVisible="{Binding HasSeveral}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="danger" Content="{x:Static loc:Strings.FlowsInspectorDelete}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorDelete}" Command="{Binding Inspector.DeleteCommand}" />
+        </StackPanel>
+
+        <!-- The selected edge -->
+        <StackPanel Spacing="8" IsVisible="{Binding Inspector.Mode, Converter={x:Static p:FlowMap.IsEdgeMode}}">
+          <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorEdge}" />
+          <SelectableTextBlock TextWrapping="Wrap" Text="{Binding Inspector.EdgeText}" />
+          <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="danger" Content="{x:Static loc:Strings.FlowsInspectorDelete}"
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorDelete}" Command="{Binding Inspector.DeleteCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

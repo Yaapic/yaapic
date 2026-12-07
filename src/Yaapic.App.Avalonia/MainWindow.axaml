@@ -166,6 +166,15 @@
                         IsVisible="{Binding IsRunnerSection}" />
               </Grid>
               <Grid HorizontalAlignment="Center">
+                <Button Classes="icon rail" Classes.selected="{Binding IsFlowsSection}"
+                        Command="{Binding ShowFlowsCommand}" ToolTip.Tip="{x:Static loc:Strings.FlowsTitle}" AutomationProperties.Name="{x:Static loc:Strings.FlowsTitle}" AutomationProperties.AutomationId="RailFlows">
+                  <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Data="{StaticResource YiFlow}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" /></Canvas></Viewbox>
+                </Button>
+                <Border Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left" VerticalAlignment="Center"
+                        Margin="-6,0,0,0" Background="{DynamicResource YaapicAccentFillBrush}" IsHitTestVisible="False"
+                        IsVisible="{Binding IsFlowsSection}" />
+              </Grid>
+              <Grid HorizontalAlignment="Center">
                 <Button Classes="icon rail" Classes.selected="{Binding IsLoadTestSection}"
                         Command="{Binding ShowLoadTestCommand}" ToolTip.Tip="{x:Static loc:Strings.LoadTitle}" AutomationProperties.Name="{x:Static loc:Strings.LoadTitle}" AutomationProperties.AutomationId="RailLoadTest">
                   <Viewbox Width="20" Height="20"><Canvas Width="24" Height="24"><Path Data="{StaticResource YiTimeline}" StrokeThickness="1.8" StrokeJoin="Round" StrokeLineCap="Round" Stroke="{Binding $parent[Button].Foreground}" /></Canvas></Viewbox>
@@ -359,6 +368,8 @@
         </Panel>
         <views:RunnerView DataContext="{Binding Runner}" AutomationProperties.Name="{x:Static loc:Strings.RunnerTitle}"
                    IsVisible="{Binding $parent[Window].((vm:ShellViewModel)DataContext).IsRunnerSection}" />
+        <views:FlowsView DataContext="{Binding Flows}" AutomationProperties.Name="{x:Static loc:Strings.FlowsTitle}"
+                   IsVisible="{Binding $parent[Window].((vm:ShellViewModel)DataContext).IsFlowsSection}" />
         <views:LoadTestView DataContext="{Binding LoadTest}" AutomationProperties.Name="{x:Static loc:Strings.LoadTitle}"
                    IsVisible="{Binding $parent[Window].((vm:ShellViewModel)DataContext).IsLoadTestSection}" />
         <views:MockServersView DataContext="{Binding Mocks}" AutomationProperties.Name="{x:Static loc:Strings.MockTitle}"
