@@ -105,7 +105,7 @@ public class GrpcSessionTests
         Assert.Equal("t.S", _invoker.Targets[0].ServiceFullName);
         Assert.Equal("U", _invoker.Targets[0].MethodName);
         Assert.False(_session.IsCalling);
-        Assert.Equal("Sent|#1|{\"name\":\"x\"}", Lines[0]);
+        Assert.Contains("Sent|#1|{\"name\":\"x\"}", Lines); // the pre-queued reply may be logged first
         Assert.Contains("Finished in 120 ms", Lines[^1]);
     }
 
