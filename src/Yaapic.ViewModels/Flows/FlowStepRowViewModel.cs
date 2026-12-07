@@ -1,6 +1,9 @@
 using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
 using Yaapic.Core.Responses;
+using Yaapic.Domain.Flows;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 
@@ -17,11 +20,43 @@ public enum FlowStepFilter
 }
 
 /// <summary>One step of a flow run, as a row of the results panel (ADR 0032).</summary>
-/// <param name="step">The step result.</param>
-public sealed class FlowStepRowViewModel(FlowStepResult step)
+public sealed partial class FlowStepRowViewModel : ObservableObject
 {
+    [ObservableProperty]
+    private bool _isExpanded = true;
+
+    [ObservableProperty]
+    private bool _isVisible = true;
+
+    [ObservableProperty]
+    private bool _hasChildren;
+
+    /// <summary>Initializes a new instance of the <see cref="FlowStepRowViewModel"/> class.</summary>
+    /// <param name="step">The step result.</param>
+    /// <param name="toggle">Called by <see cref="ToggleCommand"/> with this row, or <see langword="null"/> for a row that cannot collapse.</param>
+    public FlowStepRowViewModel(FlowStepResult step, Action<FlowStepRowViewModel>? toggle = null)
+    {
+        Step = step ?? throw new ArgumentNullException(nameof(step));
+        ToggleCommand = new RelayCommand(() => toggle?.Invoke(this));
+    }
+
     /// <summary>Gets the step result.</summary>
-    public FlowStepResult Step { get; } = step ?? throw new ArgumentNullException(nameof(step));
+    public FlowStepResult Step { get; }
+
+    /// <summary>Gets the command that collapses or expands the nested rows.</summary>
+    public IRelayCommand ToggleCommand { get; }
+
+    /// <summary>Gets the sub-flow depth of the step (0 at the top level).</summary>
+    public int Depth => Step.Depth;
+
+    /// <summary>Gets the left indent of the row, in dip: 16 per depth.</summary>
+    public double Indent => Step.Depth * 16d;
+
+    /// <summary>Gets the index of the enclosing <c>flow</c> step, or <see langword="null"/>.</summary>
+    public int? ParentIndex => Step.ParentIndex;
+
+    /// <summary>Gets the name of the flow a <c>flow</c> step called, "Missing flow" when it was not found, or an empty text for other kinds.</summary>
+    public string CalledFlowText => Step.Kind == FlowNodeKind.Flow ? Step.CalledFlowName ?? Strings.FlowsMissingFlow : "";
 
     /// <summary>Gets the one-based position of the step, as text.</summary>
     public string Index => (Step.Index + 1).ToString(CultureInfo.InvariantCulture);

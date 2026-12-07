@@ -1104,6 +1104,7 @@
   "flows.save": "Enregistrer",
   "flows.deleteTitle": "Supprimer le flux ?",
   "flows.deleteText": "« {0} » sera supprimé de l'espace de travail.",
+  "flows.deleteUsedText": "« {0} » est utilisé par {1} autres flux ; leurs nœuds de sous-flux afficheront « Flux introuvable ».",
   "flows.saveFailed": "Le flux n'a pas pu être enregistré : {0}",
   "flows.empty": "Aucun flux. Créez-en un pour enchaîner des requêtes visuellement.",
   "flows.copySuffix": "copie",

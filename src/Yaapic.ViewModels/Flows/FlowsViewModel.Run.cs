@@ -61,17 +61,54 @@ public sealed partial class FlowsViewModel
     partial void OnFilterChanged(FlowStepFilter value)
     {
         VisibleSteps.Clear();
-        foreach (var row in Steps.Where(r => r.Matches(value)))
+        foreach (var row in Steps.Where(r => r.IsVisible && r.Matches(value)))
         {
             VisibleSteps.Add(row);
         }
     }
 
+    private void RefreshVisible() => OnFilterChanged(Filter);
+
+    private void ToggleRow(FlowStepRowViewModel row)
+    {
+        row.IsExpanded = !row.IsExpanded;
+        foreach (var r in Steps)
+        {
+            r.IsVisible = IsShown(r);
+        }
+
+        RefreshVisible();
+    }
+
+    // A row is shown when no ancestor present in the list is collapsed.
+    private bool IsShown(FlowStepRowViewModel row)
+    {
+        var parent = row.Step.ParentIndex;
+        while (parent is { } p && Steps.FirstOrDefault(r => r.Step.Index == p) is { } ancestor)
+        {
+            if (!ancestor.IsExpanded)
+            {
+                return false;
+            }
+
+            parent = ancestor.Step.ParentIndex;
+        }
+
+        return true;
+    }
+
     partial void OnSelectedStepChanged(FlowStepRowViewModel? value)
     {
-        if (value is not null)
+        // A nested step selects the flow node of its top-level ancestor.
+        var row = value;
+        while (row?.Step.ParentIndex is { } parent)
         {
-            Canvas.Select(value.Step.NodeId);
+            row = Steps.FirstOrDefault(r => r.Step.Index == parent);
+        }
+
+        if (row is not null)
+        {
+            Canvas.Select(row.Step.NodeId);
         }
     }
 
@@ -93,7 +130,7 @@ public sealed partial class FlowsViewModel
         try
         {
             var runner = new FlowRunner(_step, _scripts, Canvas.Requests, _time);
-            result = await runner.RunAsync(flow, new FlowRunOptions(KeepVariableValues), new ContextProgress<FlowRunProgress>(OnProgress), cts.Token);
+            result = await runner.RunAsync(flow, new FlowRunOptions(KeepVariableValues, Flows: new ListFlowResolver(_definitions.Values)), new ContextProgress<FlowRunProgress>(OnProgress), cts.Token);
         }
         finally
         {
@@ -132,21 +169,45 @@ public sealed partial class FlowsViewModel
 
     private void OnProgress(FlowRunProgress p)
     {
-        if (p.RunningNodeId is { } running)
+        if (p.Depth == 0 && p.RunningNodeId is { } running)
         {
             Canvas.MarkRunning(running);
         }
 
         if (p.Step is { } step)
         {
-            Canvas.MarkStep(step);
+            if (step.Depth == 0)
+            {
+                Canvas.MarkStep(step);
+            }
+
             _console.AppendEntries(step.Console, step.NodeName);
-            var row = new FlowStepRowViewModel(step);
-            Steps.Add(row);
-            if (row.Matches(Filter))
+            AddRow(new FlowStepRowViewModel(step, ToggleRow));
+        }
+    }
+
+    // Rows are kept in step-index order: a flow row ends after its nested rows but sits above them.
+    private void AddRow(FlowStepRowViewModel row)
+    {
+        var at = Steps.Count;
+        while (at > 0 && Steps[at - 1].Step.Index > row.Step.Index)
+        {
+            at--;
+        }
+
+        row.HasChildren = Steps.Any(r => r.Step.ParentIndex == row.Step.Index);
+        row.IsVisible = IsShown(row);
+        Steps.Insert(at, row);
+        if (at == Steps.Count - 1 && !row.HasChildren)
+        {
+            if (row.IsVisible && row.Matches(Filter))
             {
                 VisibleSteps.Add(row);
             }
+        }
+        else
+        {
+            RefreshVisible();
         }
     }
 

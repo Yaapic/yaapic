@@ -64,6 +64,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         };
         Canvas.DefinitionChanged += (_, _) => UpdateDirty();
         Inspector.OpenRequestRequested += (_, id) => OpenRequestRequested?.Invoke(this, id);
+        Inspector.OpenFlowRequested += async (_, id) => await SelectAsync(Flows.FirstOrDefault(f => f.Id == id));
     }
 
     /// <summary>Raised when the user asks to open a saved request from the inspector; the argument is the request id.</summary>
@@ -170,6 +171,7 @@ public sealed partial class FlowsViewModel : ObservableObject
             Flows.Add(new FlowListItemViewModel(flow));
         }
 
+        PushFlows();
         Show(Flows.FirstOrDefault(f => f.Id == keep) ?? Flows.FirstOrDefault());
     }
 
@@ -200,7 +202,14 @@ public sealed partial class FlowsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task DeleteAsync()
     {
-        if (_selectedFlow is not { } item || !await _dialogs.ConfirmAsync(Strings.FlowsDeleteTitle, Strings.FlowsDeleteText(item.Name)))
+        if (_selectedFlow is not { } item)
+        {
+            return;
+        }
+
+        var users = _definitions.Values.Count(f => f.Id != item.Id && f.Nodes.Any(n => n.Kind == FlowNodeKind.Flow && n.FlowId == item.Id));
+        var text = users == 0 ? Strings.FlowsDeleteText(item.Name) : Strings.FlowsDeleteUsedText(item.Name, users);
+        if (!await _dialogs.ConfirmAsync(Strings.FlowsDeleteTitle, text))
         {
             return;
         }
@@ -218,6 +227,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         var index = Flows.IndexOf(item);
         Flows.Remove(item);
         _definitions.Remove(item.Id);
+        PushFlows();
         Show(Flows.Count == 0 ? null : Flows[Math.Min(index, Flows.Count - 1)]);
     }
 
@@ -294,8 +304,12 @@ public sealed partial class FlowsViewModel : ObservableObject
         }
 
         _definitions[flow.Id] = flow;
+        PushFlows();
         return true;
     }
+
+    // Gives the canvas, inspector and issues the saved flows that flow nodes call.
+    private void PushFlows() => Canvas.SetFlows([.. _definitions.Values]);
 
     private void Sort()
     {

@@ -1104,6 +1104,7 @@
   "flows.save": "Save",
   "flows.deleteTitle": "Delete flow?",
   "flows.deleteText": "'{0}' will be deleted from the workspace.",
+  "flows.deleteUsedText": "'{0}' is used by {1} other flows; their sub-flow nodes will show 'Missing flow'.",
   "flows.saveFailed": "The flow could not be saved: {0}",
   "flows.empty": "No flow yet. Create one to chain requests visually.",
   "flows.copySuffix": "copy",

@@ -800,6 +800,10 @@ public static class Strings
     /// <summary>Delete flow?</summary>
     public static string FlowsDeleteTitle => Localizer.Pick("Delete flow?", "Supprimer le flux ?");
 
+    /// <summary>'{0}' is used by {1} other flows; their sub-flow nodes will show 'Missing flow'.</summary>
+    public static string FlowsDeleteUsedText(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' is used by {1} other flows; their sub-flow nodes will show 'Missing flow'.", "« {0} » est utilisé par {1} autres flux ; leurs nœuds de sous-flux afficheront « Flux introuvable »."), a0, a1);
+
     /// <summary>Duplicate</summary>
     public static string FlowsDuplicate => Localizer.Pick("Duplicate", "Dupliquer");
 

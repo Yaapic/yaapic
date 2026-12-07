@@ -1,6 +1,6 @@
 # M9-98: ViewModel: sub-flow wiring, "Open flow" and nested results
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-94, M9-95, M9-97
 
@@ -35,12 +35,12 @@ Views (M9-99, M9-23).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/` with `InMemoryFlowStore`, `FakeDialogService` and fake senders: the canvas summary of a
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/` with `InMemoryFlowStore`, `FakeDialogService` and fake senders: the canvas summary of a
   `flow` node follows a rename of the called flow after save; "Open flow" selects the called flow, prompts with unsaved edits, and
   Cancel keeps the selection; deleting a called flow shows the "used by" text with the count; a run of a root calling a child gives rows
   in index order with the child rows indented under the `flow` row, collapse hides them, selecting one selects the `flow` node; only
   top-level nodes get badges; a cross-flow error disables Run.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
