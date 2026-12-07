@@ -227,7 +227,7 @@ public sealed partial class FlowsView : UserControl
     private void OnInputSourceLoaded(object sender, RoutedEventArgs e)
     {
         var box = (ComboBox)sender;
-        var source = ((FlowInputMappingViewModel)box.Tag).Source;
+        var source = ((FlowInputMappingViewModel)box.Tag).Source ?? FlowInputMappingViewModel.UnmappedValue;
         Sync(() => box.SelectedItem = box.Items.OfType<FlowChoice>().FirstOrDefault(c => c.Value == source));
     }
 

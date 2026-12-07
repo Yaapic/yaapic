@@ -321,7 +321,7 @@
                         </Button>
                       </Grid>
                       <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
-                                Tag="{Binding}" ItemsSource="{x:Static f:FlowInputMappingViewModel.Sources}"
+                                Tag="{Binding}" ItemsSource="{Binding SourceChoices}"
                                 Loaded="OnInputSourceLoaded" SelectionChanged="OnInputSourceChanged" />
                       <TextBox PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
                                Text="{Binding Name, Mode=TwoWay}" />

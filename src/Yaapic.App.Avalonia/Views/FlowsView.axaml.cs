@@ -246,7 +246,7 @@ public sealed partial class FlowsView : UserControl
     }
 
     private void OnInputSourceLoaded(object? sender, RoutedEventArgs e) =>
-        SelectChoice(sender, ((FlowInputMappingViewModel)((ComboBox)sender!).Tag!).Source);
+        SelectChoice(sender, ((FlowInputMappingViewModel)((ComboBox)sender!).Tag!).Source ?? FlowInputMappingViewModel.UnmappedValue);
 
     private void OnCheckSourceLoaded(object? sender, RoutedEventArgs e) =>
         SelectChoice(sender, ((FlowCheckViewModel)((ComboBox)sender!).Tag!).Source);

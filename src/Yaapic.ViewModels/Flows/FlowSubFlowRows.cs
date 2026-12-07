@@ -22,6 +22,7 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMapped))]
+    [NotifyPropertyChangedFor(nameof(IsValueEnabled))]
     private string? _source;
 
     [ObservableProperty]
@@ -43,10 +44,18 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
         _name = mapping?.Name ?? "";
         _changed = changed;
         RemoveCommand = new RelayCommand(() => remove(this), () => IsStale);
+        var unmapped = input is { IsRequired: false } ? Strings.FlowsInspectorUseDefault(input.Default!.Length == 0 ? "\"\"" : input.Default) : Strings.FlowsInspectorNotMapped;
+        SourceChoices = [new FlowChoice(UnmappedValue, unmapped), .. FlowCheckViewModel.Sources];
     }
 
-    /// <summary>Gets the sources to choose from.</summary>
-    public static IReadOnlyList<FlowChoice> Sources => FlowCheckViewModel.Sources;
+    /// <summary>The choice value that means "no mapping"; the views write it to <see cref="Source"/>, which turns it into <see langword="null"/>.</summary>
+    public const string UnmappedValue = "";
+
+    /// <summary>Gets the choices of the source box: the unmapped choice (showing the default, or "Not mapped"), then the sources.</summary>
+    public IReadOnlyList<FlowChoice> SourceChoices { get; }
+
+    /// <summary>Gets a value indicating whether the value box applies (it does not while the input is unmapped).</summary>
+    public bool IsValueEnabled => IsMapped;
 
     /// <summary>Gets the input name of the called flow.</summary>
     public string InputName { get; }
@@ -73,7 +82,17 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
     /// <returns>The assignment, or <see langword="null"/> when no source is chosen.</returns>
     public FlowAssignment? ToAssignment() => Source is null ? null : new FlowAssignment(InputName, Source, Name);
 
-    partial void OnSourceChanged(string? value) => _changed(this);
+    partial void OnSourceChanged(string? value)
+    {
+        if (value == UnmappedValue)
+        {
+            Source = null;
+            Name = "";
+            return;
+        }
+
+        _changed(this);
+    }
 
     partial void OnNameChanged(string value) => _changed(this);
 }

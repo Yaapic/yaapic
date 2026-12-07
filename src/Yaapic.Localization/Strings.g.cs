@@ -877,6 +877,10 @@ public static class Strings
     /// <summary>Inputs</summary>
     public static string FlowsInspectorInputs => Localizer.Pick("Inputs", "Entrées");
 
+    /// <summary>Inputs ({0})</summary>
+    public static string FlowsInspectorInputsCount(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Inputs ({0})", "Entrées ({0})"), a0);
+
     /// <summary>Item variable</summary>
     public static string FlowsInspectorItemVariable => Localizer.Pick("Item variable", "Variable de l'élément");
 
@@ -904,6 +908,9 @@ public static class Strings
     /// <summary>Name</summary>
     public static string FlowsInspectorNodeName => Localizer.Pick("Name", "Nom");
 
+    /// <summary>Not mapped</summary>
+    public static string FlowsInspectorNotMapped => Localizer.Pick("Not mapped", "Non associé");
+
     /// <summary>Open flow</summary>
     public static string FlowsInspectorOpenFlow => Localizer.Pick("Open flow", "Ouvrir le flux");
 
@@ -915,6 +922,10 @@ public static class Strings
 
     /// <summary>Outputs</summary>
     public static string FlowsInspectorOutputs => Localizer.Pick("Outputs", "Sorties");
+
+    /// <summary>Outputs ({0})</summary>
+    public static string FlowsInspectorOutputsCount(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Outputs ({0})", "Sorties ({0})"), a0);
 
     /// <summary>Remove</summary>
     public static string FlowsInspectorRemove => Localizer.Pick("Remove", "Retirer");
@@ -942,6 +953,10 @@ public static class Strings
 
     /// <summary>Into variable</summary>
     public static string FlowsInspectorTargetVariable => Localizer.Pick("Into variable", "Dans la variable");
+
+    /// <summary>Default: {0}</summary>
+    public static string FlowsInspectorUseDefault(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Default: {0}", "Par défaut : {0}"), a0);
 
     /// <summary>Value</summary>
     public static string FlowsInspectorValue => Localizer.Pick("Value", "Valeur");

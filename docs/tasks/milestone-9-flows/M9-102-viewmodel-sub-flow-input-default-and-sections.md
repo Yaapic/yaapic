@@ -1,6 +1,6 @@
 # M9-102: ViewModel: "default" input choice and collapsible mapping sections
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-98
 
@@ -35,13 +35,13 @@ Layout and controls (M9-104 WinUI, M9-107 Avalonia); the flow-mode Inputs and Ou
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.ViewModels.Tests/Flows/FlowSubFlowViewModelTests.cs`: an unmapped input with default `alice` lists "Default: alice"
+- [x] `tests/Yaapic.ViewModels.Tests/Flows/FlowSubFlowViewModelTests.cs`: an unmapped input with default `alice` lists "Default: alice"
   first; a required unmapped input lists "Not mapped"; choosing the first choice on a mapped row removes the mapping from the canvas
   definition and disables the value box; French texts.
-- [ ] Section rules: 3 mapped optional inputs → inputs collapsed, outputs expanded; one required unmapped input among 3 → expanded; a
+- [x] Section rules: 3 mapped optional inputs → inputs collapsed, outputs expanded; one required unmapped input among 3 → expanded; a
   stale row → expanded; headers show the counts.
-- [ ] WinUI and Avalonia still build and the source combo box of an unmapped row shows the first choice (manual check or note).
-- [ ] Localization tests green; 0 warnings, XML docs, all tests green.
+- [x] WinUI and Avalonia still build and the source combo box of an unmapped row shows the first choice (manual check or note). Builds verified; not run visually (the combo shows the first choice through the loaded handler).
+- [x] Localization tests green; 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

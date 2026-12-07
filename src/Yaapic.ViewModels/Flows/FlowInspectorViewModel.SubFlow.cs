@@ -2,14 +2,29 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Domain.Flows;
+using Yaapic.Localization;
 
 namespace Yaapic.ViewModels.Flows;
 
 // The sub-flow part of the inspector (ADR 0037): the flow picker, the input and output mappings of a flow node, and the interface of the flow.
 public sealed partial class FlowInspectorViewModel
 {
+    private (Guid Node, Guid? Flow) _sectionsKey;
+
     [ObservableProperty]
     private string _flowSearch = "";
+
+    [ObservableProperty]
+    private bool _isInputsExpanded = true;
+
+    [ObservableProperty]
+    private bool _isOutputsExpanded = true;
+
+    [ObservableProperty]
+    private string _inputsHeader = "";
+
+    [ObservableProperty]
+    private string _outputsHeader = "";
 
     [ObservableProperty]
     private CalledFlowChoice? _selectedFlowChoice;
@@ -91,6 +106,15 @@ public sealed partial class FlowInspectorViewModel
 
         Rebuild(InputRows, inputs);
         Rebuild(OutputRows, outputs);
+        InputsHeader = Strings.FlowsInspectorInputsCount(inputs.Count);
+        OutputsHeader = Strings.FlowsInspectorOutputsCount(outputs.Count);
+        var key = (node?.Id ?? Guid.Empty, called?.Id);
+        if (key != _sectionsKey)
+        {
+            _sectionsKey = key;
+            IsInputsExpanded = inputs.Count <= 2 || inputs.Exists(r => r.IsStale || (r.IsRequired && !r.IsMapped));
+            IsOutputsExpanded = true;
+        }
     }
 
     private void LoadInterface(FlowDefinition flow)

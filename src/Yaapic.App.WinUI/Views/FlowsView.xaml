@@ -439,7 +439,7 @@
                       </Button>
                     </Grid>
                     <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorSource}"
-                              Tag="{x:Bind}" ItemsSource="{x:Bind p:FlowMap.Choices(f:FlowInputMappingViewModel.Sources)}"
+                              Tag="{x:Bind}" ItemsSource="{x:Bind p:FlowMap.Choices(SourceChoices)}"
                               Loaded="OnInputSourceLoaded" SelectionChanged="OnInputSourceChanged">
                       <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="f:FlowChoice">

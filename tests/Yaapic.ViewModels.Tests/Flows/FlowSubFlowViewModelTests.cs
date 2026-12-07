@@ -102,6 +102,46 @@ public sealed class FlowSubFlowViewModelTests
     }
 
     [Fact]
+    public void An_unmapped_input_lists_its_default_or_not_mapped_first_and_choosing_it_unmaps()
+    {
+        Assert.Equal(Strings.FlowsInspectorUseDefault("alice"), _vm.InputRows[0].SourceChoices[0].Text);
+        Assert.Equal(FlowInputMappingViewModel.UnmappedValue, _vm.InputRows[0].SourceChoices[0].Value);
+        Assert.Equal(Strings.FlowsInspectorNotMapped, _vm.InputRows[1].SourceChoices[0].Text);
+        Assert.False(_vm.InputRows[0].IsValueEnabled);
+
+        _vm.InputRows[0].Source = FlowValueSources.Text;
+        _vm.InputRows[0].Name = "bob";
+        Assert.True(_vm.InputRows[0].IsValueEnabled);
+        _vm.InputRows[0].Source = FlowInputMappingViewModel.UnmappedValue;
+        Assert.Null(_vm.InputRows[0].Source);
+        Assert.Equal("", _vm.InputRows[0].Name);
+        Assert.False(_vm.InputRows[0].IsValueEnabled);
+        Assert.Empty(Call.Inputs);
+    }
+
+    [Fact]
+    public void Mapping_sections_expand_by_the_rules_and_show_counts()
+    {
+        Assert.Equal(Strings.FlowsInspectorInputsCount(2), _vm.InputsHeader);
+        Assert.Equal(Strings.FlowsInspectorOutputsCount(1), _vm.OutputsHeader);
+        Assert.True(_vm.IsInputsExpanded);
+        Assert.True(_vm.IsOutputsExpanded);
+
+        var three = _login with { Inputs = [new FlowInput("a", ""), new FlowInput("b", ""), new FlowInput("c", "")] };
+        _canvas.SetFlows([_main, three, _other]);
+        _canvas.Select(Start.Id);
+        _canvas.Select(_call.Id);
+        Assert.False(_vm.IsInputsExpanded);
+        Assert.True(_vm.IsOutputsExpanded);
+
+        var required = _login with { Inputs = [new FlowInput("a", ""), new FlowInput("b", ""), new FlowInput("c", null)] };
+        _canvas.SetFlows([_main, required, _other]);
+        _canvas.Select(Start.Id);
+        _canvas.Select(_call.Id);
+        Assert.True(_vm.IsInputsExpanded);
+    }
+
+    [Fact]
     public void A_stale_input_row_shows_and_removes()
     {
         _canvas.Apply(_canvas.Definition with
