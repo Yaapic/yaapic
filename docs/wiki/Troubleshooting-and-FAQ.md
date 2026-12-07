@@ -1,6 +1,6 @@
 # Troubleshooting and FAQ
 
-Answers to the problems people meet most often, and the known limits of Yaapic 0.5.0. Each answer links to the page that explains more.
+Answers to the problems people meet most often, and the known limits of Yaapic 0.6.0. Each answer links to the page that explains more.
 
 ## Installing and updating
 
@@ -115,7 +115,7 @@ After you select **Save** on an edited server, the app can ask **Save changes to
 
 A monitor runs only while Yaapic is open on this computer. There is no background service. A monitor that is overdue when you open
 Yaapic runs once; missed runs are not made up. Also check that the monitor is enabled and that its folder and environment still exist
-(otherwise the run has the status **Error**). In 0.5.0 a monitor run does not fill in the `{{variables}}` of its environment, so a
+(otherwise the run has the status **Error**). In 0.6.0 a monitor run does not fill in the `{{variables}}` of its environment, so a
 request whose URL starts with `{{baseUrl}}` fails with `Invalid URL: http://{{baseUrl}}/...`. Use full URLs in the monitored folder.
 See [Monitors](Monitors).
 
@@ -128,7 +128,7 @@ See [Monitors](Monitors).
   the credentials or the client were refused. Use `mqtt://` or `tcp://` for plain TCP, and `mqtts://` or `ssl://` for TLS.
 - gRPC: `http://` opens a plain connection and `https://` a TLS one, so a mismatch fails with `Server reflection failed:` and the reason.
   A server without reflection needs the `.proto` files. gRPC-Web is not supported.
-- The protocol views exist on Windows only in 0.5.0.
+- The protocol views exist on Windows only in 0.6.0.
 
 See [WebSocket, SSE and Socket.IO](WebSocket-SSE-and-Socket-IO), [MQTT](MQTT) and [gRPC](gRPC).
 
@@ -151,11 +151,12 @@ language, the accent colour and the pane widths. To reset one pane, double-click
 On Windows, the on and off text of a switch such as **Follow redirects** follows the language of Windows, not the language of Yaapic.
 The text of a failed connection also comes from the system. Yaapic does not change either.
 
-## Known limits in 0.5.0
+## Known limits in 0.6.0
 
 - Monitors and mock servers run only while Yaapic is open.
 - The macOS and Linux (Avalonia) views of the WebSocket, SSE, Socket.IO, MQTT, gRPC, GraphQL and SOAP requests, the mock route
   conditions and the detached Monitors window are not available yet. They have not been run on those systems.
+- The macOS and Linux (Avalonia) [Flows](Flows) view and its run animations have not been run on those systems either.
 - A monitor run does not substitute the `{{variables}}` of its environment (see above).
 - There is no menu to open another workspace: start Yaapic with the `--workspace` option. See [Workspace and files](Workspace-and-Files).
 - Yaapic has no option to skip TLS verification or to add your own certificate authority.

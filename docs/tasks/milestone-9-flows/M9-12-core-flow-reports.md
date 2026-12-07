@@ -1,6 +1,6 @@
 # M9-12: Core: flow run reports (JSON and JUnit)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-09
 
@@ -32,11 +32,11 @@ Saving files (the view model and the command line do it), HTML.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/`: the JSON text of a fixed three-step result (request passed with two tests, assert failed,
+- [x] Tests in `Yaapic.Core.Tests/Flows/`: the JSON text of a fixed three-step result (request passed with two tests, assert failed,
   condition) equals an expected literal; `JsonDocument` parses it; variable values never appear (a result whose variable name is
   `token` contains `"token"` once and no value); JUnit text of the same result equals an expected literal and `XmlReader` parses it;
   steps without tests or error are not in the JUnit file; suggested file names for a name with spaces and an empty slug.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

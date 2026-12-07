@@ -110,7 +110,7 @@ public static class RunReportJUnit
         w.WriteEndElement();
     }
 
-    private static void Property(XmlWriter w, string name, string value)
+    internal static void Property(XmlWriter w, string name, string value)
     {
         w.WriteStartElement("property");
         w.WriteAttributeString("name", name);
@@ -118,12 +118,12 @@ public static class RunReportJUnit
         w.WriteEndElement();
     }
 
-    private static string Num(int n) => n.ToString(CultureInfo.InvariantCulture);
+    internal static string Num(int n) => n.ToString(CultureInfo.InvariantCulture);
 
-    private static string Seconds(TimeSpan t) => t.TotalSeconds.ToString("0.000", CultureInfo.InvariantCulture);
+    internal static string Seconds(TimeSpan t) => t.TotalSeconds.ToString("0.000", CultureInfo.InvariantCulture);
 
     /// <summary>Replaces characters that XML 1.0 cannot carry (tab, CR and LF are kept).</summary>
-    private static string Clean(string text)
+    internal static string Clean(string text)
     {
         var sb = new StringBuilder(text.Length);
         for (var i = 0; i < text.Length; i++)

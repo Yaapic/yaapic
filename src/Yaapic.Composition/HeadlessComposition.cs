@@ -48,8 +48,9 @@ public static class HeadlessComposition
             registry.Add(engine);
         }
 
-        var scripted = new ScriptedRequestSender(sender, registry, time, new FixedSecretRedactor(overrides.Select(o => o.Value)));
-        return new HeadlessRunServices(workspaceRoot, overrides, scripted, time, [realTransport, certificates]);
+        var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
+        var scripted = new ScriptedRequestSender(sender, registry, time, redactor);
+        return new HeadlessRunServices(workspaceRoot, overrides, scripted, sender, registry, redactor, time, [realTransport, certificates]);
     }
 
     private const string NoBrowser =

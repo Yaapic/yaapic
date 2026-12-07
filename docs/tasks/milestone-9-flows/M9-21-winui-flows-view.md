@@ -1,6 +1,6 @@
 # M9-21: WinUI: Flows view and rail entry
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-16, M9-18, M9-19, M9-20
 
@@ -40,13 +40,37 @@ Avalonia (M9-22, M9-23); docs and screenshots (M9-25, M9-26).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Manual smoke on the published exe (UI Automation or by hand; each item PASS / not run in Notes): rail entry and palette entries
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Manual smoke on the published exe (UI Automation or by hand; each item PASS / not run in Notes): rail entry and palette entries
   show the view; create a flow, add a request node (picker), a condition and an assert, connect them on the canvas and with the "Next
   node" pickers, save (file appears under `flows/`), run against a local server: badges, taken edges, rows, details, both exports;
   unsaved edits prompt on switching flows and on close; "Open request" shows the request tab; Stop during a delay node; dark, light and
   French.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
+
+## Notes
+
+- Icon: `YiFlow` was already in both kits (`design/xaml/Yaapic.Icons.WinUI.xaml`, `Yaapic.Icons.Avalonia.axaml`) with the kit's own
+  data, which matches `design/icons/*/flow.svg`: `M3.5 4.5h5v5h-5zM15.5 14.5h5v5h-5zM8.5 7h3.5a2 2 0 0 1 2 2v6a2 2 0 0 0 1.5 2`. Kept
+  as is; the rail uses it.
+- Layout at 900 × 600: with a 260 dip inspector the centre was about 400 dip and the French toolbar clipped Save and "100 %", so the
+  inspector is 220 dip and the first toolbar line is Run/Stop, Save, dirty dot, then "Keep variable values" (the last letters of the
+  French label still clip at exactly 900 dip; nothing else does).
+- Keyboard: the canvas keeps Tab while it has nodes (M9-20), and the ADR names no way out, so Escape (Shift+Escape backwards) moves the
+  focus to the next (previous) control; the canvas accessible name says so (`flows.canvas`). New strings: `flows.undo`, `redo`,
+  `addNode`, `fit`, `zoomIn`, `zoomOut`, `zoomReset`, `canvas`, `issues`, `resizeResults`, `steps`.
+- The results panel shows from the first step of a run (`IsRunning` or `HasResult`), not only once `HasResult`, so the rows stream in
+  and Stop during a delay leaves the partial rows. The splitter height is not remembered between sessions.
+- Accessibility: the flow list items, step rows, issues and picker entries exposed their type name to UI Automation; the view models
+  now override `ToString` with their display text.
+- Manual smoke on the AOT-published exe (UI Automation through `tools/screenshots/Capture-WinUI.ps1`, loopback stub on 5199):
+  rail entry shows the view PASS; palette entries not run (covered by the M9-19 view-model tests); create a flow PASS (file appears
+  under `flows/`); add request (picker search "List" -> "List users"), condition, assert PASS; connect with the "Next node" pickers
+  PASS (edges in the saved YAML); connect by dragging on the canvas not run (no drag step in the driver); save PASS; run against the
+  stub PASS (Completed, 4 rows Passed, port and status columns, badges on the canvas); details of a step not run; Export JSON and
+  Export JUnit PASS (files written); unsaved edits prompt on switching flows PASS and on close PASS (Save / Don't save / Cancel);
+  "Open request" shows the "List users" request tab PASS; Stop during a 5 s delay node PASS ("Stopped" after 1.8 s); dark PASS,
+  light PASS, French PASS (screenshots only; the formal visual pass is M9-26).
 
 ## Suggested commit message
 

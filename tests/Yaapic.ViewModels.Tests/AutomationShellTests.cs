@@ -7,6 +7,7 @@ using Yaapic.Core.Runner;
 using Yaapic.Core.Scripting;
 using Yaapic.Core.Variables;
 using Yaapic.Domain.Collections;
+using Yaapic.Domain.Flows;
 using Yaapic.Domain.Http;
 using Yaapic.Domain.Mocks;
 using Yaapic.Domain.Scripting;
@@ -16,6 +17,7 @@ using Yaapic.UI.Abstractions;
 using Yaapic.ViewModels.Collections;
 using Yaapic.ViewModels.Console;
 using Yaapic.ViewModels.Environments;
+using Yaapic.ViewModels.Flows;
 using Yaapic.ViewModels.History;
 using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
@@ -75,6 +77,8 @@ public sealed class AutomationShellTests : IAsyncDisposable
     private readonly MockServersViewModel _mocks;
     private readonly MonitorsViewModel _monitors;
     private readonly ShellViewModel _shell;
+    private readonly InMemoryFlowStore _flowStore = new();
+    private readonly FlowsViewModel _flows;
 
     public AutomationShellTests()
     {
@@ -116,6 +120,7 @@ public sealed class AutomationShellTests : IAsyncDisposable
             new InMemorySessionStore(),
             _dialogs,
             _parts.Console, _parts.VaultViewModel, _parts.Engines, _parts.Updates);
+        _flows = Flows.FlowsRig.Create(_flowStore, _dialogs, new ConsoleViewModel());
     }
 
     public ValueTask DisposeAsync() => _scheduler.DisposeAsync();
@@ -694,5 +699,132 @@ public sealed class AutomationShellTests : IAsyncDisposable
         Assert.True(await _shell.RequestCloseAsync());
 
         Assert.Equal(["s:sync", "a:async"], log);
+    }
+
+    private async Task<FlowDefinition> SavedFlowAsync(string name = "flow")
+    {
+        var flow = FlowDefinition.Create(name);
+        await _flowStore.SaveAsync(flow, Ct);
+        return flow;
+    }
+
+    [Fact]
+    public async Task Flows_not_attached_has_no_command_section_or_palette_entries()
+    {
+        await _shell.RequestFlowsAsync();
+
+        Assert.Null(_shell.Flows);
+        Assert.False(_shell.ShowFlowsCommand.CanExecute(null));
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.DoesNotContain("command:flows", Slugs());
+        Assert.DoesNotContain("command:new-flow", Slugs());
+        Assert.Throws<ArgumentNullException>(() => _shell.AttachFlows(null!));
+    }
+
+    [Fact]
+    public async Task Show_flows_sets_the_section_and_loads_the_list()
+    {
+        await SavedFlowAsync("saved");
+        _shell.AttachFlows(_flows);
+        Assert.Throws<InvalidOperationException>(() => _shell.AttachFlows(_flows));
+        Assert.True(_shell.ShowFlowsCommand.CanExecute(null));
+
+        await _shell.ShowFlowsCommand.ExecuteAsync(null);
+
+        Assert.Equal(ShellSection.Flows, _shell.Section);
+        Assert.True(_shell.IsFlowsSection);
+        Assert.False(_shell.IsRequestsSection || _shell.IsCollectionsSelected);
+        Assert.Equal(["saved"], _flows.Flows.Select(f => f.Name));
+
+        _shell.ShowCollectionsCommand.Execute(null);
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.False(_shell.IsFlowsSection);
+    }
+
+    [Fact]
+    public async Task The_palette_shows_the_flows_and_creates_a_flow()
+    {
+        _shell.AttachFlows(_flows);
+        var items = new CommandsPaletteSource(_shell).GetItems();
+        Assert.Equal(Strings.FlowsTitle, items.Single(i => i.Id == "command:flows").Title);
+
+        await items.Single(i => i.Id == "command:flows").Execute();
+        Assert.Equal(ShellSection.Flows, _shell.Section);
+        Assert.Empty(_flows.Flows);
+
+        _shell.ShowCollectionsCommand.Execute(null);
+        await items.Single(i => i.Id == "command:new-flow").Execute();
+        Assert.Equal(ShellSection.Flows, _shell.Section);
+        Assert.Equal(Strings.FlowsNew, Assert.Single(_flows.Flows).Name);
+        Assert.Single((await _flowStore.ListAsync(Ct)).Flows);
+    }
+
+    [Fact]
+    public async Task Opening_a_request_from_the_inspector_shows_it_in_a_tab()
+    {
+        _shell.AttachFlows(_flows);
+        var (_, _, request) = await TreeAsync(); // the tree reaches the flows through the refresh
+        await SavedFlowAsync();
+        await _shell.RequestFlowsAsync();
+        var node = FlowNode.Create(FlowNodeKind.Request, "Call", 0, 0) with { RequestId = request.Id };
+        _flows.Canvas.Apply(_flows.Canvas.Definition with { Nodes = [.. _flows.Canvas.Definition.Nodes, node] });
+        _flows.Canvas.Select(node.Id);
+
+        _flows.Inspector.OpenRequestCommand.Execute(null);
+
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.Equal(request.Id, _shell.Tabs.ActiveTab!.Id);
+    }
+
+    [Fact]
+    public async Task Close_during_a_flow_run_asks_once()
+    {
+        _shell.AttachFlows(_flows);
+        _flows.IsRunning = true;
+        _dialogs.ConfirmAnswer = false;
+
+        Assert.False(await _shell.RequestCloseAsync());
+        Assert.Equal([Strings.ShellCloseRunning], _dialogs.ConfirmMessages);
+
+        _dialogs.ConfirmAnswer = true;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Equal([Strings.ShellCloseRunning, Strings.ShellCloseRunning], _dialogs.ConfirmMessages);
+        Assert.Empty(_dialogs.UnsavedPrompts);
+    }
+
+    [Fact]
+    public async Task Close_with_an_unsaved_flow_asks_and_cancel_keeps_yaapic_open()
+    {
+        _shell.AttachFlows(_flows);
+        var flow = await SavedFlowAsync("saved");
+        await _shell.RequestFlowsAsync();
+        _flows.Canvas.Apply(_flows.Canvas.Definition with { Name = "renamed" });
+        _shell.ShowCollectionsCommand.Execute(null);
+
+        _dialogs.UnsavedAnswer = UnsavedChoice.Cancel;
+        Assert.False(await _shell.RequestCloseAsync());
+        Assert.Equal(["renamed"], _dialogs.UnsavedPrompts);
+        Assert.Equal(ShellSection.Flows, _shell.Section);
+        Assert.True(_flows.IsDirty);
+
+        Assert.Equal("saved", (await _flowStore.ListAsync(Ct)).Flows.Single().Name);
+
+        _dialogs.UnsavedAnswer = UnsavedChoice.Save;
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Equal("renamed", (await _flowStore.ListAsync(Ct)).Flows.Single(f => f.Id == flow.Id).Name);
+    }
+
+    [Fact]
+    public async Task Close_with_a_discarded_flow_edit_goes_on_without_saving()
+    {
+        _shell.AttachFlows(_flows);
+        await SavedFlowAsync("saved");
+        await _shell.RequestFlowsAsync();
+        _flows.Canvas.Apply(_flows.Canvas.Definition with { Name = "renamed" });
+        _dialogs.UnsavedAnswer = UnsavedChoice.Discard;
+
+        Assert.True(await _shell.RequestCloseAsync());
+        Assert.Single(_dialogs.UnsavedPrompts);
+        Assert.Equal("saved", (await _flowStore.ListAsync(Ct)).Flows.Single().Name);
     }
 }

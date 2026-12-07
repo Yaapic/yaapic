@@ -74,6 +74,22 @@ public sealed class M6CompositionTests : IDisposable
     }
 
     [Fact]
+    public async Task TheShellCarriesTheFlowsSectionOnTheWorkspace()
+    {
+        var shell = await CreateAsync();
+
+        Assert.NotNull(shell.Flows);
+        await shell.ShowFlowsCommand.ExecuteAsync(null);
+        await shell.Flows.NewFlowCommand.ExecuteAsync(null);
+
+        Assert.Equal(ShellSection.Flows, shell.Section);
+        Assert.Single(shell.Flows.Flows);
+        Assert.NotEmpty(Directory.GetFiles(Path.Combine(_root, "flows")));
+        shell.Palette.OpenCommand.Execute(null);
+        Assert.Contains(shell.Palette.Results, r => r.Item.Id == "command:new-flow");
+    }
+
+    [Fact]
     public async Task TheRunnerRunsAFolderAgainstTheLoopbackServer()
     {
         WriteFolder();

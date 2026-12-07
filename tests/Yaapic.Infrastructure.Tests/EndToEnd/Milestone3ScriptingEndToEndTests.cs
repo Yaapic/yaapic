@@ -11,6 +11,7 @@ namespace Yaapic.Infrastructure.Tests.EndToEnd;
 /// JavaScript scripting end to end: loopback server, shell view model, real QuickJS engine, real files and stores.
 /// The natives come from <c>native/Build-Natives.ps1</c>; a missing library fails the tests instead of skipping them.
 /// </summary>
+[Collection(FlowsCollection.Name)]
 public sealed class Milestone3ScriptingEndToEndTests : IClassFixture<LoopbackServer>, IDisposable
 {
     private static readonly ScriptLimits ShortLimits = ScriptLimits.Default with { Timeout = TimeSpan.FromSeconds(1) };

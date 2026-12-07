@@ -1,0 +1,26 @@
+<UserControl x:Class="Yaapic.App.WinUI.Views.FlowCanvas"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Yaapic.App.WinUI.Views"
+             IsTabStop="True"
+             UseSystemFocusVisuals="True">
+  <!-- Layers, bottom to top: background and dotted grid (screen space), then the content canvas whose composition visual carries
+       the viewport transform (set from code-behind). The content is not hit-tested: composition transforms are invisible to XAML
+       hit testing, and the view model hit-tests every press itself. -->
+  <Grid x:Name="Root">
+    <Path x:Name="GridDots" StrokeThickness="2" StrokeDashCap="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+          IsHitTestVisible="False"/>
+    <Canvas x:Name="ContentLayer" IsHitTestVisible="False">
+      <Canvas x:Name="EdgeLayer"/>
+      <Path x:Name="PendingPath" StrokeThickness="2" StrokeDashArray="3,2" Visibility="Collapsed"/>
+      <!-- The panel is set here, not from C#: an ItemsPanelTemplate read in code fails its cast under AOT (spike M9-03). -->
+      <local:FlowNodeHost x:Name="NodeHost" ItemsSource="{x:Bind ViewModel.Nodes, Mode=OneWay}">
+        <local:FlowNodeHost.ItemsPanel>
+          <ItemsPanelTemplate>
+            <Canvas/>
+          </ItemsPanelTemplate>
+        </local:FlowNodeHost.ItemsPanel>
+      </local:FlowNodeHost>
+    </Canvas>
+  </Grid>
+</UserControl>

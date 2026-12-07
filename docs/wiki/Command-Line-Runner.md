@@ -10,11 +10,11 @@ page run the **Health** folder of the sample workspace, copied to `./sample-work
 
 Download the zip for your system from the [Releases page](https://github.com/Yaapic/yaapic/releases) of the version you use:
 
-| System | File on the 0.5.0 release |
+| System | File on the 0.6.0 release |
 |---|---|
-| Windows | `yaapic-cli-0.5.0-win-x64.zip` |
-| Linux | `yaapic-cli-0.5.0-linux-x64.zip` |
-| macOS (Apple silicon) | `yaapic-cli-0.5.0-osx-arm64.zip` |
+| Windows | `yaapic-cli-0.6.0-win-x64.zip` |
+| Linux | `yaapic-cli-0.6.0-linux-x64.zip` |
+| macOS (Apple silicon) | `yaapic-cli-0.6.0-osx-arm64.zip` |
 
 1. Unzip the file anywhere. Keep the native libraries (`quickjs-ng` and `lua54`) in the same folder as `yaapic-cli`.
 2. On macOS, run `xattr -d com.apple.quarantine yaapic-cli` once.
@@ -53,13 +53,15 @@ With several iterations, a line `Iteration 2/4` comes before each one.
 This is the text of `yaapic-cli --help`:
 
 ```text
-yaapic-cli 0.5.0: run Yaapic folders from the command line.
+yaapic-cli 0.6.0: run Yaapic folders and flows from the command line.
 
 Usage:
   yaapic-cli run <workspace> --folder <path> [options]
+  yaapic-cli flow <workspace> --flow <name|id> [options]
   yaapic-cli --help | --version
 
-Options:
+Options (flow accepts --flow, --environment, --reporter and --output only):
+  --flow <name|id>       Flow to run, by name or id (flow command, required)
   --folder <path>        Folder to run, e.g. "Collection/Sub" (required)
   --environment <name>   Environment to use (default: none)
   --iterations <n>       1 to 10000 (default: the data row count, else 1)
@@ -92,6 +94,14 @@ Write `--option value` or `--option=value`, in any order after the workspace.
 - The run is read-only: no variable is saved, nothing goes to the history and nothing is written to the workspace.
 - The active environment of the window is ignored. Pass `--environment`.
 - The vault is never opened. Give secrets through environment variables (next section).
+
+## Run a flow
+
+```text
+yaapic-cli flow <workspace> --flow <name-or-id> [--environment <name>] [--reporter junit|json] [--output <file>]
+```
+
+`--flow` takes the name of a flow (exact case) or its id. `--environment`, `--reporter` and `--output` work as above; `--data`, `--iterations`, `--delay` and `--stop-on-failure` do not apply. A flow with errors stops with exit code 3. The exit code is 1 when a step failed or errored. See [Flows](Flows).
 
 ## Environments and secrets
 

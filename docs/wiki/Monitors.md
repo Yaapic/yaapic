@@ -53,7 +53,7 @@ A run is a [Collection runner](Collection-Runner) run of the folder with one ite
 that scripts make to variables. Secret values come from the [vault](Secrets-and-the-Vault) when it is unlocked, and stay empty when it is
 locked, which usually makes the requests fail.
 
-> **Note:** In 0.5.0 a monitor run does not fill in the `{{variables}}` of its environment, whereas the Runner does. A request whose URL
+> **Note:** In 0.6.0 a monitor run does not fill in the `{{variables}}` of its environment, whereas the Runner does. A request whose URL
 > starts with `{{baseUrl}}`, like the requests of the `Health` folder, fails with `Invalid URL: http://{{baseUrl}}/api/books/1`. Requests
 > with a full URL run normally.
 
@@ -129,7 +129,7 @@ The detached window closes when you close Yaapic. If a monitor has unsaved edits
 
 ## Platform notes
 
-The detached window is available on Windows only in 0.5.0. On macOS and Linux the **Monitors** view stays in the main window. Creating,
+The detached window is available on Windows only in 0.6.0. On macOS and Linux the **Monitors** view stays in the main window. Creating,
 running and scheduling monitors work on every operating system.
 
 ## See also

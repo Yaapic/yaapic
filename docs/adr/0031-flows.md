@@ -46,8 +46,11 @@ editor (a pan/zoom canvas on two UI toolkits) and the graph traversal (ADR 0032)
   `ItemsControl` and a `Control.Render` override on Avalonia). No package.
 - WinUI 3 does not evaluate `{Binding}` in a `Setter` of an item container style, so node positions cannot be bound through
   `Canvas.Left`/`Canvas.Top` setters; the WinUI canvas positions node containers from code-behind on `PropertyChanged`. The spike
-  M9-03 confirms the approach on both toolkits (300 nodes, 400 edges, pan and zoom, AOT publish with 0 IL2xxx/IL3xxx warnings) before
-  the canvas cards start.
+  M9-03 ([`docs/spikes/m9-flows.md`](../spikes/m9-flows.md)) confirmed the approach on both toolkits (300 nodes, 400 edges, pan and
+  zoom, AOT publish with 0 IL2xxx/IL3xxx warnings, no trimming root) with two adjustments: on WinUI the viewport is a composition
+  `TransformMatrix` on the content visual, not a XAML `RenderTransform` (whose scale changes re-rasterise every node, 4 fps while
+  zooming), and on Avalonia the edges are drawn in a few batched geometries, not one `DrawGeometry` per edge (10 fps with 400 edges).
+  On WinUI an `ItemsPanelTemplate` read from resources in C# fails its cast under AOT; panels are set in XAML.
 
 ## Decision
 
@@ -151,11 +154,12 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   request method and name, "status lessThan 400", "500 ms", ...). Input port at (0, 20). Output port `i` at (200, 52 + 24 × i), its
   name written left of it (nodes with one `out` port show no name).
 - Edge: cubic Bézier from the output port `p0` to the input port `p3`, control points `p0 + (d, 0)` and `p3 − (d, 0)` with
-  `d = max(40, |p3.x − p0.x| / 2)`.
+  `d = max(40, |p3.x − p0.x| / 2)`; a backward edge (`p3.x < p0.x + 80`) uses `d = clamp(|p3.y − p0.y| / 4, 40, 100)` so it
+  loops back close to its nodes.
 - Hit testing in canvas units, tolerances in screen pixels divided by the zoom: port radius 8, edge distance 6 (the curve sampled in 24
   segments). Priority: port, then node (topmost = last in the list), then edge, then background.
 - Viewport: zoom 0.25 to 2.0, offset in screen pixels; `screen = canvas × zoom + offset`. Mouse wheel: factor 1.1 per notch (delta 120),
-  about the pointer. "Fit": the node bounds plus a 40 margin fit the viewport, zoom at most 1. "100 %" resets the zoom about the centre.
+  about the pointer. "Fit": the node and edge bounds (control-point boxes) plus a 40 margin fit the viewport, zoom at most 1. "100 %" resets the zoom about the centre.
 
 ### Editor interaction (`Yaapic.ViewModels.Flows`)
 
@@ -168,8 +172,8 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   nodes by one grid step; Ctrl+Z / Ctrl+Y undo and redo (snapshots of the definition, 50 levels); Tab and Shift+Tab select the next or
   previous node in list order. Every edge can also be made without a pointer: the inspector lists each output port of the selected node
   with a "Next node" picker.
-- Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved by one grid step while the place
-  is taken; the new node is selected.
+- Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved down one grid step at a time while
+  the place (grown by one grid step on each side) overlaps a node, at most 100 steps; the new node is selected.
 - Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
 
 ### Main window section
@@ -184,12 +188,15 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   "Missing request" in the node summary with the warning colour.
 - Saving: a Save button and a dirty marker, as mock servers: switching flows or closing Yaapic with unsaved edits asks Save / Discard /
   Cancel (`ConfirmUnsavedAsync`). Ctrl+S keeps doing nothing outside the requests section (ADR 0023).
-- Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped) and
-  how many times it ran when more than once; edges taken in the run are drawn with the accent brush.
+- Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped, or
+  not reached once the run ended without visiting it) and how many times it ran when more than once. Edges are active (being travelled,
+  dash march), taken, taken after a failure, or not taken. The canvas view model decides every state; the views only draw them. With the
+  operating system's reduced-motion setting there is no pulse, dash march or fade, only the colours. Colour is never the only cue: each
+  state has a badge glyph and a text exposed as the automation status.
 
 ### Out of scope
 
-Importing Postman Flows (undocumented format) and exporting flows; parallel branches; sub-flows (a flow node calling another flow);
-inline requests; rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
+Importing Postman Flows (undocumented format) and exporting flows; parallel branches; inline requests (sub-flows, a flow node calling
+another flow, were added by [ADR 0037](0037-sub-flows.md)); rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
 node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests
 (ADR 0032).

@@ -1,6 +1,6 @@
 # M9-10: Core: flow script node runner
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-07, M9-08, M9-09
 
@@ -39,13 +39,13 @@ Choosing the port and traversal (M9-11).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/FlowScriptRunnerTests.cs` with the fake engine of the scripted sender tests: the script sees the
+- [x] Tests in `Yaapic.Core.Tests/Flows/FlowScriptRunnerTests.cs` with the fake engine of the scripted sender tests: the script sees the
   input response (status, a header, the body) and none when the input is empty; `{{flowVar}}` and `yaapic.variables.get` see a flow
   variable; a `set` returns it in `Locals`; an environment `set` is applied to the state and persisted only when `persist`; tests
   returned; a throwing script gives `Error`; a cancelled token gives the canceled text; console lines redact a secret value.
-- [ ] If the scripting test project has engine-backed tests, one JavaScript and one Lua script node run through the real engines (skip
+- [x] If the scripting test project has engine-backed tests, one JavaScript and one Lua script node run through the real engines (skip
   rules of the milestone 3 tests).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

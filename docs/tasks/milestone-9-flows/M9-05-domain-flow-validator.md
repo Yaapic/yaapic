@@ -1,6 +1,6 @@
 # M9-05: Domain: flow validator
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-04
 
@@ -36,10 +36,10 @@ Rendering the issues (M9-16), running.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Domain.Tests/Flows/FlowValidatorTests.cs`: a valid three-node flow has no issue; one test per error code; the
+- [x] Tests in `Yaapic.Domain.Tests/Flows/FlowValidatorTests.cs`: a valid three-node flow has no issue; one test per error code; the
   three warnings; a cycle (condition `false` back to a request) gives no issue; disabled checks with an unknown operator give no issue;
   `CanConnect` for each rule and for a self-loop; 501 nodes gives `tooManyNodes`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

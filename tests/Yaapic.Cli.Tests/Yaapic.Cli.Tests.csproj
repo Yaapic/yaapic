@@ -15,6 +15,7 @@
     <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\AuthStubServer.cs" Link="Shared\AuthStubServer.cs" />
     <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\TempWorkspace.cs" Link="Shared\TempWorkspace.cs" />
     <Compile Include="..\Yaapic.Infrastructure.Tests\TestPorts.cs" Link="Shared\TestPorts.cs" />
+    <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\FlowSamples.cs" Link="Shared\FlowSamples.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Yaapic.Cli\Yaapic.Cli.csproj" />

@@ -1,6 +1,6 @@
 # M9-14: Command line: `yaapic-cli flow`
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-06, M9-11, M9-12
 
@@ -40,14 +40,14 @@ Running several flows, data files, the app.
 
 ## Acceptance criteria
 
-- [ ] Parser tests in `Yaapic.Cli.Tests`: valid forms, missing `--flow`, `--output` without `--reporter`, a `run`-only option, help and
+- [x] Parser tests in `Yaapic.Cli.Tests`: valid forms, missing `--flow`, `--output` without `--reporter`, a `run`-only option, help and
   version.
-- [ ] Command tests with a temporary workspace and the loopback server of the end-to-end tests: a passing flow exits 0 and prints its
+- [x] Command tests with a temporary workspace and the loopback server of the end-to-end tests: a passing flow exits 0 and prints its
   steps; a failing assert exits 1; unknown and ambiguous names exit 3; an invalid flow (no start) exits 3 with the error line; a JSON and
   a JUnit report are written and parse; the workspace files are unchanged after the run (hashes before/after); `YAAPIC_VAR_token` reaches
   a request header and is masked in the output.
-- [ ] AOT publish of `yaapic-cli` for the host RID: 0 IL2xxx/IL3xxx warnings; `yaapic-cli flow --help` runs from the published exe.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] AOT publish of `yaapic-cli` for the host RID: 0 IL2xxx/IL3xxx warnings; `yaapic-cli flow --help` runs from the published exe.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

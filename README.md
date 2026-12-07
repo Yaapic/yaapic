@@ -111,8 +111,9 @@ The **Runner** sends every request of a folder in order, for several iterations,
 (`{{column}}` variables, `yaapic.iterationData`, `setNextRequest`, `skipRequest`), and exports JSON or JUnit reports. **Load tests**
 run virtual users (fixed or ramp-up) against a folder with live metrics, charts and a JSON report. **Mock servers** answer with
 canned, templated responses on `127.0.0.1` (routes kept in `mocks/*.mock.yaml`, CORS, request log, generation from a folder).
-**Monitors** run a folder on a schedule while Yaapic is open and keep a per-user history. **`yaapic-cli`** runs a folder from the command line for CI and writes a JUnit or JSON report
-([command line](docs/automation.md#command-line-yaapic-cli)). See [docs/automation.md](docs/automation.md).
+**Monitors** run a folder on a schedule while Yaapic is open and keep a per-user history. **Flows** chain saved requests and small logic blocks (conditions, loops, delays, variables, assertions, sub-flows) on a visual
+canvas and run them with results and reports ([flows](docs/automation.md#flows)). **`yaapic-cli`** runs a folder or a flow from the command
+line for CI and writes a JUnit or JSON report ([command line](docs/automation.md#command-line-yaapic-cli)). See [docs/automation.md](docs/automation.md).
 
 ## Language and accent colour
 

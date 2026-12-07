@@ -1,6 +1,6 @@
 # M9-13: Core: flow canvas geometry and hit testing
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-04
 
@@ -41,12 +41,12 @@ Interaction state (M9-15), rendering.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/Canvas/`: node heights per kind; port positions for a condition at (100, 60); edge control
+- [x] Tests in `Yaapic.Core.Tests/Flows/Canvas/`: node heights per kind; port positions for a condition at (100, 60); edge control
   points for a forward and a backward edge (`d` minimum 40); `Bezier.At(0/1)` and a distance; snapping of (29, 31) and (-11, 9); hit test
   priority (a port over its node, a node over an edge, the topmost of two overlapping nodes), edge hit within and outside tolerance at
   zoom 0.5 and 2; `ZoomAt` keeps the point under the pointer and clamps; `Fit` for a wide and a tall content and an empty flow is not
   called (null bounds); round trip `ToCanvas(ToScreen(p))`.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

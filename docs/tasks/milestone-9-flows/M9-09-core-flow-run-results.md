@@ -1,6 +1,6 @@
 # M9-09: Core: flow run results, summary and progress
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-04
 
@@ -34,10 +34,10 @@ Producing results (M9-11), reports (M9-12).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Flows/`: summary counts for a mixed result (request passed, request in error, assert failed, skipped,
+- [x] Tests in `Yaapic.Core.Tests/Flows/`: summary counts for a mixed result (request passed, request in error, assert failed, skipped,
   script with two tests), `HasFailures` false for an all-passed `Completed` run, true for a `Failed` run with no failed step;
   `FlowStepOutcomes` mappings.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

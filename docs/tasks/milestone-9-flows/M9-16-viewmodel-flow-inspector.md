@@ -1,6 +1,6 @@
 # M9-16: ViewModel: flow inspector and issues
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-15
 
@@ -56,12 +56,12 @@ The list, saving and running (M9-17, M9-18), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/`: mode follows the selection; editing the flow name, a variable, a node name and each
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/`: mode follows the selection; editing the flow name, a variable, a node name and each
   kind's settings updates `canvas.Definition`; typing three characters in one field is one undo step; out-of-range `MaxItems` and
   `DelayMs` are not applied; request search filters and selecting a choice sets `RequestId`; `OpenRequestCommand` raises its event;
   check rows enable/disable name and value; `Links` show the targets and `SelectedTarget` calls `SetLink`; read-only refuses edits;
   issues list an error and a missing-request warning, and `SelectIssueCommand` selects the node.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

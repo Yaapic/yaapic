@@ -210,14 +210,37 @@ unnamed environment layer) and `FixedSecretRedactor` (masks the override values)
 
 The data layer is the new `VariableScopeKind.Data` (fifth optional parameter of `VariableScopes`): local, data, environment,
 collection, globals, dynamic; scripts read it through `yaapic.iterationData` and never write it. `ShellViewModel.Section` (`ShellSection`: `Requests`,
-`Runner`, `LoadTest`, `MockServers`, `Monitors`) says what the main area shows; the rail commands (`ShowRunnerCommand`...), the folder
-context menu, the palette (`palette.runCollection`, `palette.loadTest`, `palette.mockServers`, `palette.monitors`) and the status bar
+`Runner`, `LoadTest`, `MockServers`, `Monitors`, `Flows`) says what the main area shows; the rail commands (`ShowRunnerCommand`...), the folder
+context menu, the palette (`palette.runCollection`, `palette.loadTest`, `palette.mockServers`, `palette.monitors`, `flows`, `new-flow`) and the status bar
 items (Runner progress, "Mocks: {n} running", "Monitors: {n} failing") set it, and `TabsViewModel.TabShown` sets it back to `Requests`
 (ADR 0023). `AppComposition.CreateShell` wires the stores, the host, the scheduler (which starts with the shell and
-stops when it closes) and the services; closing the main window asks first while a Runner run or a load
-test is in progress (not for mock servers), then stops the mock servers. `IDialogService.ConfirmAsync` backs the
+stops when it closes) and the services; closing the main window asks first while a Runner run, a flow run or a load
+test is in progress (not for mock servers), then stops the mock servers. The Flows section (ADR 0031) is attached apart
+(`ShellViewModel.AttachFlows`) with a `FileFlowStore` and the Runner's step executor, scope source and clock. `IDialogService.ConfirmAsync` backs the
 load-test confirmation and `ContextProgress<T>` reports progress to the UI context. WinUI and Avalonia only render the view
 models (`RunnerView`, `LoadTestView`, `MockServersView`, `MonitorsView`, a shared line chart for the load charts).
+
+## Flows (milestone 9)
+
+Decision records: [ADR 0031](adr/0031-flows.md) (model, file, editor), [ADR 0032](adr/0032-flow-execution.md) (execution, results,
+reports, command line) and [ADR 0037](adr/0037-sub-flows.md) (sub-flows).
+
+- `Yaapic.Domain.Flows`: the pure model (`FlowDefinition`, `FlowNode`, `FlowEdge`, `FlowInput`, `FlowOutput`, `FlowPorts`,
+  `FlowLimits`) and `FlowValidator` (`Validate` for one flow, `ValidateCalls` for the sub-flow calls of a workspace).
+- `Yaapic.Core.Flows`: `FlowRunner` (sequential depth-first traversal on an explicit stack, nested runs for sub-flows), `FlowPayload`,
+  `FlowValueReader`, `FlowScriptRunner`, the results (`FlowRunResult`, `FlowStepResult`, `FlowRunSummary`), the report writers
+  (`FlowReportJson`, `FlowReportJUnit`), the resolver ports (`IFlowRequestResolver`, `IFlowResolver`) and the canvas geometry
+  (`FlowGeometry`: node sizes, ports, edge curves, hit testing, viewport maths). Request nodes go through the Runner's
+  `RunStepExecutor`, so a flow send is a Runner send. The port `IFlowStore` lives in `Yaapic.Core.Storage`; `FileFlowStore`
+  (`flows/<slug>.flow.yaml`) is in Infrastructure.
+- `Yaapic.ViewModels.Flows`: the flow list, the canvas view model (selection, drag, pending connection, undo and redo, keyboard), the
+  inspector, the run state and the results panel. They never reference an App project.
+- The canvas is split in three: geometry and hit testing in Core (one tested implementation), interaction state in ViewModels, and
+  rendering only in the apps (the flow canvas and the Flows view, in WinUI and in Avalonia). The views forward pointer and key events
+  in screen coordinates and draw what the view model says.
+- Flow variables are the iteration data layer of `RunStepExecutor` (`ScriptRunContext.Data`), so no script engine changed. A sub-flow
+  runs with its own flow-variable list inside the caller's run, sharing the step executor, `RunVariableState`, cancellation and the
+  step counter.
 
 ## Search and command palette
 

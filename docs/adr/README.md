@@ -38,6 +38,7 @@
 | [0034](0034-plugin-security.md) | Plugin security: sandbox, permissions, trust and secrets | Accepted |
 | [0035](0035-ai-assistant.md) | Optional AI assistant | Accepted |
 | [0036](0036-ai-privacy-and-providers.md) | AI assistant privacy, providers and API keys | Accepted |
+| [0037](0037-sub-flows.md) | Sub-flows: a flow used as a node of another flow | Accepted |
 
 Each ADR has a status, the options considered, the Native AOT risks and the decision. A "Proposed" ADR is confirmed by
 the card that first needs it.

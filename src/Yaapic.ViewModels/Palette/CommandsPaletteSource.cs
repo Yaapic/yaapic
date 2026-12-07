@@ -129,6 +129,19 @@ public sealed class CommandsPaletteSource : IPaletteSource
             items.Add(Item("monitors", Strings.PaletteMonitors, null, () => _shell.RequestMonitors()));
         }
 
+        if (_shell.Flows is { } flows)
+        {
+            items.Add(new PaletteItem("command:flows", Strings.FlowsTitle, null, Category, null, _shell.RequestFlowsAsync));
+            items.Add(new PaletteItem("command:new-flow", Strings.FlowsNew, null, Category, null, async () =>
+            {
+                await _shell.RequestFlowsAsync();
+                if (flows.NewFlowCommand.CanExecute(null))
+                {
+                    await flows.NewFlowCommand.ExecuteAsync(null);
+                }
+            }));
+        }
+
         if (_oauth2Tokens is not null)
         {
             items.Add(Item("clear-oauth-tokens", Strings.PaletteClearOAuthTokens, null, () => _oauth2Tokens.ClearAllTokens()));

@@ -907,36 +907,76 @@ window section) and ADR 0032 (execution, results, reports, command line), writte
 read them first. Build order: ADRs and the spike, then `any` cards (Domain, Infrastructure, Core, command line, view models,
 composition), then `windows`, then `unix` cards, then the end-to-end tests, docs and the WinUI visual check. Geometry and hit testing
 live in Core (M9-13) and all interaction in the canvas view model (M9-15), so the WinUI and Avalonia canvases only render and forward
-events. Out of scope: flows in monitors and load tests, parallel branches, sub-flows, Postman Flows import.
+events. Sub-flows (a flow used as a `flow` node of another flow, with declared inputs and outputs, an isolated variable scope, cycle
+checks and nested results) were added after M9-21 by [ADR 0037](../adr/0037-sub-flows.md) (M9-90); M9-91 to M9-99 extend the done
+cards without reopening them, and the open cards M9-22 to M9-26 render and test the new node. M9-27 fixes the issues of the M9-21
+smoke test. Out of scope: flows in monitors and load tests, parallel branches, Postman Flows import.
 
 | Card | Title | Platform | Depends on | Status |
 |---|---|---|---|---|
 | [M9-01](milestone-9-flows/M9-01-adr-flows.md) | ADR 0031: flows: model, file format and canvas editor | any | none | done |
 | [M9-02](milestone-9-flows/M9-02-adr-flow-execution.md) | ADR 0032: flow execution, results, reports and command line | any | M9-01 | done |
-| [M9-03](milestone-9-flows/M9-03-spike-flow-canvas-under-aot.md) | Spike: flow canvas on WinUI and Avalonia under Native AOT | any | M9-01 | todo |
-| [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | todo |
-| [M9-05](milestone-9-flows/M9-05-domain-flow-validator.md) | Domain: flow validator | any | M9-04 | todo |
-| [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | todo |
-| [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | todo |
-| [M9-08](milestone-9-flows/M9-08-core-script-locals-in-send-report.md) | Core: script locals in the scripted send report | any | M9-02 | todo |
-| [M9-09](milestone-9-flows/M9-09-core-flow-run-results.md) | Core: flow run results, summary and progress | any | M9-04 | todo |
-| [M9-10](milestone-9-flows/M9-10-core-flow-script-runner.md) | Core: flow script node runner | any | M9-07, M9-08, M9-09 | todo |
-| [M9-11](milestone-9-flows/M9-11-core-flow-runner.md) | Core: flow runner | any | M9-05, M9-07, M9-09, M9-10 | todo |
-| [M9-12](milestone-9-flows/M9-12-core-flow-reports.md) | Core: flow run reports (JSON and JUnit) | any | M9-09 | todo |
-| [M9-13](milestone-9-flows/M9-13-core-flow-geometry.md) | Core: flow canvas geometry and hit testing | any | M9-04 | todo |
-| [M9-14](milestone-9-flows/M9-14-cli-flow-command.md) | Command line: `yaapic-cli flow` | any | M9-06, M9-11, M9-12 | todo |
-| [M9-15](milestone-9-flows/M9-15-viewmodel-flow-canvas.md) | ViewModel: flow canvas interaction | any | M9-05, M9-13 | todo |
-| [M9-16](milestone-9-flows/M9-16-viewmodel-flow-inspector.md) | ViewModel: flow inspector and issues | any | M9-15 | todo |
-| [M9-17](milestone-9-flows/M9-17-viewmodel-flows-list-and-editor.md) | ViewModel: flows list, editing and saving | any | M9-06, M9-16 | todo |
-| [M9-18](milestone-9-flows/M9-18-viewmodel-flow-run-and-results.md) | ViewModel: flow run and results | any | M9-11, M9-12, M9-17 | todo |
-| [M9-19](milestone-9-flows/M9-19-viewmodel-composition-flows-section.md) | ViewModel and composition: Flows section, palette and wiring | any | M9-18 | todo |
-| [M9-20](milestone-9-flows/M9-20-winui-flow-canvas.md) | WinUI: flow canvas control | windows | M9-03, M9-15 | todo |
-| [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | todo |
-| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20 | todo |
-| [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22 | todo |
-| [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19 | todo |
-| [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23 | todo |
-| [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25 | todo |
+| [M9-03](milestone-9-flows/M9-03-spike-flow-canvas-under-aot.md) | Spike: flow canvas on WinUI and Avalonia under Native AOT | any | M9-01 | done |
+| [M9-04](milestone-9-flows/M9-04-domain-flow-model.md) | Domain: flow model | any | M9-01, M9-02 | done |
+| [M9-05](milestone-9-flows/M9-05-domain-flow-validator.md) | Domain: flow validator | any | M9-04 | done |
+| [M9-06](milestone-9-flows/M9-06-infra-flow-store.md) | Infrastructure: flow file store | any | M9-04 | done |
+| [M9-07](milestone-9-flows/M9-07-core-flow-payload-and-values.md) | Core: flow payload, value reading and checks | any | M9-04 | done |
+| [M9-08](milestone-9-flows/M9-08-core-script-locals-in-send-report.md) | Core: script locals in the scripted send report | any | M9-02 | done |
+| [M9-09](milestone-9-flows/M9-09-core-flow-run-results.md) | Core: flow run results, summary and progress | any | M9-04 | done |
+| [M9-10](milestone-9-flows/M9-10-core-flow-script-runner.md) | Core: flow script node runner | any | M9-07, M9-08, M9-09 | done |
+| [M9-11](milestone-9-flows/M9-11-core-flow-runner.md) | Core: flow runner | any | M9-05, M9-07, M9-09, M9-10 | done |
+| [M9-12](milestone-9-flows/M9-12-core-flow-reports.md) | Core: flow run reports (JSON and JUnit) | any | M9-09 | done |
+| [M9-13](milestone-9-flows/M9-13-core-flow-geometry.md) | Core: flow canvas geometry and hit testing | any | M9-04 | done |
+| [M9-14](milestone-9-flows/M9-14-cli-flow-command.md) | Command line: `yaapic-cli flow` | any | M9-06, M9-11, M9-12 | done |
+| [M9-15](milestone-9-flows/M9-15-viewmodel-flow-canvas.md) | ViewModel: flow canvas interaction | any | M9-05, M9-13 | done |
+| [M9-16](milestone-9-flows/M9-16-viewmodel-flow-inspector.md) | ViewModel: flow inspector and issues | any | M9-15 | done |
+| [M9-17](milestone-9-flows/M9-17-viewmodel-flows-list-and-editor.md) | ViewModel: flows list, editing and saving | any | M9-06, M9-16 | done |
+| [M9-18](milestone-9-flows/M9-18-viewmodel-flow-run-and-results.md) | ViewModel: flow run and results | any | M9-11, M9-12, M9-17 | done |
+| [M9-19](milestone-9-flows/M9-19-viewmodel-composition-flows-section.md) | ViewModel and composition: Flows section, palette and wiring | any | M9-18 | done |
+| [M9-20](milestone-9-flows/M9-20-winui-flow-canvas.md) | WinUI: flow canvas control | windows | M9-03, M9-15 | done |
+| [M9-21](milestone-9-flows/M9-21-winui-flows-view.md) | WinUI: Flows view and rail entry | windows | M9-16, M9-18, M9-19, M9-20 | done |
+| [M9-27](milestone-9-flows/M9-27-flows-smoke-test-polish.md) | Flows polish from the WinUI smoke test | any | M9-21 | done |
+| [M9-90](milestone-9-flows/M9-90-adr-sub-flows.md) | ADR 0037: sub-flows | any | M9-01, M9-02 | done |
+| [M9-91](milestone-9-flows/M9-91-domain-sub-flow-model.md) | Domain: sub-flow node and flow interface | any | M9-90 | done |
+| [M9-92](milestone-9-flows/M9-92-domain-sub-flow-validation.md) | Domain: sub-flow validation across flows | any | M9-91 | done |
+| [M9-93](milestone-9-flows/M9-93-infra-sub-flow-file-keys.md) | Infrastructure: sub-flow keys in the flow file | any | M9-91 | done |
+| [M9-94](milestone-9-flows/M9-94-core-run-sub-flows.md) | Core: run sub-flows | any | M9-92 | done |
+| [M9-95](milestone-9-flows/M9-95-core-sub-flow-reports.md) | Core: sub-flow steps in the flow reports | any | M9-94 | done |
+| [M9-96](milestone-9-flows/M9-96-cli-sub-flows.md) | Command line: sub-flows in `yaapic-cli flow` | any | M9-94, M9-95 | done |
+| [M9-97](milestone-9-flows/M9-97-viewmodel-sub-flow-node-and-interface.md) | ViewModel: sub-flow node, inspector and flow interface | any | M9-92 | done |
+| [M9-98](milestone-9-flows/M9-98-viewmodel-sub-flow-wiring-and-results.md) | ViewModel: sub-flow wiring, "Open flow" and nested results | any | M9-94, M9-95, M9-97 | done |
+| [M9-99](milestone-9-flows/M9-99-winui-sub-flows.md) | WinUI: sub-flow node, inspector and nested results | windows | M9-20, M9-21, M9-98 | done |
+| [M9-22](milestone-9-flows/M9-22-avalonia-flow-canvas.md) | Avalonia: flow canvas control | unix | M9-03, M9-15, M9-20, M9-99 | done |
+| [M9-23](milestone-9-flows/M9-23-avalonia-flows-view.md) | Avalonia: Flows view and rail entry | unix | M9-19, M9-21, M9-22, M9-27, M9-99 | done |
+| [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19, M9-96, M9-98 | done |
+| [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23, M9-96, M9-99 | done |
+| [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25, M9-27, M9-99 | done |
+| [M9-100](milestone-9-flows/M9-100-core-backward-edges-and-fit.md) | Core: backward edge routing and edge-aware Fit | any | M9-27 | done |
+| [M9-101](milestone-9-flows/M9-101-viewmodel-results-panel-and-step-reveal.md) | ViewModel: collapsible results, refit on resize and step reveal | any | M9-27 | done |
+| [M9-102](milestone-9-flows/M9-102-viewmodel-sub-flow-input-default-and-sections.md) | ViewModel: "default" input choice and collapsible mapping sections | any | M9-98 | done |
+| [M9-103](milestone-9-flows/M9-103-viewmodel-flow-run-visual-states.md) | ViewModel: run visual states of nodes and edges | any | M9-101 | done |
+| [M9-104](milestone-9-flows/M9-104-winui-flows-defect-fixes.md) | WinUI: results panel, step reveal and sub-flow inspector fixes | windows | M9-100, M9-101, M9-102 | done |
+| [M9-105](milestone-9-flows/M9-105-winui-node-run-visuals.md) | WinUI: node run visuals | windows | M9-103, M9-104 | done |
+| [M9-106](milestone-9-flows/M9-106-winui-edge-run-visuals.md) | WinUI: edge run visuals | windows | M9-105 | done |
+| [M9-107](milestone-9-flows/M9-107-avalonia-flows-defect-fixes.md) | Avalonia: results panel, step reveal and sub-flow inspector fixes | unix | M9-104 | done |
+| [M9-108](milestone-9-flows/M9-108-avalonia-node-run-visuals.md) | Avalonia: node run visuals | unix | M9-105, M9-107 | done |
+| [M9-109](milestone-9-flows/M9-109-avalonia-edge-run-visuals.md) | Avalonia: edge run visuals | unix | M9-106, M9-108 | done |
+| [M9-110](milestone-9-flows/M9-110-docs-and-screenshots-run-visuals.md) | Docs and WinUI screenshots: flow fixes and run visuals | windows | M9-104, M9-106, M9-107, M9-109 | done |
+| [M9-111](milestone-9-flows/M9-111-winui-sub-flow-picker-search-placeholder.md) | WinUI: "Search flows" placeholder in the sub-flow inspector | windows | M9-110 | done |
+| [M9-112](milestone-9-flows/M9-112-avalonia-sub-flow-picker-search-placeholder.md) | Avalonia: "Search flows" placeholder in the sub-flow inspector | unix | M9-111 | done |
+
+Flows fixes and run visuals (requested 2026-12-07, cards M9-100 to M9-110 `todo`). The five defects M9-26 left open
+(`docs/screenshots/m9/README.md`) are fixed: backward edges routed near their nodes and Fit including the edges (M9-100); a collapsible
+results panel, refit of a fitted flow on resize and a clicked step revealed at 100 % (M9-101); "Default: …" for unmapped sub-flow
+inputs and collapsible Inputs/Outputs sections (M9-102); then the WinUI (M9-104) and Avalonia (M9-107) views. New feature: while a flow
+runs, nodes and edges show their state with colour and motion (running pulse, passed, failed, skipped, not reached; edge being
+travelled, taken, taken after a failure, not taken). The state rules and motion flags live in the canvas view model (M9-103, tested);
+the views only draw them (WinUI M9-105/M9-106, Avalonia M9-108/M9-109), follow the dark/light theme tokens, honour reduced motion
+(Windows "Animation effects"; `YAAPIC_REDUCE_MOTION` on Avalonia) and stay Native AOT warning-free. Docs and screenshots: M9-110.
+
+Sub-flow picker placeholder (requested 2026-12-07, cards M9-111 and M9-112 `todo`). The defect left open by M9-110 is a label bug: the
+selected flow name is shown, but the empty flow search box under it uses "Flow" as placeholder and reads as an unset Flow combo box. No
+view-model change; a "Search flows" string and the WinUI view with the retaken screenshots (M9-111), then the Avalonia view (M9-112).
 
 ### Plugins
 
@@ -1081,7 +1121,7 @@ differ in 0.5.0. Only features of 0.5.0 are documented: blocked and `todo` cards
 | M6 | Automation (Runner, load tests, mock servers, monitors, command-line runner) | detailed (100 cards, see above) |
 | M7 | Protocols (WebSocket, SSE, Socket.IO, GraphQL, gRPC, MQTT, SOAP) | detailed (74 cards, see above) |
 | M8 | Collaboration (Git, versions, comments, OpenAPI editor and docs) | planned |
-| M9 | Flows, plugins, optional AI assistant | detailed (86 cards, see above) |
+| M9 | Flows, plugins, optional AI assistant | detailed (97 cards, see above) |
 | M10 | Polish (accessibility, localization, onboarding, hardening; updates and packaging moved to the Release cards) | planned |
 | R | Installer and automatic updates (Velopack), 9 cards, see above | detailed |
 | W | User wiki for 0.5.0 (GitHub wiki, English, screenshots), 23 cards, see above | detailed |

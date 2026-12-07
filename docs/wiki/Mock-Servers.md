@@ -190,7 +190,7 @@ Your edits are not applied until you save them.
 - If you select another server, or close Yaapic, while edits are unsaved, Yaapic asks **Save changes to 'Bookstore'?** with **Save**,
   **Don't save** and **Cancel**.
 
-In 0.5.0 the same **Save changes** prompt can also appear right after you select **Save**, and the editor goes blank. The changes are
+In 0.6.0 the same **Save changes** prompt can also appear right after you select **Save**, and the editor goes blank. The changes are
 already written. Select **Don't save**, then select the server in the list again.
 
 ## Request log
@@ -214,7 +214,7 @@ empties it, and it is lost when the server stops.
 
 ## Platform notes
 
-Route conditions and the **Save** / **Revert** bar are available on Windows only in 0.5.0. The mock servers themselves, their routes and
+Route conditions and the **Save** / **Revert** bar are available on Windows only in 0.6.0. The mock servers themselves, their routes and
 the request log run on every operating system.
 
 ## See also

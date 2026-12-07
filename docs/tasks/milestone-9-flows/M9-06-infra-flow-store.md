@@ -1,6 +1,6 @@
 # M9-06: Infrastructure: flow file store
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-04
 
@@ -41,13 +41,17 @@ Running flows, the view model.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Infrastructure.Tests` on a temporary workspace: save, list, round trip of every node kind and every field
+- [x] Tests in `Yaapic.Infrastructure.Tests` on a temporary workspace: save, list, round trip of every node kind and every field
   (multi-line JavaScript and Lua scripts, checks with labels, disabled check, assignments, for-each, fractional and whole positions), the
   YAML text of the ADR example matches an expected literal, rename moves the file, delete, two flows with the same name get distinct
   files, a corrupt file and a wrong version are skipped with a warning, an unknown kind is skipped with its warning and its edges
   dropped.
-- [ ] `InMemoryFlowStore` tests (or the shared contract tests if the project has them).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
+- [x] `InMemoryFlowStore` tests (or the shared contract tests if the project has them).
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; no IL2xxx/IL3xxx in the build.
+
+## Notes
+
+Listing errors are returned in `FlowListing.Warnings` as the card says (the mock and monitor stores expose `LastListErrors` instead).
 
 ## Suggested commit message
 

@@ -1,6 +1,6 @@
 # M9-18: ViewModel: flow run and results
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-11, M9-12, M9-17
 
@@ -42,12 +42,12 @@ The shell and composition (M9-19), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Flows/` with fake senders (as the M6-21 tests): run produces rows in order and marks nodes and
+- [x] Tests in `Yaapic.ViewModels.Tests/Flows/` with fake senders (as the M6-21 tests): run produces rows in order and marks nodes and
   taken edges; `RunCommand` disabled with a validation error; running an unsaved edit does not save; Stop cancels (held-open fake send)
   and the status says stopped; read-only canvas during the run; the Failed filter; selecting a row selects the node; both exports go
   through `SaveFileAsync` with the suggested names and parse; `KeepVariableValues` off does not persist an environment change; selecting
   another flow clears the results.
-- [ ] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Localization tests green; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

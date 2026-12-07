@@ -13,7 +13,7 @@ environment. The **Auth demos** folder holds one request per type, each sent to 
    **AWS Signature v4**.
 3. Fill in the fields that appear, then select **Send**.
 
-Authentication belongs to each request: in 0.5.0 a folder or collection cannot pass its credentials down to the requests inside it.
+Authentication belongs to each request: in 0.6.0 a folder or collection cannot pass its credentials down to the requests inside it.
 Set the type on every request that needs it.
 
 Every field accepts `{{variables}}`. If you add a header yourself with the name the authentication would use (for example
@@ -114,7 +114,7 @@ fields only.
 **Send** never opens a browser. Without a valid token it stops with **Get a token first: this grant needs an interactive sign-in.**,
 and you select **Get new token** first. Yaapic always uses the PKCE method S256 and checks the `state` value of the answer.
 
-Not supported in 0.5.0: the implicit flow, the device code flow, JWT bearer assertions, DPoP and tokens bound to a client certificate.
+Not supported in 0.6.0: the implicit flow, the device code flow, JWT bearer assertions, DPoP and tokens bound to a client certificate.
 
 ## JWT
 

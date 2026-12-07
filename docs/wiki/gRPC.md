@@ -8,7 +8,7 @@ streaming, client streaming and bidirectional streaming.
 `Protocols` folder holds **Lab**, a gRPC request for the sample server at `http://127.0.0.1:5204`. That server offers the service `lab.Lab`
 and answers server reflection. Its definition is in `protos/lab.proto` of the workspace.
 
-> **Note:** In 0.5.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
+> **Note:** In 0.6.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
 
 ![Lab calling lab.Lab Echo: the request message on the left, the status OK (0), the time, the size and the JSON response on the right](images/22-grpc-reflection-unary.png)
 
@@ -68,7 +68,7 @@ shows `Server reflection failed:` and the reason. A server that does not offer r
 
 Selecting **Load** with no file shows `Add a .proto file or use server reflection.`
 
-> **Note:** In 0.5.0 the lists of files and import paths do not appear when you select **.proto files** on a request that was opened from a
+> **Note:** In 0.6.0 the lists of files and import paths do not appear when you select **.proto files** on a request that was opened from a
 > file. A request created with **New gRPC request** shows them. The message box of a request opened from a file can also look empty although
 > the stored message is there and **Invoke** sends it. The screenshots on this page use requests created in the app for that reason.
 
@@ -167,14 +167,14 @@ grpc:
 
 A request that reads its definition from files adds `source: files` and the lists `protoFiles` and `importPaths`.
 
-## What protocol requests cannot do in 0.5.0
+## What protocol requests cannot do in 0.6.0
 
 Protocol requests have no scripts, no tests and no [Collection runner](Collection-Runner) run. gRPC-Web and message compression are not
 supported.
 
 ## Platform notes
 
-The gRPC view works on Windows only in 0.5.0. The macOS and Linux apps do not have it yet, and the screenshots on this page are from
+The gRPC view works on Windows only in 0.6.0. The macOS and Linux apps do not have it yet, and the screenshots on this page are from
 Windows.
 
 ## See also

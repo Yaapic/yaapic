@@ -36,10 +36,24 @@ public sealed class FrenchTextTests : IDisposable
     }
 
     [Fact]
+    public void The_results_toggle_text_is_in_french()
+    {
+        Assert.Equal("Masquer les résultats", Strings.FlowsResultsHide);
+        Assert.Equal("Afficher les résultats", Strings.FlowsResultsShow);
+    }
+
+    [Fact]
     public void Test_status_and_script_statuses_are_in_french()
     {
         Assert.Equal("Moteur indisponible", Strings.ScriptStatusUnavailable);
         Assert.Equal("Nouvelle requête", Strings.RequestNewName);
         Assert.Equal("Envoyer la requête", Strings.PaletteSendRequest);
     }
+
+    [Theory]
+    [InlineData(0, "0 test réussi")]
+    [InlineData(1, "1 test réussi")]
+    [InlineData(2, "2 tests réussis")]
+    public void Flow_summary_plurals_follow_french_rules(int n, string expected) =>
+        Assert.Equal(expected, Yaapic.ViewModels.Flows.FlowTexts.Count(n, Strings.FlowsSummaryPassedOne(n), Strings.FlowsSummaryPassedOther(n)));
 }

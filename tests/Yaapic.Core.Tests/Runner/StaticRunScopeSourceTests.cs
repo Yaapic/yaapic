@@ -45,6 +45,20 @@ public class StaticRunScopeSourceTests
     }
 
     [Fact]
+    public void No_request_gives_environment_and_globals_without_collection()
+    {
+        var env = Env();
+        var source = new StaticRunScopeSource(Tree(), env, [new("g", "1")]);
+
+        var scopes = source.GetScopes(Guid.Empty);
+
+        Assert.Same(env, scopes.Environment);
+        Assert.Empty(scopes.Collection);
+        Assert.Single(scopes.Globals);
+        Assert.Equal([VariableScopeKind.Environment, VariableScopeKind.Globals], source.GetWritableScopes(Guid.Empty));
+    }
+
+    [Fact]
     public async Task Persist_returns_empty_and_changes_nothing()
     {
         var source = new StaticRunScopeSource(Tree(), Env(), []);
