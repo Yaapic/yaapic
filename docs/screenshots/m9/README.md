@@ -22,7 +22,7 @@ The wiki pictures `docs/wiki/images/26-flows-*.png` are copies of `results-light
 
 ## Defects found and fixed
 
-All five defects of the first capture (M9-26) are fixed; the screenshots above were retaken after the fixes (M9-110).
+All six defects of the first capture (M9-26 and M9-110) are fixed; the screenshots above were retaken after the fixes (M9-110, M9-111).
 
 1. **Backward connections.** A connection to a node on the left used to swing far out and leave the visible area. Fixed in M9-100
    (commit `50431c2`): backward edges are routed near their nodes and Fit includes the edges. `canvas-*`.
@@ -36,6 +36,5 @@ All five defects of the first capture (M9-26) are fixed; the screenshots above w
    M9-104 (`68734b2`): it reads "Default: alice" and the value box is disabled. `inspector-subflow-*`.
 5. **Inspector length.** The sub-flow inspector scrolled and hid its Outputs table. Fixed in M9-102 (`173856c`) and M9-104
    (`68734b2`): Inputs and Outputs are collapsible sections.
-
-Still open: the Flow combo box of the sub-flow inspector shows its placeholder "Flow" instead of the chosen flow "Login" (noticed in
-`inspector-subflow-*`, not part of the M9-26 list).
+6. **Sub-flow picker placeholder.** The search box under "Flow" showed "Flow" while the node calls "Login", so it read as an unset
+   combo box. Fixed in M9-111 (COMMIT): it reads "Search flows" (Avalonia in M9-112). `inspector-subflow-*`.

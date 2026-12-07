@@ -874,6 +874,9 @@ public static class Strings
     /// <summary>Flow name</summary>
     public static string FlowsInspectorFlowName => Localizer.Pick("Flow name", "Nom du flux");
 
+    /// <summary>Search flows</summary>
+    public static string FlowsInspectorFlowSearch => Localizer.Pick("Search flows", "Rechercher un flux");
+
     /// <summary>Inputs</summary>
     public static string FlowsInspectorInputs => Localizer.Pick("Inputs", "Entrées");
 

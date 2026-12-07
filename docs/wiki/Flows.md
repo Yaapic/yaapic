@@ -98,7 +98,7 @@ A **Sub-flow** node runs another flow of the workspace, so a chain like "log in"
 
 1. Open the flow you want to reuse. With nothing selected, add rows under **Inputs** (a name, a **Default**, or **Required**) and
    **Outputs** (a name). Save it.
-2. In the calling flow, add a **Sub-flow** node and pick the flow in **Flow**. **Open flow** jumps to it.
+2. In the calling flow, add a **Sub-flow** node and pick the flow in **Flow** (use **Search flows** to filter). **Open flow** jumps to it.
 3. Under **Inputs**, give each input a source and a value. Under **Outputs**, check the name of the variable that receives each output
    (it starts as the output name; clear it to ignore the output).
 4. Connect `out` to the next node and `error` to a handler.

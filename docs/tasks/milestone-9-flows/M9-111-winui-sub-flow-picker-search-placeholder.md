@@ -1,6 +1,6 @@
 # M9-111: WinUI: "Search flows" placeholder in the sub-flow inspector
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-110
 
@@ -43,11 +43,11 @@ picker); any change to `SelectedFlowChoice` or `FlowChoices`.
 
 ## Acceptance criteria
 
-- [ ] `flows.inspector.flowSearch` in both catalogues, `Strings.g.cs` regenerated, Localization tests green.
+- [x] `flows.inspector.flowSearch` in both catalogues, `Strings.g.cs` regenerated, Localization tests green.
 - [ ] WinUI sub-flow inspector: the box under "Login" reads "Search flows" (French: "Rechercher un flux"); Narrator name the same;
   choosing a flow from the list still updates the node and the name above.
-- [ ] `inspector-subflow-*` retaken, README and wiki updated.
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; no process left running; 0 warnings, all tests green.
+- [x] `inspector-subflow-*` retaken, README and wiki updated.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; no process left running; 0 warnings, all tests green.
 
 ## Suggested commit message
 

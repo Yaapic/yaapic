@@ -412,8 +412,8 @@
             <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}" Text="{x:Bind loc:Strings.FlowsInspectorFlow}"/>
             <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCodeSmallTextStyle}"
                        Text="{x:Bind ViewModel.Inspector.SelectedFlowChoice.Name, Mode=OneWay, FallbackValue=''}"/>
-            <AutoSuggestBox x:Name="FlowSearch" PlaceholderText="{x:Bind loc:Strings.FlowsInspectorFlow}"
-                            AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorFlow}" UpdateTextOnSelect="False"
+            <AutoSuggestBox x:Name="FlowSearch" PlaceholderText="{x:Bind loc:Strings.FlowsInspectorFlowSearch}"
+                            AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorFlowSearch}" UpdateTextOnSelect="False"
                             ItemsSource="{x:Bind ViewModel.Inspector.FlowChoices, Mode=OneWay}"
                             TextChanged="OnFlowSearchChanged" SuggestionChosen="OnFlowChosen" GotFocus="OnFlowSearchFocused">
               <AutoSuggestBox.ItemTemplate>

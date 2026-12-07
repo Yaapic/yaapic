@@ -1120,6 +1120,7 @@
   "flows.inspector.edge": "Connection",
   "flows.inspector.request": "Request",
   "flows.inspector.requestSearch": "Search requests",
+  "flows.inspector.flowSearch": "Search flows",
   "flows.inspector.openRequest": "Open request",
   "flows.inspector.language": "Language",
   "flows.inspector.script": "Script",
