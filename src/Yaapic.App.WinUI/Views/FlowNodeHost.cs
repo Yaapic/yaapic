@@ -12,6 +12,8 @@ public sealed partial class FlowNodeHost : ItemsControl
 {
     private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
     private double _zoom = 1;
+    private bool _animated;
+    private bool _reduceMotion;
 
     /// <summary>Sets the brushes of every node; called by the canvas on load and theme changes.</summary>
     internal FlowCanvasBrushes Brushes
@@ -54,6 +56,24 @@ public sealed partial class FlowNodeHost : ItemsControl
         }
     }
 
+    /// <summary>Sets the motion flags of every node; called by the canvas when the run animation or reduced motion changes.</summary>
+    /// <param name="animated">Whether a run is in progress and motion is allowed.</param>
+    /// <param name="reduceMotion">Whether the operating system asks for no animation.</param>
+    internal void SetMotion(bool animated, bool reduceMotion)
+    {
+        _animated = animated;
+        _reduceMotion = reduceMotion;
+        if (ItemsPanelRoot is not { } panel)
+        {
+            return;
+        }
+
+        foreach (var child in panel.Children)
+        {
+            (child as FlowNodeView)?.ApplyMotion(animated, reduceMotion);
+        }
+    }
+
     /// <inheritdoc/>
     protected override DependencyObject GetContainerForItemOverride() => new FlowNodeView();
 
@@ -66,6 +86,7 @@ public sealed partial class FlowNodeHost : ItemsControl
         var view = (FlowNodeView)element;
         view.ApplyBrushes(_brushes);
         view.ApplyZoom(_zoom);
+        view.ApplyMotion(_animated, _reduceMotion);
         view.Bind((FlowNodeViewModel)item);
     }
 

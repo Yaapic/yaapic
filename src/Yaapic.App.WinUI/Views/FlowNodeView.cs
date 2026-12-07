@@ -1,8 +1,10 @@
 using System.ComponentModel;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Yaapic.Domain.Flows;
@@ -21,6 +23,7 @@ public sealed partial class FlowNodeView : Canvas
     private const double PortLabelWidth = 150;
 
     private readonly Border _card = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 3, 8, 0) };
+    private readonly Border _glow = new() { CornerRadius = new CornerRadius(10), Visibility = Visibility.Collapsed, IsHitTestVisible = false };
     private readonly FontIcon _glyph = new() { FontSize = 14, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _title = new()
     {
@@ -42,6 +45,9 @@ public sealed partial class FlowNodeView : Canvas
     private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
     private FlowNodeViewModel? _node;
     private double _zoom = 1;
+    private bool _animated;
+    private bool _reduceMotion;
+    private bool _pulsing;
 
     /// <summary>Initializes an empty node view; <see cref="FlowNodeHost"/> binds it to a node.</summary>
     public FlowNodeView()
@@ -76,6 +82,9 @@ public sealed partial class FlowNodeView : Canvas
         header.Children.Add(_count);
         header.Children.Add(_badgeHost);
         _card.Child = new StackPanel { Children = { header, _summary } };
+        SetLeft(_glow, -4);
+        SetTop(_glow, -4);
+        Children.Add(_glow);
         Children.Add(_card);
     }
 
@@ -88,6 +97,8 @@ public sealed partial class FlowNodeView : Canvas
         _node = node;
         Width = _card.Width = node.Width;
         Height = _card.Height = node.Height;
+        _glow.Width = node.Width + 8;
+        _glow.Height = node.Height + 8;
         _glyph.Glyph = KindGlyph(node.Kind);
         BuildPorts(node);
         node.PropertyChanged += OnNodeChanged;
@@ -112,7 +123,7 @@ public sealed partial class FlowNodeView : Canvas
     internal void ApplyBrushes(FlowCanvasBrushes brushes)
     {
         _brushes = brushes;
-        _card.Background = brushes.Card;
+        _glow.Background = brushes.Accent;
         _summary.Foreground = _count.Foreground = _glyph.Foreground = brushes.Muted;
         _warning.Foreground = brushes.Warning;
         _ring.Stroke = brushes.Accent;
@@ -189,7 +200,7 @@ public sealed partial class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.IsSelected):
                 ShowSelection();
                 break;
-            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText):
+            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
                 ShowRunState();
                 break;
             case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
@@ -221,9 +232,29 @@ public sealed partial class FlowNodeView : Canvas
     private void ShowSelection()
     {
         var selected = _node?.IsSelected == true;
-        _card.BorderBrush = selected ? _brushes.Accent : _brushes.Border;
+        var state = _node?.RunState ?? FlowNodeRunState.None;
+        var stateBrush = state switch
+        {
+            FlowNodeRunState.Running => _brushes.Accent,
+            FlowNodeRunState.Passed => _brushes.Ok,
+            FlowNodeRunState.Failed or FlowNodeRunState.Error => _brushes.Error,
+            FlowNodeRunState.Skipped => _brushes.Muted,
+            _ => null,
+        };
+        _card.BorderBrush = selected ? _brushes.Accent : stateBrush ?? _brushes.Border;
         // The canvas scales the node by the zoom: widen the outline so it stays about 2 px on screen when zoomed out.
-        _card.BorderThickness = new Thickness(selected ? Math.Max(2, 2 / _zoom) : 1);
+        _card.BorderThickness = new Thickness(selected || stateBrush is not null ? Math.Max(2, 2 / _zoom) : 1);
+    }
+
+    /// <summary>Sets the motion flags of the canvas (run animation and operating-system reduced motion).</summary>
+    /// <param name="animated">Whether a run is in progress and motion is allowed.</param>
+    /// <param name="reduceMotion">Whether the operating system asks for no animation.</param>
+    internal void ApplyMotion(bool animated, bool reduceMotion)
+    {
+        _animated = animated;
+        _reduceMotion = reduceMotion;
+        _card.BackgroundTransition = reduceMotion ? null : new BrushTransition { Duration = TimeSpan.FromMilliseconds(FlowRunMotion.StateFadeMs) };
+        ShowRunState();
     }
 
     /// <summary>Sets the canvas zoom the selection outline compensates for.</summary>
@@ -231,16 +262,23 @@ public sealed partial class FlowNodeView : Canvas
     internal void ApplyZoom(double zoom)
     {
         _zoom = zoom;
-        if (_node?.IsSelected == true)
-        {
-            ShowSelection();
-        }
+        ShowSelection();
     }
 
     private void ShowRunState()
     {
         var state = _node?.RunState ?? FlowNodeRunState.None;
         _count.Text = _node?.RunCountText ?? "";
+        ShowSelection();
+        _card.Background = state switch
+        {
+            FlowNodeRunState.Passed => _brushes.OkBackground,
+            FlowNodeRunState.Failed or FlowNodeRunState.Error => _brushes.ErrorBackground,
+            _ => _brushes.Card,
+        };
+        Opacity = state == FlowNodeRunState.NotReached ? FlowRunMotion.NotReachedOpacity : 1;
+        AutomationProperties.SetItemStatus(this, _node?.RunStateText ?? "");
+        ShowGlow(state == FlowNodeRunState.Running);
         _badgeHost.Visibility = state == FlowNodeRunState.None ? Visibility.Collapsed : Visibility.Visible;
         _ring.Visibility = state == FlowNodeRunState.Running ? Visibility.Visible : Visibility.Collapsed;
         (_badge.Glyph, _badge.Foreground) = state switch
@@ -251,5 +289,37 @@ public sealed partial class FlowNodeView : Canvas
             FlowNodeRunState.Skipped => ("", _brushes.Muted), // Remove
             _ => ("", _brushes.Muted),
         };
+    }
+
+    private void ShowGlow(bool running)
+    {
+        _glow.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        var pulse = running && _animated && !_reduceMotion;
+        if (pulse == _pulsing)
+        {
+            if (!pulse && running)
+            {
+                ElementCompositionPreview.GetElementVisual(_glow).Opacity = 0.6f;
+            }
+
+            return;
+        }
+
+        _pulsing = pulse;
+        var visual = ElementCompositionPreview.GetElementVisual(_glow);
+        visual.StopAnimation("Opacity");
+        visual.Opacity = 0.6f;
+        if (!pulse)
+        {
+            return;
+        }
+
+        var animation = visual.Compositor.CreateScalarKeyFrameAnimation();
+        animation.InsertKeyFrame(0f, 0.25f);
+        animation.InsertKeyFrame(0.5f, 0.8f);
+        animation.InsertKeyFrame(1f, 0.25f);
+        animation.Duration = TimeSpan.FromMilliseconds(FlowRunMotion.PulsePeriodMs);
+        animation.IterationBehavior = AnimationIterationBehavior.Forever;
+        visual.StartAnimation("Opacity", animation);
     }
 }

@@ -1,6 +1,6 @@
 # M9-105: WinUI: node run visuals
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-103, M9-104
 
@@ -39,7 +39,7 @@ Edges (M9-106); Avalonia (M9-108).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
 - [ ] Manual check on the published exe with the `flows` seed (each item PASS / not run in Notes): during a run with a delay node the
   running node pulses; passed, failed, skipped and not-reached nodes have their tint after the run; with Windows "Animation effects" off
   the running node glows without pulsing; dark and light; Accessibility Insights shows the item status on a node.
@@ -49,3 +49,9 @@ Edges (M9-106); Avalonia (M9-108).
 ## Suggested commit message
 
 `feat(winui): show node run states on the flow canvas`
+
+## Notes
+
+- AOT publish of `Yaapic.App.WinUI` (win-x64): no IL2xxx/IL3xxx warnings; the exe starts.
+- Manual check on the published exe (`flows` seed, Capture-WinUI.ps1 with Run): after the run, passed nodes are green-tinted, the failed "Check created" node is red-tinted, unreached Stop/Done nodes are dimmed; dark and light PASS. Not run: running-node pulse, skipped node, Windows "Animation effects" off, Accessibility Insights item status, 50-node pan/zoom smoothness, so those boxes stay unticked. The solution-wide test run was not repeated (only WinUI view files changed).
+- `FlowCanvas` pushes `IsRunAnimated`/`ReduceMotion` to `FlowNodeHost.SetMotion` (instead of the host subscribing to the view model); `UISettings.AnimationsEnabled` feeds `ReduceMotion`.

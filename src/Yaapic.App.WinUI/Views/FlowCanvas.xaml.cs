@@ -34,6 +34,7 @@ public sealed partial class FlowCanvas : UserControl
     private readonly EdgeShape _pending;
     private FlowCanvasBrushes _brushes = FlowCanvasBrushes.For(false);
     private FlowCanvasViewModel? _attached;
+    private readonly Windows.UI.ViewManagement.UISettings _uiSettings = new();
     private bool _pressed;
     private Point _last;
 
@@ -49,6 +50,7 @@ public sealed partial class FlowCanvas : UserControl
         };
         Unloaded += (_, _) => Attach(null);
         ActualThemeChanged += (_, _) => ApplyBrushes();
+        _uiSettings.AnimationsEnabledChanged += (_, _) => DispatcherQueue.TryEnqueue(SyncReduceMotion);
         SizeChanged += OnSizeChanged;
         PointerPressed += OnPointerPressed;
         PointerMoved += OnPointerMoved;
@@ -110,6 +112,7 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         vm.PropertyChanged += OnCanvasChanged;
+        SyncReduceMotion();
         vm.Edges.CollectionChanged += OnEdgesChanged;
         foreach (var edge in vm.Edges)
         {
@@ -123,6 +126,15 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         UpdateViewport();
+    }
+
+    private void SyncReduceMotion()
+    {
+        if (_attached is { } vm)
+        {
+            vm.ReduceMotion = !_uiSettings.AnimationsEnabled;
+            NodeHost.SetMotion(vm.IsRunAnimated, vm.ReduceMotion);
+        }
     }
 
     // Code lookups only see the application theme, so the brushes come from the dictionary of the displayed theme.
@@ -149,6 +161,9 @@ public sealed partial class FlowCanvas : UserControl
                 break;
             case nameof(FlowCanvasViewModel.PendingEdge):
                 UpdatePending();
+                break;
+            case nameof(FlowCanvasViewModel.IsRunAnimated) or nameof(FlowCanvasViewModel.ReduceMotion):
+                NodeHost.SetMotion(((FlowCanvasViewModel)sender!).IsRunAnimated, ((FlowCanvasViewModel)sender).ReduceMotion);
                 break;
         }
     }
