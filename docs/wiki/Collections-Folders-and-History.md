@@ -14,7 +14,7 @@ Select **Collections** in the rail to show the tree. The sidebar is titled **Req
 - A **request** sits in a folder, in a collection, or at the top level of the tree.
 
 Select a folder to expand or collapse it. Select a request to open it in a tab. The tree is sorted alphabetically: folders first, then
-requests, each by name. You cannot change the order by hand, and Yaapic 0.5.0 has no drag and drop. Use **Move to** instead, as
+requests, each by name. You cannot change the order by hand, and Yaapic 0.6.0 has no drag and drop. Use **Move to** instead, as
 described below.
 
 Every change you make in the tree is saved to the workspace files at once. See [Workspace and files](Workspace-and-Files).
@@ -70,7 +70,7 @@ folder cannot move into itself or into one of its own folders. A collection that
 > **Warning:** Deleting a folder deletes all the requests and folders in it from the workspace. The confirmation dialog states how many
 > requests go with it. If the workspace is in Git, you can restore them from Git.
 
-Folders have no **Duplicate** command in 0.5.0. A blank name in a **New** or **Rename** dialog cancels the action.
+Folders have no **Duplicate** command in 0.6.0. A blank name in a **New** or **Rename** dialog cancels the action.
 
 ## Folder and collection settings
 

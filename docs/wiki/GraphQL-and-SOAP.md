@@ -9,7 +9,7 @@ for any HTTP request: headers, auth, scripts, the [Collection runner](Collection
 `Protocols` folder holds **Users query**, a GraphQL request for `http://127.0.0.1:5201/graphql`. The same server answers SOAP requests at
 `http://127.0.0.1:5201/soap`.
 
-> **Note:** In 0.5.0 the schema explorer and the SOAP fault banner exist on Windows only. See [Platform notes](#platform-notes).
+> **Note:** In 0.6.0 the schema explorer and the SOAP fault banner exist on Windows only. See [Platform notes](#platform-notes).
 
 ![Users query: the GraphQL body with the query, the variables and the operation name Q](images/23-graphql-body.png)
 
@@ -70,7 +70,7 @@ status the server answered with.
 
 > **Note:** The explorer is for reading. Yaapic does not complete queries from the schema.
 
-### What GraphQL requests cannot do in 0.5.0
+### What GraphQL requests cannot do in 0.6.0
 
 GraphQL subscriptions are not supported. A GraphQL request sends queries and mutations over HTTP.
 
@@ -115,16 +115,16 @@ When the answer is XML and its body holds a SOAP `Fault`, a red banner appears a
 fault code and the fault text, here `soap:Server: Boom`. Select **Fault detail** to open the detail of the fault, here `<err>E42</err>`. The
 full XML stays in the **Body** tab below the banner.
 
-> **Note:** In 0.5.0 the banner and its detail take about a third of the response area at the default window size. Drag the splitter
+> **Note:** In 0.6.0 the banner and its detail take about a third of the response area at the default window size. Drag the splitter
 > between the request and the response up to see the body under it.
 
-### What SOAP requests cannot do in 0.5.0
+### What SOAP requests cannot do in 0.6.0
 
 WSDL import is not available. Write the envelope by hand or paste it from the documentation of the service.
 
 ## Platform notes
 
-The schema explorer and the SOAP fault banner work on Windows only in 0.5.0, and the screenshots on this page are from Windows. On macOS and
+The schema explorer and the SOAP fault banner work on Windows only in 0.6.0, and the screenshots on this page are from Windows. On macOS and
 Linux GraphQL and SOAP requests are sent like any HTTP request, with the body kinds and the template described above, and the response
 shows the JSON or the XML without the explorer or the banner.
 

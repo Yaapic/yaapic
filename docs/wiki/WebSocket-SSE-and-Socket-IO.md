@@ -8,7 +8,7 @@ it sends back.
 the requests used on this page: **Echo socket**, **Event stream** and **Admin socket**. They talk to the sample servers on `127.0.0.1`
 port `5202`, so start the sample servers first.
 
-> **Note:** In 0.5.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
+> **Note:** In 0.6.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
 
 ## Create a request
 
@@ -72,7 +72,7 @@ The detail of a message above 1 MiB is cut at 1 MiB and says so.
 To give the log more room, select the layout button in the status bar (**Switch request layout**, or **Toggle request layout** in the
 palette) to put the log beside the request.
 
-> **Note:** At the default window width of 0.5.0 the search box of the log is narrow and the **Clear** button can be cut at the right
+> **Note:** At the default window width of 0.6.0 the search box of the log is narrow and the **Clear** button can be cut at the right
 > edge in the side-by-side layout. Make the window wider if you need them.
 
 ## WebSocket
@@ -92,7 +92,7 @@ The WebSocket request holds a URL starting with `ws://` or `wss://` (`http://` a
 The **Settings** tab has **Subprotocols**: a comma-separated list, for example `graphql-transport-ws, json`, offered to the server when
 you connect. When the server picks one, the connected line of the log names it, for example `(subprotocol json)`.
 
-> **Note:** In 0.5.0 the message box of a request opened from a file can look empty although the stored message is there and **Send**
+> **Note:** In 0.6.0 the message box of a request opened from a file can look empty although the stored message is there and **Send**
 > sends it. A request created with **New WebSocket request** shows what you type. Select **Send** to be sure of what goes out and check
 > the **Sent** row in the log.
 
@@ -156,14 +156,14 @@ When you select **Disconnect**, the log shows **Disconnected**. When the server 
 
 Binary Socket.IO packets are not supported: the log shows `Binary Socket.IO packets are not supported.` and ignores them.
 
-## What protocol requests cannot do in 0.5.0
+## What protocol requests cannot do in 0.6.0
 
 Protocol requests have no scripts, no tests and no [Collection runner](Collection-Runner) run.
 Reconnection is manual.
 
 ## Platform notes
 
-The WebSocket, SSE and Socket.IO views work on Windows only in 0.5.0. The macOS and Linux apps do not have them yet, and the screenshots
+The WebSocket, SSE and Socket.IO views work on Windows only in 0.6.0. The macOS and Linux apps do not have them yet, and the screenshots
 on this page are from Windows.
 
 ## See also

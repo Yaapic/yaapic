@@ -58,14 +58,14 @@ you can keep them in Git next to your code.
 
 - [Personalization](Personalization): language, accent colour and pane widths.
 - [Keyboard shortcuts and command palette](Keyboard-Shortcuts-and-Command-Palette): every shortcut of the app.
-- [Troubleshooting and FAQ](Troubleshooting-and-FAQ): common problems and the known limits of 0.5.0.
+- [Troubleshooting and FAQ](Troubleshooting-and-FAQ): common problems and the known limits of 0.6.0.
 
 ## Platforms
 
 | System | App | What this wiki covers |
 |---|---|---|
 | Windows | WinUI app | Everything. The screenshots are from this app |
-| macOS and Linux | Avalonia app | The same features, except in 0.5.0: the WebSocket, SSE, Socket.IO, MQTT and gRPC views, the GraphQL schema explorer and SOAP fault banner, the mock route conditions and the detached Monitors window |
+| macOS and Linux | Avalonia app | The same features, except in 0.6.0: the WebSocket, SSE, Socket.IO, MQTT and gRPC views, the GraphQL schema explorer and SOAP fault banner, the mock route conditions, the detached Monitors window and the Flows view (not run on those systems yet) |
 
 Each page says where the macOS and Linux app differs. The command-line runner works on all three systems.
 

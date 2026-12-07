@@ -125,7 +125,7 @@ In the macOS and Linux app, <kbd>Esc</kbd> does not cancel a request that is bei
 <kbd>Ctrl</kbd>+<kbd>.</kbd> was not found in the macOS and Linux app. The shortcuts are the same otherwise.
 
 This comes from the source of the macOS and Linux app. It was not tried on those systems for this wiki. The protocol requests, the mock server
-route conditions and the detached Monitors window are Windows only in 0.5.0, so their commands do not apply there.
+route conditions and the detached Monitors window are Windows only in 0.6.0, so their commands do not apply there.
 
 ## See also
 

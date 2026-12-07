@@ -6,7 +6,7 @@ check what a device or a service publishes, or to send a test message to one.
 **Before you start:** open the Bookstore API sample workspace ([Workspace and files](Workspace-and-Files)) and start the sample servers. The
 `Protocols` folder holds **Sensors**, an MQTT request for the sample broker at `mqtt://127.0.0.1:5203`.
 
-> **Note:** In 0.5.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
+> **Note:** In 0.6.0 the protocol views exist on Windows only. See [Platform notes](#platform-notes).
 
 ![Sensors connected to the sample broker, sensors/# subscribed, one message published to sensors/led and received back, with its QoS and retain flag in the detail](images/21-mqtt-publish.png)
 
@@ -86,7 +86,7 @@ the log, and ticking it again subscribes again and adds the `Subscribed to ...` 
 The log shows the message you sent (an up arrow) and, because `sensors/led` matches the `sensors/#` subscription, the same message coming
 back from the broker (a down arrow). A message sent in the **Base64** format shows `Binary, 2 bytes` in the **Sent** row.
 
-> **Note:** In 0.5.0 the **Payload** box of a request opened from a file can look empty although the stored payload is there and
+> **Note:** In 0.6.0 the **Payload** box of a request opened from a file can look empty although the stored payload is there and
 > **Publish** sends it. A request created with **New MQTT request** shows what you type. The screenshots on this page use a request created
 > in the app for that reason.
 
@@ -97,14 +97,14 @@ Select a row to see it in full below the list: the `qos` and `retain` values of 
 is, JSON is formatted and binary data is shown as a hex dump. **All**, **Sent**, **Received** and **System**, the search box, **Clear** and
 **Copy** work as on the other protocol tabs.
 
-## What protocol requests cannot do in 0.5.0
+## What protocol requests cannot do in 0.6.0
 
 Protocol requests have no scripts, no tests and no [Collection runner](Collection-Runner) run. Reconnection is manual. An MQTT request has
 no last-will message and no MQTT 5 properties.
 
 ## Platform notes
 
-The MQTT view works on Windows only in 0.5.0. The macOS and Linux apps do not have it yet, and the screenshots on this page are from Windows.
+The MQTT view works on Windows only in 0.6.0. The macOS and Linux apps do not have it yet, and the screenshots on this page are from Windows.
 
 ## See also
 

@@ -14,7 +14,7 @@ The first time you start Yaapic, it creates the default workspace in your user f
 | macOS | `/Users/<you>/Yaapic/Default` |
 | Linux | `/home/<you>/Yaapic/Default` |
 
-Yaapic 0.5.0 has no menu to open another workspace. To open a different folder, start Yaapic with the `--workspace` option and the path
+Yaapic 0.6.0 has no menu to open another workspace. To open a different folder, start Yaapic with the `--workspace` option and the path
 of the folder, for example from a shortcut or a terminal:
 
 ```
