@@ -37,6 +37,14 @@ internal static class FlowCommand
         [FlowIssueCodes.ErrorPortOpen] = "the error port is not connected",
         [FlowIssueCodes.FailPortOpen] = "the fail port is not connected",
         [FlowIssueCodes.RequestNotFound] = "the request no longer exists",
+        [FlowIssueCodes.SubFlowMissingId] = "no flow is selected",
+        [FlowIssueCodes.InterfaceName] = "an input or output name is not valid",
+        [FlowIssueCodes.FlowNotFound] = "the called flow no longer exists",
+        [FlowIssueCodes.SubFlowCycle] = "the sub-flow calls this flow again (cycle)",
+        [FlowIssueCodes.SubFlowInvalid] = "the called flow is not valid",
+        [FlowIssueCodes.SubFlowInputMissing] = "a required input of the called flow is not set",
+        [FlowIssueCodes.SubFlowInputUnknown] = "an input is not declared by the called flow",
+        [FlowIssueCodes.SubFlowOutputUnknown] = "an output is not declared by the called flow",
     };
 
     /// <summary>Runs a flow.</summary>
@@ -87,14 +95,14 @@ internal static class FlowCommand
 
             var flow = found[0];
             var globals = await services.Globals.LoadAsync(ct);
-            if (!CheckFlow(flow, new TreeFlowRequestResolver(tree), stderr))
+            if (!CheckFlow(flow, listing.Flows, new TreeFlowRequestResolver(tree), stderr))
             {
                 return (int)CliExitCode.Input;
             }
 
             WarnAboutEmptySecrets(stderr, env, tree, globals, overrides);
             stdout.WriteLine($"Running flow '{flow.Name}'");
-            var result = await services.CreateFlowRunner(tree, env, globals).RunAsync(flow, new FlowRunOptions(PersistVariables: false), new ConsoleFlowProgress(stdout), ct);
+            var result = await services.CreateFlowRunner(tree, env, globals).RunAsync(flow, new FlowRunOptions(PersistVariables: false, Flows: new ListFlowResolver(listing.Flows)), new ConsoleFlowProgress(stdout), ct);
             var summary = FlowRunSummary.From(result);
             stdout.WriteLine(
                 $"{summary.Steps} steps, {summary.RequestsSent} requests, {summary.TestsPassed} tests passed, {summary.TestsFailed} failed, {summary.StepsInError} errors in {(long)summary.Duration.TotalMilliseconds} ms");
@@ -130,20 +138,43 @@ internal static class FlowCommand
         return [.. flows.Where(f => string.Equals(f.Name, key, StringComparison.Ordinal))];
     }
 
-    private static bool CheckFlow(FlowDefinition flow, IFlowRequestResolver resolver, TextWriter stderr)
+    private static bool CheckFlow(FlowDefinition flow, IReadOnlyList<FlowDefinition> flows, IFlowRequestResolver resolver, TextWriter stderr)
     {
-        var issues = FlowValidator.Validate(flow).ToList();
-        issues.AddRange(flow.Nodes
+        var issues = FlowValidator.Validate(flow).Concat(FlowValidator.ValidateCalls(flow, flows)).ToList();
+        issues.AddRange(MissingRequests(flow, resolver));
+        Print(flow, issues, stderr, null);
+        var byId = flows.GroupBy(f => f.Id).ToDictionary(g => g.Key, g => g.Last());
+        var visited = new HashSet<Guid> { flow.Id };
+        var pending = new Queue<FlowDefinition>([flow]);
+        while (pending.TryDequeue(out var current))
+        {
+            foreach (var id in current.Nodes.Where(n => n.Kind == FlowNodeKind.Flow && n.FlowId is not null).Select(n => n.FlowId!.Value))
+            {
+                if (byId.TryGetValue(id, out var called) && visited.Add(id))
+                {
+                    Print(called, [.. MissingRequests(called, resolver)], stderr, called.Name);
+                    pending.Enqueue(called);
+                }
+            }
+        }
+
+        return FlowValidator.CanRun(issues);
+    }
+
+    private static IEnumerable<FlowIssue> MissingRequests(FlowDefinition flow, IFlowRequestResolver resolver) =>
+        flow.Nodes
             .Where(n => n.Kind == FlowNodeKind.Request && n.RequestId is { } id && id != Guid.Empty && resolver.Find(id) is null)
-            .Select(n => new FlowIssue(FlowIssueSeverity.Warning, FlowIssueCodes.RequestNotFound, n.Id, null)));
+            .Select(n => new FlowIssue(FlowIssueSeverity.Warning, FlowIssueCodes.RequestNotFound, n.Id, null));
+
+    private static void Print(FlowDefinition flow, IReadOnlyList<FlowIssue> issues, TextWriter stderr, string? prefix)
+    {
         foreach (var issue in issues)
         {
             var node = issue.NodeId is { } id ? flow.FindNode(id)?.Name : null;
             var label = issue.Severity == FlowIssueSeverity.Error ? "error" : "warning";
-            stderr.WriteLine($"{label}: {node ?? flow.Name}: {CodeTexts.GetValueOrDefault(issue.Code, issue.Code)}");
+            var where = prefix is null ? node ?? flow.Name : $"{prefix} > {node}";
+            stderr.WriteLine($"{label}: {where}: {CodeTexts.GetValueOrDefault(issue.Code, issue.Code)}");
         }
-
-        return FlowValidator.CanRun(issues);
     }
 
     private static async Task<int> WriteReportAsync(FlowArguments args, FlowRunResult result, string currentDirectory, TextWriter stdout, TextWriter stderr)
@@ -215,7 +246,10 @@ internal sealed class ConsoleFlowProgress(TextWriter stdout) : IProgress<FlowRun
             _ => "SKIP",
         };
         var kind = s.Kind.ToString();
-        var line = $"  {mark,-5} {s.Index}. {s.NodeName} ({char.ToLowerInvariant(kind[0])}{kind[1..]})";
+        var indent = new string(' ', 2 * s.Depth);
+        var line = s.Kind == FlowNodeKind.Flow
+            ? $"{indent}  {mark,-5} {s.Index}. {s.NodeName} (flow: {s.CalledFlowName})"
+            : $"{indent}  {mark,-5} {s.Index}. {s.NodeName} ({char.ToLowerInvariant(kind[0])}{kind[1..]})";
         if (s.Request?.StatusCode is { } code)
         {
             line += $" {code} {(long)s.Request.Duration.TotalMilliseconds} ms";
@@ -224,12 +258,12 @@ internal sealed class ConsoleFlowProgress(TextWriter stdout) : IProgress<FlowRun
         stdout.WriteLine(line);
         foreach (var t in s.Tests.Where(t => !t.Passed))
         {
-            stdout.WriteLine($"        x {t.Name}{(string.IsNullOrEmpty(t.Message) ? "" : ": " + t.Message)}");
+            stdout.WriteLine($"{indent}        x {t.Name}{(string.IsNullOrEmpty(t.Message) ? "" : ": " + t.Message)}");
         }
 
         if (s.Error is { Length: > 0 } error)
         {
-            stdout.WriteLine($"        ! {error}");
+            stdout.WriteLine($"{indent}        ! {error}");
         }
     }
 }

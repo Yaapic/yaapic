@@ -1,6 +1,6 @@
 # M9-96: Command line: sub-flows in `yaapic-cli flow`
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-94, M9-95
 
@@ -27,12 +27,12 @@ Running several flows, the app.
 
 ## Acceptance criteria
 
-- [ ] Command tests with a temporary workspace and the loopback server: a root calling a child that logs in and outputs a token, used by
+- [x] Command tests with a temporary workspace and the loopback server: a root calling a child that logs in and outputs a token, used by
   the next root request, exits 0 and prints the nested lines indented; a failing nested assert exits 1; a missing called flow and a
   cycle exit 3 with their error lines; a missing request inside a called flow prints the prefixed warning; the JSON report has
   `parent`/`subFlow`; the workspace files are unchanged after the run (hashes).
-- [ ] AOT publish of `yaapic-cli` for the host RID: 0 IL2xxx/IL3xxx warnings.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] AOT publish of `yaapic-cli` for the host RID: 0 IL2xxx/IL3xxx warnings.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

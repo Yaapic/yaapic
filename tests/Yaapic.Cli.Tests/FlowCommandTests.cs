@@ -156,6 +156,99 @@ public sealed class FlowCommandTests : IDisposable
         Assert.Contains("cannot write the report", e, StringComparison.Ordinal);
     }
 
+    private async Task<(FlowDefinition Root, FlowDefinition Child)> SaveCallingFlowsAsync(string expected = "tok-1")
+    {
+        var folder = FolderDefinition.Create("Col");
+        await new FileCollectionStore(_root).SaveFolderAsync(folder, null, Ct);
+        var login = HttpRequestDefinition.Create("Login") with { Url = _server.BaseUrl + "/headers", Headers = [new KeyValueEntry("X-Token", "tok-1", true)] };
+        var use = HttpRequestDefinition.Create("Use") with { Url = _server.BaseUrl + "/headers", Headers = [new KeyValueEntry("X-Token", "{{token}}", true)] };
+        foreach (var r in new[] { login, use })
+        {
+            await new FileRequestStore(_root).SaveAsync(r, Ct);
+            await new FileCollectionStore(_root).MoveAsync(r.Id, folder.Id, Ct);
+        }
+
+        var cs = FlowNode.Create(FlowNodeKind.Start, "Start", 0, 0);
+        var send = FlowNode.Create(FlowNodeKind.Request, "Login", 0, 0) with { RequestId = login.Id };
+        var set = FlowNode.Create(FlowNodeKind.SetVariable, "Keep", 0, 0) with { Assignments = [new FlowAssignment("token", FlowValueSources.Body, "X-Token")] };
+        var child = FlowDefinition.Create("Child") with
+        {
+            Nodes = [cs, send, set],
+            Edges = [Edge(cs, FlowPorts.Out, send), Edge(send, FlowPorts.Out, set)],
+            Outputs = [new FlowOutput("token")],
+        };
+        var rs = FlowNode.Create(FlowNodeKind.Start, "Start", 0, 0);
+        var call = FlowNode.Create(FlowNodeKind.Flow, "Sign in", 0, 0) with { FlowId = child.Id };
+        var next = FlowNode.Create(FlowNodeKind.Request, "Use", 0, 0) with { RequestId = use.Id };
+        var assert = FlowNode.Create(FlowNodeKind.Assert, "Echo", 0, 0) with
+        {
+            Checks = [new FlowCheck(FlowValueSources.Body, "X-Token", FlowOperators.Equal, expected)],
+        };
+        var root = FlowDefinition.Create("Root") with
+        {
+            Nodes = [rs, call, next, assert],
+            Edges = [Edge(rs, FlowPorts.Out, call), Edge(call, FlowPorts.Out, next), Edge(next, FlowPorts.Out, assert)],
+        };
+        await new FileFlowStore(_root).SaveAsync(child, Ct);
+        await new FileFlowStore(_root).SaveAsync(root, Ct);
+        return (root, child);
+    }
+
+    [Fact]
+    public async Task A_sub_flow_passes_its_output_on_and_prints_nested_lines_and_the_report_links_them()
+    {
+        await SaveCallingFlowsAsync();
+        var json = Path.Combine(_out, "r.json");
+
+        var (code, o, _) = await Run(["--flow", "Root", "--reporter", "json", "--output", json]);
+
+        Assert.Equal(0, code);
+        Assert.Matches(@"\n    PASS +\d+\. Login \(request\) 200 \d+ ms", o);
+        Assert.Matches(@"\n  PASS +\d+\. Sign in \(flow: Child\)\n", o);
+        var report = await File.ReadAllTextAsync(json, Ct);
+        Assert.Contains("\"parent\"", report, StringComparison.Ordinal);
+        Assert.Contains("\"subFlow\"", report, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_failing_nested_assert_exits_1()
+    {
+        await SaveCallingFlowsAsync("other");
+
+        Assert.Equal(1, (await Run(["--flow", "Root"])).Code);
+    }
+
+    [Fact]
+    public async Task A_missing_called_flow_and_a_cycle_exit_3()
+    {
+        var (root, _) = await SaveCallingFlowsAsync();
+        var store = new FileFlowStore(_root);
+        var missing = FlowNode.Create(FlowNodeKind.Flow, "Gone", 0, 0) with { FlowId = Guid.NewGuid() };
+        await store.SaveAsync(root with { Nodes = [.. root.Nodes, missing] }, Ct);
+
+        var (code, _, e) = await Run(["--flow", "Root"]);
+        Assert.Equal(3, code);
+        Assert.Contains("error: Gone: the called flow no longer exists", e, StringComparison.Ordinal);
+
+        var self = FlowNode.Create(FlowNodeKind.Flow, "Again", 0, 0) with { FlowId = root.Id };
+        await store.SaveAsync(root with { Nodes = [.. root.Nodes, self] }, Ct);
+        (code, _, e) = await Run(["--flow", "Root"]);
+        Assert.Equal(3, code);
+        Assert.Contains("error: Again: the sub-flow calls this flow again (cycle)", e, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_missing_request_in_a_called_flow_prints_a_prefixed_warning()
+    {
+        var (_, child) = await SaveCallingFlowsAsync();
+        var ghost = FlowNode.Create(FlowNodeKind.Request, "Ghost", 0, 0) with { RequestId = Guid.NewGuid() };
+        await new FileFlowStore(_root).SaveAsync(child with { Nodes = [.. child.Nodes, ghost] }, Ct);
+
+        var (_, _, e) = await Run(["--flow", "Root"]);
+
+        Assert.Contains("warning: Child > Ghost: the request no longer exists", e, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task An_override_reaches_a_request_header_and_is_masked_in_the_output()
     {
