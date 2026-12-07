@@ -1,6 +1,6 @@
 # M9-24: End-to-end tests: flows
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-14, M9-19, M9-96, M9-98
 
@@ -40,8 +40,8 @@ UI tests.
 
 ## Acceptance criteria
 
-- [ ] The test class with the scenarios above passes locally and in the CI configuration (no external network).
-- [ ] Architecture tests green, 0 warnings, all tests green.
+- [x] The test class with the scenarios above passes locally and in the CI configuration (no external network).
+- [x] Architecture tests green, 0 warnings, all tests green.
 
 ## Suggested commit message
 
