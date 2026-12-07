@@ -951,6 +951,26 @@ smoke test. Out of scope: flows in monitors and load tests, parallel branches, P
 | [M9-24](milestone-9-flows/M9-24-end-to-end-flows.md) | End-to-end tests: flows | any | M9-14, M9-19, M9-96, M9-98 | done |
 | [M9-25](milestone-9-flows/M9-25-milestone-docs.md) | Docs: flows | any | M9-14, M9-21, M9-23, M9-96, M9-99 | done |
 | [M9-26](milestone-9-flows/M9-26-winui-visual-verification.md) | WinUI visual verification of the Flows view | windows | M9-21, M9-24, M9-25, M9-27, M9-99 | done |
+| [M9-100](milestone-9-flows/M9-100-core-backward-edges-and-fit.md) | Core: backward edge routing and edge-aware Fit | any | M9-27 | todo |
+| [M9-101](milestone-9-flows/M9-101-viewmodel-results-panel-and-step-reveal.md) | ViewModel: collapsible results, refit on resize and step reveal | any | M9-27 | todo |
+| [M9-102](milestone-9-flows/M9-102-viewmodel-sub-flow-input-default-and-sections.md) | ViewModel: "default" input choice and collapsible mapping sections | any | M9-98 | todo |
+| [M9-103](milestone-9-flows/M9-103-viewmodel-flow-run-visual-states.md) | ViewModel: run visual states of nodes and edges | any | M9-101 | todo |
+| [M9-104](milestone-9-flows/M9-104-winui-flows-defect-fixes.md) | WinUI: results panel, step reveal and sub-flow inspector fixes | windows | M9-100, M9-101, M9-102 | todo |
+| [M9-105](milestone-9-flows/M9-105-winui-node-run-visuals.md) | WinUI: node run visuals | windows | M9-103, M9-104 | todo |
+| [M9-106](milestone-9-flows/M9-106-winui-edge-run-visuals.md) | WinUI: edge run visuals | windows | M9-105 | todo |
+| [M9-107](milestone-9-flows/M9-107-avalonia-flows-defect-fixes.md) | Avalonia: results panel, step reveal and sub-flow inspector fixes | unix | M9-104 | todo |
+| [M9-108](milestone-9-flows/M9-108-avalonia-node-run-visuals.md) | Avalonia: node run visuals | unix | M9-105, M9-107 | todo |
+| [M9-109](milestone-9-flows/M9-109-avalonia-edge-run-visuals.md) | Avalonia: edge run visuals | unix | M9-106, M9-108 | todo |
+| [M9-110](milestone-9-flows/M9-110-docs-and-screenshots-run-visuals.md) | Docs and WinUI screenshots: flow fixes and run visuals | windows | M9-104, M9-106, M9-107, M9-109 | todo |
+
+Flows fixes and run visuals (requested 2026-12-07, cards M9-100 to M9-110 `todo`). The five defects M9-26 left open
+(`docs/screenshots/m9/README.md`) are fixed: backward edges routed near their nodes and Fit including the edges (M9-100); a collapsible
+results panel, refit of a fitted flow on resize and a clicked step revealed at 100 % (M9-101); "Default: …" for unmapped sub-flow
+inputs and collapsible Inputs/Outputs sections (M9-102); then the WinUI (M9-104) and Avalonia (M9-107) views. New feature: while a flow
+runs, nodes and edges show their state with colour and motion (running pulse, passed, failed, skipped, not reached; edge being
+travelled, taken, taken after a failure, not taken). The state rules and motion flags live in the canvas view model (M9-103, tested);
+the views only draw them (WinUI M9-105/M9-106, Avalonia M9-108/M9-109), follow the dark/light theme tokens, honour reduced motion
+(Windows "Animation effects"; `YAAPIC_REDUCE_MOTION` on Avalonia) and stay Native AOT warning-free. Docs and screenshots: M9-110.
 
 ### Plugins
 
