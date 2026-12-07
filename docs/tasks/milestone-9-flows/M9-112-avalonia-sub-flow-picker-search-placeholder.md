@@ -1,6 +1,6 @@
 # M9-112: Avalonia: "Search flows" placeholder in the sub-flow inspector
 
-Status: todo
+Status: done
 Platform: unix
 Depends on: M9-111
 
@@ -23,11 +23,19 @@ Strings (M9-111); screenshots (WinUI only); the search text kept when switching 
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
+- [x] AOT publish of `Yaapic.App.Avalonia` for the host RID: 0 IL2xxx/IL3xxx warnings; the exe starts and exits cleanly.
 - [ ] Runtime check on macOS or Linux: the sub-flow box reads "Search flows" and choosing a flow still updates the node; if not
   possible, say so in Notes and tick only the build and AOT items.
-- [ ] 0 warnings, all tests green; no process left running.
+- [x] 0 warnings, all tests green; no process left running.
 
 ## Suggested commit message
 
 `fix(avalonia): label the sub-flow picker search box "Search flows"`
+
+## Notes
+
+- Verified on Windows (win-x64): Release build 0 warnings, full test run green (5779 passed, 4 skipped), Native AOT publish of
+  `Yaapic.App.Avalonia` with 0 IL2xxx/IL3xxx warnings (only two third-party ILC "will always throw" notes from Avalonia.Win32
+  DComposition), the exe stayed alive for 6 s and was then stopped.
+- The runtime check (macOS or Linux, choosing a flow still updates the node) was not possible from this host: box left unticked.
+- M9-111 re-check: a fresh WinUI AOT publish has 0 IL2xxx/IL3xxx warnings, so its AOT box is truthful.

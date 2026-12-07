@@ -297,8 +297,8 @@
           <StackPanel Spacing="6" IsVisible="{Binding Inspector.NodeKind, Converter={x:Static p:FlowMap.IsSubFlow}}">
             <TextBlock Classes="bodyStrong" Text="{x:Static loc:Strings.FlowsInspectorFlow}" />
             <TextBlock TextWrapping="Wrap" Classes="codeSmall" Text="{Binding Inspector.SelectedFlowChoice.Name}" />
-            <AutoCompleteBox x:Name="FlowSearch" FilterMode="None" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorFlow}"
-                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorFlow}"
+            <AutoCompleteBox x:Name="FlowSearch" FilterMode="None" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorFlowSearch}"
+                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorFlowSearch}"
                              ItemsSource="{Binding Inspector.FlowChoices}"
                              TextChanged="OnFlowSearchChanged" SelectionChanged="OnFlowChosen" GotFocus="OnFlowSearchFocused">
               <AutoCompleteBox.ItemTemplate>
