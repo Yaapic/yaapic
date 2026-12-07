@@ -42,6 +42,7 @@ you can keep them in Git next to your code.
 
 - [Collection runner](Collection-Runner): run a folder, with data files and reports.
 - [Flows](Flows): chain requests and logic blocks on a canvas.
+- [Flow examples](Flows-Examples): worked flows and a sub-flow with the Star Wars API.
 - [Command-line runner](Command-Line-Runner): run a folder or a flow from a terminal or a CI job.
 - [Load tests](Load-Tests): many virtual users against a folder, with live charts.
 - [Mock servers](Mock-Servers): serve your requests as a local fake API.

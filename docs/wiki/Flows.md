@@ -2,8 +2,10 @@
 
 A flow chains saved requests and small logic blocks on a canvas: send a request, check the response, branch, loop over a list, wait, set
 a variable. Use it when a test needs several requests in order and a script for each step would be too much.
+For worked examples with a public API, see [Flow examples](Flows-Examples).
 
 **Before you start:** a workspace with saved requests (the Bookstore API sample works) and the servers they call.
+For step-by-step examples with a public API, see [Flow examples](Flows-Examples).
 
 ![The Flows view with the Checkout flow on the canvas, the flow settings on the right and the results of a run below](images/26-flows-overview.png)
 
@@ -157,6 +159,7 @@ errored, and 3 when the flow has errors. See [Command-line runner](Command-Line-
 
 ## See also
 
+- [Flow examples](Flows-Examples)
 - [Collection runner](Collection-Runner)
 - [Command-line runner](Command-Line-Runner)
 - [Environments and variables](Environments-and-Variables)
