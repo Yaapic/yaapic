@@ -139,6 +139,7 @@ public sealed partial class FlowNodeView : Canvas
         FlowNodeKind.ForEach => "", // RepeatAll
         FlowNodeKind.Delay => "", // Recent
         FlowNodeKind.SetVariable => "", // Edit
+        FlowNodeKind.Flow => "", // Link
         _ => "", // Checklist (assert)
     };
 

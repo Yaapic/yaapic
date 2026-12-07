@@ -206,6 +206,39 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
+    private void OnFlowSearchFocused(object sender, RoutedEventArgs e) => FlowSearch.IsSuggestionListOpen = true;
+
+    private void OnFlowSearchChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+    {
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput && ViewModel is { } vm)
+        {
+            vm.Inspector.FlowSearch = sender.Text;
+        }
+    }
+
+    private void OnFlowChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (ViewModel is { } vm && args.SelectedItem is CalledFlowChoice choice)
+        {
+            vm.Inspector.SelectedFlowChoice = choice;
+        }
+    }
+
+    private void OnInputSourceLoaded(object sender, RoutedEventArgs e)
+    {
+        var box = (ComboBox)sender;
+        var source = ((FlowInputMappingViewModel)box.Tag).Source;
+        Sync(() => box.SelectedItem = box.Items.OfType<FlowChoice>().FirstOrDefault(c => c.Value == source));
+    }
+
+    private void OnInputSourceChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing && sender is ComboBox { Tag: FlowInputMappingViewModel row, SelectedItem: FlowChoice choice })
+        {
+            row.Source = choice.Value;
+        }
+    }
+
     private void OnScriptLanguageChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_syncing && ViewModel is { } vm && ScriptLanguages.SelectedIndex >= 0)

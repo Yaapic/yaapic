@@ -104,5 +104,25 @@ public static class FlowMap
     /// <returns>An observable copy.</returns>
     public static ObservableCollection<FlowMatchChoice> Matches(IReadOnlyList<FlowMatchChoice> choices) => new(choices);
 
+    /// <summary>Shows the sub-flow settings.</summary>
+    /// <param name="kind">The kind of the selected node.</param>
+    /// <returns>Visible for a flow node.</returns>
+    public static Visibility WhenSubFlow(FlowNodeKind? kind) => Show(kind == FlowNodeKind.Flow);
+
+    /// <summary>Gets the left margin of a results row.</summary>
+    /// <param name="indent">The indent in dip.</param>
+    /// <returns>A margin with only a left side.</returns>
+    public static Thickness Indent(double indent) => new(indent, 0, 0, 0);
+
+    /// <summary>Gets the chevron of a results row that groups nested steps.</summary>
+    /// <param name="expanded">Whether the nested rows are shown.</param>
+    /// <returns>A Segoe Fluent chevron glyph.</returns>
+    public static string Chevron(bool expanded) => expanded ? "" : "";
+
+    /// <summary>Gets the marker appended to the name of a required input.</summary>
+    /// <param name="required">Whether the input is required.</param>
+    /// <returns>An asterisk with a leading space, or an empty text.</returns>
+    public static string RequiredMarker(bool required) => required ? " *" : "";
+
     private static Visibility Show(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 }

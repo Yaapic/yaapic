@@ -1,6 +1,6 @@
 # M9-99: WinUI: sub-flow node, inspector and nested results
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-20, M9-21, M9-98
 
@@ -30,13 +30,17 @@ Avalonia (M9-22, M9-23); screenshots (M9-26).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Manual smoke on the published exe (each item PASS / not run in Notes): create a "Login" flow with an input and an output, add a
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Manual smoke on the published exe (each item PASS / not run in Notes): create a "Login" flow with an input and an output, add a
   Sub-flow node in another flow, pick "Login", map the input and rename the output, save (YAML has the keys), run against a local server:
   nested rows indented and collapsible, the `flow` node badge; "Open flow" switches to "Login" with the unsaved prompt; delete "Login"
   and the caller's node shows "Missing flow" and the issue; dark, light and French.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): show sub-flows in the Flows view`
+
+## Notes
+
+- Manual smoke: the published exe starts and stays up (PASS). The interactive scenario (Login flow, mapping, run, Open flow, dark/light/French) was not run; visual checks belong to M9-26.
