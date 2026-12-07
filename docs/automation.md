@@ -1,4 +1,4 @@
-# Automation: Runner, load tests, mock servers and monitors
+# Automation: Runner, flows, load tests, mock servers and monitors
 
 Milestone 6 adds four tools that work on the requests you already have. Each one has an entry on the left rail (under
 Collections and History) and opens in the main window, in place of the request tabs; the folder context menu, the command palette
@@ -109,6 +109,81 @@ secret values do not reach a report.
   A request in `Error` is a `<testcase name="request">` with an `<error>`. Most CI systems read it directly, for example
   GitHub Actions with a test-report action, Jenkins with the JUnit plugin, GitLab with `artifacts:reports:junit`. From a
   pipeline, use the [command line](#command-line-yaapic-cli), which writes the same files.
+
+## Flows
+
+A flow is a graph drawn on a canvas: nodes joined by edges. It chains saved requests and small logic blocks without a script for each
+step. Decisions: [ADR 0031](adr/0031-flows.md), [ADR 0032](adr/0032-flow-execution.md) and [ADR 0037](adr/0037-sub-flows.md). Files:
+`flows/<slug>.flow.yaml` ([file-format.md](file-format.md#flow-file)).
+
+### Nodes and ports
+
+Every node has one input port `in` (except `start`); the output ports are fixed by the kind.
+
+| Node | What it does | Output ports |
+|---|---|---|
+| Start | Where the run begins (exactly one per flow) | `out` |
+| End | Stops the whole run at once, status Completed | none |
+| Request | Sends a saved request by id, with its scripts, authentication and settings | `out`, `error` |
+| Script | Runs a JavaScript or Lua block once, with the response it received | `out`, `error` |
+| Condition | Checks the payload; `all` or `any` of the enabled checks | `true`, `false` |
+| For each | Loops over a JSON array | `item`, `done` |
+| Delay | Waits 0 to 60 000 ms | `out` |
+| Set variable | Sets flow variables from the payload | `out` |
+| Assert | Each enabled check is one test | `pass`, `fail` |
+| Sub-flow | Runs another flow of the workspace | `out`, `error` |
+
+An edge carries a **payload** from an output port to the next node: the response (status, headers, body), or the error. A request node
+emits its response on `out` (also when its tests failed) and the error on `error`. For each emits each item as a payload on `item`, then
+its own input on `done`. Every other node passes its input through. Values are read from a payload with a **source**: `status`, `header`,
+`body` (a JSON path such as `user.id` or `$.items[0].sku`), `variable` or `text` (a template with `{{variables}}`). Checks use the
+operators `equals`, `notEquals`, `contains`, `notContains`, `regex`, `exists`, `missing`, `greaterThan` and `lessThan`.
+
+### Running
+
+- The traversal is sequential and depth first. A node with several edges on one port runs its targets in file order; a node reached by
+  several edges runs once per arrival.
+- Cycles are allowed (retry loops). A step guard stops a run after 10 000 executed nodes with status Failed.
+- A For each node runs the whole subgraph of each item before the next item, then `done`. The item goes in the variable `itemVariable`
+  (default `item`) and its index in `{itemVariable}Index`. At most `maxItems` items (1 to 10 000, default 1 000) are read.
+- An `error` port without an edge stops the run with status Failed. A `fail` port without an edge ends the branch (the failure is in the
+  results). The validator blocks a run on errors (for example no start node) and only warns about the rest (an unreachable node, a
+  missing request, an open `error` port).
+- Only one flow runs at a time in the app. Showing another section does not stop it; closing Yaapic during a run asks first. Stop
+  ends the run with status Canceled and keeps the steps done.
+
+### Variables
+
+The flow layer holds the flow's enabled `variables`; Set variable, For each and scripts change it, and it is never saved. A request
+sees, highest first: local, flow, environment, collection, globals, dynamic. Scripts write flow variables with the local layer
+(`yaapic.variables.set`): the local values a script leaves are copied into the flow variables after the node. Changes to the
+environment, collection and globals persist when "Keep variable values" is on (default on in the app, always off on the command line).
+
+### Results and reports
+
+Each step has an outcome: passed, failed (a test or assertion failed), error or skipped. The run has a status (Completed, Canceled or
+Failed) and a summary (steps, requests, failed, errors, tests). The app exports JSON (`"schema": "yaapic-flow-run/1"`) and JUnit (one
+`<testsuite>` per step that has tests or an error, named `{index} / {node name}`). Flow variable values are never written to a report,
+only their names are kept, because they may hold tokens.
+
+### Sub-flows
+
+Any flow can be called by a Sub-flow node, so a chain such as "log in" is built once.
+
+- **Interface.** A flow can declare inputs (a name and an optional default; no default means required) and outputs (a name).
+- **Input mapping.** The Sub-flow node maps each input to a value read from its payload (a source and a name), else the default is used.
+  A required input without a mapping is a validation error.
+- **Isolated scope.** The called flow starts with its own `variables`, then its inputs. It cannot read or change the caller's flow
+  variables. Environment, collection and globals changes go to the shared state.
+- **Output mapping.** When the called flow completes, each declared output is copied into a caller variable (by default of the same
+  name; an empty name means not copied). An output that was never set adds a console warning.
+- **Ports.** Completed goes to `out`; a failure inside the called flow that nothing routes goes to `error`. An End node ends the called
+  flow only.
+- **Limits.** Calls may nest 8 levels deep; a call cycle (a flow that reaches itself) is a validation error. The 10 000 step guard counts
+  nested steps.
+- **Nested results.** The result list is flat, in start order; a nested step records its parent step and depth. JSON adds `parent` to
+  nested steps and `subFlow` to Sub-flow steps; JUnit names a nested suite `{index} / {sub-flow node names} / {node name}`. Reports of
+  flows without sub-flows are unchanged.
 
 ## Load tests
 
@@ -248,6 +323,27 @@ yaapic-cli --help | --version
 
 **What differs from the window.** The run is read-only: no variable is saved, nothing goes to the history, and nothing is written
 to the workspace. The window's active environment is ignored (pass `--environment`), and the vault is never opened.
+
+**Run a flow.**
+
+```
+yaapic-cli flow <workspace> --flow <name-or-id> [--environment <name>] [--reporter junit|json] [--output <file>]
+```
+
+`--flow` matches the flow id or its name (exact case); several flows with the same name are an input error, use the id.
+`--environment`, `--reporter`, `--output`, `YAAPIC_VAR_<name>` and the read-only rules are those of `run`; there is no `--data`,
+`--iterations`, `--delay` or `--stop-on-failure`. Sub-flows are resolved from the same workspace. Validation errors go to stderr, one
+line each, with exit code 3; warnings (such as a request that no longer exists) go to stderr and the run continues. Progress lines of
+nested steps are indented two spaces per level. The JSON report is `yaapic-flow-run/1`.
+
+Exit codes: 0 when no step failed or errored, 1 otherwise, 2 usage error, 3 input or I/O error (including validation errors), 4
+unexpected error, 130 canceled.
+
+```
+# GitHub Actions step
+- name: Checkout flow
+  run: ./yaapic-cli flow ./workspace --flow "Checkout" --environment staging --reporter junit --output flow-results.xml
+```
 
 **Secrets.** Set an environment variable `YAAPIC_VAR_<name>` to give the variable `<name>` a value. It wins over the environment,
 collection and globals values, and loses to data file values and script locals. Every such value is masked (`••••`) in console lines and

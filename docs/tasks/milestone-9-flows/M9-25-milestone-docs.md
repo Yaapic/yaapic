@@ -1,6 +1,6 @@
 # M9-25: Docs: flows
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-14, M9-21, M9-23, M9-96, M9-99
 
@@ -31,8 +31,8 @@ Screenshots (M9-26).
 
 ## Acceptance criteria
 
-- [ ] Every document above updated; links resolve (relative links checked by hand or with the wiki link check of W-23).
-- [ ] No code changed; 0 warnings, all tests green.
+- [x] Every document above updated; links resolve (relative links checked by hand or with the wiki link check of W-23).
+- [x] No code changed; 0 warnings, all tests green.
 
 ## Suggested commit message
 

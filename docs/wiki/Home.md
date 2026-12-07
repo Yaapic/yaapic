@@ -41,7 +41,8 @@ you can keep them in Git next to your code.
 **Automation**
 
 - [Collection runner](Collection-Runner): run a folder, with data files and reports.
-- [Command-line runner](Command-Line-Runner): run a folder from a terminal or a CI job.
+- [Flows](Flows): chain requests and logic blocks on a canvas.
+- [Command-line runner](Command-Line-Runner): run a folder or a flow from a terminal or a CI job.
 - [Load tests](Load-Tests): many virtual users against a folder, with live charts.
 - [Mock servers](Mock-Servers): serve your requests as a local fake API.
 - [Monitors](Monitors): run a folder on a schedule while Yaapic is open.

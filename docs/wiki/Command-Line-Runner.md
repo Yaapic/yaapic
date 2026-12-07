@@ -93,6 +93,14 @@ Write `--option value` or `--option=value`, in any order after the workspace.
 - The active environment of the window is ignored. Pass `--environment`.
 - The vault is never opened. Give secrets through environment variables (next section).
 
+## Run a flow
+
+```text
+yaapic-cli flow <workspace> --flow <name-or-id> [--environment <name>] [--reporter junit|json] [--output <file>]
+```
+
+`--flow` takes the name of a flow (exact case) or its id. `--environment`, `--reporter` and `--output` work as above; `--data`, `--iterations`, `--delay` and `--stop-on-failure` do not apply. A flow with errors stops with exit code 3. The exit code is 1 when a step failed or errored. See [Flows](Flows).
+
 ## Environments and secrets
 
 An environment is chosen by name, as written in the **Environments** dialog. An unknown name stops the run with

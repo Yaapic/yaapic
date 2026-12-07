@@ -28,6 +28,7 @@
 **Automation**
 
 - [Collection runner](Collection-Runner)
+- [Flows](Flows)
 - [Command-line runner](Command-Line-Runner)
 - [Load tests](Load-Tests)
 - [Mock servers](Mock-Servers)

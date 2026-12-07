@@ -220,6 +220,28 @@ test is in progress (not for mock servers), then stops the mock servers. The Flo
 load-test confirmation and `ContextProgress<T>` reports progress to the UI context. WinUI and Avalonia only render the view
 models (`RunnerView`, `LoadTestView`, `MockServersView`, `MonitorsView`, a shared line chart for the load charts).
 
+## Flows (milestone 9)
+
+Decision records: [ADR 0031](adr/0031-flows.md) (model, file, editor), [ADR 0032](adr/0032-flow-execution.md) (execution, results,
+reports, command line) and [ADR 0037](adr/0037-sub-flows.md) (sub-flows).
+
+- `Yaapic.Domain.Flows`: the pure model (`FlowDefinition`, `FlowNode`, `FlowEdge`, `FlowInput`, `FlowOutput`, `FlowPorts`,
+  `FlowLimits`) and `FlowValidator` (`Validate` for one flow, `ValidateCalls` for the sub-flow calls of a workspace).
+- `Yaapic.Core.Flows`: `FlowRunner` (sequential depth-first traversal on an explicit stack, nested runs for sub-flows), `FlowPayload`,
+  `FlowValueReader`, `FlowScriptRunner`, the results (`FlowRunResult`, `FlowStepResult`, `FlowRunSummary`), the report writers
+  (`FlowReportJson`, `FlowReportJUnit`), the resolver ports (`IFlowRequestResolver`, `IFlowResolver`) and the canvas geometry
+  (`FlowGeometry`: node sizes, ports, edge curves, hit testing, viewport maths). Request nodes go through the Runner's
+  `RunStepExecutor`, so a flow send is a Runner send. The port `IFlowStore` lives in `Yaapic.Core.Storage`; `FileFlowStore`
+  (`flows/<slug>.flow.yaml`) is in Infrastructure.
+- `Yaapic.ViewModels.Flows`: the flow list, the canvas view model (selection, drag, pending connection, undo and redo, keyboard), the
+  inspector, the run state and the results panel. They never reference an App project.
+- The canvas is split in three: geometry and hit testing in Core (one tested implementation), interaction state in ViewModels, and
+  rendering only in the apps (the flow canvas and the Flows view, in WinUI and in Avalonia). The views forward pointer and key events
+  in screen coordinates and draw what the view model says.
+- Flow variables are the iteration data layer of `RunStepExecutor` (`ScriptRunContext.Data`), so no script engine changed. A sub-flow
+  runs with its own flow-variable list inside the caller's run, sharing the step executor, `RunVariableState`, cancellation and the
+  step counter.
+
 ## Search and command palette
 
 `Core.Search.FuzzyMatcher` ranks and highlights matches. `CommandPaletteViewModel` aggregates `IPaletteSource`s
