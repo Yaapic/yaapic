@@ -37,4 +37,4 @@ All six defects of the first capture (M9-26 and M9-110) are fixed; the screensho
 5. **Inspector length.** The sub-flow inspector scrolled and hid its Outputs table. Fixed in M9-102 (`173856c`) and M9-104
    (`68734b2`): Inputs and Outputs are collapsible sections.
 6. **Sub-flow picker placeholder.** The search box under "Flow" showed "Flow" while the node calls "Login", so it read as an unset
-   combo box. Fixed in M9-111 (COMMIT): it reads "Search flows" (Avalonia in M9-112). `inspector-subflow-*`.
+   combo box. Fixed in M9-111 (`04a3463`): it reads "Search flows" (Avalonia in M9-112). `inspector-subflow-*`.
