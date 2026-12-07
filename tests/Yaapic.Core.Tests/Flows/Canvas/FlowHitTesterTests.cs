@@ -50,6 +50,18 @@ public class FlowHitTesterTests
         Assert.Equal(middle.Id, FlowHitTester.HitTest(Flow([start, end, middle], edge), onCurve, 1).NodeId);
     }
 
+    [Fact]
+    public void Backward_edge_hits_on_the_curve_but_not_where_the_old_bulge_was()
+    {
+        var start = FlowNode.Create(FlowNodeKind.Start, "s", 600, 0);
+        var end = FlowNode.Create(FlowNodeKind.End, "e", 0, 0);
+        var edge = new FlowEdge(Guid.NewGuid(), start.Id, FlowPorts.Out, end.Id);
+        var flow = Flow([start, end], edge);
+
+        Assert.Equal(FlowHitKind.Edge, FlowHitTester.HitTest(flow, new(400, 36), 1).Kind);
+        Assert.Equal(FlowHitKind.None, FlowHitTester.HitTest(flow, new(864, 50), 1).Kind);
+    }
+
     [Theory]
     [InlineData(0.5, 8, true)]
     [InlineData(0.5, 20, false)]

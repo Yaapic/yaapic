@@ -46,6 +46,29 @@ public class FlowGeometryTests
         Assert.Equal(new FlowBezier(new(300, 112), new(340, 112), new(220, 200), new(260, 200)), curve);
     }
 
+    [Theory]
+    [InlineData(0, 40)]
+    [InlineData(600, 100)]
+    public void Far_backward_edge_stays_near_its_ends(double dy, double d)
+    {
+        var curve = FlowGeometry.Edge(new FlowPoint(800, 0), new FlowPoint(0, dy));
+
+        Assert.Equal(800 + d, curve.P1.X);
+        Assert.Equal(-d, curve.P2.X);
+    }
+
+    [Fact]
+    public void Flow_content_bounds_include_backward_edges_and_skip_missing_nodes()
+    {
+        var a = FlowNode.Create(FlowNodeKind.Delay, "a", 600, 0);
+        var b = FlowNode.Create(FlowNodeKind.Delay, "b", 0, 0);
+        var flow = new FlowDefinition(Guid.NewGuid(), "f", [], [a, b], [new FlowEdge(Guid.NewGuid(), a.Id, FlowPorts.Out, b.Id)]);
+        var nodesOnly = flow with { Edges = [new FlowEdge(Guid.NewGuid(), Guid.NewGuid(), FlowPorts.Out, b.Id)] };
+
+        Assert.Equal(new FlowRect(-40, 0, 880, 64), FlowGeometry.ContentBounds(flow));
+        Assert.Equal(FlowGeometry.ContentBounds(flow.Nodes), FlowGeometry.ContentBounds(nodesOnly));
+    }
+
     [Fact]
     public void Bezier_ends_and_distance()
     {

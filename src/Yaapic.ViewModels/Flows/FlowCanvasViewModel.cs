@@ -167,7 +167,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     public void SetViewportSize(double width, double height)
     {
         var (oldWidth, oldHeight) = (_width, _height);
-        var bounds = FlowGeometry.ContentBounds(_flow.Nodes);
+        var bounds = FlowGeometry.ContentBounds(_flow);
         var wasVisible = bounds is { } b0 && IsVisible(b0);
         _width = width;
         _height = height;
@@ -523,7 +523,7 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         }
 
         _fitPending = false;
-        if (FlowGeometry.ContentBounds(_flow.Nodes) is { } bounds)
+        if (FlowGeometry.ContentBounds(_flow) is { } bounds)
         {
             SetViewport(FlowViewport.Fit(bounds, _width, _height));
         }

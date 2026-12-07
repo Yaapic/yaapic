@@ -41,6 +41,9 @@ public static class FlowGeometry
     /// <summary>The smallest horizontal distance from an edge end to its control point.</summary>
     private const double MinControlDistance = 40;
 
+    /// <summary>The largest distance from an end of a backward edge to its control point.</summary>
+    private const double MaxBackwardControlDistance = 100;
+
     /// <summary>Gets the height of a node of a kind.</summary>
     /// <param name="kind">The kind.</param>
     /// <returns>The header plus one row per output port (at least one).</returns>
@@ -75,10 +78,13 @@ public static class FlowGeometry
     /// <summary>Gets the curve of an edge from an output port to an input port.</summary>
     /// <param name="from">The output port centre.</param>
     /// <param name="to">The input port centre.</param>
-    /// <returns>The curve, with horizontal control points.</returns>
+    /// <returns>The curve, with horizontal control points; a backward edge loops back close to its nodes.</returns>
     public static FlowBezier Edge(FlowPoint from, FlowPoint to)
     {
-        var d = Math.Max(MinControlDistance, Math.Abs(to.X - from.X) / 2);
+        var backward = to.X < from.X + 2 * MinControlDistance;
+        var d = backward
+            ? Math.Clamp(Math.Abs(to.Y - from.Y) / 4, MinControlDistance, MaxBackwardControlDistance)
+            : Math.Max(MinControlDistance, Math.Abs(to.X - from.X) / 2);
         return new FlowBezier(from, new FlowPoint(from.X + d, from.Y), new FlowPoint(to.X - d, to.Y), to);
     }
 
@@ -96,6 +102,32 @@ public static class FlowGeometry
         foreach (var node in nodes)
         {
             bounds = bounds?.Union(Bounds(node)) ?? Bounds(node);
+        }
+
+        return bounds;
+    }
+
+    /// <summary>Gets the bounds of the nodes and of the drawable edges of a flow.</summary>
+    /// <param name="flow">The flow.</param>
+    /// <returns>The union of the node bounds and the control-point boxes of the edges, or <see langword="null"/> when there is no node.</returns>
+    public static FlowRect? ContentBounds(FlowDefinition flow)
+    {
+        var bounds = ContentBounds(flow.Nodes);
+        foreach (var edge in flow.Edges)
+        {
+            if (flow.FindNode(edge.From) is not { } from || flow.FindNode(edge.To) is not { } to
+                || !FlowPorts.OutputsOf(from.Kind).Contains(edge.Port))
+            {
+                continue;
+            }
+
+            var c = Edge(OutputPort(from, edge.Port), InputPort(to));
+            var left = Math.Min(Math.Min(c.P0.X, c.P1.X), Math.Min(c.P2.X, c.P3.X));
+            var top = Math.Min(Math.Min(c.P0.Y, c.P1.Y), Math.Min(c.P2.Y, c.P3.Y));
+            var right = Math.Max(Math.Max(c.P0.X, c.P1.X), Math.Max(c.P2.X, c.P3.X));
+            var bottom = Math.Max(Math.Max(c.P0.Y, c.P1.Y), Math.Max(c.P2.Y, c.P3.Y));
+            var box = new FlowRect(left, top, right - left, bottom - top);
+            bounds = bounds?.Union(box) ?? box;
         }
 
         return bounds;

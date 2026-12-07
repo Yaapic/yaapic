@@ -1,6 +1,6 @@
 # M9-100: Core: backward edge routing and edge-aware Fit
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-27
 
@@ -34,12 +34,12 @@ Orthogonal or obstacle-avoiding routing; moving nodes of the seed (the screensho
 
 ## Acceptance criteria
 
-- [ ] `tests/Yaapic.Core.Tests/Flows/Canvas/FlowGeometryTests.cs`: forward edges unchanged (existing tests green); a backward edge with
+- [x] `tests/Yaapic.Core.Tests/Flows/Canvas/FlowGeometryTests.cs`: forward edges unchanged (existing tests green); a backward edge with
   `dx = −800, dy = 0` has control points within 40 of its ends horizontally; `dy = 600` gives `d = 100`; `ContentBounds(flow)` includes
   the control-point box of a backward edge and ignores an edge from a missing node.
-- [ ] `FlowHitTesterTests`: a point on the new backward curve hits the edge; a point where the old bulge was does not.
-- [ ] `FlowCanvasViewModelTests`: after `Fit` on a flow with a backward edge, every edge control point is inside the viewport.
-- [ ] ADR 0031 updated; 0 warnings, XML docs on new public members, all tests green.
+- [x] `FlowHitTesterTests`: a point on the new backward curve hits the edge; a point where the old bulge was does not.
+- [x] `FlowCanvasViewModelTests`: after `Fit` on a flow with a backward edge, every edge control point is inside the viewport.
+- [x] ADR 0031 updated; 0 warnings, XML docs on new public members, all tests green.
 
 ## Suggested commit message
 

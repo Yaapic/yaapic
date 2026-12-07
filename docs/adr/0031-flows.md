@@ -154,11 +154,12 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   request method and name, "status lessThan 400", "500 ms", ...). Input port at (0, 20). Output port `i` at (200, 52 + 24 × i), its
   name written left of it (nodes with one `out` port show no name).
 - Edge: cubic Bézier from the output port `p0` to the input port `p3`, control points `p0 + (d, 0)` and `p3 − (d, 0)` with
-  `d = max(40, |p3.x − p0.x| / 2)`.
+  `d = max(40, |p3.x − p0.x| / 2)`; a backward edge (`p3.x < p0.x + 80`) uses `d = clamp(|p3.y − p0.y| / 4, 40, 100)` so it
+  loops back close to its nodes.
 - Hit testing in canvas units, tolerances in screen pixels divided by the zoom: port radius 8, edge distance 6 (the curve sampled in 24
   segments). Priority: port, then node (topmost = last in the list), then edge, then background.
 - Viewport: zoom 0.25 to 2.0, offset in screen pixels; `screen = canvas × zoom + offset`. Mouse wheel: factor 1.1 per notch (delta 120),
-  about the pointer. "Fit": the node bounds plus a 40 margin fit the viewport, zoom at most 1. "100 %" resets the zoom about the centre.
+  about the pointer. "Fit": the node and edge bounds (control-point boxes) plus a 40 margin fit the viewport, zoom at most 1. "100 %" resets the zoom about the centre.
 
 ### Editor interaction (`Yaapic.ViewModels.Flows`)
 

@@ -432,8 +432,27 @@ public sealed class FlowCanvasViewModelTests
 
         _vm.SetViewportSize(400, 300);
 
-        Assert.Equal(FlowViewport.Fit(FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value, 400, 300).Zoom, _vm.Zoom);
+        Assert.Equal(FlowViewport.Fit(FlowGeometry.ContentBounds(_vm.Definition)!.Value, 400, 300).Zoom, _vm.Zoom);
         Assert.True(_vm.Zoom < 1);
+    }
+
+    [Fact]
+    public void Fit_shows_the_control_points_of_a_backward_edge()
+    {
+        var left = FlowNode.Create(FlowNodeKind.Delay, "l", 0, 0);
+        var right = FlowNode.Create(FlowNodeKind.Delay, "r", 800, 300);
+        var edge = new FlowEdge(Guid.NewGuid(), right.Id, FlowPorts.Out, left.Id);
+        _vm.Load(new FlowDefinition(Guid.NewGuid(), "f", [], [left, right], [edge]));
+
+        _vm.SetViewportSize(400, 300);
+
+        var curve = FlowGeometry.Edge(FlowGeometry.OutputPort(right, FlowPorts.Out), FlowGeometry.InputPort(left));
+        foreach (var p in new[] { curve.P0, curve.P1, curve.P2, curve.P3 })
+        {
+            var s = Viewport.ToScreen(p);
+            Assert.InRange(s.X, 0, 400);
+            Assert.InRange(s.Y, 0, 300);
+        }
     }
 
     [Fact]
@@ -484,7 +503,7 @@ public sealed class FlowCanvasViewModelTests
         _vm.SetViewportSize(800, 60);
 
         Assert.NotEqual(fitted.Zoom, Viewport.Zoom);
-        var bottom = Viewport.ToScreen(new FlowPoint(0, FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value.Y + FlowGeometry.ContentBounds(_vm.Definition.Nodes)!.Value.Height)).Y;
+        var bottom = Viewport.ToScreen(new FlowPoint(0, FlowGeometry.ContentBounds(_vm.Definition)!.Value.Y + FlowGeometry.ContentBounds(_vm.Definition)!.Value.Height)).Y;
         Assert.True(bottom <= 60);
     }
 
