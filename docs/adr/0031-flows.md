@@ -253,9 +253,36 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   operating system's reduced-motion setting there is no pulse, dash march or fade, only the colours. Colour is never the only cue: each
   state has a badge glyph and a text exposed as the automation status.
 
+### Export and import (amendment)
+
+- **Format.** A `.flows.yaml` file is a YAML stream: a header document `format: yaapic-flows`, `version: 1`, `requests:` (list of `id` and
+  `path`, "Collection/Folder/Request" in the exporting workspace), then one document per flow, byte for byte the `flows/*.flow.yaml`
+  format (its own `version: 1`). Reusing the workspace format keeps one serializer and makes a copied `.flow.yaml` importable as is (a
+  single document without the header is read as one flow). The header version is checked first: higher is "exported by a newer Yaapic,
+  update", lower or a broken flow document is an error naming it. `IFlowBundleFormat` (Core) is implemented by
+  `FlowBundleSerializer` (Infrastructure); it splits documents on `---` lines at column 0, which cannot be scalar content.
+- **References.** Sub-flows are embedded: exporting a flow adds every flow it calls, transitively, once (`FlowTransfer.Export`).
+  Requests are exported by stable reference only, as decided above for the model (one source of truth; embedding would fork the
+  collection). On import (`FlowTransfer.Plan`, Core, pure) a request id missing from the workspace is re-mapped when exactly one
+  request has the recorded path, otherwise kept and reported (the node shows "Missing request"); a called flow neither in the file nor
+  in the workspace is reported (the node shows "Missing flow"). Nothing is dropped silently.
+- **Collisions.** A flow collides when its id, or its name ignoring case, is in the workspace. The user picks once for all of them
+  (`IDialogService.ChooseAsync`): Rename (default: next free "Name N", a new id when the id is taken), Replace (the existing id is kept so
+  its callers still call it) or Skip (callers in the file are pointed to the existing flow). Sub-flow ids are re-mapped consistently.
+- **Secrets.** Flow files hold no secrets (variables are plain text on disk); the export still blanks any variable flagged secret.
+  Vault values never reach a flow, only `{{name}}` references.
+- **Limits.** The file goes through `IImportInputReader` (50 MiB), at most 1 000 flows per file, a flow over 500 nodes or 1 000 edges is
+  refused, a duplicate id in the file is ignored, and each imported flow is checked with `FlowValidator` (errors are reported, the flow
+  is still saved to be fixed in the editor, as an edited flow is). Names from the file never become paths: the store slugifies them.
+- **UI.** An "Import / export" button under the flow list and the end of the list's context menu (`BuildTransferMenu`): Import flows…,
+  Export flow… (the open flow as edited), Export all flows…; the result (imported names, then one line per remark) is shown in a dialog
+  and written to the console.
+- **Command line.** `yaapic-cli flow` runs workspace flows only; an exported file must be imported (or its documents copied into
+  `flows/`) first. A CLI import/export command is deferred.
+
 ### Out of scope
 
-Importing Postman Flows (undocumented format) and exporting flows; parallel branches; inline requests (sub-flows, a flow node calling
+Importing Postman Flows (undocumented format); parallel branches; inline requests (sub-flows, a flow node calling
 another flow, were added by [ADR 0037](0037-sub-flows.md)); grouping, comments on the canvas, a minimap, a continuous auto-layout (rectangle selection and a one-shot Tidy came with the F-18 and
 F-20 amendments); plugin-defined
 node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests

@@ -25,7 +25,8 @@ with unsaved changes asks whether to save them.
 ### The flow list
 
 Type in **Search flows** above the list to keep only the flows whose name contains the text. Right-click a flow (or press
-<kbd>Shift</kbd>+<kbd>F10</kbd>) for **New flow**, **Rename**, **Duplicate** and **Delete**. <kbd>F2</kbd> or a double click on a flow renames
+<kbd>Shift</kbd>+<kbd>F10</kbd>) for **New flow**, **Rename**, **Duplicate**, **Delete** and the export and import entries (see
+[Export and import flows](#export-and-import-flows)). <kbd>F2</kbd> or a double click on a flow renames
 it: an unedited flow is saved with its new name at once; with unsaved edits the new name joins them. A flow you ran in this session shows
 a check mark (passed), a cross (failed or a failed test) or a square (stopped) next to its name; the glyph has a tooltip and an accessible
 name with the same text, and it resets when you close Yaapic.
@@ -195,6 +196,34 @@ and tests stay). Selecting another flow and coming back shows its latest run.
 
 Select **Export JSON** or **Export JUnit** after a run. The JUnit file has one test suite per step that has tests or an error. Values of
 flow variables are never written to a report.
+
+## Export and import flows
+
+**Import / export** under the flow list (also at the bottom of the flow list's right-click menu) offers:
+
+- **Export flow…** writes the open flow, as you see it (unsaved edits included), to a `.flows.yaml` file. The flows it calls as sub-flows,
+  and the flows those call, are written with it, so the file runs anywhere the requests exist.
+- **Export all flows…** writes every flow of the workspace to one file.
+- **Import flows…** reads a `.flows.yaml` file, or a single `.flow.yaml` file copied from another workspace's `flows` folder.
+
+Requests are not copied into the file: a request node keeps the id of its saved request, and the file lists each request's path
+(`Collection/Folder/Request`). On import, a request whose id is not in the workspace is looked up by that path; if exactly one request
+has it, the node points to it. Otherwise the node shows **Missing request** and the import report says which request to add or pick.
+Bring the requests over with the collection itself (Git, or [Import and export](Import-and-Export)) before or after importing the flows.
+
+When a flow of the file has the id or the name of a flow of the workspace, Yaapic asks what to do with those flows:
+
+- **Keep both (rename)** (the default) imports a copy named "Checkout 2", with a new id when the id was taken.
+- **Replace the existing ones** overwrites the existing flow and keeps its id, so the flows that call it still do.
+- **Skip them** keeps the existing flow; imported flows that call it now call the existing one.
+
+The report at the end lists the imported flows, then every rename, replacement, skipped flow, request found by its path, missing request
+or sub-flow, and flow that has errors to fix before it can run; the same lines go to the console. A file from a newer Yaapic, or one that
+is not a flow export, is refused with the reason. Flow variables are plain text in flow files; a variable marked secret is written with
+an empty value. Keep tokens in the vault or in secret environment variables and reference them as `{{name}}`.
+
+`yaapic-cli flow` runs flows of a workspace only: to run an exported file in CI, import it into the workspace (or copy its flow documents
+into `flows/`) first.
 
 ## Run a flow from the command line
 

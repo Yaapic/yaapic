@@ -195,3 +195,7 @@ F-09 (copy/paste), F-11 (flow variables view), F-14, F-15 (all done, see Status)
 - **F-23 deferred**: minimap, only worth it once flows of 30+ nodes are common; Fit covers orientation for now.
 - **F-24 deferred**: disabling a node changes the domain, YAML, runner and CLI, and the skipped-versus-ended-branch semantics need an ADR first.
 - **F-25 deferred**: canvas notes and groups add a node kind to the domain and YAML for a low-medium gain; revisit after F-24.
+- **Export and import done** (not an audit item; a missing feature reported afterwards): "Import / export" under the flow list and in
+  its context menu: export the open flow or all flows to a `.flows.yaml` file (called sub-flows included, requests by id and path,
+  secret values blanked), import with a Rename / Replace / Skip choice on collisions and a report of missing requests and sub-flows.
+  ADR 0031 amendment "Export and import". A command-line import/export is deferred.
