@@ -232,6 +232,19 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   below the canvas (a splitter, collapsed until the first run).
 - Request picker in the inspector: every saved request as "Collection/Folder/Request" with a search box; a missing request shows
   "Missing request" in the node summary with the warning colour.
+- Reusing flow variables (amendment, Set variable feedback): `FlowVariableNames.Normalize` trims a typed name and drops the braces of a
+  `{{name}}` reference, both where a variable is written (assignments, loop item, sub-flow outputs, script locals) and where the
+  `variable` source reads one, so ` token ` or `{{token}}` in a name box means `token`; names stay case-sensitive. The variable source's
+  name box gets the same colouring and `{{` suggestions as a text box. `FlowVariableScope` (ViewModels) lists what a node can reference:
+  loop variables, inputs, initial variables, then upstream set-variable targets, sub-flow outputs and the literal names of
+  `yaapic.variables.set("name", ...)` calls in upstream script nodes and in the request scripts of upstream request nodes
+  (`ScriptVariableNames.FindSets`, a text scan: computed names are missed; folder and collection scripts are not scanned), then the other
+  variables of the newest kept run (F-22 history) flagged "seen in the last run". `FlowVariableScope.NotBefore` names the variables the
+  flow sets only in nodes that do not run before the node; an unresolved `{{name}}` popup says which node sets it later or on another
+  branch, and otherwise that no block before sets it. A request opened from a flow node (inspector, step, double click) gets the flow
+  layer of the first node of the open flow that sends it, until it is opened from another node. The script editor of a script node
+  suggests the node's variables inside `yaapic.variables.get("` and the other scope calls. The set-variable form explains how to reuse
+  a value and each assignment has a button that copies its `{{name}}` reference.
 - Saving: a Save button and a dirty marker, as mock servers: switching flows or closing Yaapic with unsaved edits asks Save / Discard /
   Cancel (`ConfirmUnsavedAsync`). Ctrl+S saves the flow while the section is shown (see Shortcuts below; ADR 0023 for the requests section).
 - Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped, or

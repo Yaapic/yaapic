@@ -111,7 +111,21 @@ a node that handles it. A run stops with status **Failed** when an `error` port 
 **Initial variables** (in the inspector when nothing is selected) are the flow's own variables. In a request, `{{name}}` finds a value in
 this order: values set by a script, the flow variables, the active environment, the collection, globals. **For each** sets the variable
 named in **Item variable** (default `item`) to the current item and `itemIndex` (the item variable name followed by `Index`) to its
-position, starting at 0. A script sets a flow variable with `yaapic.variables.set`.
+position, starting at 0. A script sets a flow variable with `yaapic.variables.set("name", value)` and reads one with
+`yaapic.variables.get("name")`.
+
+To reuse a value in a later block:
+
+- Write `{{name}}` in a **Text** source, a check **Value** or the URL, headers or body of the request a **Request** block sends. Typing
+  `{{` lists the variables the block can see: flow inputs, initial variables, loop variables, what earlier blocks set (including the
+  `yaapic.variables.set("name", ...)` calls of earlier scripts) and, after a run, the other variables seen in that run.
+- With the **Variable** source, type the name, `token` or `{{token}}`; spaces around it are ignored. Names are case-sensitive.
+- In **Set variable**, the button under each assignment copies its `{{name}}` reference.
+- **Open request** on a request block opens the saved request knowing the variables of that block, so its `{{name}}` is coloured and
+  suggested too.
+
+A `{{name}}` shown as unresolved tells why: the block that sets it runs later or on another branch, or no earlier block sets it.
+A name a script builds at run time (`yaapic.variables.set(prefix + "Id", ...)`) is only known after a run.
 
 Flow variables exist during one run and are never saved.
 
