@@ -64,7 +64,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         _scripts = scripts;
         _time = time;
         Canvas = new FlowCanvasViewModel(new TreeFlowRequestResolver([])) { IsReadOnly = true };
-        Inspector = new FlowInspectorViewModel(Canvas, scopes);
+        Inspector = new FlowInspectorViewModel(Canvas, scopes, LastRunVariables, dialogs.SetClipboardTextAsync);
         Issues = new FlowIssuesViewModel(Canvas);
         Issues.PropertyChanged += (_, e) =>
         {

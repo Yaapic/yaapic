@@ -75,8 +75,8 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
     /// <summary>Gets the hint of the value box: what the chosen source expects, or while unmapped the default or "Required".</summary>
     public string Placeholder => Source is null ? _unmappedHint : FlowTexts.NameHint(Source);
 
-    /// <summary>Gets the context of the value box: only the text source reads it as a template.</summary>
-    public VariableContext? NameContext => Source == FlowValueSources.Text ? _context : null;
+    /// <summary>Gets the context of the value box: the text source reads it as a template, the variable source as a name that may be typed as <c>{{name}}</c>.</summary>
+    public VariableContext? NameContext => FlowTexts.NameTakesVariables(Source) ? _context : null;
 
     /// <summary>Gets a value indicating whether the called flow no longer declares the input.</summary>
     public bool IsStale { get; }

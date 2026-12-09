@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Yaapic.Core.Flows;
 using Yaapic.Core.Runner;
 using Yaapic.Domain.Flows;
 using Yaapic.Domain.Http;
@@ -18,6 +19,8 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
 {
     private readonly FlowCanvasViewModel _canvas;
     private readonly IVariableScopeProvider? _scopes;
+    private readonly Func<Guid, IReadOnlyList<FlowVariableValue>>? _lastRun;
+    private readonly Func<string, Task>? _copy;
     private bool _loading;
     private bool _applying;
     private Guid _nodeId;
@@ -89,11 +92,16 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
     /// <summary>Initializes a new instance of the <see cref="FlowInspectorViewModel"/> class.</summary>
     /// <param name="canvas">The canvas the inspector edits.</param>
     /// <param name="scopes">The variable scopes the <c>{{variables}}</c> of the node fields resolve against; <see langword="null"/> keeps the fields plain.</param>
-    public FlowInspectorViewModel(FlowCanvasViewModel canvas, IVariableScopeProvider? scopes = null)
+    /// <param name="lastRun">Gives the final variables of the last run of a flow, offered as suggestions; <see langword="null"/> offers none.</param>
+    /// <param name="copy">Puts a text on the clipboard, for the "copy reference" buttons; <see langword="null"/> makes them do nothing.</param>
+    public FlowInspectorViewModel(
+        FlowCanvasViewModel canvas, IVariableScopeProvider? scopes = null, Func<Guid, IReadOnlyList<FlowVariableValue>>? lastRun = null, Func<string, Task>? copy = null)
     {
         ArgumentNullException.ThrowIfNull(canvas);
         _canvas = canvas;
         _scopes = scopes;
+        _lastRun = lastRun;
+        _copy = copy;
         canvas.SelectionChanged += (_, _) => Refresh();
         canvas.DefinitionChanged += (_, _) =>
         {
@@ -147,11 +155,17 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
     /// <summary>Gets one "Next node" picker per output port of the selected node.</summary>
     public ObservableCollection<FlowPortLinkViewModel> Links { get; } = [];
 
-    /// <summary>Gets the context of the for-each name box: only the text source reads it as a template.</summary>
-    public VariableContext? ForEachNameContext => ForEachSource == FlowValueSources.Text ? FieldContext : null;
+    /// <summary>Gets the context of the for-each name box: the text source reads it as a template, the variable source as a name that may be typed as <c>{{name}}</c>.</summary>
+    public VariableContext? ForEachNameContext => FlowTexts.NameTakesVariables(ForEachSource) ? FieldContext : null;
 
     /// <summary>Gets the hint of the for-each name box for the current source.</summary>
     public string ForEachNameHint => FlowTexts.NameHint(ForEachSource);
+
+    /// <summary>Gets the explanation above the assignments of a set-variable node: how later blocks, requests and scripts reuse the values.</summary>
+    public static string SetVariableHint => Strings.FlowsSetVariableHint;
+
+    /// <summary>Gets the tooltip of the "copy reference" button of an assignment.</summary>
+    public static string CopyReferenceText => Strings.FlowsSetVariableCopyReference;
 
     /// <summary>Gets a value indicating whether the check rows show a label box (assert nodes).</summary>
     public bool ShowCheckLabel => NodeKind == FlowNodeKind.Assert;
@@ -384,7 +398,7 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
         DelayMs = node?.DelayMs ?? 0;
         DelayError = "";
         Rebuild(Checks, (node?.Checks ?? []).Select(c => new FlowCheckViewModel(c, OnCheckChanged, RemoveCheck, FieldContext)));
-        Rebuild(Assignments, (node?.Assignments ?? []).Select(a => new FlowAssignmentViewModel(a, OnAssignmentChanged, RemoveAssignment, FieldContext)));
+        Rebuild(Assignments, (node?.Assignments ?? []).Select(a => new FlowAssignmentViewModel(a, OnAssignmentChanged, RemoveAssignment, FieldContext, _copy)));
         LoadSubFlow(node);
         RefreshLinks();
     }
@@ -395,8 +409,15 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
         FieldContext?.IsActive = false;
         FieldContext = _scopes is null || node is null
             ? null
-            : new VariableContext(FlowVariableScope.PayloadRequestId(flow, node.Id), _scopes, FlowVariableScope.For(flow, node.Id, _canvas.Flows)) { IsActive = true };
+            : new VariableContext(
+                FlowVariableScope.PayloadRequestId(flow, node.Id),
+                _scopes,
+                FlowVariableScope.For(flow, node.Id, _canvas.Flows, _canvas.Requests, _lastRun?.Invoke(flow.Id)),
+                FlowVariableScope.NotBefore(flow, node.Id, _canvas.Flows, _canvas.Requests)) { IsActive = true };
     }
+
+    /// <summary>Reloads the form, for instance after a run so the variables it saw are offered.</summary>
+    public void Reload() => Refresh();
 
     private void RefreshIssues()
     {

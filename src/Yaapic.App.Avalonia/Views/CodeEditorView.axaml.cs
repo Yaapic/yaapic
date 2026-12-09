@@ -7,6 +7,7 @@ using LoomEditor.Core.Model;
 using LoomEditor.Themes;
 using Yaapic.App.Avalonia.Presentation;
 using Yaapic.UI.Abstractions.Editing;
+using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.App.Avalonia.Views;
 
@@ -29,11 +30,18 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
     public static readonly StyledProperty<bool> EnableScriptCompletionProperty =
         AvaloniaProperty.Register<CodeEditorView, bool>(nameof(EnableScriptCompletion));
 
+    /// <summary>Identifies the <see cref="Variables"/> styled property.</summary>
+    public static readonly StyledProperty<VariableContext?> VariablesProperty =
+        AvaloniaProperty.Register<CodeEditorView, VariableContext?>(nameof(Variables));
+
     /// <summary>Above this many characters the text is shown as plain text: re-tokenising a multi-megabyte line freezes the UI (M2-70 measurement).</summary>
     internal const int MaxHighlightedLength = 1_000_000;
 
     private readonly List<IDisposable> _scriptProviders = [];
     private bool _resetting;
+
+    // Read by the completion providers, which must not touch the styled property.
+    private VariableContext? _variables;
 
     /// <summary>Initializes the editor.</summary>
     public CodeEditorView()
@@ -73,6 +81,13 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
     {
         get => GetValue(EnableScriptCompletionProperty);
         set => SetValue(EnableScriptCompletionProperty, value);
+    }
+
+    /// <summary>Gets or sets the variables offered by script completion inside <c>yaapic.variables.get("</c> and the like; null offers none.</summary>
+    public VariableContext? Variables
+    {
+        get => GetValue(VariablesProperty);
+        set => SetValue(VariablesProperty, value);
     }
 
     /// <summary>Gets or sets what tells the phase the editor shows, to filter the snippets offered by completion; null offers every snippet.</summary>
@@ -122,6 +137,10 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
         {
             ApplyScriptCompletion();
         }
+        else if (change.Property == VariablesProperty)
+        {
+            _variables = change.GetNewValue<VariableContext?>();
+        }
     }
 
     // Registered for both script languages; the editor picks the provider by its language id.
@@ -135,8 +154,8 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
         _scriptProviders.Clear();
         if (EnableScriptCompletion && Editor.LanguageFeatures is { } features)
         {
-            _scriptProviders.Add(features.CompletionProviders.Register("javascript", new ScriptCompletionProvider(lua: false, CurrentSnippetPhase)));
-            _scriptProviders.Add(features.CompletionProviders.Register("lua", new ScriptCompletionProvider(lua: true, CurrentSnippetPhase)));
+            _scriptProviders.Add(features.CompletionProviders.Register("javascript", new ScriptCompletionProvider(lua: false, CurrentSnippetPhase, () => _variables)));
+            _scriptProviders.Add(features.CompletionProviders.Register("lua", new ScriptCompletionProvider(lua: true, CurrentSnippetPhase, () => _variables)));
         }
     }
 

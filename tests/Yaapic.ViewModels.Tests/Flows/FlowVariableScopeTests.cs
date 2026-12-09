@@ -3,6 +3,7 @@ using Yaapic.Core.Variables;
 using Yaapic.Domain.Environments;
 using Yaapic.Domain.Flows;
 using Yaapic.Domain.Http;
+using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.TestDoubles;
 using Yaapic.ViewModels.Flows;
@@ -140,10 +141,91 @@ public sealed class FlowVariableScopeTests
         Assert.Equal(Strings.FlowsHintHeader, row.NameHint);
         row.Source = FlowValueSources.Text;
         Assert.Same(row.ValueContext, row.NameContext);
+        row.Source = FlowValueSources.Variable;
+        Assert.Same(row.ValueContext, row.NameContext);
         Assert.Equal(VariableTokenState.Resolved, row.ValueContext!.Tokenize(row.Value).Single().State);
 
         canvas.Select(Loop.Id);
         Assert.Null(vm.ForEachNameContext);
         Assert.Equal(Strings.FlowsHintBody, vm.ForEachNameHint);
+    }
+
+    [Fact]
+    public void Variables_a_script_sets_with_a_literal_name_are_offered_downstream()
+    {
+        var script = new FlowNode(Guid.NewGuid(), FlowNodeKind.Script, "Parse", 0, 0)
+        {
+            Script = new ScriptBlock(ScriptLanguage.JavaScript, "yaapic.variables.set(\"sessionId\", yaapic.response.json().id);"),
+        };
+        var flow = new FlowDefinition(Guid.NewGuid(), "F", [], [Start, script, AfterLoop], [Edge(Start, FlowPorts.Out, script), Edge(script, FlowPorts.Out, AfterLoop)]);
+
+        var offered = Assert.Single(FlowVariableScope.For(flow, AfterLoop.Id, []));
+        Assert.Equal("sessionId", offered.Name);
+        Assert.Equal(Strings.FlowsScopeScriptOf("Parse"), offered.ScopeLabel);
+        Assert.Empty(FlowVariableScope.For(flow, script.Id, []));
+    }
+
+    [Fact]
+    public void Names_set_later_or_on_another_branch_get_a_reason()
+    {
+        var reasons = FlowVariableScope.NotBefore(Flow, Login.Id, []);
+        Assert.Equal(Strings.FlowsScopeNotBefore("Keep token"), reasons["token"]);
+        Assert.Equal(Strings.FlowsScopeNotBefore("People"), reasons["person"]);
+        Assert.False(FlowVariableScope.NotBefore(Flow, InLoop.Id, []).ContainsKey("token"));
+        Assert.Equal(Strings.FlowsScopeNotBefore("Late"), FlowVariableScope.NotBefore(Flow, AfterLoop.Id, [])["late"]);
+
+        var context = new VariableContext(Guid.Empty, new FakeVariableScopeProvider(), FlowVariableScope.For(Flow, Login.Id, []), FlowVariableScope.NotBefore(Flow, Login.Id, []));
+        Assert.Equal(Strings.FlowsScopeNotBefore("Keep token"), context.CreatePopup("token").Message);
+        Assert.Equal(Strings.FlowsScopeNeverSet, context.CreatePopup("nope").Message);
+        Assert.Equal(VariablePopupViewModel.UnresolvedMessage, new VariableContext(Guid.Empty, new FakeVariableScopeProvider()).CreatePopup("nope").Message);
+    }
+
+    [Fact]
+    public void Last_run_variables_are_offered_unless_set_after_the_node()
+    {
+        FlowVariableValue[] lastRun = [new("late", "1", false, "Late"), new("dynamic", "abc", false, "Parse"), new("hidden", "s3cret", true, null)];
+
+        var scope = FlowVariableScope.For(Flow, AfterLoop.Id, [], lastRun: lastRun);
+
+        Assert.DoesNotContain("late", scope.Select(s => s.Name));
+        var dynamic = scope.Single(s => s.Name == "dynamic");
+        Assert.Equal(Strings.FlowsScopeLastRunBy("Parse"), dynamic.ScopeLabel);
+        Assert.Equal("abc", dynamic.Preview);
+        var hidden = scope.Single(s => s.Name == "hidden");
+        Assert.Equal(Strings.FlowsScopeLastRun, hidden.ScopeLabel);
+        Assert.Equal("", hidden.Preview);
+    }
+
+    [Fact]
+    public async Task Assignment_rows_copy_their_reference()
+    {
+        string? copied = null;
+        var row = new FlowAssignmentViewModel(new FlowAssignment(" {{token}} ", FlowValueSources.Body, "$.token"), _ => { }, _ => { }, copy: text =>
+        {
+            copied = text;
+            return Task.CompletedTask;
+        });
+
+        Assert.Equal("{{token}}", row.Reference);
+        await row.CopyReferenceCommand.ExecuteAsync(null);
+        Assert.Equal("{{token}}", copied);
+        row.Variable = " ";
+        Assert.Equal("", row.Reference);
+        Assert.False(row.CopyReferenceCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void A_request_context_takes_a_flow_layer_later()
+    {
+        var context = new VariableContext(RequestId, new FakeVariableScopeProvider());
+        var changed = 0;
+        context.Changed += (_, _) => changed++;
+        Assert.Equal(VariableTokenState.Unresolved, context.Tokenize("{{token}}").Single().State);
+
+        context.SetFlowVariables(FlowVariableScope.For(Flow, Loop.Id, []));
+
+        Assert.Equal(1, changed);
+        Assert.Equal(VariableTokenState.Resolved, context.Tokenize("{{token}}").Single().State);
+        Assert.Equal(Strings.FlowsScopeNeverSet, context.CreatePopup("nope").Message);
     }
 }

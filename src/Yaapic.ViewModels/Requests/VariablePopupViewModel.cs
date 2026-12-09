@@ -27,6 +27,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
 
     private readonly VariableContext _context;
     private readonly string? _origin;
+    private readonly string? _reason;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
@@ -59,6 +60,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
         IsSecret = hint.IsSecret;
         Scope = hint.Scope;
         _origin = hint.Origin;
+        _reason = hint.Reason;
         ScopeChoices =
         [
             Choice(VariableScopeKind.Environment, Strings.VariablesScopeActiveEnvironment, writable, Strings.VariablesReasonNoEnvironment),
@@ -111,7 +113,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
     public string Title => IsResolved ? Name : UnresolvedTitle;
 
     /// <summary>Gets the explanation under the title.</summary>
-    public string Message => !IsResolved ? UnresolvedMessage : IsDynamic ? DynamicMessage : "";
+    public string Message => !IsResolved ? _reason ?? UnresolvedMessage : IsDynamic ? DynamicMessage : "";
 
     /// <summary>Gets the scopes offered by the form, in the order environment, collection, globals.</summary>
     public IReadOnlyList<VariableScopeChoice> ScopeChoices { get; }

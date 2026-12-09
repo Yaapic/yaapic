@@ -77,6 +77,11 @@ public static class FlowTexts
         _ => "",
     };
 
+    /// <summary>Tells whether the name box of a source gets variable colouring and <c>{{</c> suggestions.</summary>
+    /// <param name="source">The source.</param>
+    /// <returns><see langword="true"/> for the text source (a template) and the variable source (a name, which may be typed as <c>{{name}}</c>).</returns>
+    public static bool NameTakesVariables(string? source) => source is FlowValueSources.Text or FlowValueSources.Variable;
+
     /// <summary>Gets the display name of a check operator.</summary>
     /// <param name="op">The operator, for example <see cref="FlowOperators.Contains"/>.</param>
     /// <returns>The localized name; the operator itself when it is unknown.</returns>

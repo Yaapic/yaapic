@@ -530,7 +530,8 @@
             <Border Height="220" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
               <v:CodeEditorView EnableScriptCompletion="True" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorScript}"
                                 EditorLanguage="{Binding Inspector.ScriptLanguage, Converter={x:Static p:EditorMap.ScriptEditorLanguage}}"
-                                Text="{Binding Inspector.ScriptSource, Mode=TwoWay}" />
+                                Text="{Binding Inspector.ScriptSource, Mode=TwoWay}"
+                                Variables="{Binding Inspector.FieldContext}" />
             </Border>
           </StackPanel>
 
@@ -640,6 +641,8 @@
             </Grid>
             <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
                        Text="{x:Static loc:Strings.FlowsInspectorPayloadCaption}" />
+            <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                       Text="{x:Static f:FlowInspectorViewModel.SetVariableHint}" />
             <ItemsControl ItemsSource="{Binding Inspector.Assignments}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowAssignmentViewModel">
@@ -660,6 +663,15 @@
                         <c:VariableTextBox Watermark="{Binding NameHint}" InputName="{x:Static loc:Strings.FlowsInspectorCheckName}"
                                            Context="{Binding NameContext}" Text="{Binding Name, Mode=TwoWay}" />
                       </Border>
+                      <Button HorizontalAlignment="Left" Padding="6,2" Command="{Binding CopyReferenceCommand}"
+                              IsVisible="{Binding Reference, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                              AutomationProperties.Name="{x:Static f:FlowInspectorViewModel.CopyReferenceText}"
+                              ToolTip.Tip="{x:Static f:FlowInspectorViewModel.CopyReferenceText}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <PathIcon Width="14" Height="14" Data="{StaticResource YaapicGlyphCopy}" />
+                          <TextBlock FontFamily="{DynamicResource YaapicMonoFont}" Text="{Binding Reference}" />
+                        </StackPanel>
+                      </Button>
                     </StackPanel>
                   </Border>
                 </DataTemplate>

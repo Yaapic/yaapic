@@ -9,7 +9,9 @@ public sealed class VariableContext
 {
     private readonly Guid _requestId;
     private readonly IVariableScopeProvider _scopes;
-    private readonly IReadOnlyList<VariableSuggestion> _flowVariables;
+    private IReadOnlyList<VariableSuggestion> _flowVariables;
+    private IReadOnlyDictionary<string, string> _unresolvedReasons;
+    private bool _isFlow;
     private bool _isActive;
 
     /// <summary>Creates the context.</summary>
@@ -24,13 +26,28 @@ public sealed class VariableContext
     /// <param name="requestId">The request whose scopes apply; <see cref="Guid.Empty"/> for none.</param>
     /// <param name="scopes">Provides and writes the variable scopes.</param>
     /// <param name="flowVariables">The flow variables, in the order they are offered; first one wins on a duplicate name.</param>
-    public VariableContext(Guid requestId, IVariableScopeProvider scopes, IReadOnlyList<VariableSuggestion> flowVariables)
+    /// <param name="unresolvedReasons">Why some names have no value here though the flow sets them (later, or on another branch); <see langword="null"/> for none.</param>
+    public VariableContext(Guid requestId, IVariableScopeProvider scopes, IReadOnlyList<VariableSuggestion> flowVariables, IReadOnlyDictionary<string, string>? unresolvedReasons = null)
     {
         ArgumentNullException.ThrowIfNull(scopes);
         ArgumentNullException.ThrowIfNull(flowVariables);
         _requestId = requestId;
         _scopes = scopes;
         _flowVariables = flowVariables;
+        _unresolvedReasons = unresolvedReasons ?? new Dictionary<string, string>();
+        _isFlow = flowVariables.Count > 0 || unresolvedReasons is not null;
+    }
+
+    /// <summary>Replaces the flow layer, for a request opened from a flow node, and asks the views to tokenise their text again.</summary>
+    /// <param name="flowVariables">The flow variables the node sees; empty removes the layer.</param>
+    /// <param name="unresolvedReasons">Why some names have no value at the node; <see langword="null"/> for none.</param>
+    public void SetFlowVariables(IReadOnlyList<VariableSuggestion> flowVariables, IReadOnlyDictionary<string, string>? unresolvedReasons = null)
+    {
+        ArgumentNullException.ThrowIfNull(flowVariables);
+        _flowVariables = flowVariables;
+        _unresolvedReasons = unresolvedReasons ?? new Dictionary<string, string>();
+        _isFlow = flowVariables.Count > 0 || _unresolvedReasons.Count > 0;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Raised while <see cref="IsActive"/> when the scopes changed; views tokenise their text again.</summary>
@@ -175,7 +192,7 @@ public sealed class VariableContext
 
         return scopes.TryResolve(name, out var value, out var scope, out var isSecret)
             ? new VariableHint(name, true, scope == VariableScopeKind.Dynamic ? null : value, scope, isSecret)
-            : new VariableHint(name, false, null, null);
+            : new VariableHint(name, false, null, null, Reason: _unresolvedReasons.GetValueOrDefault(name) ?? (_isFlow ? Strings.FlowsScopeNeverSet : null));
     }
 
     private void OnScopesChanged(object? sender, EventArgs e) => Changed?.Invoke(this, EventArgs.Empty);

@@ -312,6 +312,23 @@ public class FlowRunnerTests
     }
 
     [Fact]
+    public async Task Names_typed_with_braces_or_spaces_are_stored_under_the_bare_name()
+    {
+        Graph g = new();
+        FlowNode set = g.Add(FlowNodeKind.SetVariable, "set", n => n with
+        {
+            Assignments = [new FlowAssignment(" {{id}} ", FlowValueSources.Text, "42"), new FlowAssignment("copy ", FlowValueSources.Variable, "{{ id }}")],
+        });
+        g.Link(g.Start, FlowPorts.Out, set).Link(set, FlowPorts.Out, g.Request("get", "http://h/{{id}}/{{copy}}"));
+        var rig = new Rig(g);
+
+        var result = await rig.RunAsync(g);
+
+        Assert.Equal(["http://h/42/42"], rig.Sent);
+        Assert.Equal(["id", "copy"], result.VariableNames);
+    }
+
+    [Fact]
     public async Task A_missing_value_clears_the_variable_with_a_warning()
     {
         Graph g = new();

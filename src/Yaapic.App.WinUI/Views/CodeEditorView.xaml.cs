@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using Yaapic.App.WinUI.Presentation;
 using Yaapic.UI.Abstractions.Editing;
+using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.App.WinUI.Views;
 
@@ -33,8 +34,16 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
         nameof(EnableScriptCompletion), typeof(bool), typeof(CodeEditorView),
         new PropertyMetadata(false, (d, e) => ((CodeEditorView)d).ApplyScriptCompletion()));
 
+    /// <summary>Identifies the <see cref="Variables"/> dependency property.</summary>
+    public static readonly DependencyProperty VariablesProperty = DependencyProperty.Register(
+        nameof(Variables), typeof(VariableContext), typeof(CodeEditorView),
+        new PropertyMetadata(null, (d, e) => ((CodeEditorView)d)._variables = (VariableContext?)e.NewValue));
+
     private readonly List<IDisposable> _scriptProviders = [];
     private bool _resetting;
+
+    // Read by the completion providers, which must not touch the dependency property.
+    private VariableContext? _variables;
 
     /// <summary>Initializes the editor.</summary>
     public CodeEditorView()
@@ -81,6 +90,13 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
         set => SetValue(EnableScriptCompletionProperty, value);
     }
 
+    /// <summary>Gets or sets the variables offered by script completion inside <c>yaapic.variables.get("</c> and the like; null offers none.</summary>
+    public VariableContext? Variables
+    {
+        get => (VariableContext?)GetValue(VariablesProperty);
+        set => SetValue(VariablesProperty, value);
+    }
+
     /// <summary>Gets or sets what tells the phase the editor shows, to filter the snippets offered by completion; null offers every snippet.</summary>
     public Func<ScriptSnippetPhase>? SnippetPhaseSource { get; set; }
 
@@ -112,8 +128,8 @@ public sealed partial class CodeEditorView : UserControl, ICodeEditor
         _scriptProviders.Clear();
         if (EnableScriptCompletion && Editor.LanguageFeatures is { } features)
         {
-            _scriptProviders.Add(features.CompletionProviders.Register("javascript", new ScriptCompletionProvider(lua: false, CurrentSnippetPhase)));
-            _scriptProviders.Add(features.CompletionProviders.Register("lua", new ScriptCompletionProvider(lua: true, CurrentSnippetPhase)));
+            _scriptProviders.Add(features.CompletionProviders.Register("javascript", new ScriptCompletionProvider(lua: false, CurrentSnippetPhase, () => _variables)));
+            _scriptProviders.Add(features.CompletionProviders.Register("lua", new ScriptCompletionProvider(lua: true, CurrentSnippetPhase, () => _variables)));
         }
     }
 

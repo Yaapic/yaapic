@@ -232,6 +232,29 @@ public sealed partial class FlowsViewModel
         _history.Add(result);
         item?.LastRun = FlowRunChoice.ListRun(result);
         ApplyResult(result);
+        Inspector.Reload();
+    }
+
+    // The final variables of the newest run of a flow, which the inspector offers as "seen in the last run".
+    private IReadOnlyList<FlowVariableValue> LastRunVariables(Guid flowId) => _history.Get(flowId).FirstOrDefault()?.Variables ?? [];
+
+    /// <summary>
+    /// Lists the flow variables a request node of the open flow sees, so the request editor can offer and colour them when the request is
+    /// opened from the flow; the first node that sends the request is used.
+    /// </summary>
+    /// <param name="requestId">The saved request id.</param>
+    /// <returns>The suggestions and the reasons of the names set only after the node; empty when no node of the open flow sends the request.</returns>
+    public (IReadOnlyList<Requests.VariableSuggestion> Variables, IReadOnlyDictionary<string, string> Reasons) FlowVariablesFor(Guid requestId)
+    {
+        var flow = Canvas.Definition;
+        if (flow.Nodes.FirstOrDefault(n => n.Kind == FlowNodeKind.Request && n.RequestId == requestId) is not { } node)
+        {
+            return ([], new Dictionary<string, string>());
+        }
+
+        return (
+            FlowVariableScope.For(flow, node.Id, Canvas.Flows, Canvas.Requests, LastRunVariables(flow.Id)),
+            FlowVariableScope.NotBefore(flow, node.Id, Canvas.Flows, Canvas.Requests));
     }
 
     // Shows a finished run on the canvas and in the panel: used at the end of a run, whose rows came live, and by Display.

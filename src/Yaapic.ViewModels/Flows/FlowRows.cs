@@ -87,8 +87,8 @@ public sealed partial class FlowCheckViewModel : ObservableObject
     /// <summary>Gets the context of the value box, which is always a template.</summary>
     public VariableContext? ValueContext { get; }
 
-    /// <summary>Gets the context of the name box: only the text source reads it as a template, the others take it literally.</summary>
-    public VariableContext? NameContext => Source == FlowValueSources.Text ? ValueContext : null;
+    /// <summary>Gets the context of the name box: the text source reads it as a template, the variable source as a name that may be typed as <c>{{name}}</c>; the others take it literally.</summary>
+    public VariableContext? NameContext => FlowTexts.NameTakesVariables(Source) ? ValueContext : null;
 
     /// <summary>Gets the hint of the name box for the current source.</summary>
     public string NameHint => FlowTexts.NameHint(Source);
@@ -133,6 +133,8 @@ public sealed partial class FlowAssignmentViewModel : ObservableObject
     private readonly VariableContext? _context;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Reference))]
+    [NotifyCanExecuteChangedFor(nameof(CopyReferenceCommand))]
     private string _variable;
 
     [ObservableProperty]
@@ -149,7 +151,9 @@ public sealed partial class FlowAssignmentViewModel : ObservableObject
     /// <param name="changed">Called after an edit.</param>
     /// <param name="remove">Called by <see cref="RemoveCommand"/>.</param>
     /// <param name="context">Resolves and suggests the <c>{{variables}}</c> of the node; <see langword="null"/> keeps the box plain.</param>
-    public FlowAssignmentViewModel(FlowAssignment assignment, Action<FlowAssignmentViewModel> changed, Action<FlowAssignmentViewModel> remove, VariableContext? context = null)
+    /// <param name="copy">Puts a text on the clipboard; <see langword="null"/> makes <see cref="CopyReferenceCommand"/> do nothing.</param>
+    public FlowAssignmentViewModel(
+        FlowAssignment assignment, Action<FlowAssignmentViewModel> changed, Action<FlowAssignmentViewModel> remove, VariableContext? context = null, Func<string, Task>? copy = null)
     {
         ArgumentNullException.ThrowIfNull(assignment);
         _variable = assignment.Variable;
@@ -158,10 +162,17 @@ public sealed partial class FlowAssignmentViewModel : ObservableObject
         _changed = changed;
         _context = context;
         RemoveCommand = new RelayCommand(() => remove(this));
+        CopyReferenceCommand = new AsyncRelayCommand(() => copy?.Invoke(Reference) ?? Task.CompletedTask, () => Reference.Length > 0);
     }
 
-    /// <summary>Gets the context of the name box: only the text source reads it as a template.</summary>
-    public VariableContext? NameContext => Source == FlowValueSources.Text ? _context : null;
+    /// <summary>Gets how later blocks and requests reference the variable, for example <c>{{token}}</c>; empty while the name is.</summary>
+    public string Reference => FlowVariableNames.Normalize(Variable) is { Length: > 0 } name ? $"{{{{{name}}}}}" : "";
+
+    /// <summary>Gets the command that copies <see cref="Reference"/> to the clipboard.</summary>
+    public IAsyncRelayCommand CopyReferenceCommand { get; }
+
+    /// <summary>Gets the context of the name box: the text source reads it as a template, the variable source as a name that may be typed as <c>{{name}}</c>.</summary>
+    public VariableContext? NameContext => FlowTexts.NameTakesVariables(Source) ? _context : null;
 
     /// <summary>Gets the hint of the name box for the current source.</summary>
     public string NameHint => FlowTexts.NameHint(Source);

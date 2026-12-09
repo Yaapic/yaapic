@@ -262,12 +262,18 @@
             <ToggleButton VerticalAlignment="Center" Content="{x:Bind ViewModel.VariablesTitle, Mode=OneWay, FallbackValue=''}"
                           IsChecked="{x:Bind ViewModel.ShowVariables, Mode=TwoWay}"
                           AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"/>
-            <ComboBox VerticalAlignment="Center" MinWidth="150" DisplayMemberPath="Label"
+            <ComboBox VerticalAlignment="Center" MinWidth="150"
                       ItemsSource="{x:Bind ViewModel.RunChoices, Mode=OneWay}"
                       SelectedItem="{x:Bind ViewModel.SelectedRun, Mode=TwoWay}"
                       Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasRunChoices), Mode=OneWay}"
                       AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunHistory}"
-                      ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunHistory}"/>
+                      ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunHistory}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowRunChoice">
+                  <TextBlock Text="{x:Bind Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Bind loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsExportJson}"
@@ -716,7 +722,8 @@
             <Border Height="220" Background="{ThemeResource YaapicSurfaceSunkenBrush}">
               <v:CodeEditorView EnableScriptCompletion="True" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorScript}"
                                 EditorLanguage="{x:Bind p:TextMap.ScriptLanguage(ViewModel.Inspector.ScriptLanguage), Mode=OneWay, FallbackValue=javascript}"
-                                Text="{x:Bind ViewModel.Inspector.ScriptSource, Mode=TwoWay, FallbackValue=''}"/>
+                                Text="{x:Bind ViewModel.Inspector.ScriptSource, Mode=TwoWay, FallbackValue=''}"
+                                Variables="{x:Bind ViewModel.Inspector.FieldContext, Mode=OneWay}"/>
             </Border>
           </StackPanel>
 
@@ -859,6 +866,8 @@
             </Grid>
             <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
                        Text="{x:Bind loc:Strings.FlowsInspectorPayloadCaption}"/>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind f:FlowInspectorViewModel.SetVariableHint}"/>
             <ItemsControl ItemsSource="{x:Bind ViewModel.Inspector.Assignments, Mode=OneWay}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowAssignmentViewModel">
@@ -889,6 +898,15 @@
                       <v:VariableTextBox PlaceholderText="{x:Bind NameHint, Mode=OneWay}" InputName="{x:Bind loc:Strings.FlowsInspectorCheckName}"
                                          Context="{x:Bind NameContext, Mode=OneWay}" Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     </Border>
+                    <Button HorizontalAlignment="Left" Padding="6,2" Command="{x:Bind CopyReferenceCommand}"
+                            Visibility="{x:Bind p:VisibilityMap.WhenText(Reference), Mode=OneWay}"
+                            AutomationProperties.Name="{x:Bind f:FlowInspectorViewModel.CopyReferenceText}"
+                            ToolTipService.ToolTip="{x:Bind f:FlowInspectorViewModel.CopyReferenceText}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:FluentIcon Icon="Copy" IconVariant="Regular" IconSize="Size16"/>
+                        <TextBlock FontFamily="{StaticResource YaapicMonoFont}" Text="{x:Bind Reference, Mode=OneWay}"/>
+                      </StackPanel>
+                    </Button>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

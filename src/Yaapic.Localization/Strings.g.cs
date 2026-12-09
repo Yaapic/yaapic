@@ -889,8 +889,8 @@ public static class Strings
     /// <summary>Expected value, {{variables}} allowed</summary>
     public static string FlowsHintValue => Localizer.Pick("Expected value, {{variables}} allowed", "Valeur attendue, {{variables}} acceptées");
 
-    /// <summary>Variable name, without braces</summary>
-    public static string FlowsHintVariable => Localizer.Pick("Variable name, without braces", "Nom de variable, sans accolades");
+    /// <summary>Variable name, e.g. token or {{token}}</summary>
+    public static string FlowsHintVariable => Localizer.Pick("Variable name, e.g. token or {{token}}", "Nom de variable, par ex. token ou {{token}}");
 
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
@@ -1362,6 +1362,13 @@ public static class Strings
     /// <summary>Flow input</summary>
     public static string FlowsScopeInput => Localizer.Pick("Flow input", "Entrée du flux");
 
+    /// <summary>Seen in the last run</summary>
+    public static string FlowsScopeLastRun => Localizer.Pick("Seen in the last run", "Vue lors de la dernière exécution");
+
+    /// <summary>Seen in the last run, set by '{0}'</summary>
+    public static string FlowsScopeLastRunBy(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Seen in the last run, set by '{0}'", "Vue lors de la dernière exécution, définie par '{0}'"), a0);
+
     /// <summary>Loop '{0}'</summary>
     public static string FlowsScopeLoop(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Loop '{0}'", "Boucle '{0}'"), a0);
@@ -1372,9 +1379,23 @@ public static class Strings
     /// <summary>Current item</summary>
     public static string FlowsScopeLoopItem => Localizer.Pick("Current item", "Élément courant");
 
+    /// <summary>No block before this one sets this variable, and it is not defined in the active environment, collection or globals.</summary>
+    public static string FlowsScopeNeverSet => Localizer.Pick("No block before this one sets this variable, and it is not defined in the active environment, collection or globals.", "Aucun bloc avant celui-ci ne définit cette variable, et elle n'existe ni dans l'environnement actif, ni dans la collection, ni dans les variables globales.");
+
+    /// <summary>Set by '{0}', which does not run before this block (it comes later or on another branch), so this variable has no value here yet.</summary>
+    public static string FlowsScopeNotBefore(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Set by '{0}', which does not run before this block (it comes later or on another branch), so this variable has no value here yet.", "Définie par '{0}', qui ne s'exécute pas avant ce bloc (il vient après ou sur une autre branche) : cette variable n'a pas encore de valeur ici."), a0);
+
     /// <summary>Output of '{0}'</summary>
     public static string FlowsScopeOutputOf(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Output of '{0}'", "Sortie de '{0}'"), a0);
+
+    /// <summary>Set by the script of '{0}'</summary>
+    public static string FlowsScopeScriptOf(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Set by the script of '{0}'", "Définie par le script de '{0}'"), a0);
+
+    /// <summary>Known when the script runs</summary>
+    public static string FlowsScopeScriptValue => Localizer.Pick("Known when the script runs", "Connue à l'exécution du script");
 
     /// <summary>Set by '{0}'</summary>
     public static string FlowsScopeSetBy(object? a0) =>
@@ -1388,6 +1409,12 @@ public static class Strings
 
     /// <summary>No flow matches.</summary>
     public static string FlowsSearchNone => Localizer.Pick("No flow matches.", "Aucun flux ne correspond.");
+
+    /// <summary>Copy the reference, to paste it in a later block or a request</summary>
+    public static string FlowsSetVariableCopyReference => Localizer.Pick("Copy the reference, to paste it in a later block or a request", "Copier la référence, pour la coller dans un bloc suivant ou une requête");
+
+    /// <summary>Each assignment keeps a value under its name for the rest of the run. Use it as {{name}} in the fields of later blocks and in the requests they send; a script reads it with yaapic.variables.get("name").</summary>
+    public static string FlowsSetVariableHint => Localizer.Pick("Each assignment keeps a value under its name for the rest of the run. Use it as {{name}} in the fields of later blocks and in the requests they send; a script reads it with yaapic.variables.get(\"name\").", "Chaque affectation garde une valeur sous son nom pour la suite de l'exécution. Utilisez-la avec {{nom}} dans les champs des blocs suivants et dans les requêtes qu'ils envoient ; un script la lit avec yaapic.variables.get(\"nom\").");
 
     /// <summary>{0} links: edit them on the canvas</summary>
     public static string FlowsSeveralLinks(object? a0) =>

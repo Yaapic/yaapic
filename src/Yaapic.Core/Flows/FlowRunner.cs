@@ -223,7 +223,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             }
 
             JsonElement item = frame.Items[frame.Next];
-            string name = frame.Node.ForEach!.ItemVariable;
+            string name = FlowVariableNames.Normalize(frame.Node.ForEach!.ItemVariable);
             Set(name, MockBodyPathResolver.ToConditionText(item), frame.Node);
             Set(name + "Index", frame.Next.ToString(System.Globalization.CultureInfo.InvariantCulture), frame.Node);
             _stack.Push(frame with { Next = frame.Next + 1 });
@@ -416,8 +416,9 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 }
                 else
                 {
-                    Variables.RemoveAll(v => v.Key == assignment.Variable);
-                    console.Add(new ConsoleEntry(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(assignment.Variable)));
+                    string name = FlowVariableNames.Normalize(assignment.Variable);
+                    Variables.RemoveAll(v => v.Key == name);
+                    console.Add(new ConsoleEntry(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(name)));
                 }
             }
 
@@ -454,8 +455,10 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             }
         }
 
+        // Names typed as " token " or "{{token}}" are stored as "token", the name a {{token}} reference looks up.
         private void Set(string name, string value, FlowNode by)
         {
+            name = FlowVariableNames.Normalize(name);
             SetBy[name] = by.Name;
             int index = Variables.FindIndex(v => v.Key == name);
             if (index >= 0)
