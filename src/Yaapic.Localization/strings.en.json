@@ -1235,6 +1235,8 @@
   "flows.variable.initial": "Initial value",
   "flows.variable.setBy": "Set by {0}",
   "flows.step.select": "Select a step to see its details.",
+  "flows.step.sendAgain": "Send again",
+  "flows.run.history": "Run history",
   "flows.step.response": "Response",
   "flows.step.headers": "Headers ({0})",
   "flows.step.responseTruncated": "Only the first {0} of the body are kept.",

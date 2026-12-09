@@ -30,6 +30,12 @@ public static class FlowLimits
     /// <summary>The most response body bytes the app keeps over one run; later responses are not kept.</summary>
     public const int MaxKeptResponseBytesPerRun = 16 * 1024 * 1024;
 
+    /// <summary>The most flow runs the app keeps per flow for the session, newest first.</summary>
+    public const int MaxRunsPerFlow = 5;
+
+    /// <summary>The most kept response body bytes over every run of the session history; the oldest runs lose their responses first.</summary>
+    public const int MaxKeptResponseBytesPerSession = 2 * MaxKeptResponseBytesPerRun;
+
     /// <summary>The canvas grid step, in canvas units.</summary>
     public const int Grid = 20;
 }

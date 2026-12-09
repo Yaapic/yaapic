@@ -185,3 +185,13 @@ F-09 (copy/paste), F-11 (flow variables view), F-14, F-15 (all done, see Status)
   a plain drag still pans. ADR 0031 amendment.
 - **F-20 done**: `FlowLayout` in `Yaapic.Core.Flows.Canvas` (align left/top, distribute horizontally/vertically, Tidy: columns by
   longest path from Start, loops ignored), each one undo step, from an Arrange toolbar button and the canvas context menus.
+- **F-21 phase 1 done**: the step details of a request step offer "Open request" (F-10) and "Send again", which sends that request
+  alone with the run's final flow variables and the current environment, collection and global variables, persists nothing and shows
+  the new response, tests and console in the details (display only; the stored run and reports are unchanged). Phase 2 ("Run from
+  here") is not done.
+- **F-22 done**: the last 5 runs of each flow are kept for the session (`FlowRunHistory`), with the kept response bodies of all runs
+  capped at 32 MB (oldest runs lose theirs first); a run picker in the results header, shown from two runs, redisplays one. Failed-step
+  diff not done. ADR 0032 amendment "Run history and Send again".
+- **F-23 deferred**: minimap, only worth it once flows of 30+ nodes are common; Fit covers orientation for now.
+- **F-24 deferred**: disabling a node changes the domain, YAML, runner and CLI, and the skipped-versus-ended-branch semantics need an ADR first.
+- **F-25 deferred**: canvas notes and groups add a node kind to the domain and YAML for a low-medium gain; revisit after F-24.

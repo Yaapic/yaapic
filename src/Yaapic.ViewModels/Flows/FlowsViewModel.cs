@@ -346,6 +346,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         var index = Flows.IndexOf(item);
         Flows.Remove(item);
         _definitions.Remove(item.Id);
+        _history.Remove(item.Id);
         PushFlows();
         Show(Flows.Count == 0 ? null : Flows[Math.Min(index, Flows.Count - 1)]);
     }
@@ -398,7 +399,8 @@ public sealed partial class FlowsViewModel : ObservableObject
 
     private void Show(FlowListItemViewModel? item)
     {
-        if (item?.Id != _selectedFlow?.Id)
+        var changed = item?.Id != _selectedFlow?.Id;
+        if (changed)
         {
             ClearResults();
         }
@@ -416,6 +418,10 @@ public sealed partial class FlowsViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowEmptyGuidance));
         _trail.RemoveAll(id => Flows.All(f => f.Id != id));
         NotifyTrail();
+        if (changed && item is not null && _history.Get(item.Id) is [var latest, ..])
+        {
+            Display(latest);
+        }
     }
 
     // Stores a definition that is not the edited one (new or copied) and selects it.

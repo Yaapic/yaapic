@@ -161,9 +161,17 @@ The **Results** panel below the canvas lists every step in order with its outcom
 holds the steps of the called flow, indented below it, and can be collapsed.
 
 The details of the selected step show next to the list: its error, tests and console lines, and for a request step the method and URL,
-**Open request**, and the response it received (status, headers and body), so you can write checks against the real response. Bodies
-over 256 KB are cut, and a run keeps 16 MB of responses at most. Select **Variables** to see the flow variables at the end of the run,
-with their values and the node that set each one; secret values are masked. Responses and values are kept only until the next run.
+**Open request**, **Send again**, and the response it received (status, headers and body), so you can write checks against the real
+response. **Send again** sends that request alone, with the flow variables the run ended with and the current environment, collection
+and global variables, and shows the new response in the details; nothing is saved, the rest of the flow does not run, and the new
+response replaces the old one on screen only (reports and the other runs are unchanged). Bodies over 256 KB are cut, and a run keeps
+16 MB of responses at most. Select **Variables** to see the flow variables at the end of the run, with their values and the node that
+set each one; secret values are masked.
+
+The app keeps the last five runs of each flow until you quit. Once a flow has two runs, a picker in the results header lists them
+(time and outcome, newest first); pick one to see its steps, variables and canvas marks again, for instance to compare before and
+after a fix. To bound memory, once the kept responses of all runs pass 32 MB the oldest runs lose their response bodies (their steps
+and tests stay). Selecting another flow and coming back shows its latest run.
 
 ![The canvas while a run is paused on a Wait node: the running node pulses and the links taken so far are highlighted](images/26-flows-running.png)
 

@@ -122,6 +122,15 @@ passes its input through.
   the run's `ISecretRedactor`, as console lines are; secret rows of the flow are masked by the view) and the name of the node that set
   each last (none for an initial value). Both stay in memory for the results panel (Response section of the step details, Variables
   view) and are never written to reports. The step details show the request line (method and URL template) and "Open request".
+- Run history and Send again (amendment, flows UX audit F-21 phase 1 and F-22): `FlowRunHistory` (Core) keeps the last
+  `FlowLimits.MaxRunsPerFlow` (5) `FlowRunResult`s of each flow for the session, newest first, in the app's memory only. Because five
+  runs could hold five times the per-run bodies, the history also caps the kept bodies of all its runs at
+  `FlowLimits.MaxKeptResponseBytesPerSession` (32 MB): beyond it, the oldest runs lose their `Response`s (steps, tests and variables
+  stay) until it fits. A run picker in the results header (shown from two runs) redisplays a kept run: rows, canvas marks, variables
+  and summary. "Send again" on a request step sends that step's saved request alone through `RunStepExecutor`, with a fresh
+  `RunVariableState`, the run's final flow variables as the data row and nothing persisted; the new response, tests and console
+  replace the step's on screen only (kept within the 256 KB per step and 16 MB per run limits), the stored run and the reports keep the
+  original. "Run from here" and a failed-step diff between runs are not done.
 
 ### Reports
 

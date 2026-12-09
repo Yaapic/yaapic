@@ -181,6 +181,9 @@
             </ListBox>
             <ToggleButton VerticalAlignment="Center" Content="{Binding VariablesTitle}" IsChecked="{Binding ShowVariables, Mode=TwoWay}"
                           AutomationProperties.Name="{x:Static loc:Strings.FlowsResultsVariables}" />
+            <ComboBox VerticalAlignment="Center" MinWidth="150" ItemsSource="{Binding RunChoices}" SelectedItem="{Binding SelectedRun, Mode=TwoWay}"
+                      IsVisible="{Binding HasRunChoices}" AutomationProperties.Name="{x:Static loc:Strings.FlowsRunHistory}"
+                      ToolTip.Tip="{x:Static loc:Strings.FlowsRunHistory}" />
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Static loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Static loc:Strings.FlowsExportJson}"
@@ -246,8 +249,12 @@
             </ItemsControl>
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding SelectedStep.HasRequest, FallbackValue=False}">
               <SelectableTextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="codeSmall" Text="{Binding SelectedStep.RequestLine}" />
-              <Button Grid.Column="1" Content="{x:Static loc:Strings.FlowsInspectorOpenRequest}"
-                      AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenRequest}" Command="{Binding OpenStepRequestCommand}" />
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="{x:Static loc:Strings.FlowsStepSendAgain}"
+                        AutomationProperties.Name="{x:Static loc:Strings.FlowsStepSendAgain}" Command="{Binding SendAgainCommand}" />
+                <Button Content="{x:Static loc:Strings.FlowsInspectorOpenRequest}"
+                        AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenRequest}" Command="{Binding OpenStepRequestCommand}" />
+              </StackPanel>
             </Grid>
             <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding SelectedStep.ResponseNote}"
                        IsVisible="{Binding SelectedStep.ResponseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

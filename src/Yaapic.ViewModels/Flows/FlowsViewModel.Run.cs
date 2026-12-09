@@ -5,6 +5,10 @@ using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
 using Yaapic.Core.Responses;
 using Yaapic.Core.Runner;
+using Yaapic.Core.Scripting;
+using Yaapic.Domain.Flows;
+using Yaapic.Domain.Http;
+using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 
 namespace Yaapic.ViewModels.Flows;
@@ -14,10 +18,13 @@ public sealed partial class FlowsViewModel
 {
     private CancellationTokenSource? _cts;
     private bool _selectingFromCanvas;
+    private bool _syncingRuns;
+    private readonly FlowRunHistory _history = new();
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
     [NotifyCanExecuteChangedFor(nameof(RunCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendAgainCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
     [NotifyCanExecuteChangedFor(nameof(NewFlowCommand))]
@@ -42,7 +49,26 @@ public sealed partial class FlowsViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(OpenStepRequestCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendAgainCommand))]
     private FlowStepRowViewModel? _selectedStep;
+
+    /// <summary>Gets the runs of the selected flow kept for the session (at most five), newest first, for the run picker.</summary>
+    public ObservableCollection<FlowRunChoice> RunChoices { get; } = [];
+
+    /// <summary>Gets or sets the run the results panel shows; picking another one shows that run.</summary>
+    [ObservableProperty]
+    private FlowRunChoice? _selectedRun;
+
+    /// <summary>Gets a value indicating whether the run picker has something to pick (more than one kept run).</summary>
+    public bool HasRunChoices => RunChoices.Count > 1;
+
+    partial void OnSelectedRunChanged(FlowRunChoice? value)
+    {
+        if (!_syncingRuns && !IsRunning && value is not null && !ReferenceEquals(value.Result, Result))
+        {
+            Display(value.Result);
+        }
+    }
 
     [ObservableProperty]
     private string _summaryText = "";
@@ -203,14 +229,16 @@ public sealed partial class FlowsViewModel
             Canvas.IsReadOnly = _saved is null;
         }
 
+        _history.Add(result);
+        item?.LastRun = FlowRunChoice.ListRun(result);
+        ApplyResult(result);
+    }
+
+    // Shows a finished run on the canvas and in the panel: used at the end of a run, whose rows came live, and by Display.
+    private void ApplyResult(FlowRunResult result)
+    {
         Canvas.EndRun(result.Status);
         Result = result;
-        item?.LastRun = result.Status switch
-        {
-            RunStatus.Completed when !result.Steps.Any(s => s.Outcome is FlowStepOutcome.Failed or FlowStepOutcome.Error) => FlowListRun.Passed,
-            RunStatus.Canceled => FlowListRun.Canceled,
-            _ => FlowListRun.Failed,
-        };
         Variables = [.. result.Variables.Select(FlowVariableRow.From)];
         var s = FlowRunSummary.From(result);
         SummaryText = string.Join(" · ",
@@ -225,6 +253,48 @@ public sealed partial class FlowsViewModel
             RunStatus.Canceled => Strings.FlowsStatusCanceled,
             _ => Strings.FlowsStatusFailed(result.Error),
         };
+        RefreshRunChoices(result);
+    }
+
+    // Shows a kept run: its rows, canvas marks, variables and summary replace the current ones.
+    private void Display(FlowRunResult result)
+    {
+        SelectedStep = null;
+        Steps.Clear();
+        Canvas.ResetRunState();
+        HashSet<int> parents = [.. result.Steps.Select(static r => r.ParentIndex).OfType<int>()];
+        foreach (var step in result.Steps)
+        {
+            if (step.Depth == 0)
+            {
+                Canvas.MarkStep(step);
+            }
+
+            Steps.Add(new FlowStepRowViewModel(step, ToggleRow) { HasChildren = parents.Contains(step.Index) });
+        }
+
+        RefreshVisible();
+        ApplyResult(result);
+    }
+
+    private void RefreshRunChoices(FlowRunResult current)
+    {
+        _syncingRuns = true;
+        try
+        {
+            RunChoices.Clear();
+            foreach (var run in _history.Get(current.FlowId))
+            {
+                RunChoices.Add(new FlowRunChoice(run));
+            }
+
+            SelectedRun = RunChoices.FirstOrDefault(c => ReferenceEquals(c.Result, current)) ?? RunChoices.FirstOrDefault();
+            OnPropertyChanged(nameof(HasRunChoices));
+        }
+        finally
+        {
+            _syncingRuns = false;
+        }
     }
 
     [RelayCommand(CanExecute = nameof(IsRunning))]
@@ -239,6 +309,64 @@ public sealed partial class FlowsViewModel
         if (SelectedStep?.Step.Request is { } request)
         {
             OpenRequestRequested?.Invoke(this, request.RequestId);
+        }
+    }
+
+    private bool CanSendAgain() => !IsRunning && SelectedStep?.Step.Request is not null;
+
+    // Sends the request of the selected step alone, with the flow variables the run ended with and the current environment,
+    // collection and global variables. Changes are not saved. Only the display changes: the stored run and its reports do not.
+    [RelayCommand(CanExecute = nameof(CanSendAgain))]
+    private async Task SendAgainAsync()
+    {
+        if (SelectedStep is not { Step: { Request: { } sent } step } row)
+        {
+            return;
+        }
+
+        if (Canvas.Requests.Find(sent.RequestId) is not { } item)
+        {
+            _console.AppendSystem(ConsoleLevel.Warn, Strings.FlowRequestMissing(step.NodeName));
+            return;
+        }
+
+        List<KeyValueEntry> data = [.. (Result?.Variables ?? []).Select(v => new KeyValueEntry(v.Name, v.Value))];
+        RunStepResult executed = await _step.ExecuteAsync(
+            item, new RunVariableState(), new ScriptRunContext(0, 1, data, InRunner: false), persist: false, limits: null, CancellationToken.None);
+        int at = Steps.IndexOf(row);
+        if (executed.IsCanceled || at < 0)
+        {
+            return;
+        }
+
+        var result = executed.Result;
+        var response = executed.Report.Report?.Result.Response;
+        long others = Steps.Sum(r => r == row ? 0L : r.Step.Response?.Body.Length ?? 0);
+        int length = Math.Min(response?.Body.Length ?? 0, FlowLimits.MaxKeptResponseBytes);
+        var kept = response is not null && others + length <= FlowLimits.MaxKeptResponseBytesPerRun
+            ? (length == response.Body.Length ? response : response with { Body = response.Body[..length] })
+            : null;
+        var updated = new FlowStepRowViewModel(
+            step with
+            {
+                Outcome = FlowStepOutcomes.From(result.Outcome),
+                Duration = result.Duration,
+                Request = result,
+                Tests = result.Tests,
+                Console = result.Console,
+                Error = result.Error,
+                Response = kept,
+                IsResponseTruncated = kept is not null && kept.Body.Length < response!.Body.Length,
+            },
+            ToggleRow)
+        { IsExpanded = row.IsExpanded, HasChildren = row.HasChildren, IsVisible = row.IsVisible };
+        _console.AppendEntries(result.Console, step.NodeName);
+        var wasSelected = SelectedStep == row;
+        Steps[at] = updated;
+        RefreshVisible();
+        if (wasSelected)
+        {
+            SelectedStep = updated;
         }
     }
 
@@ -304,6 +432,9 @@ public sealed partial class FlowsViewModel
     {
         Result = null;
         Variables = [];
+        RunChoices.Clear();
+        SelectedRun = null;
+        OnPropertyChanged(nameof(HasRunChoices));
         SelectedStep = null;
         Steps.Clear();
         VisibleSteps.Clear();

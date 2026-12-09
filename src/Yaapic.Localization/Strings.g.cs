@@ -1321,6 +1321,9 @@ public static class Strings
     /// <summary>Run</summary>
     public static string FlowsRun => Localizer.Pick("Run", "Exécuter");
 
+    /// <summary>Run history</summary>
+    public static string FlowsRunHistory => Localizer.Pick("Run history", "Historique des exécutions");
+
     /// <summary>Not reached</summary>
     public static string FlowsRunNotReached => Localizer.Pick("Not reached", "Non atteint");
 
@@ -1432,6 +1435,9 @@ public static class Strings
 
     /// <summary>Select a step to see its details.</summary>
     public static string FlowsStepSelect => Localizer.Pick("Select a step to see its details.", "Sélectionnez une étape pour voir ses détails.");
+
+    /// <summary>Send again</summary>
+    public static string FlowsStepSendAgain => Localizer.Pick("Send again", "Renvoyer");
 
     /// <summary>Steps</summary>
     public static string FlowsSteps => Localizer.Pick("Steps", "Étapes");

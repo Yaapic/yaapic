@@ -262,6 +262,12 @@
             <ToggleButton VerticalAlignment="Center" Content="{x:Bind ViewModel.VariablesTitle, Mode=OneWay, FallbackValue=''}"
                           IsChecked="{x:Bind ViewModel.ShowVariables, Mode=TwoWay}"
                           AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"/>
+            <ComboBox VerticalAlignment="Center" MinWidth="150" DisplayMemberPath="Label"
+                      ItemsSource="{x:Bind ViewModel.RunChoices, Mode=OneWay}"
+                      SelectedItem="{x:Bind ViewModel.SelectedRun, Mode=TwoWay}"
+                      Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasRunChoices), Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunHistory}"
+                      ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunHistory}"/>
           </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Bind loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsExportJson}"
@@ -357,9 +363,14 @@
               </Grid.ColumnDefinitions>
               <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
                          Text="{x:Bind ViewModel.SelectedStep.RequestLine, Mode=OneWay, FallbackValue=''}"/>
-              <Button Grid.Column="1" Content="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
-                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
-                      Command="{x:Bind ViewModel.OpenStepRequestCommand, Mode=OneWay}"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="{x:Bind loc:Strings.FlowsStepSendAgain}"
+                        AutomationProperties.Name="{x:Bind loc:Strings.FlowsStepSendAgain}"
+                        Command="{x:Bind ViewModel.SendAgainCommand, Mode=OneWay}"/>
+                <Button Content="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                        AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                        Command="{x:Bind ViewModel.OpenStepRequestCommand, Mode=OneWay}"/>
+              </StackPanel>
             </Grid>
             <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
                        Text="{x:Bind ViewModel.SelectedStep.ResponseNote, Mode=OneWay, FallbackValue=''}"
