@@ -413,7 +413,8 @@ public sealed partial class FlowInspectorViewModel : ObservableObject
                 FlowVariableScope.PayloadRequestId(flow, node.Id),
                 _scopes,
                 FlowVariableScope.For(flow, node.Id, _canvas.Flows, _canvas.Requests, _lastRun?.Invoke(flow.Id)),
-                FlowVariableScope.NotBefore(flow, node.Id, _canvas.Flows, _canvas.Requests)) { IsActive = true };
+                FlowVariableScope.NotBefore(flow, node.Id, _canvas.Flows, _canvas.Requests))
+            { IsActive = true };
     }
 
     /// <summary>Reloads the form, for instance after a run so the variables it saw are offered.</summary>

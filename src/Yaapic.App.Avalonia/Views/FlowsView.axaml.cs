@@ -3,10 +3,10 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.Interactivity;
-using Yaapic.Core.Preferences;
+using Avalonia.Threading;
 using Yaapic.Core.Flows.Canvas;
+using Yaapic.Core.Preferences;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
