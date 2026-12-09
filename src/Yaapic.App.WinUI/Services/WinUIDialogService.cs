@@ -36,6 +36,32 @@ public sealed class WinUIDialogService : IDialogService
         }) == ContentDialogResult.Primary;
 
     /// <inheritdoc/>
+    public async Task<int> ChooseAsync(string title, string message, IReadOnlyList<string> choices)
+    {
+        // A content dialog has three buttons at most, so the actions are radio buttons and the buttons Continue and Cancel.
+        var options = new RadioButtons { Margin = new Thickness(0, 12, 0, 0) };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(options, title);
+        foreach (var choice in choices)
+        {
+            options.Items.Add(choice);
+        }
+
+        options.SelectedIndex = 0;
+
+        var result = await ShowAsync(new ContentDialog
+        {
+            Title = title,
+            Content = new StackPanel { Children = { Body(message), options } },
+            PrimaryButtonText = Strings.CommonContinue,
+            PrimaryButtonStyle = (Style)Application.Current.Resources["YaapicPrimaryButtonStyle"],
+            CloseButtonText = Strings.CommonCancel,
+            CloseButtonStyle = DialogButtonStyle,
+            DefaultButton = ContentDialogButton.Primary,
+        });
+        return result == ContentDialogResult.Primary ? Math.Max(0, options.SelectedIndex) : -1;
+    }
+
+    /// <inheritdoc/>
     public async Task<UnsavedChoice> ConfirmUnsavedAsync(string itemName)
     {
         var result = await ShowAsync(new ContentDialog

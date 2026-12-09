@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Domain.Flows;
 using Yaapic.Localization;
+using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.ViewModels.Flows;
 
@@ -19,10 +20,14 @@ public sealed record CalledFlowChoice(Guid Id, string Name)
 public sealed partial class FlowInputMappingViewModel : ObservableObject
 {
     private readonly Action<FlowInputMappingViewModel> _changed;
+    private readonly VariableContext? _context;
+    private readonly string _unmappedHint;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsMapped))]
     [NotifyPropertyChangedFor(nameof(IsValueEnabled))]
+    [NotifyPropertyChangedFor(nameof(Placeholder))]
+    [NotifyPropertyChangedFor(nameof(NameContext))]
     private string? _source;
 
     [ObservableProperty]
@@ -34,15 +39,19 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
     /// <param name="mapping">The stored mapping, or <see langword="null"/> when the input is not mapped.</param>
     /// <param name="changed">Called after an edit.</param>
     /// <param name="remove">Called by <see cref="RemoveCommand"/> (stale rows only).</param>
-    public FlowInputMappingViewModel(string inputName, FlowInput? input, FlowAssignment? mapping, Action<FlowInputMappingViewModel> changed, Action<FlowInputMappingViewModel> remove)
+    /// <param name="context">Resolves and suggests the <c>{{variables}}</c> of the node; <see langword="null"/> keeps the box plain.</param>
+    public FlowInputMappingViewModel(
+        string inputName, FlowInput? input, FlowAssignment? mapping, Action<FlowInputMappingViewModel> changed, Action<FlowInputMappingViewModel> remove,
+        VariableContext? context = null)
     {
         InputName = inputName;
         IsStale = input is null;
         IsRequired = input?.IsRequired ?? false;
-        Placeholder = input is null ? "" : input.IsRequired ? Strings.FlowsInspectorRequired : input.Default!;
+        _unmappedHint = input is null ? "" : input.IsRequired ? Strings.FlowsInspectorRequired : input.Default!;
         _source = mapping?.Source;
         _name = mapping?.Name ?? "";
         _changed = changed;
+        _context = context;
         RemoveCommand = new RelayCommand(() => remove(this), () => IsStale);
         var unmapped = input is { IsRequired: false } ? Strings.FlowsInspectorUseDefault(input.Default!.Length == 0 ? "\"\"" : input.Default) : Strings.FlowsInspectorNotMapped;
         SourceChoices = [new FlowChoice(UnmappedValue, unmapped), .. FlowCheckViewModel.Sources];
@@ -63,8 +72,11 @@ public sealed partial class FlowInputMappingViewModel : ObservableObject
     /// <summary>Gets a value indicating whether the called flow requires the input.</summary>
     public bool IsRequired { get; }
 
-    /// <summary>Gets the hint of the value box: the default, or "Required".</summary>
-    public string Placeholder { get; }
+    /// <summary>Gets the hint of the value box: what the chosen source expects, or while unmapped the default or "Required".</summary>
+    public string Placeholder => Source is null ? _unmappedHint : FlowTexts.NameHint(Source);
+
+    /// <summary>Gets the context of the value box: the text source reads it as a template, the variable source as a name that may be typed as <c>{{name}}</c>.</summary>
+    public VariableContext? NameContext => FlowTexts.NameTakesVariables(Source) ? _context : null;
 
     /// <summary>Gets a value indicating whether the called flow no longer declares the input.</summary>
     public bool IsStale { get; }

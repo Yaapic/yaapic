@@ -12,6 +12,19 @@ public readonly record struct FlowRect(double X, double Y, double Width, double 
     /// <returns><see langword="true"/> when the point is inside.</returns>
     public bool Contains(FlowPoint p) => p.X >= X && p.X <= X + Width && p.Y >= Y && p.Y <= Y + Height;
 
+    /// <summary>Tells whether the rectangle shares at least one point with another, edges included.</summary>
+    /// <param name="other">The other rectangle.</param>
+    /// <returns><see langword="true"/> when they overlap or touch.</returns>
+    public bool Intersects(FlowRect other) =>
+        X <= other.X + other.Width && other.X <= X + Width && Y <= other.Y + other.Height && other.Y <= Y + Height;
+
+    /// <summary>Gets the rectangle spanned by two opposite corners, in any order.</summary>
+    /// <param name="a">One corner.</param>
+    /// <param name="b">The opposite corner.</param>
+    /// <returns>The rectangle.</returns>
+    public static FlowRect FromCorners(FlowPoint a, FlowPoint b) =>
+        new(Math.Min(a.X, b.X), Math.Min(a.Y, b.Y), Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
+
     /// <summary>Gets the smallest rectangle holding this one and another.</summary>
     /// <param name="other">The other rectangle.</param>
     /// <returns>The union.</returns>

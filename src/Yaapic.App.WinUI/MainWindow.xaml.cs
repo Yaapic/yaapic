@@ -230,6 +230,10 @@ public sealed partial class MainWindow : Window
         {
             _viewModel.Tabs.SaveActiveCommand.Execute(null);
         }
+        else if (_viewModel is { IsFlowsSection: true })
+        {
+            _viewModel.Flows?.HandleShortcut(Yaapic.ViewModels.Flows.FlowKey.S, Yaapic.ViewModels.Flows.FlowModifiers.Control);
+        }
 
         args.Handled = true;
     }

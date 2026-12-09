@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
 using Yaapic.Core.Responses;
 using Yaapic.Domain.Flows;
+using Yaapic.Domain.Http;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 
@@ -22,6 +23,8 @@ public enum FlowStepFilter
 /// <summary>One step of a flow run, as a row of the results panel (ADR 0032).</summary>
 public sealed partial class FlowStepRowViewModel : ObservableObject
 {
+    private FormattedBody? _body;
+
     [ObservableProperty]
     private bool _isExpanded = true;
 
@@ -97,6 +100,49 @@ public sealed partial class FlowStepRowViewModel : ObservableObject
 
     /// <summary>Gets the error text, or <see langword="null"/>.</summary>
     public string? Error => Step.Error;
+
+    /// <summary>Gets a value indicating whether the step kept the response of its request.</summary>
+    public bool HasResponse => Step.Response is not null;
+
+    /// <summary>Gets a value indicating whether the step sent a request, so its request can be opened.</summary>
+    public bool HasRequest => Step.Request is not null;
+
+    /// <summary>Gets "METHOD url" of a request step (the URL template, variables unresolved), or an empty text.</summary>
+    public string RequestLine => Step.Request is { } r ? $"{r.Method.ToText()} {r.Url}" : "";
+
+    /// <summary>Gets "status reason · size" of the kept response, or an empty text.</summary>
+    public string ResponseStatusLine => Step.Response is { } r
+        ? string.Join(" ", new[] { r.StatusCode.ToString(CultureInfo.InvariantCulture), r.ReasonPhrase, "·", ResponseText.FormatSize(Step.Request?.SizeBytes ?? r.SizeBytes) }
+            .Where(s => s.Length > 0))
+        : "";
+
+    /// <summary>Gets the kept response body, pretty-printed as in the response panel; a short notice for a binary body.</summary>
+    public string ResponseBody => Body switch
+    {
+        null => "",
+        { IsBinary: true } => Strings.ResponseBinaryContent(ResponseText.FormatSize(Step.Response!.SizeBytes)),
+        var b => b.Text,
+    };
+
+    /// <summary>Gets the editor language of <see cref="ResponseBody"/>: <c>json</c>, <c>xml</c>, <c>html</c> or <c>text</c>.</summary>
+    public string ResponseLanguage => Body is { IsBinary: false } b ? b.Language : "text";
+
+    /// <summary>Gets the headers of the kept response.</summary>
+    public IReadOnlyList<KeyValueEntry> ResponseHeaders => Step.Response?.Headers ?? [];
+
+    /// <summary>Gets the title of the headers section, with their count.</summary>
+    public string ResponseHeadersTitle => Strings.FlowsStepHeaders(ResponseHeaders.Count);
+
+    /// <summary>Gets why the response is cut or missing, or an empty text.</summary>
+    public string ResponseNote => Step switch
+    {
+        { IsResponseTruncated: true } => Strings.FlowsStepResponseTruncated(ResponseText.FormatSize(FlowLimits.MaxKeptResponseBytes)),
+        { Response: null, Request.StatusCode: not null } => Strings.FlowsStepResponseNotKept(ResponseText.FormatSize(FlowLimits.MaxKeptResponseBytesPerRun)),
+        _ => "",
+    };
+
+    // Formatted once, on first display: up to 256 KB of JSON to re-indent.
+    private FormattedBody? Body => Step.Response is { } r ? _body ??= ResponseFormatter.Format(r, BodyViewMode.Pretty) : null;
 
     /// <summary>Gets "index node outcome", which list items expose as their accessible name.</summary>
     /// <returns>The row text.</returns>

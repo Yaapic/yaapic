@@ -94,9 +94,9 @@ public sealed partial class FlowInspectorViewModel
         {
             var declaredInputs = called?.Inputs ?? [];
             inputs.AddRange(declaredInputs.Select(i =>
-                new FlowInputMappingViewModel(i.Name, i, node.Inputs.FirstOrDefault(a => a.Variable == i.Name), OnInputMappingChanged, RemoveInputMapping)));
+                new FlowInputMappingViewModel(i.Name, i, node.Inputs.FirstOrDefault(a => a.Variable == i.Name), OnInputMappingChanged, RemoveInputMapping, FieldContext)));
             inputs.AddRange(node.Inputs.Where(a => declaredInputs.All(i => i.Name != a.Variable))
-                .Select(a => new FlowInputMappingViewModel(a.Variable, null, a, OnInputMappingChanged, RemoveInputMapping)));
+                .Select(a => new FlowInputMappingViewModel(a.Variable, null, a, OnInputMappingChanged, RemoveInputMapping, FieldContext)));
             var declaredOutputs = called?.Outputs ?? [];
             outputs.AddRange(declaredOutputs.Select(o =>
                 new FlowOutputMappingViewModel(o.Name, false, node.Outputs.FirstOrDefault(m => m.Output == o.Name), OnOutputMappingChanged, RemoveOutputMapping)));

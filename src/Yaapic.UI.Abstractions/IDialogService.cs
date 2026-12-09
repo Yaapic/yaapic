@@ -19,6 +19,13 @@ public interface IDialogService
     /// <returns><see langword="true"/> when the user confirms.</returns>
     Task<bool> ConfirmAsync(string title, string message) => Task.FromResult(true);
 
+    /// <summary>Asks the user to pick one of several actions, or cancel. The default picks the first; platforms override it.</summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="message">The question.</param>
+    /// <param name="choices">The actions, the first being the default.</param>
+    /// <returns>The index of the chosen action, or -1 when canceled.</returns>
+    Task<int> ChooseAsync(string title, string message, IReadOnlyList<string> choices) => Task.FromResult(0);
+
     /// <summary>Asks for a line of text. The default does nothing; platforms override it.</summary>
     /// <param name="title">The dialog title.</param>
     /// <param name="label">The label of the text box.</param>

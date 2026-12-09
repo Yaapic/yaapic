@@ -35,7 +35,7 @@ public static class FlowValueReader
             case FlowValueSources.Body:
                 return TryResolveBody(name, payload, out var node) ? [MockBodyPathResolver.ToConditionText(node)] : [];
             case FlowValueSources.Variable:
-                return variables.TryGet(name.Trim(), out var value) ? [value] : [];
+                return variables.TryGet(FlowVariableNames.Normalize(name), out var value) ? [value] : [];
             case FlowValueSources.Text:
                 return [VariableResolver.Resolve(name, variables).Text];
             default:

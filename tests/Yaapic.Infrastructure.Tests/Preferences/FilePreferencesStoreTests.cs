@@ -32,7 +32,7 @@ public sealed class FilePreferencesStoreTests : IDisposable
     [Fact]
     public async Task Pane_widths_round_trip()
     {
-        var preferences = new UserPreferences { Panes = PaneWidths.From(300, 400, 500) };
+        var preferences = new UserPreferences { Panes = PaneWidths.From(300, 400, 500, 350) };
 
         await new FilePreferencesStore(_dir).SaveAsync(preferences, Ct);
 
@@ -42,13 +42,14 @@ public sealed class FilePreferencesStoreTests : IDisposable
     [Fact]
     public async Task Pane_widths_are_stored_as_plain_numbers()
     {
-        await new FilePreferencesStore(_dir).SaveAsync(new UserPreferences { Panes = PaneWidths.From(300, 400, 500) }, Ct);
+        await new FilePreferencesStore(_dir).SaveAsync(new UserPreferences { Panes = PaneWidths.From(300, 400, 500, 350) }, Ct);
 
         var json = await File.ReadAllTextAsync(File_, Ct);
 
         Assert.Contains("\"sidebarWidth\": 300", json);
         Assert.Contains("\"runnerListWidth\": 400", json);
         Assert.Contains("\"loadTestListWidth\": 500", json);
+        Assert.Contains("\"flowsInspectorWidth\": 350", json);
     }
 
     [Fact]

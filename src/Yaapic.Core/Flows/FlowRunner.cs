@@ -55,7 +55,12 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             (status, error) = (RunStatus.Canceled, null);
         }
 
-        return new FlowRunResult(flow.Id, flow.Name, startedAt, _time.GetElapsedTime(started), status, error, context.Steps, [.. run.Variables.Select(v => v.Key)]);
+        return new FlowRunResult(flow.Id, flow.Name, startedAt, _time.GetElapsedTime(started), status, error, context.Steps, [.. run.Variables.Select(v => v.Key)])
+        {
+            Variables = options.KeepDetails
+                ? [.. run.Variables.Select(v => new FlowVariableValue(v.Key, _scripts.Redact(v.Value), v.IsSecret, run.SetBy.GetValueOrDefault(v.Key)))]
+                : [],
+        };
     }
 
     private abstract record Work;
@@ -75,7 +80,8 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
         RunRequestResult? Request = null,
         IReadOnlyList<JsonElement>? Items = null,
         Guid? CalledFlowId = null,
-        string? CalledFlowName = null);
+        string? CalledFlowName = null,
+        HttpResponseData? Response = null);
 
     // How a traversal ended; EndInput is the input payload of the end node that ended it, if any.
     private readonly record struct RunEnd(RunStatus Status, string? Error, FlowPayload? EndInput);
@@ -83,6 +89,8 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
     // What every traversal of one run shares, the root flow and its sub-flows alike.
     private sealed class RunContext(FlowRunner owner, FlowRunOptions options, IProgress<FlowRunProgress>? progress, CancellationToken ct)
     {
+        private long _keptBytes;
+
         public FlowRunner Owner { get; } = owner;
 
         public FlowRunOptions Options { get; } = options;
@@ -103,6 +111,24 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
         public RunEnd? Halt { get; set; }
 
         public void Add(FlowStepResult step) => Steps.Insert(Steps.FindLastIndex(s => s.Index < step.Index) + 1, step);
+
+        // The response a step keeps for the app: cut per step, none once the run budget is used (ADR 0032 amendment).
+        public (HttpResponseData? Response, bool Truncated) Keep(HttpResponseData? response)
+        {
+            if (!Options.KeepDetails || response is null)
+            {
+                return (null, false);
+            }
+
+            int length = Math.Min(response.Body.Length, FlowLimits.MaxKeptResponseBytes);
+            if (_keptBytes + length > FlowLimits.MaxKeptResponseBytesPerRun)
+            {
+                return (null, false);
+            }
+
+            _keptBytes += length;
+            return length == response.Body.Length ? (response, false) : (response with { Body = response.Body[..length] }, true);
+        }
     }
 
     private sealed class Run(RunContext context, FlowDefinition flow, List<KeyValueEntry> variables, int depth, int? parentIndex)
@@ -114,6 +140,9 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
         private readonly RunVariableState _state = context.State;
 
         public List<KeyValueEntry> Variables { get; } = variables;
+
+        // The name of the node that set each variable last; initial values have no entry.
+        public Dictionary<string, string> SetBy { get; } = [];
 
         public async Task<RunEnd> LoopAsync()
         {
@@ -148,6 +177,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 }
 
                 bool unrouted = done.Outcome == FlowStepOutcome.Error && !Targets(node, FlowPorts.Error).Any();
+                var (response, truncated) = context.Keep(done.Response);
                 var result = new FlowStepResult(
                     index, node.Id, node.Name, node.Kind, done.Outcome, unrouted ? null : done.Port, _owner._time.GetElapsedTime(started),
                     done.Request, done.Tests ?? [], done.Console ?? [], done.Error)
@@ -156,6 +186,8 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                     Depth = depth,
                     CalledFlowId = done.CalledFlowId,
                     CalledFlowName = done.CalledFlowName,
+                    Response = response,
+                    IsResponseTruncated = truncated,
                 };
                 context.Add(result);
                 context.Progress?.Report(new FlowRunProgress(result, null, context.Steps.Count, depth));
@@ -191,9 +223,9 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             }
 
             JsonElement item = frame.Items[frame.Next];
-            string name = frame.Node.ForEach!.ItemVariable;
-            Set(name, MockBodyPathResolver.ToConditionText(item));
-            Set(name + "Index", frame.Next.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            string name = FlowVariableNames.Normalize(frame.Node.ForEach!.ItemVariable);
+            Set(name, MockBodyPathResolver.ToConditionText(item), frame.Node);
+            Set(name + "Index", frame.Next.ToString(System.Globalization.CultureInfo.InvariantCulture), frame.Node);
             _stack.Push(frame with { Next = frame.Next + 1 });
             PushTargets(frame.Node, FlowPorts.Item, FlowPayload.FromItem(item, frame.Input));
         }
@@ -260,7 +292,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                     : [];
                 if ((values.Count > 0 ? values[0] : declared.Default) is { } value)
                 {
-                    run.Set(declared.Name, value);
+                    run.Set(declared.Name, value, node);
                 }
                 else
                 {
@@ -289,7 +321,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
 
                 if (run.Variables.FirstOrDefault(v => v.Key == declared.Name) is { } set)
                 {
-                    Set(row?.Variable ?? declared.Name, set.Value);
+                    Set(row?.Variable ?? declared.Name, set.Value, node);
                 }
                 else
                 {
@@ -320,7 +352,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 return null;
             }
 
-            SetAll(executed.Report.Locals);
+            SetAll(executed.Report.Locals, node);
             RunRequestResult result = executed.Result;
             FlowStepOutcome outcome = FlowStepOutcomes.From(result.Outcome);
             Guid sent = item.Request.Id;
@@ -337,7 +369,8 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                     : new FlowPayload(response.StatusCode, response.Headers, ScriptResponse.FromData(response).BodyText, sent, null);
             }
 
-            return new(outcome, outcome == FlowStepOutcome.Error ? FlowPorts.Error : FlowPorts.Out, output, result.Tests, result.Console, result.Error, result);
+            return new(outcome, outcome == FlowStepOutcome.Error ? FlowPorts.Error : FlowPorts.Out, output, result.Tests, result.Console, result.Error, result,
+                Response: executed.Report.Report?.Result.Response);
         }
 
         private async Task<NodeOutcome?> ScriptAsync(FlowNode node, FlowPayload input)
@@ -348,7 +381,7 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 return null;
             }
 
-            SetAll(run.Locals);
+            SetAll(run.Locals, node);
             return run.Error is null
                 ? new(FlowStepOutcomes.FromTests(run.Tests), FlowPorts.Out, input, run.Tests, run.Console)
                 : new(FlowStepOutcome.Error, FlowPorts.Error, input with { Error = run.Error }, run.Tests, run.Console, run.Error);
@@ -379,12 +412,13 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
                 IReadOnlyList<string> values = FlowValueReader.Read(assignment.Source, assignment.Name, input, Source(input));
                 if (values.Count > 0)
                 {
-                    Set(assignment.Variable, values[0]);
+                    Set(assignment.Variable, values[0], node);
                 }
                 else
                 {
-                    Variables.RemoveAll(v => v.Key == assignment.Variable);
-                    console.Add(new ConsoleEntry(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(assignment.Variable)));
+                    string name = FlowVariableNames.Normalize(assignment.Variable);
+                    Variables.RemoveAll(v => v.Key == name);
+                    console.Add(new ConsoleEntry(_owner._time.GetUtcNow(), ConsoleLevel.Warn, ConsoleSource.System, Strings.FlowVariableCleared(name)));
                 }
             }
 
@@ -413,16 +447,19 @@ public sealed class FlowRunner(RunStepExecutor step, FlowScriptRunner scripts, I
             }
         }
 
-        private void SetAll(IReadOnlyList<KeyValueEntry> entries)
+        private void SetAll(IReadOnlyList<KeyValueEntry> entries, FlowNode by)
         {
             foreach (KeyValueEntry entry in entries)
             {
-                Set(entry.Key, entry.Value);
+                Set(entry.Key, entry.Value, by);
             }
         }
 
-        private void Set(string name, string value)
+        // Names typed as " token " or "{{token}}" are stored as "token", the name a {{token}} reference looks up.
+        private void Set(string name, string value, FlowNode by)
         {
+            name = FlowVariableNames.Normalize(name);
+            SetBy[name] = by.Name;
             int index = Variables.FindIndex(v => v.Key == name);
             if (index >= 0)
             {

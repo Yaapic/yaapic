@@ -59,6 +59,22 @@ public static class FlowMap
         _ => "YaapicTextSecondaryBrush",
     }));
 
+    /// <summary>Gets a converter from the last run outcome of a flow to its list glyph (the item adds the text as name and tooltip).</summary>
+    public static FuncValueConverter<FlowListRun, string> LastRunGlyph { get; } = new(r => r switch
+    {
+        FlowListRun.Passed => "✓",
+        FlowListRun.Failed => "✕",
+        _ => "■",
+    });
+
+    /// <summary>Gets a converter from the last run outcome of a flow to the brush of its glyph.</summary>
+    public static FuncValueConverter<FlowListRun, IBrush?> LastRunBrush { get; } = new(r => BrushMap.Get(r switch
+    {
+        FlowListRun.Passed => "YaapicSuccessBrush",
+        FlowListRun.Failed => "YaapicDangerBrush",
+        _ => "YaapicTextSecondaryBrush",
+    }));
+
     /// <summary>Gets a converter from an issue severity to its glyph.</summary>
     public static FuncValueConverter<FlowIssueSeverity, string> IssueGlyph { get; } = new(s => s == FlowIssueSeverity.Error ? "✕" : "⚠");
 

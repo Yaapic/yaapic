@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Yaapic.App.WinUI.Presentation;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -125,7 +126,10 @@ public sealed partial class FlowNodeView : Canvas
         _brushes = brushes;
         _glow.Background = brushes.Accent;
         _summary.Foreground = _count.Foreground = _glyph.Foreground = brushes.Muted;
-        _warning.Foreground = brushes.Warning;
+        if (_node is not null)
+        {
+            ShowWarning();
+        }
         _ring.Stroke = brushes.Accent;
         foreach (var dot in _dots)
         {
@@ -200,10 +204,11 @@ public sealed partial class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.IsSelected):
                 ShowSelection();
                 break;
-            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
+            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText)
+                or nameof(FlowNodeViewModel.ConnectHint):
                 ShowRunState();
                 break;
-            case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
+            case nameof(FlowNodeViewModel.HasError) or nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.IssueText) or nameof(FlowNodeViewModel.ToolTipText):
                 ShowWarning();
                 break;
         }
@@ -222,16 +227,21 @@ public sealed partial class FlowNodeView : Canvas
         AutomationProperties.SetName(this, _node.AccessibleName);
     }
 
-    // The warning is also the node's help text: the content layer is not hit-tested (composition viewport), so no tooltip.
+    // The issues are also the node's help text and its outcome the full description: the content layer is not hit-tested
+    // (composition viewport), so there is no hover tooltip.
     private void ShowWarning()
     {
-        _warning.Visibility = _node!.HasWarning ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetHelpText(this, _node.HasWarning ? _node.WarningText : "");
+        _warning.Visibility = _node!.HasError || _node.HasWarning ? Visibility.Visible : Visibility.Collapsed;
+        _warning.Glyph = FlowMap.IssueGlyph(_node.HasError ? FlowIssueSeverity.Error : FlowIssueSeverity.Warning);
+        _warning.Foreground = _node.HasError ? _brushes.Error : _brushes.Warning;
+        AutomationProperties.SetHelpText(this, _node.IssueText);
+        AutomationProperties.SetFullDescription(this, _node.ToolTipText);
     }
 
     private void ShowSelection()
     {
-        var selected = _node?.IsSelected == true;
+        // While a connection is dragged, a node that can take it is outlined like a selected one.
+        var selected = _node?.IsSelected == true || _node?.ConnectHint == FlowConnectHint.Target;
         var state = _node?.RunState ?? FlowNodeRunState.None;
         var stateBrush = state switch
         {
@@ -276,7 +286,7 @@ public sealed partial class FlowNodeView : Canvas
             FlowNodeRunState.Failed or FlowNodeRunState.Error => _brushes.ErrorBackground,
             _ => _brushes.Card,
         };
-        Opacity = state == FlowNodeRunState.NotReached ? FlowRunMotion.NotReachedOpacity : 1;
+        Opacity = state == FlowNodeRunState.NotReached || _node?.ConnectHint == FlowConnectHint.Dimmed ? FlowRunMotion.NotReachedOpacity : 1;
         AutomationProperties.SetItemStatus(this, _node?.RunStateText ?? "");
         ShowGlow(state == FlowNodeRunState.Running);
         _badgeHost.Visibility = state == FlowNodeRunState.None ? Visibility.Collapsed : Visibility.Visible;

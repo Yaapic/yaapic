@@ -300,6 +300,8 @@ public sealed class FlowCanvasViewModelTests
         var centre = FlowGeometry.Snap(new FlowPoint((400 - _vm.OffsetX) / _vm.Zoom, (300 - _vm.OffsetY) / _vm.Zoom));
 
         _vm.AddNodeCommand.Execute(FlowNodeKind.Delay);
+        _vm.PointerPressed(5, 5, FlowPointerButton.Left, FlowModifiers.None); // a selected node would anchor the next one
+        _vm.PointerReleased(5, 5);
         _vm.AddNodeCommand.Execute(FlowNodeKind.Delay);
         _vm.AddNodeCommand.Execute(FlowNodeKind.Start);
 
@@ -360,8 +362,8 @@ public sealed class FlowCanvasViewModelTests
         Assert.Equal(
             ["", "POST Login", Strings.FlowsMissingRequest, "Lua", "JavaScript", "ok (+1)", "fine", "body items", "500 ms", "token (+1)", ""],
             _vm.Nodes.Select(n => n.Summary));
-        Assert.Equal([nodes[2].Id], _vm.Nodes.Where(n => n.HasWarning).Select(n => n.Id));
-        Assert.Equal(Strings.FlowsMissingRequest, _vm.Nodes[2].WarningText);
+        Assert.True(_vm.Nodes[2].HasWarning);
+        Assert.Contains(Strings.FlowsIssueRequestNotFound(_vm.Nodes[2].Title), _vm.Nodes[2].IssueText);
         Assert.Equal(Strings.FlowsNodeName(Strings.FlowsKindRequest, "Request"), _vm.Nodes[1].AccessibleName);
         Assert.Equal([Strings.FlowsPortOut, Strings.FlowsPortError], _vm.Nodes[1].Ports.Where(p => p.IsOutput).Select(p => p.Label));
         Assert.Equal([""], _vm.Nodes[0].Ports.Select(p => p.Label));
@@ -370,7 +372,7 @@ public sealed class FlowCanvasViewModelTests
         resolver.Items[gone] = new RunItem(HttpRequestDefinition.Create("Back"), "");
         _vm.SetRequests(resolver);
         Assert.Equal("GET Back", _vm.Nodes[2].Summary);
-        Assert.False(_vm.Nodes[2].HasWarning);
+        Assert.DoesNotContain(Strings.FlowsIssueRequestNotFound(_vm.Nodes[2].Title), _vm.Nodes[2].IssueText);
     }
 
     private static FlowStepResult StepOf(FlowNode node, FlowStepOutcome outcome, string? port) =>

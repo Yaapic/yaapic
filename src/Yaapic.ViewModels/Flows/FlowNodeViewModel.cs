@@ -26,6 +26,9 @@ public sealed partial class FlowNodeViewModel : ObservableObject
     private bool _isSelected;
 
     [ObservableProperty]
+    private FlowConnectHint _connectHint;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RunStateText))]
     private FlowNodeRunState _runState;
 
@@ -34,10 +37,19 @@ public sealed partial class FlowNodeViewModel : ObservableObject
     private int _runCount;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToolTipText))]
+    private bool _hasError;
+
+    [ObservableProperty]
     private bool _hasWarning;
 
     [ObservableProperty]
-    private string _warningText = "";
+    [NotifyPropertyChangedFor(nameof(ToolTipText))]
+    private string _issueText = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ToolTipText))]
+    private string _runDetail = "";
 
     /// <summary>Initializes a new instance of the <see cref="FlowNodeViewModel"/> class.</summary>
     /// <param name="id">The node id.</param>
@@ -90,6 +102,9 @@ public sealed partial class FlowNodeViewModel : ObservableObject
         FlowNodeRunState.NotReached => Strings.FlowsRunNotReached,
         _ => "",
     };
+
+    /// <summary>Gets the tooltip: the validation issues of the node, then the outcome of its last step.</summary>
+    public string ToolTipText => string.Join("\n", new[] { IssueText, RunDetail }.Where(t => t.Length > 0));
 
     /// <summary>Gets the run count text, empty unless the node ran more than once.</summary>
     public string RunCountText => RunCount > 1 ? "×" + RunCount.ToString(CultureInfo.CurrentCulture) : "";

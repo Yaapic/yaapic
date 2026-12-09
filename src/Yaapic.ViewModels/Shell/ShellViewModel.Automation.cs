@@ -64,7 +64,16 @@ public sealed partial class ShellViewModel
         }
 
         Flows = flows;
-        flows.OpenRequestRequested += (_, id) => Collections.OpenRequest(id);
+        flows.OpenRequestRequested += (_, id) =>
+        {
+            Collections.OpenRequest(id);
+            // A request opened from a flow offers and colours the flow variables its node sees, until it is opened from another flow node.
+            if (Tabs.Tabs.FirstOrDefault(t => t.Id == id) is { } tab)
+            {
+                var (variables, reasons) = flows.FlowVariablesFor(id);
+                tab.Variables.SetFlowVariables(variables, reasons.Count > 0 ? reasons : null);
+            }
+        };
         Collections.Refreshed += (_, _) => flows.SetTree(Collections.Tree);
         flows.SetTree(Collections.Tree);
         OnPropertyChanged(nameof(Flows));

@@ -1,3 +1,5 @@
+using Yaapic.Core.Flows.Canvas;
+
 namespace Yaapic.ViewModels.Flows;
 
 /// <summary>The pointer button of a canvas press.</summary>
@@ -25,6 +27,9 @@ public enum FlowModifiers
 
     /// <summary>Control.</summary>
     Control = 2,
+
+    /// <summary>Alt.</summary>
+    Alt = 4,
 }
 
 /// <summary>The keys the canvas handles.</summary>
@@ -53,6 +58,85 @@ public enum FlowKey
 
     /// <summary>Y: redo with Control.</summary>
     Y,
+
+    /// <summary>A: select every node with Control.</summary>
+    A,
+
+    /// <summary>C: copy the selected nodes with Control.</summary>
+    C,
+
+    /// <summary>X: cut the selected nodes with Control.</summary>
+    X,
+
+    /// <summary>V: paste the copied nodes with Control.</summary>
+    V,
+
+    /// <summary>S: save with Control.</summary>
+    S,
+
+    /// <summary>Enter: run with Control.</summary>
+    Enter,
+
+    /// <summary>F2: rename the selected node.</summary>
+    F2,
+
+    /// <summary>F5: run (stop with Shift).</summary>
+    F5,
+
+    /// <summary>0: fit to view with Control.</summary>
+    Zero,
+
+    /// <summary>Plus or equals: zoom in with Control.</summary>
+    Plus,
+
+    /// <summary>Minus: zoom out with Control.</summary>
+    Minus,
+}
+
+/// <summary>What a context menu request points at.</summary>
+public enum FlowContextTarget
+{
+    /// <summary>The empty canvas.</summary>
+    Background,
+
+    /// <summary>A node.</summary>
+    Node,
+
+    /// <summary>An edge.</summary>
+    Edge,
+}
+
+/// <summary>How a node shows while a connection is being dragged.</summary>
+public enum FlowConnectHint
+{
+    /// <summary>No connection in progress, or the node the connection starts from.</summary>
+    None,
+
+    /// <summary>The connection can be dropped on the node: highlighted.</summary>
+    Target,
+
+    /// <summary>The connection cannot end on the node: dimmed.</summary>
+    Dimmed,
+}
+
+/// <summary>The label of a port shown on hover, for ports that draw no label of their own.</summary>
+/// <param name="Text">The port label.</param>
+/// <param name="Position">The port centre, in screen pixels.</param>
+public sealed record FlowPortHint(string Text, FlowPoint Position);
+
+/// <summary>One entry of a canvas context menu, built by the view models and drawn by the views.</summary>
+/// <param name="Text">The label; empty for a separator.</param>
+/// <param name="Execute">The action, or <see langword="null"/> for a separator or a submenu.</param>
+/// <param name="IsEnabled">Whether the entry can be used.</param>
+/// <param name="Shortcut">The shortcut hint shown beside the label, or <see langword="null"/>.</param>
+/// <param name="Children">The entries of a submenu, or <see langword="null"/>.</param>
+public sealed record FlowMenuItem(string Text, Action? Execute = null, bool IsEnabled = true, string? Shortcut = null, IReadOnlyList<FlowMenuItem>? Children = null)
+{
+    /// <summary>Gets a separator line.</summary>
+    public static FlowMenuItem Separator { get; } = new("");
+
+    /// <summary>Gets a value indicating whether this entry is a separator.</summary>
+    public bool IsSeparator => Text.Length == 0;
 }
 
 /// <summary>The outcome badge of a node in the current run.</summary>

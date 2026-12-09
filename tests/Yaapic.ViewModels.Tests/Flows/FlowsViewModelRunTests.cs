@@ -29,7 +29,9 @@ internal static class FlowsRig
         ConsoleViewModel console,
         FakeHttpTransport? transport = null,
         FakeScriptEngine? engine = null,
-        FakeVariableScopeProvider? provider = null)
+        FakeVariableScopeProvider? provider = null,
+        IFlowBundleFormat? format = null,
+        Yaapic.Core.Import.IImportInputReader? files = null)
     {
         transport ??= new FakeHttpTransport((r, _) => Task.FromResult(
             SendResult.Success(new HttpResponseData(200, "OK", [], [1], TimeSpan.FromMilliseconds(5), r.Url))));
@@ -44,7 +46,9 @@ internal static class FlowsRig
             console,
             new RunStepExecutor(new ScriptedRequestSender(sender, registry, time), new FakeScriptChainProvider(), scopes),
             new FlowScriptRunner(sender, registry, time, scopes),
-            time);
+            time,
+            flowFormat: format,
+            files: files);
     }
 }
 
@@ -123,6 +127,63 @@ public sealed class FlowsViewModelRunTests
     }
 
     [Fact]
+    public async Task A_request_step_shows_its_response_and_opens_its_request()
+    {
+        var transport = new FakeHttpTransport((r, _) => Task.FromResult(SendResult.Success(new HttpResponseData(
+            200, "OK", [new("Content-Type", "application/json"), new("X-Id", "7")], Encoding.UTF8.GetBytes("{\"a\":1}"), TimeSpan.FromMilliseconds(5), r.Url))));
+        var vm = await LoadedAsync(transport);
+        Guid? opened = null;
+        vm.OpenRequestRequested += (_, id) => opened = id;
+
+        await vm.RunCommand.ExecuteAsync(null);
+        vm.SelectedStep = vm.Steps[1];
+
+        var call = vm.Steps[1];
+        Assert.True(call.HasResponse);
+        Assert.Equal("GET http://h/a", call.RequestLine);
+        Assert.Equal("200 OK · 7 B", call.ResponseStatusLine);
+        Assert.Equal("{\n  \"a\": 1\n}", call.ResponseBody);
+        Assert.Equal("json", call.ResponseLanguage);
+        Assert.Equal(2, call.ResponseHeaders.Count);
+        Assert.Equal(Strings.FlowsStepHeaders(2), call.ResponseHeadersTitle);
+        Assert.Equal("", call.ResponseNote);
+        Assert.False(vm.Steps[2].HasResponse);
+        Assert.True(vm.OpenStepRequestCommand.CanExecute(null));
+        vm.OpenStepRequestCommand.Execute(null);
+        Assert.Equal(_request.Id, opened);
+        vm.SelectedStep = vm.Steps[2];
+        Assert.False(vm.OpenStepRequestCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task A_run_lists_the_final_variables_with_secrets_masked()
+    {
+        var set = FlowNode.Create(FlowNodeKind.SetVariable, "Set", 200, 0) with
+        {
+            Assignments = [new FlowAssignment("id", FlowValueSources.Text, "42")],
+        };
+        var flow = new FlowDefinition(
+            Guid.NewGuid(),
+            "vars",
+            [new KeyValueEntry("key", "hidden", IsSecret: true)],
+            [_start, set],
+            [new FlowEdge(Guid.NewGuid(), _start.Id, FlowPorts.Out, set.Id)]);
+        var vm = await LoadedAsync(flows: flow);
+
+        await vm.RunCommand.ExecuteAsync(null);
+
+        Assert.Equal(
+            [
+                new FlowVariableRow("key", Yaapic.ViewModels.Editing.KeyValueRowViewModel.Mask, Strings.FlowsVariableInitial),
+                new FlowVariableRow("id", "42", Strings.FlowsVariableSetBy("Set")),
+            ],
+            vm.Variables);
+        Assert.True(vm.HasVariables);
+        Assert.Equal($"{Strings.FlowsResultsVariables} (2)", vm.VariablesTitle);
+        Assert.Equal("id = 42", vm.Variables[1].ToString());
+    }
+
+    [Fact]
     public async Task A_finished_run_leaves_the_canvas_finished_with_unvisited_nodes_not_reached()
     {
         var orphan = FlowNode.Create(FlowNodeKind.End, "Orphan", 600, 200);
@@ -161,6 +222,48 @@ public sealed class FlowsViewModelRunTests
         Assert.Equal("edited", vm.Result!.FlowName);
         Assert.Equal(saves, _store.SaveCount);
         Assert.True(vm.IsDirty);
+    }
+
+    [Fact]
+    public async Task Run_help_text_gives_the_reason_while_an_error_blocks_the_run()
+    {
+        var vm = await LoadedAsync();
+        Assert.Equal(Strings.FlowsRunTip, vm.RunHelpText);
+
+        vm.Canvas.Apply(vm.Canvas.Definition with { Nodes = [.. vm.Canvas.Definition.Nodes, FlowNode.Create(FlowNodeKind.Start, "Again", 0, 200)] });
+
+        Assert.Equal(vm.Issues.RunBlockedText, vm.RunHelpText);
+        Assert.NotEqual(Strings.FlowsRunTip, vm.RunHelpText);
+    }
+
+    [Fact]
+    public async Task Selecting_a_node_after_a_run_selects_its_step_and_opens_the_results()
+    {
+        var vm = await LoadedAsync();
+        await vm.RunCommand.ExecuteAsync(null);
+        vm.IsResultsExpanded = false;
+        vm.Filter = FlowStepFilter.Failed;
+
+        vm.Canvas.Select(_call.Id);
+
+        Assert.Equal(_call.Id, vm.SelectedStep?.Step.NodeId);
+        Assert.True(vm.IsResultsExpanded);
+        Assert.Equal(FlowStepFilter.All, vm.Filter);
+        Assert.Equal(_call.Id, vm.Canvas.SelectedNode?.Id);
+    }
+
+    [Fact]
+    public async Task Selecting_a_node_that_did_not_run_keeps_the_step_selection()
+    {
+        var orphan = FlowNode.Create(FlowNodeKind.End, "Orphan", 600, 200);
+        var vm = await LoadedAsync(flows: Flow() with { Nodes = [_start, _call, _check, _end, orphan] });
+        await vm.RunCommand.ExecuteAsync(null);
+        vm.Canvas.Select(_call.Id);
+        var selected = vm.SelectedStep;
+
+        vm.Canvas.Select(orphan.Id);
+
+        Assert.Same(selected, vm.SelectedStep);
     }
 
     [Fact]

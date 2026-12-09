@@ -42,8 +42,10 @@ internal static class PaneResizer
     /// <param name="pane">The pane, which gives the limits and the remembered width.</param>
     /// <param name="settings">The remembered widths.</param>
     /// <param name="reserved">The width the rest of the layout needs next to the pane; a narrow window shrinks the pane towards its default width, no further.</param>
-    public static void Attach(Control host, Control target, Control handle, PaneId pane, PaneLayoutSettings settings, double reserved)
+    /// <param name="fromRight"><see langword="true"/> when the pane is at the right edge and the handle on its left edge, so that dragging left widens it.</param>
+    public static void Attach(Control host, Control target, Control handle, PaneId pane, PaneLayoutSettings settings, double reserved, bool fromRight = false)
     {
+        var sign = fromRight ? -1 : 1;
         var desired = settings.Get(pane);
         var current = desired;
         var dragging = false;
@@ -85,7 +87,7 @@ internal static class PaneResizer
             if (dragging)
             {
                 var x = e.GetPosition(host).X;
-                Apply(current + x - lastX);
+                Apply(current + sign * (x - lastX));
                 lastX = x;
             }
         };
@@ -104,7 +106,7 @@ internal static class PaneResizer
         {
             if (e.Key is Key.Left or Key.Right)
             {
-                Commit(current + (e.Key == Key.Left ? -Step : Step));
+                Commit(current + (e.Key == Key.Left ? -Step : Step) * sign);
                 e.Handled = true;
             }
         };

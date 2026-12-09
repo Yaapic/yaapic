@@ -1,5 +1,6 @@
 using Yaapic.Core.Runner;
 using Yaapic.Domain.Flows;
+using Yaapic.Domain.Http;
 using Yaapic.Domain.Scripting;
 
 namespace Yaapic.Core.Flows;
@@ -40,4 +41,14 @@ public sealed record FlowStepResult(
 
     /// <summary>Gets the name of the flow a <c>flow</c> step called, or <see langword="null"/> when it was not found.</summary>
     public string? CalledFlowName { get; init; }
+
+    /// <summary>
+    /// Gets the response of a request step, its body cut to <see cref="FlowLimits.MaxKeptResponseBytes"/>; <see langword="null"/>
+    /// for other kinds, when no response came, or when the run did not keep its details (<see cref="FlowRunOptions.KeepDetails"/>)
+    /// or had used its response budget. Kept in memory for the app only, never written to reports.
+    /// </summary>
+    public HttpResponseData? Response { get; init; }
+
+    /// <summary>Gets a value indicating whether the body of <see cref="Response"/> was cut.</summary>
+    public bool IsResponseTruncated { get; init; }
 }

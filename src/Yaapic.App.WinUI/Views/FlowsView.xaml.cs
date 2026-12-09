@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -5,6 +6,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 using Windows.UI.Core;
+using Yaapic.Core.Preferences;
+using Yaapic.Core.Flows.Canvas;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -45,6 +48,9 @@ public sealed partial class FlowsView : UserControl
         }
 
         FilterChips.SelectedIndex = 0;
+        // Bubbling, so a text box or the canvas that handles a key itself keeps it; the rest reaches the section shortcuts.
+        KeyDown += OnSectionKeyDown;
+        _ = new ColumnResizer(Root, InspectorHost, InspectorSplitter, PaneId.FlowsInspector, ((App)Application.Current).Panes, 180 + 360, fromRight: true);
     }
 
     /// <summary>Gets or sets the Flows view model.</summary>
@@ -59,15 +65,21 @@ public sealed partial class FlowsView : UserControl
         if (old is not null)
         {
             old.PropertyChanged -= OnViewModelPropertyChanged;
+            old.FilteredFlows.CollectionChanged -= OnFilteredFlowsChanged;
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
+            old.Canvas.RenameRequested -= OnRenameRequested;
+            old.Canvas.ConnectionDropped -= OnConnectionDropped;
         }
 
         if (ViewModel is { } vm)
         {
             vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.FilteredFlows.CollectionChanged += OnFilteredFlowsChanged;
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
+            vm.Canvas.RenameRequested += OnRenameRequested;
+            vm.Canvas.ConnectionDropped += OnConnectionDropped;
         }
 
         Bindings.Update();
@@ -98,6 +110,136 @@ public sealed partial class FlowsView : UserControl
             or nameof(FlowInspectorViewModel.ForEachSource) or nameof(FlowInspectorViewModel.NodeKind))
         {
             SyncPickers();
+        }
+    }
+
+    private void OnSectionKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (!e.Handled && ViewModel is { } vm && FlowCanvas.MapKey(e.Key) is { } key)
+        {
+            e.Handled = vm.HandleShortcut(key, FlowCanvas.HeldModifiers());
+        }
+    }
+
+    // Queued so the focus survives a menu closing and handing focus back to the canvas.
+    private void OnRenameRequested(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(() =>
+    {
+        NodeNameBox.Focus(FocusState.Keyboard);
+        NodeNameBox.SelectAll();
+    });
+
+    private void OnCanvasContextMenu(object? sender, Windows.Foundation.Point position)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        ShowMenu(vm.BuildContextMenu(position.X, position.Y), position);
+    }
+
+    // Built on each click: the entries depend on the current selection.
+    private void OnArrangeClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            ShowMenu(vm.BuildArrangeMenu(), new Windows.Foundation.Point(0, ArrangeButton.ActualHeight), ArrangeButton);
+        }
+    }
+
+    private void OnTransferClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            ShowMenu(vm.BuildTransferMenu(), new Windows.Foundation.Point(0, TransferButton.ActualHeight), TransferButton);
+        }
+    }
+
+    // A connection released on empty canvas: the node-kind menu opens where it was dropped.
+    private void OnConnectionDropped(object? sender, FlowPoint point)
+    {
+        if (ViewModel is { } vm)
+        {
+            ShowMenu(vm.BuildDropMenu(point.X, point.Y), new Windows.Foundation.Point(point.X, point.Y));
+        }
+    }
+
+    // The flow under the pointer is selected first (asking about unsaved edits), then the menu acts on it.
+    private async void OnFlowListContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        var position = args.TryGetPosition(FlowList, out var p) ? p : new Windows.Foundation.Point(8, 8);
+        if ((args.OriginalSource as FrameworkElement)?.DataContext is FlowListItemViewModel item && !await vm.SelectAsync(item))
+        {
+            return;
+        }
+
+        ShowMenu(vm.BuildFlowListMenu(), position, FlowList);
+    }
+
+    private void OnFlowListDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (ViewModel is { } vm && (e.OriginalSource as FrameworkElement)?.DataContext is FlowListItemViewModel)
+        {
+            vm.RenameCommand.Execute(null);
+        }
+    }
+
+    private void OnFlowListKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.F2 && ViewModel is { } vm)
+        {
+            vm.RenameCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnFilteredFlowsChanged(object? sender, NotifyCollectionChangedEventArgs e) => SyncFlowSelection();
+
+    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Windows.Foundation.Point position, FrameworkElement? target = null)
+    {
+        var menu = new MenuFlyout();
+        foreach (var item in Build(items))
+        {
+            menu.Items.Add(item);
+        }
+
+        menu.ShowAt(target ?? CanvasView, new Microsoft.UI.Xaml.Controls.Primitives.FlyoutShowOptions { Position = position });
+    }
+
+    private static IEnumerable<MenuFlyoutItemBase> Build(IReadOnlyList<FlowMenuItem> items)
+    {
+        foreach (var item in items)
+        {
+            if (item.IsSeparator)
+            {
+                yield return new MenuFlyoutSeparator();
+            }
+            else if (item.Children is { } children)
+            {
+                var sub = new MenuFlyoutSubItem { Text = item.Text, IsEnabled = item.IsEnabled };
+                foreach (var child in Build(children))
+                {
+                    sub.Items.Add(child);
+                }
+
+                yield return sub;
+            }
+            else
+            {
+                var entry = new MenuFlyoutItem { Text = item.Text, IsEnabled = item.IsEnabled, KeyboardAcceleratorTextOverride = item.Shortcut ?? "" };
+                if (item.Execute is { } execute)
+                {
+                    entry.Click += (_, _) => execute();
+                }
+
+                yield return entry;
+            }
         }
     }
 
@@ -148,13 +290,14 @@ public sealed partial class FlowsView : UserControl
 
     private async void OnFlowSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_syncing || ViewModel is not { } vm)
+        // A null selection is the list losing the selected flow to the search filter, not a user choice.
+        if (_syncing || ViewModel is not { } vm || FlowList.SelectedItem is not FlowListItemViewModel chosen)
         {
             return;
         }
 
         // Only a user click reaches here; the view model asks about unsaved edits and may refuse.
-        if (!await vm.SelectAsync((FlowListItemViewModel?)FlowList.SelectedItem))
+        if (!await vm.SelectAsync(chosen))
         {
             SyncFlowSelection();
         }
@@ -190,7 +333,11 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
-    private void OnIssueClick(object sender, ItemClickEventArgs e) => ViewModel?.Issues.SelectIssueCommand.Execute(e.ClickedItem as FlowIssueRow);
+    private void OnIssueClick(object sender, ItemClickEventArgs e)
+    {
+        ViewModel?.Issues.SelectIssueCommand.Execute(e.ClickedItem as FlowIssueRow);
+        IssuesPill.Flyout?.Hide();
+    }
 
     private void OnRequestSearchFocused(object sender, RoutedEventArgs e) => RequestSearch.IsSuggestionListOpen = true;
 

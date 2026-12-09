@@ -3,6 +3,7 @@ using Yaapic.Core.Flows;
 using Yaapic.Core.Http;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Scripting;
+using Yaapic.Core.Secrets;
 using Yaapic.Core.Variables;
 using Yaapic.Domain.Collections;
 using Yaapic.Domain.Environments;
@@ -76,7 +77,8 @@ public class FlowRunnerTests
         public Rig(
             Graph graph,
             Func<ScriptInvocation, ScriptRunResult>? reply = null,
-            Func<ResolvedRequest, CancellationToken, Task<SendResult>>? send = null)
+            Func<ResolvedRequest, CancellationToken, Task<SendResult>>? send = null,
+            ISecretRedactor? redactor = null)
         {
             Transport = new FakeHttpTransport(send ?? ((_, _) => Task.FromResult(SendResult.Success(Response(200)))));
             ScriptEngineRegistry registry = new();
@@ -85,7 +87,7 @@ public class FlowRunnerTests
             var sender = new RequestSender(Transport);
             Runner = new FlowRunner(
                 new RunStepExecutor(new ScriptedRequestSender(sender, registry, Time), new FakeScriptChainProvider(), scopes),
-                new FlowScriptRunner(sender, registry, Time, scopes),
+                new FlowScriptRunner(sender, registry, Time, scopes, redactor),
                 new TreeFlowRequestResolver(graph.Requests),
                 Time);
         }
@@ -98,8 +100,8 @@ public class FlowRunnerTests
 
         public string[] Sent => [.. Transport.Requests.Select(r => r.Url)];
 
-        public Task<FlowRunResult> RunAsync(Graph graph, IProgress<FlowRunProgress>? progress = null, CancellationToken? ct = null) =>
-            Runner.RunAsync(graph.Build(), new FlowRunOptions(PersistVariables: false), progress, ct ?? TestContext.Current.CancellationToken);
+        public Task<FlowRunResult> RunAsync(Graph graph, IProgress<FlowRunProgress>? progress = null, CancellationToken? ct = null, bool keepDetails = false) =>
+            Runner.RunAsync(graph.Build(), new FlowRunOptions(PersistVariables: false, KeepDetails: keepDetails), progress, ct ?? TestContext.Current.CancellationToken);
     }
 
     private static HttpResponseData Response(int status, string body = "") =>
@@ -310,6 +312,23 @@ public class FlowRunnerTests
     }
 
     [Fact]
+    public async Task Names_typed_with_braces_or_spaces_are_stored_under_the_bare_name()
+    {
+        Graph g = new();
+        FlowNode set = g.Add(FlowNodeKind.SetVariable, "set", n => n with
+        {
+            Assignments = [new FlowAssignment(" {{id}} ", FlowValueSources.Text, "42"), new FlowAssignment("copy ", FlowValueSources.Variable, "{{ id }}")],
+        });
+        g.Link(g.Start, FlowPorts.Out, set).Link(set, FlowPorts.Out, g.Request("get", "http://h/{{id}}/{{copy}}"));
+        var rig = new Rig(g);
+
+        var result = await rig.RunAsync(g);
+
+        Assert.Equal(["http://h/42/42"], rig.Sent);
+        Assert.Equal(["id", "copy"], result.VariableNames);
+    }
+
+    [Fact]
     public async Task A_missing_value_clears_the_variable_with_a_warning()
     {
         Graph g = new();
@@ -325,6 +344,70 @@ public class FlowRunnerTests
         var warning = Assert.Single(result.Steps[1].Console);
         Assert.Equal(ConsoleLevel.Warn, warning.Level);
         Assert.Equal(Strings.FlowVariableCleared("id"), warning.Message);
+    }
+
+    [Fact]
+    public async Task Details_are_kept_only_when_asked()
+    {
+        Graph g = new();
+        FlowNode request = g.Request("get", "http://h/a");
+        FlowNode set = g.Add(FlowNodeKind.SetVariable, "set", n => n with { Assignments = [new FlowAssignment("id", FlowValueSources.Text, "42")] });
+        g.Link(g.Start, FlowPorts.Out, request).Link(request, FlowPorts.Out, set);
+
+        var plain = await new Rig(g, send: Reply(200, "{\"a\":1}")).RunAsync(g);
+        var kept = await new Rig(g, send: Reply(200, "{\"a\":1}")).RunAsync(g, keepDetails: true);
+
+        Assert.Null(plain.Steps[1].Response);
+        Assert.Empty(plain.Variables);
+        Assert.Equal("{\"a\":1}", Encoding.UTF8.GetString(kept.Steps[1].Response!.Body));
+        Assert.False(kept.Steps[1].IsResponseTruncated);
+        Assert.Null(kept.Steps[2].Response);
+        Assert.Equal([new FlowVariableValue("id", "42", false, "set")], kept.Variables);
+    }
+
+    [Fact]
+    public async Task A_kept_response_body_is_cut_and_the_run_budget_drops_later_ones()
+    {
+        Graph g = new();
+        FlowNode loop = g.Add(FlowNodeKind.ForEach, "loop", n => Text(n, "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70]", "i"));
+        FlowNode request = g.Request("get", "http://h/a");
+        g.Link(g.Start, FlowPorts.Out, loop).Link(loop, FlowPorts.Item, request);
+        string big = new('x', FlowLimits.MaxKeptResponseBytes + 10);
+        var rig = new Rig(g, send: Reply(200, big));
+
+        var result = await rig.RunAsync(g, keepDetails: true);
+
+        var requests = result.Steps.Where(s => s.Kind == FlowNodeKind.Request).ToList();
+        Assert.Equal(70, requests.Count);
+        Assert.Equal(FlowLimits.MaxKeptResponseBytes, requests[0].Response!.Body.Length);
+        Assert.True(requests[0].IsResponseTruncated);
+        int kept = FlowLimits.MaxKeptResponseBytesPerRun / FlowLimits.MaxKeptResponseBytes;
+        Assert.All(requests.Take(kept), s => Assert.NotNull(s.Response));
+        Assert.All(requests.Skip(kept), s => Assert.Null(s.Response));
+    }
+
+    [Fact]
+    public async Task Kept_variable_values_name_their_setter_and_mask_vault_values()
+    {
+        Graph g = new();
+        g.Variables.Add(new KeyValueEntry("base", "http://h"));
+        g.Variables.Add(new KeyValueEntry("key", "k", IsSecret: true));
+        FlowNode set = g.Add(FlowNodeKind.SetVariable, "set", n => n with { Assignments = [new FlowAssignment("token", FlowValueSources.Text, "Bearer s3cret-value")] });
+        FlowNode loop = g.Add(FlowNodeKind.ForEach, "loop", n => Text(n, "[\"a\"]", "item"));
+        g.Link(g.Start, FlowPorts.Out, set).Link(set, FlowPorts.Out, loop);
+        var rig = new Rig(g, redactor: new FixedSecretRedactor(["s3cret-value"]));
+
+        var result = await rig.RunAsync(g, keepDetails: true);
+
+        Assert.Equal(
+            [
+                new FlowVariableValue("base", "http://h", false, null),
+                new FlowVariableValue("key", "k", true, null),
+                new FlowVariableValue("token", "Bearer ••••", false, "set"),
+                new FlowVariableValue("item", "a", false, "loop"),
+                new FlowVariableValue("itemIndex", "0", false, "loop"),
+            ],
+            result.Variables);
     }
 
     [Fact]

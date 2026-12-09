@@ -22,6 +22,7 @@ internal sealed class ColumnResizer
     private double _desired;
     private double _current;
     private bool _dragging;
+    private readonly int _sign;
     private double _lastX;
 
     /// <summary>Wires a handle that resizes a grid column.</summary>
@@ -45,16 +46,18 @@ internal sealed class ColumnResizer
     /// <param name="pane">The pane, which gives the limits and the remembered width.</param>
     /// <param name="settings">The remembered widths.</param>
     /// <param name="reserved">The width the rest of the layout needs next to the pane; a narrow window shrinks the pane towards its default width, no further.</param>
-    public ColumnResizer(Grid host, FrameworkElement target, SplitterHandle handle, PaneId pane, PaneLayoutSettings settings, double reserved)
-        : this(host, handle, pane, settings, reserved, PaneLimits.Default(pane), w => target.Width = w)
+    /// <param name="fromRight"><see langword="true"/> when the pane is at the right edge and the handle on its left edge, so that dragging left widens it.</param>
+    public ColumnResizer(Grid host, FrameworkElement target, SplitterHandle handle, PaneId pane, PaneLayoutSettings settings, double reserved, bool fromRight = false)
+        : this(host, handle, pane, settings, reserved, PaneLimits.Default(pane), w => target.Width = w, fromRight)
     {
         target.MinWidth = PaneLimits.Min(pane);
         target.MaxWidth = PaneLimits.Max(pane);
         Apply(_desired);
     }
 
-    private ColumnResizer(Grid host, SplitterHandle handle, PaneId pane, PaneLayoutSettings settings, double reserved, double capFloor, Action<double> apply)
+    private ColumnResizer(Grid host, SplitterHandle handle, PaneId pane, PaneLayoutSettings settings, double reserved, double capFloor, Action<double> apply, bool fromRight = false)
     {
+        _sign = fromRight ? -1 : 1;
         _host = host;
         _handle = handle;
         _pane = pane;
@@ -89,7 +92,7 @@ internal sealed class ColumnResizer
         if (_dragging)
         {
             var x = e.GetCurrentPoint(null).Position.X;
-            Apply(_current + x - _lastX);
+            Apply(_current + _sign * (x - _lastX));
             _lastX = x;
         }
     }
@@ -109,8 +112,8 @@ internal sealed class ColumnResizer
     {
         switch (e.Key)
         {
-            case Windows.System.VirtualKey.Left: Commit(_current - Step); break;
-            case Windows.System.VirtualKey.Right: Commit(_current + Step); break;
+            case Windows.System.VirtualKey.Left: Commit(_current - _sign * Step); break;
+            case Windows.System.VirtualKey.Right: Commit(_current + _sign * Step); break;
             default: return;
         }
 

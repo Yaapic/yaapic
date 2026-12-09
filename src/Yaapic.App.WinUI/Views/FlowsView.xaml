@@ -7,48 +7,108 @@
     xmlns:v="using:Yaapic.App.WinUI.Views"
     xmlns:ic="using:FluentIcons.WinUI"
     xmlns:f="using:Yaapic.ViewModels.Flows"
-    xmlns:rt="using:Yaapic.ViewModels.Responses">
+    xmlns:rt="using:Yaapic.ViewModels.Responses"
+    xmlns:d="using:Yaapic.Domain.Http">
+  <UserControl.Resources>
+    <!-- Toolbar: every control is one control height tall (32); text buttons share one style, icon buttons are 32 squares, groups are split by one separator. -->
+    <Style x:Key="FlowToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource YaapicDialogButtonStyle}">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarAccentStyle" TargetType="Button" BasedOn="{StaticResource YaapicPrimaryButtonStyle}">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarDropDownStyle" TargetType="DropDownButton">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="MinHeight" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="{StaticResource YaapicRadiusControl}"/>
+    </Style>
+    <Style x:Key="FlowToolbarIconStyle" TargetType="Button" BasedOn="{StaticResource YaapicIconButtonStyle}">
+      <Setter Property="Width" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="MinHeight" Value="{StaticResource YaapicControlHeight}"/>
+    </Style>
+    <!-- The zoom readout: borderless like the icon buttons, resets the zoom to 100 %. -->
+    <Style x:Key="FlowToolbarZoomStyle" TargetType="Button" BasedOn="{StaticResource FlowToolbarIconStyle}">
+      <Setter Property="Width" Value="NaN"/>
+      <Setter Property="MinWidth" Value="56"/>
+      <Setter Property="Padding" Value="8,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarGroupStyle" TargetType="StackPanel">
+      <Setter Property="Margin" Value="0,0,8,4"/>
+      <Setter Property="Padding" Value="8,0,0,0"/>
+      <Setter Property="BorderThickness" Value="1,0,0,0"/>
+      <Setter Property="BorderBrush" Value="{ThemeResource YaapicBorderDefaultBrush}"/>
+    </Style>
+    <!-- The variable box is flat (its host draws the frame), so the inspector frames it like a text box. -->
+    <Style x:Key="FlowFieldFrameStyle" TargetType="Border">
+      <Setter Property="MinHeight" Value="32"/>
+      <Setter Property="Background" Value="{ThemeResource YaapicSurfaceSunkenBrush}"/>
+      <Setter Property="BorderBrush" Value="{ThemeResource YaapicBorderControlBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="{StaticResource YaapicRadiusControl}"/>
+    </Style>
+  </UserControl.Resources>
   <Grid x:Name="Root">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="180"/>
       <ColumnDefinition Width="*" MinWidth="360"/>
-      <ColumnDefinition Width="220"/>
+      <ColumnDefinition Width="Auto"/>
     </Grid.ColumnDefinitions>
 
     <!-- Flows -->
     <Grid Padding="12" RowSpacing="8" BorderThickness="0,0,1,0" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
-      <ListView x:Name="FlowList" SelectionMode="Single" AutomationProperties.Name="{x:Bind loc:Strings.FlowsTitle}"
-                ItemsSource="{x:Bind ViewModel.Flows, Mode=OneWay}" SelectionChanged="OnFlowSelectionChanged">
+      <TextBox x:Name="FlowSearchBox" PlaceholderText="{x:Bind loc:Strings.FlowsSearch}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSearch}"
+               Text="{x:Bind ViewModel.FlowSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+               Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasAnyFlows), Mode=OneWay}"/>
+      <ListView x:Name="FlowList" Grid.Row="1" SelectionMode="Single" AutomationProperties.Name="{x:Bind loc:Strings.FlowsTitle}"
+                ItemsSource="{x:Bind ViewModel.FilteredFlows, Mode=OneWay}" SelectionChanged="OnFlowSelectionChanged"
+                ContextRequested="OnFlowListContextRequested" DoubleTapped="OnFlowListDoubleTapped" KeyDown="OnFlowListKeyDown">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="f:FlowListItemViewModel">
-            <Grid ColumnSpacing="8">
+            <Grid ColumnSpacing="6">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
               <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{x:Bind Name, Mode=OneWay}"/>
-              <Ellipse Grid.Column="1" Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+              <FontIcon Grid.Column="1" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="12" VerticalAlignment="Center"
+                        Glyph="{x:Bind p:FlowMap.LastRunGlyph(LastRun), Mode=OneWay}" Foreground="{x:Bind p:FlowMap.LastRunBrush(LastRun), Mode=OneWay}"
+                        AutomationProperties.Name="{x:Bind LastRunText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind LastRunText, Mode=OneWay}"
+                        Visibility="{x:Bind p:VisibilityMap.WhenTrue(HasLastRun), Mode=OneWay}"/>
+              <Ellipse Grid.Column="2" Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
                        AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
                        Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsDirty), Mode=OneWay}"/>
             </Grid>
           </DataTemplate>
         </ListView.ItemTemplate>
       </ListView>
-      <StackPanel Spacing="12" VerticalAlignment="Center" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.HasFlow), Mode=OneWay}">
+      <TextBlock Grid.Row="1" TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
+                 Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind loc:Strings.FlowsSearchNone}"
+                 Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.NoFlowMatches), Mode=OneWay}"/>
+      <StackPanel Grid.Row="1" Spacing="12" VerticalAlignment="Center" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.HasAnyFlows), Mode=OneWay}">
         <TextBlock TextWrapping="Wrap" TextAlignment="Center" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
                    Text="{x:Bind loc:Strings.FlowsEmpty}"/>
         <Button HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.FlowsNew}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsNew}" Command="{x:Bind ViewModel.NewFlowCommand, Mode=OneWay}"/>
       </StackPanel>
-      <StackPanel Grid.Row="1" Spacing="8">
+      <StackPanel Grid.Row="2" Spacing="8">
         <Button HorizontalAlignment="Stretch" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.FlowsNew}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsNew}" Command="{x:Bind ViewModel.NewFlowCommand, Mode=OneWay}"/>
         <Button HorizontalAlignment="Stretch" Content="{x:Bind loc:Strings.FlowsDuplicate}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsDuplicate}" Command="{x:Bind ViewModel.DuplicateCommand, Mode=OneWay}"/>
+        <Button x:Name="TransferButton" HorizontalAlignment="Stretch" Content="{x:Bind loc:Strings.FlowsTransfer}"
+                AutomationProperties.Name="{x:Bind loc:Strings.FlowsTransfer}" Click="OnTransferClick"
+                Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanTransfer), Mode=OneWay}"/>
         <Button HorizontalAlignment="Stretch" Style="{StaticResource YaapicDangerButtonStyle}" Content="{x:Bind loc:Strings.FlowsDelete}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsDelete}" Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}"/>
       </StackPanel>
@@ -63,59 +123,134 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- Two lines so the toolbar fits the centre at 900 × 600 (inspector 220 dip); the check box comes last because it may clip. -->
-      <StackPanel Padding="8,6" Spacing="4" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button MinWidth="72" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.FlowsRun}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsRun}" Command="{x:Bind ViewModel.RunCommand, Mode=OneWay}"
-                  Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsRunning), Mode=OneWay}"/>
-          <Button MinWidth="72" Content="{x:Bind loc:Strings.FlowsStop}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStop}"
+      <!-- One row of groups at the control height; a group that no longer fits wraps to the next line as a whole. -->
+      <StackPanel Padding="8,6,8,2" Spacing="4" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
+        <v:WrapPanel>
+          <!-- Run with its options menu (Keep variable values); Stop replaces both while a run goes on; then the issues pill. -->
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,4">
+          <StackPanel Orientation="Horizontal" Spacing="2" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsRunning), Mode=OneWay}">
+            <Button Style="{StaticResource FlowToolbarAccentStyle}" Content="{x:Bind loc:Strings.FlowsRun}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsRun}"
+                    AutomationProperties.HelpText="{x:Bind ViewModel.RunHelpText, Mode=OneWay, FallbackValue=''}"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.RunHelpText, Mode=OneWay, FallbackValue=''}"
+                    Command="{x:Bind ViewModel.RunCommand, Mode=OneWay}"/>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunOptions}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunOptions}">
+              <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="10" Glyph="&#xE70D;"/>
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                  <ToggleMenuFlyoutItem Text="{x:Bind loc:Strings.FlowsKeepValues}" IsChecked="{x:Bind ViewModel.KeepVariableValues, Mode=TwoWay}"/>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+          <Button Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsStop}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStop}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsStopTip}"
                   Command="{x:Bind ViewModel.StopCommand, Mode=OneWay}"
                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsRunning), Mode=OneWay}"/>
-          <Button MinWidth="72" Content="{x:Bind loc:Strings.FlowsSave}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSave}"
-                  Command="{x:Bind ViewModel.SaveCommand, Mode=OneWay}"/>
-          <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
-                   AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
-                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
-          <CheckBox MinWidth="0" VerticalAlignment="Center" Content="{x:Bind loc:Strings.FlowsKeepValues}"
-                    IsChecked="{x:Bind ViewModel.KeepVariableValues, Mode=TwoWay}"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.UndoCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsUndo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsUndo}">
-            <ic:FluentIcon Icon="ArrowUndo" IconVariant="Regular" IconSize="Size16"/>
+          <!-- The issues of the flow in every inspector mode; the list reuses the issue rows of the flow inspector. -->
+          <Button x:Name="IssuesPill" Style="{StaticResource FlowToolbarButtonStyle}" AutomationProperties.Name="{x:Bind ViewModel.Issues.ButtonName, Mode=OneWay, FallbackValue=''}"
+                  Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.Issues.HasIssues), Mode=OneWay}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" VerticalAlignment="Center"
+                        Glyph="{x:Bind p:FlowMap.IssueGlyph(ViewModel.Issues.WorstSeverity), Mode=OneWay}"
+                        Foreground="{x:Bind p:FlowMap.IssueBrush(ViewModel.Issues.WorstSeverity), Mode=OneWay}"/>
+              <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.Issues.SummaryText, Mode=OneWay, FallbackValue=''}"/>
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <ListView SelectionMode="None" IsItemClickEnabled="True" ItemClick="OnIssueClick" MinWidth="280" MaxWidth="420" MaxHeight="260"
+                          AutomationProperties.Name="{x:Bind loc:Strings.FlowsIssues}"
+                          ItemsSource="{x:Bind p:FlowMap.Issues(ViewModel.Issues.Issues), Mode=OneWay}">
+                  <ListView.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowIssueRow">
+                <Grid ColumnSpacing="8" Padding="0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                            Glyph="{x:Bind p:FlowMap.IssueGlyph(Severity)}" Foreground="{x:Bind p:FlowMap.IssueBrush(Severity)}"/>
+                  <TextBlock Grid.Column="1" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Text="{x:Bind Text}"/>
+                </Grid>
+              </DataTemplate>
+                  </ListView.ItemTemplate>
+                </ListView>
+              </Flyout>
+            </Button.Flyout>
           </Button>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.RedoCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsRedo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRedo}">
-            <ic:FluentIcon Icon="ArrowRedo" IconVariant="Regular" IconSize="Size16"/>
+          </StackPanel>
+          <!-- Save and its unsaved-changes dot. -->
+          <StackPanel Orientation="Horizontal" Spacing="6" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsSave}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSave}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsSaveTip}" Command="{x:Bind ViewModel.SaveCommand, Mode=OneWay}"/>
+            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                     AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="2" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.UndoCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsUndo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsUndoTip}">
+              <ic:FluentIcon Icon="ArrowUndo" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.RedoCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsRedo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRedoTip}">
+              <ic:FluentIcon Icon="ArrowRedo" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" Style="{StaticResource FlowToolbarGroupStyle}">
+            <DropDownButton x:Name="AddNodeButton" Style="{StaticResource FlowToolbarDropDownStyle}" Content="{x:Bind loc:Strings.FlowsAddNode}"
+                            AutomationProperties.Name="{x:Bind loc:Strings.FlowsAddNode}">
+              <DropDownButton.Flyout>
+                <MenuFlyout x:Name="AddNodeMenu" Placement="Bottom"/>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button x:Name="ArrangeButton" Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsArrange}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick"/>
+          </StackPanel>
+          <!-- View: the zoom readout is the reset button (click to go back to 100 %). -->
+          <StackPanel Orientation="Horizontal" Spacing="2" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.FitCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsFit}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsFitTip}">
+              <ic:FluentIcon Icon="ZoomFit" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.ZoomOutCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomOut}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomOutTip}">
+              <ic:FluentIcon Icon="ZoomOut" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarZoomStyle}" Content="{x:Bind ViewModel.Canvas.ZoomText, Mode=OneWay, FallbackValue=''}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomReset}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomReset}"
+                    Command="{x:Bind ViewModel.Canvas.ResetZoomCommand, Mode=OneWay}"/>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.ZoomInCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomIn}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomInTip}">
+              <ic:FluentIcon Icon="ZoomIn" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+          </StackPanel>
+        </v:WrapPanel>
+        <!-- Sub-flow navigation: the path of flows opened one from another, with Back (Alt+Left). -->
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanGoBack), Mode=OneWay}">
+          <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.BackCommand, Mode=OneWay}"
+                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsBack}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsBackTip}">
+            <ic:FluentIcon Icon="ArrowLeft" IconVariant="Regular" IconSize="Size16"/>
           </Button>
-          <DropDownButton x:Name="AddNodeButton" Content="{x:Bind loc:Strings.FlowsAddNode}"
-                          AutomationProperties.Name="{x:Bind loc:Strings.FlowsAddNode}">
-            <DropDownButton.Flyout>
-              <MenuFlyout x:Name="AddNodeMenu" Placement="Bottom"/>
-            </DropDownButton.Flyout>
-          </DropDownButton>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.FitCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsFit}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsFit}">
-            <ic:FluentIcon Icon="ZoomFit" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.ZoomOutCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomOut}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomOut}">
-            <ic:FluentIcon Icon="ZoomOut" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <TextBlock MinWidth="40" VerticalAlignment="Center" TextAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
-                     Text="{x:Bind ViewModel.Canvas.ZoomText, Mode=OneWay, FallbackValue=''}"/>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.ZoomInCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomIn}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomIn}">
-            <ic:FluentIcon Icon="ZoomIn" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <Button Content="{x:Bind loc:Strings.FlowsZoomReset}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomReset}"
-                  Command="{x:Bind ViewModel.Canvas.ResetZoomCommand, Mode=OneWay}"/>
+          <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource YaapicCaptionTextStyle}"
+                     Text="{x:Bind ViewModel.Breadcrumb, Mode=OneWay, FallbackValue=''}"/>
         </StackPanel>
       </StackPanel>
 
       <v:FlowCanvas x:Name="CanvasView" Grid.Row="1" ViewModel="{x:Bind ViewModel.Canvas, Mode=OneWay}"
-                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsCanvas}" KeyDown="OnCanvasKeyDown"/>
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsCanvas}" KeyDown="OnCanvasKeyDown"
+                    ContextMenuRequested="OnCanvasContextMenu"/>
+      <!-- Guidance while the flow has only Start; the card is small and low so the canvas stays usable around it. -->
+      <Border Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16" Padding="16,12" MaxWidth="420"
+              CornerRadius="{StaticResource YaapicRadiusControl}" Background="{ThemeResource YaapicSurfaceRaisedBrush}"
+              BorderThickness="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.ShowEmptyGuidance), Mode=OneWay}">
+        <StackPanel Spacing="8">
+          <TextBlock TextWrapping="Wrap" Text="{x:Bind loc:Strings.FlowsEmptyGuidance}"/>
+          <Button HorizontalAlignment="Left" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.FlowsEmptyAddRequest}"
+                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsEmptyAddRequest}" Command="{x:Bind ViewModel.AddRequestNodeCommand, Mode=OneWay}"/>
+        </StackPanel>
+      </Border>
 
       <!-- Results: shown from the first step of a run. -->
       <Grid Grid.Row="2" Height="5" Visibility="{x:Bind p:VisibilityMap.WhenOpen(ViewModel.IsRunning, ViewModel.HasResult, ViewModel.IsResultsExpanded), Mode=OneWay}">
@@ -137,7 +272,6 @@
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
-          <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid ColumnSpacing="8">
           <Grid.ColumnDefinitions>
@@ -160,11 +294,29 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <ListView x:Name="FilterChips" HorizontalAlignment="Left" Style="{StaticResource YaapicSegmentedStyle}" VerticalAlignment="Center"
-                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
-            <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterAll}"/>
-            <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterFailed}"/>
-          </ListView>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ListView x:Name="FilterChips" HorizontalAlignment="Left" Style="{StaticResource YaapicSegmentedStyle}" VerticalAlignment="Center"
+                      Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.ShowVariables), Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
+              <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterAll}"/>
+              <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterFailed}"/>
+            </ListView>
+            <ToggleButton VerticalAlignment="Center" Content="{x:Bind ViewModel.VariablesTitle, Mode=OneWay, FallbackValue=''}"
+                          IsChecked="{x:Bind ViewModel.ShowVariables, Mode=TwoWay}"
+                          AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"/>
+            <ComboBox VerticalAlignment="Center" MinWidth="150"
+                      ItemsSource="{x:Bind ViewModel.RunChoices, Mode=OneWay}"
+                      SelectedItem="{x:Bind ViewModel.SelectedRun, Mode=TwoWay}"
+                      Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasRunChoices), Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunHistory}"
+                      ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunHistory}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="f:FlowRunChoice">
+                  <TextBlock Text="{x:Bind Label}"/>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Bind loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsExportJson}"
                     Command="{x:Bind ViewModel.ExportJsonCommand, Mode=OneWay}"/>
@@ -172,7 +324,14 @@
                     Command="{x:Bind ViewModel.ExportJUnitCommand, Mode=OneWay}"/>
           </StackPanel>
         </Grid>
-        <ListView x:Name="StepList" Grid.Row="2" SelectionMode="Single" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsResultsExpanded), Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSteps}"
+        <Grid Grid.Row="2" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsResultsExpanded), Mode=OneWay}">
+        <!-- Steps on the left, the selected step's details (tests, console, response) on the right. -->
+        <Grid ColumnSpacing="8" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.ShowVariables), Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ListView x:Name="StepList" SelectionMode="Single" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSteps}"
                   ItemsSource="{x:Bind ViewModel.VisibleSteps, Mode=OneWay}" SelectionChanged="OnStepSelected">
           <ListView.ItemTemplate>
             <DataTemplate x:DataType="f:FlowStepRowViewModel">
@@ -210,7 +369,10 @@
             </DataTemplate>
           </ListView.ItemTemplate>
         </ListView>
-        <ScrollViewer Grid.Row="3" MaxHeight="110" Visibility="{x:Bind p:VisibilityMap.WhenShown(ViewModel.SelectedStep, ViewModel.IsResultsExpanded), Mode=OneWay}">
+        <TextBlock Grid.Column="1" Margin="4" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}"
+                   Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind loc:Strings.FlowsStepSelect}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenNull(ViewModel.SelectedStep), Mode=OneWay}"/>
+        <ScrollViewer Grid.Column="1" Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.SelectedStep), Mode=OneWay}">
           <StackPanel Spacing="4">
             <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
                        Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind ViewModel.SelectedStep.Error, Mode=OneWay, FallbackValue=''}"
@@ -242,14 +404,93 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Grid ColumnSpacing="8" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.SelectedStep.HasRequest), Mode=OneWay, FallbackValue=Collapsed}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                         Text="{x:Bind ViewModel.SelectedStep.RequestLine, Mode=OneWay, FallbackValue=''}"/>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="{x:Bind loc:Strings.FlowsStepSendAgain}"
+                        AutomationProperties.Name="{x:Bind loc:Strings.FlowsStepSendAgain}"
+                        Command="{x:Bind ViewModel.SendAgainCommand, Mode=OneWay}"/>
+                <Button Content="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                        AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                        Command="{x:Bind ViewModel.OpenStepRequestCommand, Mode=OneWay}"/>
+              </StackPanel>
+            </Grid>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind ViewModel.SelectedStep.ResponseNote, Mode=OneWay, FallbackValue=''}"
+                       Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SelectedStep.ResponseNote), Mode=OneWay, FallbackValue=Collapsed}"/>
+            <StackPanel Spacing="4" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.SelectedStep.HasResponse), Mode=OneWay, FallbackValue=Collapsed}">
+              <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}">
+                <Run Text="{x:Bind loc:Strings.FlowsStepResponse}"/><Run Text="  "/><Run Text="{x:Bind ViewModel.SelectedStep.ResponseStatusLine, Mode=OneWay, FallbackValue=''}"/>
+              </TextBlock>
+              <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Header="{x:Bind ViewModel.SelectedStep.ResponseHeadersTitle, Mode=OneWay, FallbackValue=''}">
+                <ItemsControl ItemsSource="{x:Bind p:ListMap.Entries(ViewModel.SelectedStep.ResponseHeaders), Mode=OneWay}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:KeyValueEntry">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="140"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" Text="{x:Bind Key}"
+                                   Style="{StaticResource YaapicCodeSmallTextStyle}" Foreground="{ThemeResource YaapicSyntaxKeyBrush}"/>
+                        <TextBlock Grid.Column="1" IsTextSelectionEnabled="True" TextWrapping="Wrap" Text="{x:Bind Value}"
+                                   Style="{StaticResource YaapicCodeSmallTextStyle}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+              <Border Height="240" Background="{ThemeResource YaapicSurfaceSunkenBrush}"
+                      BorderBrush="{ThemeResource YaapicBorderSubtleBrush}" BorderThickness="1">
+                <v:CodeEditorView IsReadOnly="True" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStepResponse}"
+                                  EditorLanguage="{x:Bind ViewModel.SelectedStep.ResponseLanguage, Mode=OneWay, FallbackValue='text'}"
+                                  Text="{x:Bind ViewModel.SelectedStep.ResponseBody, Mode=OneWay, FallbackValue=''}"/>
+              </Border>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
+        <!-- The final flow variables of the run. -->
+        <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.ShowVariables), Mode=OneWay}">
+          <ListView SelectionMode="None" AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"
+                    ItemsSource="{x:Bind p:FlowMap.Variables(ViewModel.Variables), Mode=OneWay}"
+                    Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasVariables), Mode=OneWay}">
+            <ListView.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowVariableRow">
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                             Foreground="{ThemeResource YaapicSyntaxKeyBrush}" Text="{x:Bind Name}"/>
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"
+                             Style="{StaticResource YaapicCodeSmallTextStyle}" Text="{x:Bind Value}" ToolTipService.ToolTip="{x:Bind Value}"/>
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
+                             Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind Origin}"/>
+                </Grid>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+          <TextBlock Margin="4" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                     Text="{x:Bind loc:Strings.FlowsResultsVariablesNone}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.HasVariables), Mode=OneWay}"/>
+        </Grid>
+        </Grid>
       </Grid>
     </Grid>
 
     <!-- Inspector -->
-    <ScrollViewer Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
-                  Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasFlow), Mode=OneWay}">
+    <Grid x:Name="InspectorHost" Grid.Column="2" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasFlow), Mode=OneWay}">
+    <ScrollViewer BorderThickness="1,0,0,0" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+                  HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
       <StackPanel Padding="12" Spacing="12">
 
         <!-- The flow -->
@@ -378,7 +619,23 @@
 
         <!-- The selected node -->
         <StackPanel Spacing="8" Visibility="{x:Bind p:FlowMap.WhenNodeMode(ViewModel.Inspector.Mode), Mode=OneWay, FallbackValue=Collapsed}">
-          <TextBox Header="{x:Bind loc:Strings.FlowsInspectorNodeName}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorNodeName}"
+          <ItemsControl ItemsSource="{x:Bind ViewModel.Inspector.NodeIssues, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsIssues}"
+                        Visibility="{x:Bind p:VisibilityMap.WhenPositive(ViewModel.Inspector.NodeIssues.Count), Mode=OneWay, FallbackValue=Collapsed}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowIssueRow">
+                <Grid ColumnSpacing="8" Padding="0,2">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" VerticalAlignment="Top" Margin="0,2,0,0"
+                            Glyph="{x:Bind p:FlowMap.IssueGlyph(Severity)}" Foreground="{x:Bind p:FlowMap.IssueBrush(Severity)}"/>
+                  <TextBlock Grid.Column="1" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Text="{x:Bind Text}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBox x:Name="NodeNameBox" Header="{x:Bind loc:Strings.FlowsInspectorNodeName}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorNodeName}"
                    Text="{x:Bind ViewModel.Inspector.NodeName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
           <StackPanel>
             <TextBlock Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
@@ -458,8 +715,11 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBox PlaceholderText="{x:Bind Placeholder}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorValue}" IsEnabled="{x:Bind IsValueEnabled, Mode=OneWay}"
-                             Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Border Style="{StaticResource FlowFieldFrameStyle}">
+                      <v:VariableTextBox PlaceholderText="{x:Bind Placeholder, Mode=OneWay}" InputName="{x:Bind loc:Strings.FlowsInspectorValue}"
+                                         IsEnabled="{x:Bind IsValueEnabled, Mode=OneWay}" Context="{x:Bind NameContext, Mode=OneWay}"
+                                         Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Border>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -482,7 +742,7 @@
                               AutomationProperties.Name="{x:Bind StaleText}" ToolTipService.ToolTip="{x:Bind StaleText}"
                               Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsStale)}"/>
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{x:Bind OutputName}"/>
-                    <TextBox Grid.Column="2" MinWidth="0" PlaceholderText="{x:Bind loc:Strings.FlowsInspectorVariableKey}"
+                    <TextBox Grid.Column="2" MinWidth="0" PlaceholderText="{x:Bind loc:Strings.FlowsHintVariable}"
                              AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorVariableKey}"
                              Text="{x:Bind Variable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                     <Button Grid.Column="3" Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind RemoveCommand}"
@@ -504,7 +764,8 @@
             <Border Height="220" Background="{ThemeResource YaapicSurfaceSunkenBrush}">
               <v:CodeEditorView EnableScriptCompletion="True" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorScript}"
                                 EditorLanguage="{x:Bind p:TextMap.ScriptLanguage(ViewModel.Inspector.ScriptLanguage), Mode=OneWay, FallbackValue=javascript}"
-                                Text="{x:Bind ViewModel.Inspector.ScriptSource, Mode=TwoWay, FallbackValue=''}"/>
+                                Text="{x:Bind ViewModel.Inspector.ScriptSource, Mode=TwoWay, FallbackValue=''}"
+                                Variables="{x:Bind ViewModel.Inspector.FieldContext, Mode=OneWay}"/>
             </Border>
           </StackPanel>
 
@@ -531,6 +792,8 @@
                 <ic:FluentIcon Icon="Add" IconVariant="Regular" IconSize="Size16"/>
               </Button>
             </Grid>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.FlowsInspectorPayloadCaption}"/>
             <ItemsControl ItemsSource="{x:Bind ViewModel.Inspector.Checks, Mode=OneWay}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowCheckViewModel">
@@ -558,8 +821,11 @@
                         <ic:FluentIcon Icon="Delete" IconVariant="Regular" IconSize="Size16"/>
                       </Button>
                     </Grid>
-                    <TextBox PlaceholderText="{x:Bind loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorCheckName}"
-                             IsEnabled="{x:Bind IsNameEnabled, Mode=OneWay}" Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Border Style="{StaticResource FlowFieldFrameStyle}" Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsNameEnabled), Mode=OneWay}">
+                      <v:VariableTextBox PlaceholderText="{x:Bind NameHint, Mode=OneWay}" InputName="{x:Bind loc:Strings.FlowsInspectorCheckName}"
+                                         IsEnabled="{x:Bind IsNameEnabled, Mode=OneWay}" Context="{x:Bind NameContext, Mode=OneWay}"
+                                         Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Border>
                     <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorOperator}"
                               Tag="{x:Bind}" ItemsSource="{x:Bind p:FlowMap.Choices(f:FlowCheckViewModel.Operators)}"
                               Loaded="OnCheckOperatorLoaded" SelectionChanged="OnCheckOperatorChanged">
@@ -569,8 +835,11 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBox PlaceholderText="{x:Bind loc:Strings.FlowsInspectorValue}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorValue}"
-                             IsEnabled="{x:Bind IsValueEnabled, Mode=OneWay}" Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Border Style="{StaticResource FlowFieldFrameStyle}">
+                      <v:VariableTextBox PlaceholderText="{x:Bind loc:Strings.FlowsHintValue}" InputName="{x:Bind loc:Strings.FlowsInspectorValue}"
+                                         IsEnabled="{x:Bind IsValueEnabled, Mode=OneWay}" Context="{x:Bind ValueContext}"
+                                         Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Border>
                     <!-- Assert nodes only: the visibility is set on load from the inspector. -->
                     <TextBox PlaceholderText="{x:Bind loc:Strings.FlowsInspectorLabel}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorLabel}"
                              Text="{x:Bind Label, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Loaded="OnCheckLabelLoaded"/>
@@ -591,9 +860,20 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBox Header="{x:Bind loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorCheckName}"
-                     Text="{x:Bind ViewModel.Inspector.ForEachName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
-            <TextBox Header="{x:Bind loc:Strings.FlowsInspectorItemVariable}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorItemVariable}"
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.FlowsInspectorPayloadCaption}"/>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="{x:Bind loc:Strings.FlowsInspectorCheckName}"/>
+              <Border Style="{StaticResource FlowFieldFrameStyle}">
+                <v:VariableTextBox PlaceholderText="{x:Bind ViewModel.Inspector.ForEachNameHint, Mode=OneWay, FallbackValue=''}"
+                                   InputName="{x:Bind loc:Strings.FlowsInspectorCheckName}"
+                                   Context="{x:Bind ViewModel.Inspector.ForEachNameContext, Mode=OneWay, FallbackValue={x:Null}}"
+                                   Text="{x:Bind ViewModel.Inspector.ForEachName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
+              </Border>
+            </StackPanel>
+            <TextBox Header="{x:Bind loc:Strings.FlowsInspectorItemVariable}" PlaceholderText="{x:Bind loc:Strings.FlowsHintVariable}"
+                     AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorItemVariable}"
                      Text="{x:Bind ViewModel.Inspector.ItemVariable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"/>
             <NumberBox Header="{x:Bind loc:Strings.FlowsInspectorMaxItems}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorMaxItems}"
                        SpinButtonPlacementMode="Compact" Value="{x:Bind ViewModel.Inspector.MaxItems, Mode=OneWay, FallbackValue=0}"
@@ -626,6 +906,10 @@
                 <ic:FluentIcon Icon="Add" IconVariant="Regular" IconSize="Size16"/>
               </Button>
             </Grid>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind loc:Strings.FlowsInspectorPayloadCaption}"/>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind f:FlowInspectorViewModel.SetVariableHint}"/>
             <ItemsControl ItemsSource="{x:Bind ViewModel.Inspector.Assignments, Mode=OneWay}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowAssignmentViewModel">
@@ -635,7 +919,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
-                      <TextBox MinWidth="0" PlaceholderText="{x:Bind loc:Strings.FlowsInspectorVariableKey}"
+                      <TextBox MinWidth="0" PlaceholderText="{x:Bind loc:Strings.FlowsHintVariable}"
                                AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorVariableKey}"
                                Text="{x:Bind Variable, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                       <Button Grid.Column="1" Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind RemoveCommand}"
@@ -652,8 +936,19 @@
                         </DataTemplate>
                       </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBox PlaceholderText="{x:Bind loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorCheckName}"
-                             Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Border Style="{StaticResource FlowFieldFrameStyle}" Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsNameEnabled), Mode=OneWay}">
+                      <v:VariableTextBox PlaceholderText="{x:Bind NameHint, Mode=OneWay}" InputName="{x:Bind loc:Strings.FlowsInspectorCheckName}"
+                                         Context="{x:Bind NameContext, Mode=OneWay}" Text="{x:Bind Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Border>
+                    <Button HorizontalAlignment="Left" Padding="6,2" Command="{x:Bind CopyReferenceCommand}"
+                            Visibility="{x:Bind p:VisibilityMap.WhenText(Reference), Mode=OneWay}"
+                            AutomationProperties.Name="{x:Bind f:FlowInspectorViewModel.CopyReferenceText}"
+                            ToolTipService.ToolTip="{x:Bind f:FlowInspectorViewModel.CopyReferenceText}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ic:FluentIcon Icon="Copy" IconVariant="Regular" IconSize="Size16"/>
+                        <TextBlock FontFamily="{StaticResource YaapicMonoFont}" Text="{x:Bind Reference, Mode=OneWay}"/>
+                      </StackPanel>
+                    </Button>
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -697,5 +992,14 @@
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
+    <v:SplitterHandle x:Name="InspectorSplitter" Width="5" HorizontalAlignment="Left" Background="Transparent"
+                      IsTabStop="True" UseSystemFocusVisuals="True" AutomationProperties.Name="{x:Bind loc:Strings.FlowsResizeInspector}">
+      <v:SplitterHandle.Template>
+        <ControlTemplate TargetType="Control">
+          <Border Background="Transparent"/>
+        </ControlTemplate>
+      </v:SplitterHandle.Template>
+    </v:SplitterHandle>
+    </Grid>
   </Grid>
 </UserControl>
