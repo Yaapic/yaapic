@@ -114,6 +114,14 @@ passes its input through.
 - One flow run at a time in the app; showing another section does not stop it; closing Yaapic during a run asks first (ADR 0023 rule,
   message extended to flows).
 - Console: every step's console lines go to the shared console panel, as for the Runner.
+- Kept details (amendment, flows UX audit F-10 and F-11): with `FlowRunOptions.KeepDetails` (the app sets it; the command line does
+  not), a request step keeps its `HttpResponseData` in `FlowStepResult.Response`, the body cut to the first 256 KB
+  (`FlowLimits.MaxKeptResponseBytes`, `IsResponseTruncated`), and a run keeps at most 16 MB of bodies
+  (`FlowLimits.MaxKeptResponseBytesPerRun`); later responses are not kept and the step says so. The response is shown as received, as
+  in the response panel. `FlowRunResult.Variables` keeps the final flow variables of the run with their values (vault values masked by
+  the run's `ISecretRedactor`, as console lines are; secret rows of the flow are masked by the view) and the name of the node that set
+  each last (none for an initial value). Both stay in memory for the results panel (Response section of the step details, Variables
+  view) and are never written to reports. The step details show the request line (method and URL template) and "Open request".
 
 ### Reports
 

@@ -136,6 +136,11 @@ The **Results** panel below the canvas lists every step in order with its outcom
 (steps, requests, tests passed, failures). Use **All** and **Failed** to filter. Select a step to select its node and show it at 100 %. Use the arrow at the top right of the panel to collapse it and give the canvas more room. A Sub-flow step
 holds the steps of the called flow, indented below it, and can be collapsed.
 
+The details of the selected step show next to the list: its error, tests and console lines, and for a request step the method and URL,
+**Open request**, and the response it received (status, headers and body), so you can write checks against the real response. Bodies
+over 256 KB are cut, and a run keeps 16 MB of responses at most. Select **Variables** to see the flow variables at the end of the run,
+with their values and the node that set each one; secret values are masked. Responses and values are kept only until the next run.
+
 ![The canvas while a run is paused on a Wait node: the running node pulses and the links taken so far are highlighted](images/26-flows-running.png)
 
 ![The Results panel after a run: the steps of the Log in sub-flow, a passed request and a failed Check created assertion](images/26-flows-results-failed.png)
