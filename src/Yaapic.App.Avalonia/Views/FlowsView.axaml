@@ -10,6 +10,33 @@
     x:Class="Yaapic.App.Avalonia.Views.FlowsView"
     x:DataType="f:FlowsViewModel"
     x:CompileBindings="True">
+  <UserControl.Styles>
+    <!-- Toolbar: every control is one control height tall (32); text buttons share one style, icon buttons are 32 squares, groups are split by one separator. -->
+    <Style Selector="WrapPanel.toolbar Button, WrapPanel.toolbar DropDownButton">
+      <Setter Property="Height" Value="{DynamicResource YaapicControlHeight}" />
+      <Setter Property="MinHeight" Value="{DynamicResource YaapicControlHeight}" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="WrapPanel.toolbar Button.icon">
+      <Setter Property="Width" Value="{DynamicResource YaapicControlHeight}" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <!-- The zoom readout: an icon button wide enough for the percentage; resets the zoom to 100 %. -->
+    <Style Selector="WrapPanel.toolbar Button.icon.zoom">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="MinWidth" Value="56" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+    <Style Selector="WrapPanel.toolbar StackPanel.group">
+      <Setter Property="Margin" Value="0,0,8,4" />
+    </Style>
+    <Style Selector="WrapPanel.toolbar Border.sep">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Margin" Value="0,4,4,4" />
+      <Setter Property="Background" Value="{DynamicResource YaapicBorderDefaultBrush}" />
+    </Style>
+  </UserControl.Styles>
   <Grid x:Name="Root" ColumnDefinitions="180,*,Auto">
     <!-- Flows -->
     <Grid Margin="12" RowDefinitions="Auto,*,Auto" RowSpacing="8" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
@@ -53,86 +80,99 @@
     <!-- Toolbar, canvas and results -->
     <Grid Grid.Column="1" MinWidth="360" RowDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding HasFlow}">
       <StackPanel Spacing="4" Background="{DynamicResource YaapicSurfaceBaseBrush}">
-        <StackPanel Margin="8,6,8,0" Orientation="Horizontal" Spacing="8">
-          <!-- Run with its options menu (Keep variable values); Stop replaces both while a run goes on. -->
-          <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsRunning}">
-            <Button MinWidth="72" HorizontalContentAlignment="Center" Classes="accent" Content="{x:Static loc:Strings.FlowsRun}"
-                    AutomationProperties.Name="{x:Static loc:Strings.FlowsRun}" AutomationProperties.HelpText="{Binding RunHelpText}"
-                    ToolTip.Tip="{Binding RunHelpText}" ToolTip.ShowOnDisabled="True" Command="{Binding RunCommand}" />
-            <Button Classes="icon" AutomationProperties.Name="{x:Static loc:Strings.FlowsRunOptions}" ToolTip.Tip="{x:Static loc:Strings.FlowsRunOptions}">
-              <PathIcon Width="10" Height="10" Data="{StaticResource YaapicGlyphChevronDown}" />
+        <!-- One row of groups at the control height; a group that no longer fits wraps to the next line as a whole. -->
+        <WrapPanel Classes="toolbar" Margin="8,6,8,2">
+          <!-- Run with its options menu (Keep variable values); Stop replaces both while a run goes on; then the issues pill. -->
+          <StackPanel Classes="group" Orientation="Horizontal" Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsRunning}">
+              <Button Classes="accent" Content="{x:Static loc:Strings.FlowsRun}"
+                      AutomationProperties.Name="{x:Static loc:Strings.FlowsRun}" AutomationProperties.HelpText="{Binding RunHelpText}"
+                      ToolTip.Tip="{Binding RunHelpText}" ToolTip.ShowOnDisabled="True" Command="{Binding RunCommand}" />
+              <Button Classes="icon" AutomationProperties.Name="{x:Static loc:Strings.FlowsRunOptions}" ToolTip.Tip="{x:Static loc:Strings.FlowsRunOptions}">
+                <PathIcon Width="10" Height="10" Data="{StaticResource YaapicGlyphChevronDown}" />
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                    <MenuItem x:Name="KeepValuesItem" Header="{x:Static loc:Strings.FlowsKeepValues}" ToggleType="CheckBox" Click="OnKeepValuesClick" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </StackPanel>
+            <Button Content="{x:Static loc:Strings.FlowsStop}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsStop}" ToolTip.Tip="{x:Static loc:Strings.FlowsStopTip}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+            <!-- The issues of the flow in every inspector mode; the list reuses the issue rows of the flow inspector. -->
+            <Button x:Name="IssuesPill" IsVisible="{Binding Issues.HasIssues}" AutomationProperties.Name="{Binding Issues.ButtonName}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock VerticalAlignment="Center" Text="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                           Foreground="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+                <TextBlock VerticalAlignment="Center" Text="{Binding Issues.SummaryText}" />
+              </StackPanel>
               <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                  <MenuItem x:Name="KeepValuesItem" Header="{x:Static loc:Strings.FlowsKeepValues}" ToggleType="CheckBox" Click="OnKeepValuesClick" />
-                </MenuFlyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <ListBox x:Name="PillIssueList" x:DataType="f:FlowIssuesViewModel" MinWidth="280" MaxWidth="420" MaxHeight="260"
+                           AutomationProperties.Name="{x:Static loc:Strings.FlowsIssues}" ItemsSource="{Binding Issues}" SelectionChanged="OnIssueSelected">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="f:FlowIssueRow">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4">
+                          <TextBlock VerticalAlignment="Top" Text="{Binding Severity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                                     Foreground="{Binding Severity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+                          <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="caption" Text="{Binding Text}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                </Flyout>
               </Button.Flyout>
             </Button>
           </StackPanel>
-          <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsStop}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsStop}" ToolTip.Tip="{x:Static loc:Strings.FlowsStopTip}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
-          <!-- The issues of the flow in every inspector mode; the list reuses the issue rows of the flow inspector. -->
-          <Button x:Name="IssuesPill" Padding="8,2" IsVisible="{Binding Issues.HasIssues}" AutomationProperties.Name="{Binding Issues.ButtonName}">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <TextBlock VerticalAlignment="Center" Text="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueGlyph}}"
-                         Foreground="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueBrush}}" />
-              <TextBlock VerticalAlignment="Center" Classes="caption" Text="{Binding Issues.SummaryText}" />
-            </StackPanel>
-            <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedLeft">
-                <ListBox x:Name="PillIssueList" x:DataType="f:FlowIssuesViewModel" MinWidth="280" MaxWidth="420" MaxHeight="260"
-                         AutomationProperties.Name="{x:Static loc:Strings.FlowsIssues}" ItemsSource="{Binding Issues}" SelectionChanged="OnIssueSelected">
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="f:FlowIssueRow">
-                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4">
-                        <TextBlock VerticalAlignment="Top" Text="{Binding Severity, Converter={x:Static p:FlowMap.IssueGlyph}}"
-                                   Foreground="{Binding Severity, Converter={x:Static p:FlowMap.IssueBrush}}" />
-                        <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="caption" Text="{Binding Text}" />
-                      </Grid>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </Flyout>
-            </Button.Flyout>
-          </Button>
-          <Border Width="1" Margin="2,4" Background="{DynamicResource YaapicBorderDefaultBrush}" />
-          <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsSave}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsSave}" ToolTip.Tip="{x:Static loc:Strings.FlowsSaveTip}" Command="{Binding SaveCommand}" />
-          <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource YaapicAccentFillBrush}"
-                   AutomationProperties.Name="{x:Static loc:Strings.CommonUnsavedChanges}" IsVisible="{Binding IsDirty}" />
-        </StackPanel>
-        <StackPanel Margin="8,0,8,6" Orientation="Horizontal" Spacing="2">
-          <Button Classes="icon" Command="{Binding Canvas.UndoCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsUndo}" ToolTip.Tip="{x:Static loc:Strings.FlowsUndoTip}">
-            <PathIcon Data="{StaticResource YaapicGlyphUndo}" />
-          </Button>
-          <Button Classes="icon" Command="{Binding Canvas.RedoCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRedo}" ToolTip.Tip="{x:Static loc:Strings.FlowsRedoTip}">
-            <PathIcon Data="{StaticResource YaapicGlyphRedo}" />
-          </Button>
-          <DropDownButton x:Name="AddNodeButton" Content="{x:Static loc:Strings.FlowsAddNode}" AutomationProperties.Name="{x:Static loc:Strings.FlowsAddNode}">
-            <DropDownButton.Flyout>
-              <MenuFlyout Placement="Bottom" />
-            </DropDownButton.Flyout>
-          </DropDownButton>
-          <Button x:Name="ArrangeButton" Content="{x:Static loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Static loc:Strings.FlowsArrange}"
-                  ToolTip.Tip="{x:Static loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick" />
-          <Border Width="1" Margin="6,4" Background="{DynamicResource YaapicBorderDefaultBrush}" />
-          <Button Classes="icon" Command="{Binding Canvas.FitCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFitTip}">
-            <PathIcon Data="{StaticResource YaapicGlyphFit}" />
-          </Button>
-          <Button Classes="icon" Command="{Binding Canvas.ZoomOutCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomOut}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomOutTip}">
-            <PathIcon Data="{StaticResource YaapicGlyphZoomOut}" />
-          </Button>
-          <TextBlock MinWidth="40" VerticalAlignment="Center" TextAlignment="Center" Classes="codeSmall" Text="{Binding Canvas.ZoomText}" />
-          <Button Classes="icon" Command="{Binding Canvas.ZoomInCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomIn}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomInTip}">
-            <PathIcon Data="{StaticResource YaapicGlyphZoomIn}" />
-          </Button>
-          <Button Content="{x:Static loc:Strings.FlowsZoomReset}" AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomReset}"
-                  Command="{Binding Canvas.ResetZoomCommand}" />
-        </StackPanel>
+          <!-- Save and its unsaved-changes dot. -->
+          <StackPanel Classes="group" Orientation="Horizontal" Spacing="6">
+            <Border Classes="sep" />
+            <Button Content="{x:Static loc:Strings.FlowsSave}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsSave}" ToolTip.Tip="{x:Static loc:Strings.FlowsSaveTip}" Command="{Binding SaveCommand}" />
+            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource YaapicAccentFillBrush}"
+                     AutomationProperties.Name="{x:Static loc:Strings.CommonUnsavedChanges}" IsVisible="{Binding IsDirty}" />
+          </StackPanel>
+          <StackPanel Classes="group" Orientation="Horizontal" Spacing="2">
+            <Border Classes="sep" />
+            <Button Classes="icon" Command="{Binding Canvas.UndoCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsUndo}" ToolTip.Tip="{x:Static loc:Strings.FlowsUndoTip}">
+              <PathIcon Data="{StaticResource YaapicGlyphUndo}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding Canvas.RedoCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsRedo}" ToolTip.Tip="{x:Static loc:Strings.FlowsRedoTip}">
+              <PathIcon Data="{StaticResource YaapicGlyphRedo}" />
+            </Button>
+          </StackPanel>
+          <StackPanel Classes="group" Orientation="Horizontal" Spacing="4">
+            <Border Classes="sep" />
+            <DropDownButton x:Name="AddNodeButton" Content="{x:Static loc:Strings.FlowsAddNode}" AutomationProperties.Name="{x:Static loc:Strings.FlowsAddNode}">
+              <DropDownButton.Flyout>
+                <MenuFlyout Placement="Bottom" />
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button x:Name="ArrangeButton" Content="{x:Static loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Static loc:Strings.FlowsArrange}"
+                    ToolTip.Tip="{x:Static loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick" />
+          </StackPanel>
+          <!-- View: the zoom readout is the reset button (click to go back to 100 %). -->
+          <StackPanel Classes="group" Orientation="Horizontal" Spacing="2">
+            <Border Classes="sep" />
+            <Button Classes="icon" Command="{Binding Canvas.FitCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFitTip}">
+              <PathIcon Data="{StaticResource YaapicGlyphFit}" />
+            </Button>
+            <Button Classes="icon" Command="{Binding Canvas.ZoomOutCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomOut}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomOutTip}">
+              <PathIcon Data="{StaticResource YaapicGlyphZoomOut}" />
+            </Button>
+            <Button Classes="icon zoom" Content="{Binding Canvas.ZoomText}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomReset}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomReset}"
+                    Command="{Binding Canvas.ResetZoomCommand}" />
+            <Button Classes="icon" Command="{Binding Canvas.ZoomInCommand}"
+                    AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomIn}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomInTip}">
+              <PathIcon Data="{StaticResource YaapicGlyphZoomIn}" />
+            </Button>
+          </StackPanel>
+        </WrapPanel>
         <!-- Sub-flow navigation: the path of flows opened one from another, with Back (Alt+Left). -->
         <StackPanel Margin="8,0,8,6" Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanGoBack}">
           <Button Classes="icon" Command="{Binding BackCommand}"

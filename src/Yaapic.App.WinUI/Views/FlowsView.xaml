@@ -10,6 +10,39 @@
     xmlns:rt="using:Yaapic.ViewModels.Responses"
     xmlns:d="using:Yaapic.Domain.Http">
   <UserControl.Resources>
+    <!-- Toolbar: every control is one control height tall (32); text buttons share one style, icon buttons are 32 squares, groups are split by one separator. -->
+    <Style x:Key="FlowToolbarButtonStyle" TargetType="Button" BasedOn="{StaticResource YaapicDialogButtonStyle}">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarAccentStyle" TargetType="Button" BasedOn="{StaticResource YaapicPrimaryButtonStyle}">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarDropDownStyle" TargetType="DropDownButton" BasedOn="{StaticResource DefaultDropDownButtonStyle}">
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="MinHeight" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="CornerRadius" Value="{StaticResource YaapicRadiusControl}"/>
+    </Style>
+    <Style x:Key="FlowToolbarIconStyle" TargetType="Button" BasedOn="{StaticResource YaapicIconButtonStyle}">
+      <Setter Property="Width" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="Height" Value="{StaticResource YaapicControlHeight}"/>
+      <Setter Property="MinHeight" Value="{StaticResource YaapicControlHeight}"/>
+    </Style>
+    <!-- The zoom readout: borderless like the icon buttons, resets the zoom to 100 %. -->
+    <Style x:Key="FlowToolbarZoomStyle" TargetType="Button" BasedOn="{StaticResource FlowToolbarIconStyle}">
+      <Setter Property="Width" Value="NaN"/>
+      <Setter Property="MinWidth" Value="56"/>
+      <Setter Property="Padding" Value="8,0"/>
+    </Style>
+    <Style x:Key="FlowToolbarGroupStyle" TargetType="StackPanel">
+      <Setter Property="Margin" Value="0,0,8,4"/>
+      <Setter Property="Padding" Value="8,0,0,0"/>
+      <Setter Property="BorderThickness" Value="1,0,0,0"/>
+      <Setter Property="BorderBrush" Value="{ThemeResource YaapicBorderDefaultBrush}"/>
+    </Style>
     <!-- The variable box is flat (its host draws the frame), so the inspector frames it like a text box. -->
     <Style x:Key="FlowFieldFrameStyle" TargetType="Border">
       <Setter Property="MinHeight" Value="32"/>
@@ -87,17 +120,18 @@
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
-      <!-- Two lines so the toolbar fits the centre at 900 × 600 (inspector 220 dip): run and save, then edit tools and view tools. -->
-      <StackPanel Padding="8,6" Spacing="4" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <!-- Run with its options menu (Keep variable values); Stop replaces both while a run goes on. -->
+      <!-- One row of groups at the control height; a group that no longer fits wraps to the next line as a whole. -->
+      <StackPanel Padding="8,6,8,2" Spacing="4" BorderThickness="0,0,0,1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
+        <v:WrapPanel>
+          <!-- Run with its options menu (Keep variable values); Stop replaces both while a run goes on; then the issues pill. -->
+          <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,8,4">
           <StackPanel Orientation="Horizontal" Spacing="2" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.IsRunning), Mode=OneWay}">
-            <Button MinWidth="72" Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.FlowsRun}"
+            <Button Style="{StaticResource FlowToolbarAccentStyle}" Content="{x:Bind loc:Strings.FlowsRun}"
                     AutomationProperties.Name="{x:Bind loc:Strings.FlowsRun}"
                     AutomationProperties.HelpText="{x:Bind ViewModel.RunHelpText, Mode=OneWay, FallbackValue=''}"
                     ToolTipService.ToolTip="{x:Bind ViewModel.RunHelpText, Mode=OneWay, FallbackValue=''}"
                     Command="{x:Bind ViewModel.RunCommand, Mode=OneWay}"/>
-            <Button Style="{StaticResource YaapicIconButtonStyle}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunOptions}"
+            <Button Style="{StaticResource FlowToolbarIconStyle}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsRunOptions}"
                     ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRunOptions}">
               <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="10" Glyph="&#xE70D;"/>
               <Button.Flyout>
@@ -107,18 +141,17 @@
               </Button.Flyout>
             </Button>
           </StackPanel>
-          <Button MinWidth="72" Content="{x:Bind loc:Strings.FlowsStop}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStop}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsStopTip}"
+          <Button Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsStop}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStop}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsStopTip}"
                   Command="{x:Bind ViewModel.StopCommand, Mode=OneWay}"
                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsRunning), Mode=OneWay}"/>
           <!-- The issues of the flow in every inspector mode; the list reuses the issue rows of the flow inspector. -->
-          <Button x:Name="IssuesPill" Padding="8,2" AutomationProperties.Name="{x:Bind ViewModel.Issues.ButtonName, Mode=OneWay, FallbackValue=''}"
+          <Button x:Name="IssuesPill" Style="{StaticResource FlowToolbarButtonStyle}" AutomationProperties.Name="{x:Bind ViewModel.Issues.ButtonName, Mode=OneWay, FallbackValue=''}"
                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.Issues.HasIssues), Mode=OneWay}">
             <StackPanel Orientation="Horizontal" Spacing="6">
               <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" VerticalAlignment="Center"
                         Glyph="{x:Bind p:FlowMap.IssueGlyph(ViewModel.Issues.WorstSeverity), Mode=OneWay}"
                         Foreground="{x:Bind p:FlowMap.IssueBrush(ViewModel.Issues.WorstSeverity), Mode=OneWay}"/>
-              <TextBlock VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
-                         Text="{x:Bind ViewModel.Issues.SummaryText, Mode=OneWay, FallbackValue=''}"/>
+              <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.Issues.SummaryText, Mode=OneWay, FallbackValue=''}"/>
             </StackPanel>
             <Button.Flyout>
               <Flyout Placement="BottomEdgeAlignedLeft">
@@ -142,51 +175,57 @@
               </Flyout>
             </Button.Flyout>
           </Button>
-          <Rectangle Width="1" Margin="2,4" Fill="{ThemeResource YaapicBorderDefaultBrush}"/>
-          <Button MinWidth="72" Content="{x:Bind loc:Strings.FlowsSave}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSave}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsSaveTip}"
-                  Command="{x:Bind ViewModel.SaveCommand, Mode=OneWay}"/>
-          <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
-                   AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
-                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.UndoCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsUndo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsUndoTip}">
-            <ic:FluentIcon Icon="ArrowUndo" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.RedoCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsRedo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRedoTip}">
-            <ic:FluentIcon Icon="ArrowRedo" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <DropDownButton x:Name="AddNodeButton" Content="{x:Bind loc:Strings.FlowsAddNode}"
-                          AutomationProperties.Name="{x:Bind loc:Strings.FlowsAddNode}">
-            <DropDownButton.Flyout>
-              <MenuFlyout x:Name="AddNodeMenu" Placement="Bottom"/>
-            </DropDownButton.Flyout>
-          </DropDownButton>
-          <Button x:Name="ArrangeButton" Content="{x:Bind loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsArrange}"
-                  ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick"/>
-          <Rectangle Width="1" Margin="6,4" Fill="{ThemeResource YaapicBorderDefaultBrush}"/>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.FitCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsFit}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsFitTip}">
-            <ic:FluentIcon Icon="ZoomFit" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.ZoomOutCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomOut}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomOutTip}">
-            <ic:FluentIcon Icon="ZoomOut" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <TextBlock MinWidth="40" VerticalAlignment="Center" TextAlignment="Center" Style="{StaticResource YaapicCodeSmallTextStyle}"
-                     Text="{x:Bind ViewModel.Canvas.ZoomText, Mode=OneWay, FallbackValue=''}"/>
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.ZoomInCommand, Mode=OneWay}"
-                  AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomIn}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomInTip}">
-            <ic:FluentIcon Icon="ZoomIn" IconVariant="Regular" IconSize="Size16"/>
-          </Button>
-          <Button Content="{x:Bind loc:Strings.FlowsZoomReset}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomReset}"
-                  Command="{x:Bind ViewModel.Canvas.ResetZoomCommand, Mode=OneWay}"/>
-        </StackPanel>
+          </StackPanel>
+          <!-- Save and its unsaved-changes dot. -->
+          <StackPanel Orientation="Horizontal" Spacing="6" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsSave}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSave}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsSaveTip}" Command="{x:Bind ViewModel.SaveCommand, Mode=OneWay}"/>
+            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{ThemeResource YaapicAccentFillBrush}"
+                     AutomationProperties.Name="{x:Bind loc:Strings.CommonUnsavedChanges}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsDirty), Mode=OneWay}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="2" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.UndoCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsUndo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsUndoTip}">
+              <ic:FluentIcon Icon="ArrowUndo" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.RedoCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsRedo}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsRedoTip}">
+              <ic:FluentIcon Icon="ArrowRedo" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="4" Style="{StaticResource FlowToolbarGroupStyle}">
+            <DropDownButton x:Name="AddNodeButton" Style="{StaticResource FlowToolbarDropDownStyle}" Content="{x:Bind loc:Strings.FlowsAddNode}"
+                            AutomationProperties.Name="{x:Bind loc:Strings.FlowsAddNode}">
+              <DropDownButton.Flyout>
+                <MenuFlyout x:Name="AddNodeMenu" Placement="Bottom"/>
+              </DropDownButton.Flyout>
+            </DropDownButton>
+            <Button x:Name="ArrangeButton" Style="{StaticResource FlowToolbarButtonStyle}" Content="{x:Bind loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsArrange}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick"/>
+          </StackPanel>
+          <!-- View: the zoom readout is the reset button (click to go back to 100 %). -->
+          <StackPanel Orientation="Horizontal" Spacing="2" Style="{StaticResource FlowToolbarGroupStyle}">
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.FitCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsFit}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsFitTip}">
+              <ic:FluentIcon Icon="ZoomFit" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.ZoomOutCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomOut}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomOutTip}">
+              <ic:FluentIcon Icon="ZoomOut" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+            <Button Style="{StaticResource FlowToolbarZoomStyle}" Content="{x:Bind ViewModel.Canvas.ZoomText, Mode=OneWay, FallbackValue=''}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomReset}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomReset}"
+                    Command="{x:Bind ViewModel.Canvas.ResetZoomCommand, Mode=OneWay}"/>
+            <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.Canvas.ZoomInCommand, Mode=OneWay}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsZoomIn}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsZoomInTip}">
+              <ic:FluentIcon Icon="ZoomIn" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
+          </StackPanel>
+        </v:WrapPanel>
         <!-- Sub-flow navigation: the path of flows opened one from another, with Back (Alt+Left). -->
-        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanGoBack), Mode=OneWay}">
-          <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.BackCommand, Mode=OneWay}"
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanGoBack), Mode=OneWay}">
+          <Button Style="{StaticResource FlowToolbarIconStyle}" Command="{x:Bind ViewModel.BackCommand, Mode=OneWay}"
                   AutomationProperties.Name="{x:Bind loc:Strings.FlowsBack}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsBackTip}">
             <ic:FluentIcon Icon="ArrowLeft" IconVariant="Regular" IconSize="Size16"/>
           </Button>
