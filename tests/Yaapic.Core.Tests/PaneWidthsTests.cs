@@ -5,7 +5,7 @@ namespace Yaapic.Core.Tests;
 
 public sealed class PaneWidthsTests
 {
-    public static TheoryData<PaneId> Panes => [PaneId.Sidebar, PaneId.RunnerList, PaneId.LoadTestList];
+    public static TheoryData<PaneId> Panes => [PaneId.Sidebar, PaneId.RunnerList, PaneId.LoadTestList, PaneId.FlowsInspector];
 
     [Theory]
     [MemberData(nameof(Panes))]

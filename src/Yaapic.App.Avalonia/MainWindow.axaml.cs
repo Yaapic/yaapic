@@ -41,7 +41,7 @@ public sealed partial class MainWindow : Window
         SizeChanged += (_, e) => ConsolePanel.MaxHeight = Math.Max(ShellViewModel.MinConsoleHeight, e.NewSize.Height - ConsoleReservedHeight);
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.T, modifier), Command = new Relay(() => Shell?.Tabs.NewTab()) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.W, modifier), Command = new Relay(() => { if (Shell is { IsRequestsSection: true }) Shell.Tabs.CloseActiveCommand.Execute(null); }) });
-        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, modifier), Command = new Relay(() => { if (Shell is { IsRequestsSection: true }) Shell.Tabs.SaveActiveCommand.Execute(null); }) });
+        KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.S, modifier), Command = new Relay(() => { if (Shell is { IsRequestsSection: true }) Shell.Tabs.SaveActiveCommand.Execute(null); else if (Shell is { IsFlowsSection: true }) Shell.Flows?.HandleShortcut(global::Yaapic.ViewModels.Flows.FlowKey.S, global::Yaapic.ViewModels.Flows.FlowModifiers.Control); }) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.E, modifier | KeyModifiers.Shift), Command = new Relay(() => _ = ManageEnvironmentsAsync()) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.F, modifier | KeyModifiers.Shift), Command = new Relay(() => FilterBox.Focus()) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.P, modifier), Command = new Relay(() => Shell?.OpenPaletteCommand.Execute(null)) });
