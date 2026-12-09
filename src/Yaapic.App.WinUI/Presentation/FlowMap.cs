@@ -109,6 +109,11 @@ public static class FlowMap
     /// <returns>An observable copy.</returns>
     public static ObservableCollection<FlowIssueRow> Issues(IReadOnlyList<FlowIssueRow> issues) => new(issues);
 
+    /// <summary>Copies the final flow variables of a run into an observable collection (see <see cref="ListMap.Entries"/> for why).</summary>
+    /// <param name="variables">The flow variables.</param>
+    /// <returns>An observable copy.</returns>
+    public static ObservableCollection<FlowVariableRow> Variables(IReadOnlyList<FlowVariableRow> variables) => new(variables);
+
     /// <summary>Copies source or operator choices into an observable collection (see <see cref="ListMap.Entries"/> for why).</summary>
     /// <param name="choices">The choices.</param>
     /// <returns>An observable copy.</returns>

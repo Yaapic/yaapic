@@ -459,7 +459,7 @@
         <!-- The final flow variables of the run. -->
         <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.ShowVariables), Mode=OneWay}">
           <ListView SelectionMode="None" AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"
-                    ItemsSource="{x:Bind ViewModel.Variables, Mode=OneWay}"
+                    ItemsSource="{x:Bind p:FlowMap.Variables(ViewModel.Variables), Mode=OneWay}"
                     Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasVariables), Mode=OneWay}">
             <ListView.ItemTemplate>
               <DataTemplate x:DataType="f:FlowVariableRow">
