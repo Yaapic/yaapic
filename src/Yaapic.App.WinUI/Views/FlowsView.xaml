@@ -7,7 +7,8 @@
     xmlns:v="using:Yaapic.App.WinUI.Views"
     xmlns:ic="using:FluentIcons.WinUI"
     xmlns:f="using:Yaapic.ViewModels.Flows"
-    xmlns:rt="using:Yaapic.ViewModels.Responses">
+    xmlns:rt="using:Yaapic.ViewModels.Responses"
+    xmlns:d="using:Yaapic.Domain.Http">
   <UserControl.Resources>
     <!-- The variable box is flat (its host draws the frame), so the inspector frames it like a text box. -->
     <Style x:Key="FlowFieldFrameStyle" TargetType="Border">
@@ -183,7 +184,6 @@
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
-          <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid ColumnSpacing="8">
           <Grid.ColumnDefinitions>
@@ -206,11 +206,17 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
           </Grid.ColumnDefinitions>
-          <ListView x:Name="FilterChips" HorizontalAlignment="Left" Style="{StaticResource YaapicSegmentedStyle}" VerticalAlignment="Center"
-                    AutomationProperties.Name="{x:Bind loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
-            <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterAll}"/>
-            <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterFailed}"/>
-          </ListView>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ListView x:Name="FilterChips" HorizontalAlignment="Left" Style="{StaticResource YaapicSegmentedStyle}" VerticalAlignment="Center"
+                      Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.ShowVariables), Mode=OneWay}"
+                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
+              <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterAll}"/>
+              <ListViewItem Content="{x:Bind loc:Strings.FlowsFilterFailed}"/>
+            </ListView>
+            <ToggleButton VerticalAlignment="Center" Content="{x:Bind ViewModel.VariablesTitle, Mode=OneWay, FallbackValue=''}"
+                          IsChecked="{x:Bind ViewModel.ShowVariables, Mode=TwoWay}"
+                          AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"/>
+          </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Bind loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsExportJson}"
                     Command="{x:Bind ViewModel.ExportJsonCommand, Mode=OneWay}"/>
@@ -218,7 +224,14 @@
                     Command="{x:Bind ViewModel.ExportJUnitCommand, Mode=OneWay}"/>
           </StackPanel>
         </Grid>
-        <ListView x:Name="StepList" Grid.Row="2" SelectionMode="Single" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsResultsExpanded), Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSteps}"
+        <Grid Grid.Row="2" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsResultsExpanded), Mode=OneWay}">
+        <!-- Steps on the left, the selected step's details (tests, console, response) on the right. -->
+        <Grid ColumnSpacing="8" Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.ShowVariables), Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ListView x:Name="StepList" SelectionMode="Single" AutomationProperties.Name="{x:Bind loc:Strings.FlowsSteps}"
                   ItemsSource="{x:Bind ViewModel.VisibleSteps, Mode=OneWay}" SelectionChanged="OnStepSelected">
           <ListView.ItemTemplate>
             <DataTemplate x:DataType="f:FlowStepRowViewModel">
@@ -256,7 +269,10 @@
             </DataTemplate>
           </ListView.ItemTemplate>
         </ListView>
-        <ScrollViewer Grid.Row="3" MaxHeight="110" Visibility="{x:Bind p:VisibilityMap.WhenShown(ViewModel.SelectedStep, ViewModel.IsResultsExpanded), Mode=OneWay}">
+        <TextBlock Grid.Column="1" Margin="4" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}"
+                   Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind loc:Strings.FlowsStepSelect}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenNull(ViewModel.SelectedStep), Mode=OneWay}"/>
+        <ScrollViewer Grid.Column="1" Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.SelectedStep), Mode=OneWay}">
           <StackPanel Spacing="4">
             <TextBlock TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
                        Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind ViewModel.SelectedStep.Error, Mode=OneWay, FallbackValue=''}"
@@ -288,8 +304,81 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Grid ColumnSpacing="8" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.SelectedStep.HasRequest), Mode=OneWay, FallbackValue=Collapsed}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                         Text="{x:Bind ViewModel.SelectedStep.RequestLine, Mode=OneWay, FallbackValue=''}"/>
+              <Button Grid.Column="1" Content="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                      AutomationProperties.Name="{x:Bind loc:Strings.FlowsInspectorOpenRequest}"
+                      Command="{x:Bind ViewModel.OpenStepRequestCommand, Mode=OneWay}"/>
+            </Grid>
+            <TextBlock TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                       Text="{x:Bind ViewModel.SelectedStep.ResponseNote, Mode=OneWay, FallbackValue=''}"
+                       Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SelectedStep.ResponseNote), Mode=OneWay, FallbackValue=Collapsed}"/>
+            <StackPanel Spacing="4" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.SelectedStep.HasResponse), Mode=OneWay, FallbackValue=Collapsed}">
+              <TextBlock Style="{StaticResource YaapicBodyStrongTextStyle}">
+                <Run Text="{x:Bind loc:Strings.FlowsStepResponse}"/><Run Text="  "/><Run Text="{x:Bind ViewModel.SelectedStep.ResponseStatusLine, Mode=OneWay, FallbackValue=''}"/>
+              </TextBlock>
+              <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Header="{x:Bind ViewModel.SelectedStep.ResponseHeadersTitle, Mode=OneWay, FallbackValue=''}">
+                <ItemsControl ItemsSource="{x:Bind p:ListMap.Entries(ViewModel.SelectedStep.ResponseHeaders), Mode=OneWay}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:KeyValueEntry">
+                      <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="140"/>
+                          <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock IsTextSelectionEnabled="True" TextTrimming="CharacterEllipsis" Text="{x:Bind Key}"
+                                   Style="{StaticResource YaapicCodeSmallTextStyle}" Foreground="{ThemeResource YaapicSyntaxKeyBrush}"/>
+                        <TextBlock Grid.Column="1" IsTextSelectionEnabled="True" TextWrapping="Wrap" Text="{x:Bind Value}"
+                                   Style="{StaticResource YaapicCodeSmallTextStyle}"/>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+              <Border Height="240" Background="{ThemeResource YaapicSurfaceSunkenBrush}"
+                      BorderBrush="{ThemeResource YaapicBorderSubtleBrush}" BorderThickness="1">
+                <v:CodeEditorView IsReadOnly="True" AutomationProperties.Name="{x:Bind loc:Strings.FlowsStepResponse}"
+                                  EditorLanguage="{x:Bind ViewModel.SelectedStep.ResponseLanguage, Mode=OneWay, FallbackValue='text'}"
+                                  Text="{x:Bind ViewModel.SelectedStep.ResponseBody, Mode=OneWay, FallbackValue=''}"/>
+              </Border>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
+        <!-- The final flow variables of the run. -->
+        <Grid Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.ShowVariables), Mode=OneWay}">
+          <ListView SelectionMode="None" AutomationProperties.Name="{x:Bind loc:Strings.FlowsResultsVariables}"
+                    ItemsSource="{x:Bind ViewModel.Variables, Mode=OneWay}"
+                    Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.HasVariables), Mode=OneWay}">
+            <ListView.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowVariableRow">
+                <Grid ColumnSpacing="12">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="160"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                             Foreground="{ThemeResource YaapicSyntaxKeyBrush}" Text="{x:Bind Name}"/>
+                  <TextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True"
+                             Style="{StaticResource YaapicCodeSmallTextStyle}" Text="{x:Bind Value}" ToolTipService.ToolTip="{x:Bind Value}"/>
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" Style="{StaticResource YaapicCaptionTextStyle}"
+                             Foreground="{ThemeResource YaapicTextSecondaryBrush}" Text="{x:Bind Origin}"/>
+                </Grid>
+              </DataTemplate>
+            </ListView.ItemTemplate>
+          </ListView>
+          <TextBlock Margin="4" TextWrapping="Wrap" Style="{StaticResource YaapicCaptionTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                     Text="{x:Bind loc:Strings.FlowsResultsVariablesNone}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenFalse(ViewModel.HasVariables), Mode=OneWay}"/>
+        </Grid>
+        </Grid>
       </Grid>
     </Grid>
 

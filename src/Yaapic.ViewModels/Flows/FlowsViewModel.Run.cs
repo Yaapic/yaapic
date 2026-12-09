@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
@@ -39,6 +40,7 @@ public sealed partial class FlowsViewModel
     private FlowStepFilter _filter;
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenStepRequestCommand))]
     private FlowStepRowViewModel? _selectedStep;
 
     [ObservableProperty]
@@ -46,6 +48,22 @@ public sealed partial class FlowsViewModel
 
     [ObservableProperty]
     private string _statusText = "";
+
+    /// <summary>Gets or sets a value indicating whether the results panel shows the final flow variables instead of the steps.</summary>
+    [ObservableProperty]
+    private bool _showVariables;
+
+    /// <summary>Gets the final flow variables of the last run, with their values (secrets masked).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasVariables))]
+    [NotifyPropertyChangedFor(nameof(VariablesTitle))]
+    private IReadOnlyList<FlowVariableRow> _variables = [];
+
+    /// <summary>Gets a value indicating whether the last run left flow variables.</summary>
+    public bool HasVariables => Variables.Count > 0;
+
+    /// <summary>Gets the name of the Variables toggle, with the count: "Variables (3)".</summary>
+    public string VariablesTitle => $"{Strings.FlowsResultsVariables} ({Variables.Count.ToString(CultureInfo.CurrentCulture)})";
 
     /// <summary>Gets or sets a value indicating whether the results panel shows its steps and details; kept for the session.</summary>
     [ObservableProperty]
@@ -173,7 +191,8 @@ public sealed partial class FlowsViewModel
         try
         {
             var runner = new FlowRunner(_step, _scripts, Canvas.Requests, _time);
-            result = await runner.RunAsync(flow, new FlowRunOptions(KeepVariableValues, Flows: new ListFlowResolver(_definitions.Values)), new ContextProgress<FlowRunProgress>(OnProgress), cts.Token);
+            result = await runner.RunAsync(
+                flow, new FlowRunOptions(KeepVariableValues, Flows: new ListFlowResolver(_definitions.Values), KeepDetails: true), new ContextProgress<FlowRunProgress>(OnProgress), cts.Token);
         }
         finally
         {
@@ -184,6 +203,7 @@ public sealed partial class FlowsViewModel
 
         Canvas.EndRun(result.Status);
         Result = result;
+        Variables = [.. result.Variables.Select(FlowVariableRow.From)];
         var s = FlowRunSummary.From(result);
         SummaryText = string.Join(" · ",
             FlowTexts.Count(s.Steps, Strings.FlowsSummaryStepsOne(s.Steps), Strings.FlowsSummaryStepsOther(s.Steps)),
@@ -201,6 +221,18 @@ public sealed partial class FlowsViewModel
 
     [RelayCommand(CanExecute = nameof(IsRunning))]
     private void Stop() => _cts?.Cancel();
+
+    private bool CanOpenStepRequest() => SelectedStep?.Step.Request is not null;
+
+    // Opens the saved request of the selected step, as the inspector's "Open request" does.
+    [RelayCommand(CanExecute = nameof(CanOpenStepRequest))]
+    private void OpenStepRequest()
+    {
+        if (SelectedStep?.Step.Request is { } request)
+        {
+            OpenRequestRequested?.Invoke(this, request.RequestId);
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanExport))]
     private Task ExportJsonAsync() => ExportAsync(FlowReportJson.Write, FlowReportJson.SuggestedFileName);
@@ -263,6 +295,7 @@ public sealed partial class FlowsViewModel
     private void ClearResults()
     {
         Result = null;
+        Variables = [];
         SelectedStep = null;
         Steps.Clear();
         VisibleSteps.Clear();

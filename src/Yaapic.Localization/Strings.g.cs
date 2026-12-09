@@ -1258,6 +1258,12 @@ public static class Strings
     /// <summary>Show results</summary>
     public static string FlowsResultsShow => Localizer.Pick("Show results", "Afficher les résultats");
 
+    /// <summary>Variables</summary>
+    public static string FlowsResultsVariables => Localizer.Pick("Variables", "Variables");
+
+    /// <summary>The run left no flow variable.</summary>
+    public static string FlowsResultsVariablesNone => Localizer.Pick("The run left no flow variable.", "L'exécution n'a laissé aucune variable de flux.");
+
     /// <summary>Run</summary>
     public static string FlowsRun => Localizer.Pick("Run", "Exécuter");
 
@@ -1346,6 +1352,24 @@ public static class Strings
     public static string FlowsStatusFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Failed: {0}", "Échec : {0}"), a0);
 
+    /// <summary>Headers ({0})</summary>
+    public static string FlowsStepHeaders(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Headers ({0})", "En-têtes ({0})"), a0);
+
+    /// <summary>Response</summary>
+    public static string FlowsStepResponse => Localizer.Pick("Response", "Réponse");
+
+    /// <summary>The response was not kept: the run already kept {0} of responses.</summary>
+    public static string FlowsStepResponseNotKept(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The response was not kept: the run already kept {0} of responses.", "La réponse n'a pas été conservée : l'exécution a déjà conservé {0} de réponses."), a0);
+
+    /// <summary>Only the first {0} of the body are kept.</summary>
+    public static string FlowsStepResponseTruncated(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only the first {0} of the body are kept.", "Seuls les premiers {0} du corps sont conservés."), a0);
+
+    /// <summary>Select a step to see its details.</summary>
+    public static string FlowsStepSelect => Localizer.Pick("Select a step to see its details.", "Sélectionnez une étape pour voir ses détails.");
+
     /// <summary>Steps</summary>
     public static string FlowsSteps => Localizer.Pick("Steps", "Étapes");
 
@@ -1391,6 +1415,13 @@ public static class Strings
 
     /// <summary>Undo (Ctrl+Z)</summary>
     public static string FlowsUndoTip => Localizer.Pick("Undo (Ctrl+Z)", "Annuler (Ctrl+Z)");
+
+    /// <summary>Initial value</summary>
+    public static string FlowsVariableInitial => Localizer.Pick("Initial value", "Valeur initiale");
+
+    /// <summary>Set by {0}</summary>
+    public static string FlowsVariableSetBy(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Set by {0}", "Définie par {0}"), a0);
 
     /// <summary>Zoom in</summary>
     public static string FlowsZoomIn => Localizer.Pick("Zoom in", "Zoom avant");

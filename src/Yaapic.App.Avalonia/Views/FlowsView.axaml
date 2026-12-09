@@ -6,6 +6,7 @@
     xmlns:c="using:Yaapic.App.Avalonia.Controls"
     xmlns:f="using:Yaapic.ViewModels.Flows"
     xmlns:rt="using:Yaapic.ViewModels.Responses"
+    xmlns:d="using:Yaapic.Domain.Http"
     x:Class="Yaapic.App.Avalonia.Views.FlowsView"
     x:DataType="f:FlowsViewModel"
     x:CompileBindings="True">
@@ -118,14 +119,18 @@
                   Content="{Binding IsResultsExpanded, Converter={x:Static p:FlowMap.ResultsChevron}}"
                   AutomationProperties.Name="{Binding ToggleResultsText}" ToolTip.Tip="{Binding ToggleResultsText}" />
         </Grid>
-        <Grid Grid.Row="1" Margin="0,6,0,0" RowDefinitions="Auto,*,Auto" RowSpacing="6" IsVisible="{Binding IsResultsExpanded}">
+        <Grid Grid.Row="1" Margin="0,6,0,0" RowDefinitions="Auto,*" RowSpacing="6" IsVisible="{Binding IsResultsExpanded}">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-          <ListBox x:Name="FilterChips" Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Center"
-                   SelectedIndex="{Binding Filter, Converter={x:Static p:FlowMap.FilterIndex}, Mode=OneWay}"
-                   AutomationProperties.Name="{x:Static loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
-            <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterAll}" />
-            <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterFailed}" />
-          </ListBox>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <ListBox x:Name="FilterChips" Classes="segmented" HorizontalAlignment="Left" VerticalAlignment="Center"
+                     SelectedIndex="{Binding Filter, Converter={x:Static p:FlowMap.FilterIndex}, Mode=OneWay}" IsVisible="{Binding !ShowVariables}"
+                     AutomationProperties.Name="{x:Static loc:Strings.FlowsResults}" SelectionChanged="OnFilterChanged">
+              <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterAll}" />
+              <ListBoxItem Content="{x:Static loc:Strings.FlowsFilterFailed}" />
+            </ListBox>
+            <ToggleButton VerticalAlignment="Center" Content="{Binding VariablesTitle}" IsChecked="{Binding ShowVariables, Mode=TwoWay}"
+                          AutomationProperties.Name="{x:Static loc:Strings.FlowsResultsVariables}" />
+          </StackPanel>
           <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Static loc:Strings.FlowsExportJson}" AutomationProperties.Name="{x:Static loc:Strings.FlowsExportJson}"
                     Command="{Binding ExportJsonCommand}" />
@@ -133,7 +138,9 @@
                     Command="{Binding ExportJUnitCommand}" />
           </StackPanel>
         </Grid>
-        <ListBox Grid.Row="1" AutomationProperties.Name="{x:Static loc:Strings.FlowsSteps}"
+        <!-- Steps on the left, the selected step's details (tests, console, response) on the right. -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding !ShowVariables}">
+        <ListBox AutomationProperties.Name="{x:Static loc:Strings.FlowsSteps}"
                  ItemsSource="{Binding VisibleSteps}" SelectedItem="{Binding SelectedStep, Mode=TwoWay}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="f:FlowStepRowViewModel">
@@ -158,7 +165,9 @@
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
-        <ScrollViewer Grid.Row="2" MaxHeight="110" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Grid.Column="1" Margin="4" TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                   Text="{x:Static loc:Strings.FlowsStepSelect}" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNull}}" />
+        <ScrollViewer Grid.Column="1" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
           <StackPanel Spacing="4">
             <SelectableTextBlock TextWrapping="Wrap" Classes="codeSmall" Foreground="{DynamicResource YaapicDangerBrush}" Text="{Binding SelectedStep.Error}"
                                  IsVisible="{Binding SelectedStep.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -184,8 +193,60 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding SelectedStep.HasRequest, FallbackValue=False}">
+              <SelectableTextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="codeSmall" Text="{Binding SelectedStep.RequestLine}" />
+              <Button Grid.Column="1" Content="{x:Static loc:Strings.FlowsInspectorOpenRequest}"
+                      AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOpenRequest}" Command="{Binding OpenStepRequestCommand}" />
+            </Grid>
+            <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{Binding SelectedStep.ResponseNote}"
+                       IsVisible="{Binding SelectedStep.ResponseNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Spacing="4" IsVisible="{Binding SelectedStep.HasResponse, FallbackValue=False}">
+              <TextBlock Classes="bodyStrong">
+                <Run Text="{x:Static loc:Strings.FlowsStepResponse}" /><Run Text="  " /><Run Text="{Binding SelectedStep.ResponseStatusLine}" />
+              </TextBlock>
+              <Expander Header="{Binding SelectedStep.ResponseHeadersTitle}" HorizontalAlignment="Stretch">
+                <ItemsControl ItemsSource="{Binding SelectedStep.ResponseHeaders}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="d:KeyValueEntry">
+                      <Grid ColumnDefinitions="140,*" ColumnSpacing="12">
+                        <SelectableTextBlock Text="{Binding Key}" TextTrimming="CharacterEllipsis" Classes="codeSmall"
+                                             Foreground="{DynamicResource YaapicSyntaxKeyBrush}" />
+                        <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" Classes="codeSmall" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+              <Border Height="240" Background="{DynamicResource YaapicSurfaceSunkenBrush}"
+                      BorderThickness="1" BorderBrush="{DynamicResource YaapicBorderSubtleBrush}">
+                <v:CodeEditorView IsReadOnly="True" AutomationProperties.Name="{x:Static loc:Strings.FlowsStepResponse}"
+                                  EditorLanguage="{Binding SelectedStep.ResponseLanguage, Mode=OneWay, FallbackValue=text}"
+                                  Text="{Binding SelectedStep.ResponseBody, Mode=OneWay, FallbackValue=''}" />
+              </Border>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
+        </Grid>
+        <!-- The final flow variables of the run. -->
+        <Panel Grid.Row="1" IsVisible="{Binding ShowVariables}">
+          <ListBox AutomationProperties.Name="{x:Static loc:Strings.FlowsResultsVariables}" ItemsSource="{Binding Variables}"
+                   IsVisible="{Binding HasVariables}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowVariableRow">
+                <Grid ColumnDefinitions="160,*,Auto" ColumnSpacing="12">
+                  <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes="codeSmall"
+                             Foreground="{DynamicResource YaapicSyntaxKeyBrush}" Text="{Binding Name}" />
+                  <SelectableTextBlock Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Classes="codeSmall"
+                                       Text="{Binding Value}" ToolTip.Tip="{Binding Value}" />
+                  <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                             Text="{Binding Origin}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Margin="4" TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                     Text="{x:Static loc:Strings.FlowsResultsVariablesNone}" IsVisible="{Binding !HasVariables}" />
+        </Panel>
         </Grid>
       </Grid>
     </Grid>

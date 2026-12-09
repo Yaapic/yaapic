@@ -36,6 +36,9 @@ public sealed class FlowScriptRunner(
     IRunScopeSource scopes,
     ISecretRedactor? redactor = null)
 {
+    // Masks the vault values in a text the app keeps after a run, as it does for the script outcome.
+    internal string Redact(string text) => redactor?.Redact(text) ?? text;
+
     /// <summary>Runs the node's script.</summary>
     /// <param name="node">The <c>script</c> node.</param>
     /// <param name="input">The payload the node received.</param>
