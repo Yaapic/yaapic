@@ -43,8 +43,15 @@ name with the same text, and it resets when you close Yaapic.
    **100 %** to reset the zoom.
 
 Release a link on empty canvas to pick the kind of a new node, created there and connected. A link released on a node it cannot reach is reported in the console.
+While you drag a link, the nodes it can join are outlined and the others are faded. To move the end of an existing link, select the link,
+then drag its arrow end onto another node. Point at the circle of a node with a single output to see the name of that output.
 
-Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while selecting to select several nodes and move them together. **Undo** and **Redo** (or
+Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while selecting to select several nodes and move them together. Hold <kbd>Shift</kbd> or
+<kbd>Ctrl</kbd> and drag on the background to draw a rectangle: every node it touches is added to the selection.
+
+**Arrange** in the toolbar lines up the selected nodes (**Align left**, **Align top**, **Distribute horizontally**, **Distribute
+vertically**) or, with **Tidy layout**, places the whole flow in columns from left to right, Start first. The same entries are in the
+context menu (Arrange when several nodes are selected, Tidy layout on the background). **Undo** and **Redo** (or
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>) go back up to 50 changes.
 
 ### With the keyboard

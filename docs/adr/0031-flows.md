@@ -167,7 +167,7 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   a connection (a dashed pending edge follows the pointer); release on a node with an input port: add the edge (refused silently when
   the validator would reject it). Press on a node: select it (Ctrl or Shift toggles it in the selection) and drag every selected node.
   Press on an edge: select it. Press on the background with the left button, or anywhere with the middle button: pan; a click on the
-  background without moving clears the selection. Rectangle selection is out of scope.
+  background without moving clears the selection. Rectangle selection was out of scope here; see the F-18 amendment below.
 - Keyboard: Delete removes the selected nodes (never `start`) with their edges, and the selected edges; arrow keys move the selected
   nodes by one grid step; Ctrl+Z / Ctrl+Y undo and redo (snapshots of the definition, 50 levels); Tab and Shift+Tab select the next or
   previous node in list order. Every edge can also be made without a pointer: the inspector lists each output port of the selected node
@@ -189,7 +189,27 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   draws them with its native menu. "Select in results" already happens when a node is selected.
 - Copy, cut and paste (amendment, F-09): Ctrl+C, Ctrl+X and Ctrl+V on the canvas (also Cut, Copy and Paste in the context menus). The selected nodes and the edges between them go to an in-memory canvas clipboard (never `start`; it lives with the canvas, so it works across flows of the app, not across apps). Paste creates new ids, offset by two more grid steps per paste, or with its top-left corner at the pointer from the background menu; one undo step, pasted nodes selected. Cut is copy then delete.
 - Connection dropped on empty canvas (amendment, F-08): releasing a pending edge on the background opens a menu of node kinds at the pointer (`FlowsViewModel.BuildDropMenu`); the chosen node is created there, snapped, connected from the dragged port, as one undo step. Releasing on a node the edge cannot reach writes a warning to the console.
-- Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
+- Rectangle selection (amendment, F-18): Shift or Ctrl with a left press on the background draws a selection rectangle (screen-space
+  overlay, `FlowCanvasViewModel.Marquee`); every node it touches is added to the selection held at the press, live while dragging. A plain
+  drag on the background keeps panning; a modified click without a drag leaves the selection as it was.
+- Connect feedback and edge re-targeting (amendment, F-17): while a connection is dragged, every node `FlowValidator.CanConnect` accepts
+  is outlined like a selected node and every other one is dimmed (`FlowNodeViewModel.ConnectHint`; the source node is left as is). A press
+  within the port radius of the target end of the selected edge grabs that end: the edge itself follows the pointer, and releasing on
+  another node it can reach moves the edge there (same id, one undo step); releasing on empty canvas or on its own target leaves it
+  unchanged, on a node it cannot reach logs the rejection. Hovering the lone `out` port of `start`, `delay` and `setVariable` (drawn
+  without a label) shows the port label next to it (`FlowCanvasViewModel.PortHint`); the views forward pointer moves without a press for
+  this.
+- Align and tidy (amendment, F-20): `Yaapic.Core.Flows.Canvas.FlowLayout` is pure geometry. `Arrange` aligns the selection left or top
+  (two nodes or more) or distributes it horizontally or vertically with equal gaps between node edges, the two extreme nodes fixed (three
+  nodes or more). `Tidy` lays the whole flow out in columns: `start`, then nodes without an incoming edge, in the first column; every
+  other node one column after the furthest node leading to it (longest path), edges back to a node on the current depth-first path (loops)
+  ignored; a column lists its nodes top down in depth-first order, output ports in display order; columns are 80 apart, rows 40; `start`
+  stays where it is. Every position is snapped to the grid and each action is one undo step; Tidy then fits the view. They are reached
+  from an "Arrange" toolbar button (Align left, Align top, Distribute horizontally, Distribute vertically, Tidy layout), an "Arrange"
+  submenu of the node context menu when several nodes are selected, and "Tidy layout" in the background context menu.
+- Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}". The Avalonia edge layer draws the curves itself, so
+  an invisible mirror list gives each edge an automation element with that name and its run status as item status (amendment, F-16;
+  WinUI names each edge path).
 
 ### Main window section
 
@@ -223,6 +243,7 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
 ### Out of scope
 
 Importing Postman Flows (undocumented format) and exporting flows; parallel branches; inline requests (sub-flows, a flow node calling
-another flow, were added by [ADR 0037](0037-sub-flows.md)); rectangle selection, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
+another flow, were added by [ADR 0037](0037-sub-flows.md)); grouping, comments on the canvas, a minimap, a continuous auto-layout (rectangle selection and a one-shot Tidy came with the F-18 and
+F-20 amendments); plugin-defined
 node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests
 (ADR 0032).

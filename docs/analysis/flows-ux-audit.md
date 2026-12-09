@@ -176,3 +176,12 @@ F-09 (copy/paste), F-11 (flow variables view), F-14, F-15 (all done, see Status)
   toolbar is grouped with separators (Run with its options menu and the issue pill, Save and dirty marker, edit tools, view tools) and
   "Keep variable values" moved into the menu of the chevron next to Run (a button plus a chevron button, not a split button, so the
   accent style stays). "Run with environment" is not there yet.
+- **F-16 done**: Avalonia gives each edge an automation element (an invisible mirror list over the canvas edges) named "{from} {port}
+  to {to}" with its run status as item status, as WinUI does on each edge path. The mirror elements are not placed on their curves.
+- **F-17 done**: while a link is dragged, the nodes `FlowValidator.CanConnect` accepts are outlined and the others dimmed; the target
+  end of the selected edge can be dragged onto another node (one undo step, empty canvas cancels); hovering the lone `out` port of
+  start, delay and set-variable nodes shows its label.
+- **F-18 done**: Shift or Ctrl with a drag on the background draws a selection rectangle that adds every touched node to the selection;
+  a plain drag still pans. ADR 0031 amendment.
+- **F-20 done**: `FlowLayout` in `Yaapic.Core.Flows.Canvas` (align left/top, distribute horizontally/vertically, Tidy: columns by
+  longest path from Start, loops ignored), each one undo step, from an Arrange toolbar button and the canvas context menus.
