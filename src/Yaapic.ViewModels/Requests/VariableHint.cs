@@ -8,4 +8,5 @@ namespace Yaapic.ViewModels.Requests;
 /// <param name="Value">The stored value; <see langword="null"/> when unresolved or dynamic (it changes per send).</param>
 /// <param name="Scope">The scope the value comes from; <see langword="null"/> when unresolved.</param>
 /// <param name="IsSecret">Whether the value comes from a secret row; views must mask it.</param>
-public sealed record VariableHint(string Name, bool IsResolved, string? Value, VariableScopeKind? Scope, bool IsSecret = false);
+/// <param name="Origin">Where a flow variable comes from (for example "Set by 'Login'"); <see langword="null"/> for the scope variables.</param>
+public sealed record VariableHint(string Name, bool IsResolved, string? Value, VariableScopeKind? Scope, bool IsSecret = false, string? Origin = null);

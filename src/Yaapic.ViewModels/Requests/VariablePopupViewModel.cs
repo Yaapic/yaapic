@@ -26,6 +26,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
     public static string UnresolvedTitle => Strings.VariablesUnresolvedTitle;
 
     private readonly VariableContext _context;
+    private readonly string? _origin;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SubmitCommand))]
@@ -57,6 +58,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
         Value = hint.Value;
         IsSecret = hint.IsSecret;
         Scope = hint.Scope;
+        _origin = hint.Origin;
         ScopeChoices =
         [
             Choice(VariableScopeKind.Environment, Strings.VariablesScopeActiveEnvironment, writable, Strings.VariablesReasonNoEnvironment),
@@ -94,7 +96,7 @@ public sealed partial class VariablePopupViewModel : ObservableObject
     public VariableScopeKind? Scope { get; }
 
     /// <summary>Gets the label of <see cref="Scope"/>; empty when unresolved.</summary>
-    public string ScopeLabel => Scope switch
+    public string ScopeLabel => _origin ?? Scope switch
     {
         VariableScopeKind.Environment => Strings.VariablesScopeEnvironment,
         VariableScopeKind.Collection => Strings.VariablesScopeCollection,
@@ -114,8 +116,8 @@ public sealed partial class VariablePopupViewModel : ObservableObject
     /// <summary>Gets the scopes offered by the form, in the order environment, collection, globals.</summary>
     public IReadOnlyList<VariableScopeChoice> ScopeChoices { get; }
 
-    /// <summary>Gets a value indicating whether the Edit toggle is offered.</summary>
-    public bool CanEdit => IsResolved && !IsDynamic && !IsSecret;
+    /// <summary>Gets a value indicating whether the Edit toggle is offered; a flow variable lives in the flow, not in a scope, so it is not.</summary>
+    public bool CanEdit => IsResolved && !IsDynamic && !IsSecret && _origin is null;
 
     /// <summary>Gets the label of the submit button.</summary>
     public string SubmitLabel => IsResolved ? Strings.CommonSave : Strings.CommonCreate;
