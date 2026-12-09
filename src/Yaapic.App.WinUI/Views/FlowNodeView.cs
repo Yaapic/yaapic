@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
+using Yaapic.App.WinUI.Presentation;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -125,7 +126,10 @@ public sealed partial class FlowNodeView : Canvas
         _brushes = brushes;
         _glow.Background = brushes.Accent;
         _summary.Foreground = _count.Foreground = _glyph.Foreground = brushes.Muted;
-        _warning.Foreground = brushes.Warning;
+        if (_node is not null)
+        {
+            ShowWarning();
+        }
         _ring.Stroke = brushes.Accent;
         foreach (var dot in _dots)
         {
@@ -203,7 +207,7 @@ public sealed partial class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
                 ShowRunState();
                 break;
-            case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
+            case nameof(FlowNodeViewModel.HasError) or nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.IssueText) or nameof(FlowNodeViewModel.ToolTipText):
                 ShowWarning();
                 break;
         }
@@ -222,11 +226,15 @@ public sealed partial class FlowNodeView : Canvas
         AutomationProperties.SetName(this, _node.AccessibleName);
     }
 
-    // The warning is also the node's help text: the content layer is not hit-tested (composition viewport), so no tooltip.
+    // The issues are also the node's help text and its outcome the full description: the content layer is not hit-tested
+    // (composition viewport), so there is no hover tooltip.
     private void ShowWarning()
     {
-        _warning.Visibility = _node!.HasWarning ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetHelpText(this, _node.HasWarning ? _node.WarningText : "");
+        _warning.Visibility = _node!.HasError || _node.HasWarning ? Visibility.Visible : Visibility.Collapsed;
+        _warning.Glyph = FlowMap.IssueGlyph(_node.HasError ? FlowIssueSeverity.Error : FlowIssueSeverity.Warning);
+        _warning.Foreground = _node.HasError ? _brushes.Error : _brushes.Warning;
+        AutomationProperties.SetHelpText(this, _node.IssueText);
+        AutomationProperties.SetFullDescription(this, _node.ToolTipText);
     }
 
     private void ShowSelection()

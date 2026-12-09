@@ -1,6 +1,10 @@
 using System.ComponentModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Threading;
 using Avalonia.Interactivity;
+using Yaapic.Core.Preferences;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -32,6 +36,9 @@ public sealed partial class FlowsView : UserControl
             ScriptLanguages.Items.Add(new ListBoxItem { Content = choice.Label });
         }
 
+        Presentation.PaneResizer.Attach(Root, InspectorHost, InspectorSplitter, PaneId.FlowsInspector, ((App)global::Avalonia.Application.Current!).Panes, 180 + 360, fromRight: true);
+        // Bubbling, so a text box or the canvas that handles a key itself keeps it; the rest reaches the section shortcuts.
+        AddHandler(KeyDownEvent, OnSectionKeyDown);
         DataContextChanged += (_, _) => OnViewModelChanged();
     }
 
@@ -42,6 +49,7 @@ public sealed partial class FlowsView : UserControl
             old.PropertyChanged -= OnViewModelPropertyChanged;
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
+            old.Canvas.RenameRequested -= OnRenameRequested;
         }
 
         _vm = DataContext as FlowsViewModel;
@@ -50,8 +58,11 @@ public sealed partial class FlowsView : UserControl
             vm.PropertyChanged += OnViewModelPropertyChanged;
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
+            vm.Canvas.RenameRequested += OnRenameRequested;
         }
 
+        // The flyout content sits in a popup, so its data context is set here.
+        PillIssueList.DataContext = _vm?.Issues;
         SyncFlowSelection();
         SyncPickers();
         SyncResults();
@@ -77,6 +88,69 @@ public sealed partial class FlowsView : UserControl
             or nameof(FlowInspectorViewModel.ForEachSource) or nameof(FlowInspectorViewModel.NodeKind))
         {
             SyncPickers();
+        }
+    }
+
+    private void OnSectionKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!e.Handled && _vm is { } vm && FlowCanvas.MapKey(e.Key) is { } key)
+        {
+            e.Handled = vm.HandleShortcut(key, FlowCanvas.Modifiers(e.KeyModifiers));
+        }
+    }
+
+    // Posted so the focus survives a context menu closing and handing focus back to the canvas.
+    private void OnRenameRequested(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
+    {
+        NodeNameBox.Focus();
+        NodeNameBox.SelectAll();
+    });
+
+    private void OnCanvasContextMenu(object? sender, Point position)
+    {
+        if (_vm is not { } vm)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu { PlacementTarget = CanvasView, PlacementRect = new Rect(position, new Size(1, 1)), Placement = PlacementMode.BottomEdgeAlignedLeft };
+        foreach (var item in Build(vm.BuildContextMenu(position.X, position.Y)))
+        {
+            menu.Items.Add(item);
+        }
+
+        menu.Open(CanvasView);
+    }
+
+    private static IEnumerable<Control> Build(IReadOnlyList<FlowMenuItem> items)
+    {
+        foreach (var item in items)
+        {
+            if (item.IsSeparator)
+            {
+                yield return new Separator();
+                continue;
+            }
+
+            var entry = new MenuItem { Header = item.Text, IsEnabled = item.IsEnabled };
+            if (item.Shortcut is { } shortcut)
+            {
+                entry.InputGesture = KeyGesture.Parse(shortcut);
+            }
+
+            if (item.Children is { } children)
+            {
+                foreach (var child in Build(children))
+                {
+                    entry.Items.Add(child);
+                }
+            }
+            else if (item.Execute is { } execute)
+            {
+                entry.Click += (_, _) => execute();
+            }
+
+            yield return entry;
         }
     }
 
@@ -165,13 +239,14 @@ public sealed partial class FlowsView : UserControl
 
     private void OnIssueSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (_syncing || IssueList.SelectedItem is not FlowIssueRow row)
+        if (_syncing || sender is not ListBox { SelectedItem: FlowIssueRow row } list)
         {
             return;
         }
 
         _vm?.Issues.SelectIssueCommand.Execute(row);
-        Sync(() => IssueList.SelectedItem = null);
+        Sync(() => list.SelectedItem = null);
+        IssuesPill.Flyout?.Hide();
     }
 
     private void OnRequestSearchFocused(object? sender, RoutedEventArgs e) => RequestSearch.IsDropDownOpen = true;

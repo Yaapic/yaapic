@@ -3,12 +3,13 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:p="using:Yaapic.App.Avalonia.Presentation"
     xmlns:v="using:Yaapic.App.Avalonia.Views"
+    xmlns:c="using:Yaapic.App.Avalonia.Controls"
     xmlns:f="using:Yaapic.ViewModels.Flows"
     xmlns:rt="using:Yaapic.ViewModels.Responses"
     x:Class="Yaapic.App.Avalonia.Views.FlowsView"
     x:DataType="f:FlowsViewModel"
     x:CompileBindings="True">
-  <Grid ColumnDefinitions="180,*,220">
+  <Grid x:Name="Root" ColumnDefinitions="180,*,Auto">
     <!-- Flows -->
     <Grid Margin="12" RowDefinitions="*,Auto" RowSpacing="8" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
       <ListBox x:Name="FlowList" Background="Transparent" AutomationProperties.Name="{x:Static loc:Strings.FlowsTitle}"
@@ -44,38 +45,63 @@
       <StackPanel Spacing="4" Background="{DynamicResource YaapicSurfaceBaseBrush}">
         <StackPanel Margin="8,6,8,0" Orientation="Horizontal" Spacing="8">
           <Button MinWidth="72" HorizontalContentAlignment="Center" Classes="accent" Content="{x:Static loc:Strings.FlowsRun}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRun}" Command="{Binding RunCommand}" IsVisible="{Binding !IsRunning}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRun}" AutomationProperties.HelpText="{Binding RunHelpText}"
+                  ToolTip.Tip="{Binding RunHelpText}" ToolTip.ShowOnDisabled="True" Command="{Binding RunCommand}" IsVisible="{Binding !IsRunning}" />
           <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsStop}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsStop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsStop}" ToolTip.Tip="{x:Static loc:Strings.FlowsStopTip}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+          <!-- The issues of the flow in every inspector mode; the list reuses the issue rows of the flow inspector. -->
+          <Button x:Name="IssuesPill" Padding="8,2" IsVisible="{Binding Issues.HasIssues}" AutomationProperties.Name="{Binding Issues.ButtonName}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock VerticalAlignment="Center" Text="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                         Foreground="{Binding Issues.WorstSeverity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+              <TextBlock VerticalAlignment="Center" Classes="caption" Text="{Binding Issues.SummaryText}" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft">
+                <ListBox x:Name="PillIssueList" x:DataType="f:FlowIssuesViewModel" MinWidth="280" MaxWidth="420" MaxHeight="260"
+                         AutomationProperties.Name="{x:Static loc:Strings.FlowsIssues}" ItemsSource="{Binding Issues}" SelectionChanged="OnIssueSelected">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="f:FlowIssueRow">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,4">
+                        <TextBlock VerticalAlignment="Top" Text="{Binding Severity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                                   Foreground="{Binding Severity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+                        <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="caption" Text="{Binding Text}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
           <Button MinWidth="72" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsSave}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsSave}" Command="{Binding SaveCommand}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsSave}" ToolTip.Tip="{x:Static loc:Strings.FlowsSaveTip}" Command="{Binding SaveCommand}" />
           <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{DynamicResource YaapicAccentFillBrush}"
                    AutomationProperties.Name="{x:Static loc:Strings.CommonUnsavedChanges}" IsVisible="{Binding IsDirty}" />
           <CheckBox VerticalAlignment="Center" Content="{x:Static loc:Strings.FlowsKeepValues}" IsChecked="{Binding KeepVariableValues, Mode=TwoWay}" />
         </StackPanel>
         <StackPanel Margin="8,0,8,6" Orientation="Horizontal" Spacing="2">
           <Button Classes="icon" Content="↶" Command="{Binding Canvas.UndoCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsUndo}" ToolTip.Tip="{x:Static loc:Strings.FlowsUndo}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsUndo}" ToolTip.Tip="{x:Static loc:Strings.FlowsUndoTip}" />
           <Button Classes="icon" Content="↷" Command="{Binding Canvas.RedoCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRedo}" ToolTip.Tip="{x:Static loc:Strings.FlowsRedo}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsRedo}" ToolTip.Tip="{x:Static loc:Strings.FlowsRedoTip}" />
           <DropDownButton x:Name="AddNodeButton" Content="{x:Static loc:Strings.FlowsAddNode}" AutomationProperties.Name="{x:Static loc:Strings.FlowsAddNode}">
             <DropDownButton.Flyout>
               <MenuFlyout Placement="Bottom" />
             </DropDownButton.Flyout>
           </DropDownButton>
           <Button Classes="icon" Content="⤢" Command="{Binding Canvas.FitCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFit}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFitTip}" />
           <Button Classes="icon" Content="−" Command="{Binding Canvas.ZoomOutCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomOut}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomOut}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomOut}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomOutTip}" />
           <TextBlock MinWidth="40" VerticalAlignment="Center" TextAlignment="Center" Classes="codeSmall" Text="{Binding Canvas.ZoomText}" />
           <Button Classes="icon" Content="+" Command="{Binding Canvas.ZoomInCommand}"
-                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomIn}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomIn}" />
+                  AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomIn}" ToolTip.Tip="{x:Static loc:Strings.FlowsZoomInTip}" />
           <Button Content="{x:Static loc:Strings.FlowsZoomReset}" AutomationProperties.Name="{x:Static loc:Strings.FlowsZoomReset}"
                   Command="{Binding Canvas.ResetZoomCommand}" />
         </StackPanel>
       </StackPanel>
 
-      <v:FlowCanvas x:Name="CanvasView" Grid.Row="1" MinHeight="120" ViewModel="{Binding Canvas}"
+      <v:FlowCanvas x:Name="CanvasView" Grid.Row="1" MinHeight="120" ViewModel="{Binding Canvas}" ContextMenuRequested="OnCanvasContextMenu"
                     AutomationProperties.Name="{x:Static loc:Strings.FlowsCanvas}" />
 
       <!-- Results: shown from the first step of a run; the code-behind sizes the row. -->
@@ -165,7 +191,8 @@
     </Grid>
 
     <!-- Inspector -->
-    <ScrollViewer Grid.Column="2" IsVisible="{Binding HasFlow}" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
+    <Grid x:Name="InspectorHost" Grid.Column="2" IsVisible="{Binding HasFlow}">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" Background="{DynamicResource YaapicSurfaceSidebarBrush}">
       <StackPanel Margin="12" Spacing="12">
 
         <!-- The flow -->
@@ -266,8 +293,20 @@
         <StackPanel Spacing="8" IsVisible="{Binding Inspector.Mode, Converter={x:Static p:FlowMap.IsNodeMode}}">
           <StackPanel Spacing="2">
             <TextBlock Text="{x:Static loc:Strings.FlowsInspectorNodeName}" />
-            <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorNodeName}" Text="{Binding Inspector.NodeName, Mode=TwoWay}" />
+            <TextBox x:Name="NodeNameBox" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorNodeName}" Text="{Binding Inspector.NodeName, Mode=TwoWay}" />
           </StackPanel>
+          <ItemsControl ItemsSource="{Binding Inspector.NodeIssues}" AutomationProperties.Name="{x:Static loc:Strings.FlowsIssues}"
+                        IsVisible="{Binding Inspector.NodeIssues.Count, Converter={x:Static p:FlowMap.Positive}}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="f:FlowIssueRow">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock VerticalAlignment="Top" Text="{Binding Severity, Converter={x:Static p:FlowMap.IssueGlyph}}"
+                             Foreground="{Binding Severity, Converter={x:Static p:FlowMap.IssueBrush}}" />
+                  <TextBlock Grid.Column="1" TextWrapping="Wrap" Classes="caption" Text="{Binding Text}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
           <StackPanel>
             <TextBlock Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}" Text="{x:Static loc:Strings.FlowsInspectorKind}" />
             <TextBlock Text="{Binding Inspector.KindText}" />
@@ -331,8 +370,10 @@
                       <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
                                 Tag="{Binding}" ItemsSource="{Binding SourceChoices}"
                                 Loaded="OnInputSourceLoaded" SelectionChanged="OnInputSourceChanged" />
-                      <TextBox PlaceholderText="{Binding Placeholder}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
-                               IsEnabled="{Binding IsValueEnabled}" Text="{Binding Name, Mode=TwoWay}" />
+                      <Border Classes="urlbar" Height="32" Padding="8,0" IsEnabled="{Binding IsValueEnabled}">
+                        <c:VariableTextBox Watermark="{Binding Placeholder}" InputName="{x:Static loc:Strings.FlowsInspectorValue}"
+                                           Context="{Binding NameContext}" Text="{Binding Name, Mode=TwoWay}" />
+                      </Border>
                     </StackPanel>
                   </Border>
                 </DataTemplate>
@@ -349,7 +390,7 @@
                     <TextBlock VerticalAlignment="Center" Text="⚠" Foreground="{DynamicResource YaapicWarningBrush}"
                                AutomationProperties.Name="{Binding StaleText}" ToolTip.Tip="{Binding StaleText}" IsVisible="{Binding IsStale}" />
                     <TextBlock Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding OutputName}" />
-                    <TextBox Grid.Column="2" MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableKey}"
+                    <TextBox Grid.Column="2" MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsHintVariable}"
                              AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableKey}" Text="{Binding Variable, Mode=TwoWay}" />
                     <Button Grid.Column="3" Classes="icon" Command="{Binding RemoveCommand}" IsVisible="{Binding IsStale}"
                             AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
@@ -388,6 +429,8 @@
                 <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
               </Button>
             </Grid>
+            <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                       Text="{x:Static loc:Strings.FlowsInspectorPayloadCaption}" />
             <ItemsControl ItemsSource="{Binding Inspector.Checks}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowCheckViewModel">
@@ -405,13 +448,17 @@
                           <PathIcon Data="{StaticResource YaapicGlyphDelete}" />
                         </Button>
                       </Grid>
-                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}"
-                               IsEnabled="{Binding IsNameEnabled}" Text="{Binding Name, Mode=TwoWay}" />
+                      <Border Classes="urlbar" Height="32" Padding="8,0" IsVisible="{Binding IsNameEnabled}">
+                        <c:VariableTextBox Watermark="{Binding NameHint}" InputName="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                                           Context="{Binding NameContext}" Text="{Binding Name, Mode=TwoWay}" />
+                      </Border>
                       <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorOperator}"
                                 Tag="{Binding}" ItemsSource="{x:Static f:FlowCheckViewModel.Operators}"
                                 Loaded="OnCheckOperatorLoaded" SelectionChanged="OnCheckOperatorChanged" />
-                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorValue}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorValue}"
-                               IsEnabled="{Binding IsValueEnabled}" Text="{Binding Value, Mode=TwoWay}" />
+                      <Border Classes="urlbar" Height="32" Padding="8,0" IsEnabled="{Binding IsValueEnabled}">
+                        <c:VariableTextBox Watermark="{x:Static loc:Strings.FlowsHintValue}" InputName="{x:Static loc:Strings.FlowsInspectorValue}"
+                                           Context="{Binding ValueContext}" Text="{Binding Value, Mode=TwoWay}" />
+                      </Border>
                       <!-- Assert nodes only: the visibility is set on load from the inspector. -->
                       <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorLabel}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorLabel}"
                                Text="{Binding Label, Mode=TwoWay}" Loaded="OnCheckLabelLoaded" />
@@ -428,14 +475,20 @@
               <TextBlock Text="{x:Static loc:Strings.FlowsInspectorSource}" />
               <ComboBox x:Name="ForEachSourceBox" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
                         ItemsSource="{x:Static f:FlowInspectorViewModel.Sources}" SelectionChanged="OnForEachSourceChanged" />
+              <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                         Text="{x:Static loc:Strings.FlowsInspectorPayloadCaption}" />
             </StackPanel>
             <StackPanel Spacing="2">
               <TextBlock Text="{x:Static loc:Strings.FlowsInspectorCheckName}" />
-              <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}" Text="{Binding Inspector.ForEachName, Mode=TwoWay}" />
+              <Border Classes="urlbar" Height="32" Padding="8,0">
+                <c:VariableTextBox Watermark="{Binding Inspector.ForEachNameHint}" InputName="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                                   Context="{Binding Inspector.ForEachNameContext}" Text="{Binding Inspector.ForEachName, Mode=TwoWay}" />
+              </Border>
             </StackPanel>
             <StackPanel Spacing="2">
               <TextBlock Text="{x:Static loc:Strings.FlowsInspectorItemVariable}" />
-              <TextBox AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorItemVariable}" Text="{Binding Inspector.ItemVariable, Mode=TwoWay}" />
+              <TextBox PlaceholderText="{x:Static loc:Strings.FlowsHintVariable}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorItemVariable}"
+                       Text="{Binding Inspector.ItemVariable, Mode=TwoWay}" />
             </StackPanel>
             <StackPanel Spacing="2">
               <TextBlock Text="{x:Static loc:Strings.FlowsInspectorMaxItems}" />
@@ -466,13 +519,15 @@
                 <PathIcon Data="{StaticResource YaapicGlyphAdd}" />
               </Button>
             </Grid>
+            <TextBlock TextWrapping="Wrap" Classes="caption" Foreground="{DynamicResource YaapicTextSecondaryBrush}"
+                       Text="{x:Static loc:Strings.FlowsInspectorPayloadCaption}" />
             <ItemsControl ItemsSource="{Binding Inspector.Assignments}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="f:FlowAssignmentViewModel">
                   <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="{DynamicResource YaapicSurfaceSunkenBrush}">
                     <StackPanel Spacing="4">
                       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
-                        <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsInspectorVariableKey}"
+                        <TextBox MinWidth="0" PlaceholderText="{x:Static loc:Strings.FlowsHintVariable}"
                                  AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorVariableKey}" Text="{Binding Variable, Mode=TwoWay}" />
                         <Button Grid.Column="1" Classes="icon" Command="{Binding RemoveCommand}"
                                 AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorRemove}" ToolTip.Tip="{x:Static loc:Strings.FlowsInspectorRemove}">
@@ -482,8 +537,10 @@
                       <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorSource}"
                                 Tag="{Binding}" ItemsSource="{x:Static f:FlowAssignmentViewModel.Sources}"
                                 Loaded="OnAssignmentSourceLoaded" SelectionChanged="OnAssignmentSourceChanged" />
-                      <TextBox PlaceholderText="{x:Static loc:Strings.FlowsInspectorCheckName}" AutomationProperties.Name="{x:Static loc:Strings.FlowsInspectorCheckName}"
-                               Text="{Binding Name, Mode=TwoWay}" />
+                      <Border Classes="urlbar" Height="32" Padding="8,0" IsVisible="{Binding IsNameEnabled}">
+                        <c:VariableTextBox Watermark="{Binding NameHint}" InputName="{x:Static loc:Strings.FlowsInspectorCheckName}"
+                                           Context="{Binding NameContext}" Text="{Binding Name, Mode=TwoWay}" />
+                      </Border>
                     </StackPanel>
                   </Border>
                 </DataTemplate>
@@ -523,5 +580,9 @@
         </StackPanel>
       </StackPanel>
     </ScrollViewer>
+    <Border x:Name="InspectorSplitter" Width="5" HorizontalAlignment="Left" Classes="paneHandle" Background="Transparent"
+            Cursor="SizeWestEast" AutomationProperties.AccessibilityView="Content" AutomationProperties.ControlTypeOverride="Thumb"
+            AutomationProperties.Name="{x:Static loc:Strings.FlowsResizeInspector}" />
+    </Grid>
   </Grid>
 </UserControl>

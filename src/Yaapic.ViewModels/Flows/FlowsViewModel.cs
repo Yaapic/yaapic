@@ -38,7 +38,10 @@ public sealed partial class FlowsViewModel : ObservableObject
     /// <param name="step">The step executor that sends request nodes, built as the Runner's.</param>
     /// <param name="scripts">The runner of <c>script</c> nodes.</param>
     /// <param name="time">The clock of the runs.</param>
-    public FlowsViewModel(IFlowStore store, IDialogService dialogs, ConsoleViewModel console, RunStepExecutor step, FlowScriptRunner scripts, TimeProvider time)
+    /// <param name="scopes">The variable scopes the inspector fields resolve <c>{{variables}}</c> against; <see langword="null"/> keeps them plain.</param>
+    public FlowsViewModel(
+        IFlowStore store, IDialogService dialogs, ConsoleViewModel console, RunStepExecutor step, FlowScriptRunner scripts, TimeProvider time,
+        Requests.IVariableScopeProvider? scopes = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -53,7 +56,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         _scripts = scripts;
         _time = time;
         Canvas = new FlowCanvasViewModel(new TreeFlowRequestResolver([])) { IsReadOnly = true };
-        Inspector = new FlowInspectorViewModel(Canvas);
+        Inspector = new FlowInspectorViewModel(Canvas, scopes);
         Issues = new FlowIssuesViewModel(Canvas);
         Issues.PropertyChanged += (_, e) =>
         {
@@ -61,7 +64,13 @@ public sealed partial class FlowsViewModel : ObservableObject
             {
                 RunCommand.NotifyCanExecuteChanged();
             }
+
+            if (e.PropertyName == nameof(FlowIssuesViewModel.RunBlockedText))
+            {
+                OnPropertyChanged(nameof(RunHelpText));
+            }
         };
+        Canvas.SelectionChanged += (_, _) => SelectStepOfSelectedNode();
         Canvas.DefinitionChanged += (_, _) => UpdateDirty();
         Inspector.OpenRequestRequested += (_, id) => OpenRequestRequested?.Invoke(this, id);
         Inspector.OpenFlowRequested += async (_, id) => await SelectAsync(Flows.FirstOrDefault(f => f.Id == id));
@@ -87,6 +96,9 @@ public sealed partial class FlowsViewModel : ObservableObject
 
     /// <summary>Gets the validation issues of the selected flow.</summary>
     public FlowIssuesViewModel Issues { get; }
+
+    /// <summary>Gets the tooltip and help text of Run: the reason it is disabled, or its name.</summary>
+    public string RunHelpText => Issues.RunBlockedText is { Length: > 0 } blocked ? blocked : Strings.FlowsRunTip;
 
     /// <summary>Loads the flows the first time the section is shown.</summary>
     /// <returns>A task that completes when the list is shown.</returns>

@@ -53,6 +53,58 @@ public enum FlowKey
 
     /// <summary>Y: redo with Control.</summary>
     Y,
+
+    /// <summary>A: select every node with Control.</summary>
+    A,
+
+    /// <summary>S: save with Control.</summary>
+    S,
+
+    /// <summary>Enter: run with Control.</summary>
+    Enter,
+
+    /// <summary>F2: rename the selected node.</summary>
+    F2,
+
+    /// <summary>F5: run (stop with Shift).</summary>
+    F5,
+
+    /// <summary>0: fit to view with Control.</summary>
+    Zero,
+
+    /// <summary>Plus or equals: zoom in with Control.</summary>
+    Plus,
+
+    /// <summary>Minus: zoom out with Control.</summary>
+    Minus,
+}
+
+/// <summary>What a context menu request points at.</summary>
+public enum FlowContextTarget
+{
+    /// <summary>The empty canvas.</summary>
+    Background,
+
+    /// <summary>A node.</summary>
+    Node,
+
+    /// <summary>An edge.</summary>
+    Edge,
+}
+
+/// <summary>One entry of a canvas context menu, built by the view models and drawn by the views.</summary>
+/// <param name="Text">The label; empty for a separator.</param>
+/// <param name="Execute">The action, or <see langword="null"/> for a separator or a submenu.</param>
+/// <param name="IsEnabled">Whether the entry can be used.</param>
+/// <param name="Shortcut">The shortcut hint shown beside the label, or <see langword="null"/>.</param>
+/// <param name="Children">The entries of a submenu, or <see langword="null"/>.</param>
+public sealed record FlowMenuItem(string Text, Action? Execute = null, bool IsEnabled = true, string? Shortcut = null, IReadOnlyList<FlowMenuItem>? Children = null)
+{
+    /// <summary>Gets a separator line.</summary>
+    public static FlowMenuItem Separator { get; } = new("");
+
+    /// <summary>Gets a value indicating whether this entry is a separator.</summary>
+    public bool IsSeparator => Text.Length == 0;
 }
 
 /// <summary>The outcome badge of a node in the current run.</summary>

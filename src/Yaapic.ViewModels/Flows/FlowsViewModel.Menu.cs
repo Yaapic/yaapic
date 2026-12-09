@@ -1,0 +1,87 @@
+using Yaapic.Domain.Flows;
+using Yaapic.Localization;
+
+namespace Yaapic.ViewModels.Flows;
+
+/// <summary>The section keyboard shortcuts and the canvas context menu (ADR 0031).</summary>
+public sealed partial class FlowsViewModel
+{
+    /// <summary>Handles the section shortcuts: Ctrl+S saves, F5 or Ctrl+Enter runs, Shift+F5 stops. Canvas keys are <see cref="FlowCanvasViewModel.KeyDown"/>.</summary>
+    /// <param name="key">The key.</param>
+    /// <param name="modifiers">The held modifier keys.</param>
+    /// <returns><see langword="true"/> when the key is a section shortcut and a flow is open, even if the command is currently unavailable.</returns>
+    public bool HandleShortcut(FlowKey key, FlowModifiers modifiers)
+    {
+        var control = modifiers.HasFlag(FlowModifiers.Control);
+        var shift = modifiers.HasFlag(FlowModifiers.Shift);
+        if (!HasFlow)
+        {
+            return false;
+        }
+
+        switch (key)
+        {
+            case FlowKey.S when control:
+                Invoke(SaveCommand);
+                return true;
+            case FlowKey.F5 when shift:
+                Invoke(StopCommand);
+                return true;
+            case FlowKey.F5 when !control:
+            case FlowKey.Enter when control:
+                Invoke(RunCommand);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Builds the context menu of a canvas position: what the position points at is selected first.</summary>
+    /// <param name="x">The horizontal position, in screen pixels.</param>
+    /// <param name="y">The vertical position, in screen pixels.</param>
+    /// <returns>The entries, ready for the view to draw.</returns>
+    public IReadOnlyList<FlowMenuItem> BuildContextMenu(double x, double y)
+    {
+        var editable = !Canvas.IsReadOnly;
+        switch (Canvas.TargetAt(x, y))
+        {
+            case FlowContextTarget.Edge:
+                return [new FlowMenuItem(Strings.CommonDelete, () => Canvas.DeleteSelectionCommand.Execute(null), editable, "Delete")];
+            case FlowContextTarget.Node:
+                var nodes = Canvas.SelectedNodeIds.Select(id => Canvas.Definition.FindNode(id)).OfType<FlowNode>().ToList();
+                var copyable = editable && nodes.Any(n => n.Kind != FlowNodeKind.Start);
+                List<FlowMenuItem> items =
+                [
+                    new(Strings.CommonRename, () => Canvas.KeyDown(FlowKey.F2, FlowModifiers.None), Canvas.SelectedNode is not null, "F2"),
+                    new(Strings.CommonDuplicate, Canvas.DuplicateSelection, copyable),
+                    new(Strings.CommonDelete, () => Canvas.DeleteSelectionCommand.Execute(null), copyable, "Delete"),
+                ];
+                if (nodes is [{ RequestId: not null }])
+                {
+                    items.AddRange([FlowMenuItem.Separator, new(Strings.FlowsInspectorOpenRequest, () => Inspector.OpenRequestCommand.Execute(null))]);
+                }
+                else if (nodes is [{ FlowId: not null }] && Inspector.OpenFlowCommand.CanExecute(null))
+                {
+                    items.AddRange([FlowMenuItem.Separator, new(Strings.FlowsInspectorOpenFlow, () => Inspector.OpenFlowCommand.Execute(null))]);
+                }
+
+                return items;
+            default:
+                return
+                [
+                    new(Strings.FlowsAddNodeHere, Children:
+                        [.. Enum.GetValues<FlowNodeKind>().Where(k => k != FlowNodeKind.Start)
+                            .Select(k => new FlowMenuItem(FlowTexts.KindName(k), () => Canvas.AddNodeAt(k, x, y), editable))]),
+                    new(Strings.FlowsFit, () => Canvas.FitCommand.Execute(null), true, "Ctrl+0"),
+                ];
+        }
+    }
+
+    private static void Invoke(System.Windows.Input.ICommand command)
+    {
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+        }
+    }
+}

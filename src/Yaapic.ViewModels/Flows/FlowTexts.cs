@@ -65,6 +65,18 @@ public static class FlowTexts
         _ => source,
     };
 
+    /// <summary>Gets the hint of the name box that goes with a value source: what the box expects.</summary>
+    /// <param name="source">The source, for example <see cref="FlowValueSources.Body"/>.</param>
+    /// <returns>Header name, JSON path, variable name or template; empty for the status, which reads no name.</returns>
+    public static string NameHint(string? source) => source switch
+    {
+        FlowValueSources.Header => Strings.FlowsHintHeader,
+        FlowValueSources.Body => Strings.FlowsHintBody,
+        FlowValueSources.Variable => Strings.FlowsHintVariable,
+        FlowValueSources.Text => Strings.FlowsHintText,
+        _ => "",
+    };
+
     /// <summary>Gets the display name of a check operator.</summary>
     /// <param name="op">The operator, for example <see cref="FlowOperators.Contains"/>.</param>
     /// <returns>The localized name; the operator itself when it is unknown.</returns>

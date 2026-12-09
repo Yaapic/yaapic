@@ -43,7 +43,7 @@ public sealed class FlowSubFlowViewModelTests
         Assert.Equal(Strings.FlowsKindFlow, node.Name);
         Assert.Equal(node.Id, _canvas.SelectedNode?.Id);
         Assert.Equal("", _canvas.SelectedNode!.Summary);
-        Assert.False(_canvas.SelectedNode.HasWarning);
+        Assert.DoesNotContain(Strings.FlowsIssueFlowNotFound(node.Name), _canvas.SelectedNode.IssueText);
     }
 
     [Fact]
@@ -51,11 +51,11 @@ public sealed class FlowSubFlowViewModelTests
     {
         var vm = _canvas.Nodes.Single(n => n.Id == _call.Id);
         Assert.Equal("Login", vm.Summary);
-        Assert.False(vm.HasWarning);
+        Assert.DoesNotContain(Strings.FlowsIssueFlowNotFound(vm.Title), vm.IssueText);
         _canvas.SetFlows([_main, _other]);
         Assert.Equal(Strings.FlowsMissingFlow, vm.Summary);
         Assert.True(vm.HasWarning);
-        Assert.Equal(Strings.FlowsMissingFlow, vm.WarningText);
+        Assert.Contains(Strings.FlowsIssueFlowNotFound(vm.Title), vm.IssueText);
     }
 
     [Fact]

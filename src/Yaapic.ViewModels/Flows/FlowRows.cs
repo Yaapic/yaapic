@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Domain.Flows;
 using Yaapic.Localization;
+using Yaapic.ViewModels.Requests;
 
 namespace Yaapic.ViewModels.Flows;
 
@@ -44,6 +45,8 @@ public sealed partial class FlowCheckViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNameEnabled))]
+    [NotifyPropertyChangedFor(nameof(NameHint))]
+    [NotifyPropertyChangedFor(nameof(NameContext))]
     private string _source;
 
     [ObservableProperty]
@@ -66,7 +69,8 @@ public sealed partial class FlowCheckViewModel : ObservableObject
     /// <param name="check">The check to edit.</param>
     /// <param name="changed">Called after an edit.</param>
     /// <param name="remove">Called by <see cref="RemoveCommand"/>.</param>
-    public FlowCheckViewModel(FlowCheck check, Action<FlowCheckViewModel> changed, Action<FlowCheckViewModel> remove)
+    /// <param name="context">Resolves and suggests the <c>{{variables}}</c> of the node; <see langword="null"/> keeps the boxes plain.</param>
+    public FlowCheckViewModel(FlowCheck check, Action<FlowCheckViewModel> changed, Action<FlowCheckViewModel> remove, VariableContext? context = null)
     {
         ArgumentNullException.ThrowIfNull(check);
         _source = check.Source;
@@ -76,8 +80,18 @@ public sealed partial class FlowCheckViewModel : ObservableObject
         _enabled = check.Enabled;
         _label = check.Label;
         _changed = changed;
+        ValueContext = context;
         RemoveCommand = new RelayCommand(() => remove(this));
     }
+
+    /// <summary>Gets the context of the value box, which is always a template.</summary>
+    public VariableContext? ValueContext { get; }
+
+    /// <summary>Gets the context of the name box: only the text source reads it as a template, the others take it literally.</summary>
+    public VariableContext? NameContext => Source == FlowValueSources.Text ? ValueContext : null;
+
+    /// <summary>Gets the hint of the name box for the current source.</summary>
+    public string NameHint => FlowTexts.NameHint(Source);
 
     /// <summary>Gets the sources to choose from.</summary>
     public static IReadOnlyList<FlowChoice> Sources { get; } = [.. FlowValueSources.All.Select(s => new FlowChoice(s, FlowTexts.SourceName(s)))];
@@ -116,10 +130,15 @@ public sealed partial class FlowAssignmentViewModel : ObservableObject
 {
     private readonly Action<FlowAssignmentViewModel> _changed;
 
+    private readonly VariableContext? _context;
+
     [ObservableProperty]
     private string _variable;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NameHint))]
+    [NotifyPropertyChangedFor(nameof(NameContext))]
+    [NotifyPropertyChangedFor(nameof(IsNameEnabled))]
     private string _source;
 
     [ObservableProperty]
@@ -129,15 +148,26 @@ public sealed partial class FlowAssignmentViewModel : ObservableObject
     /// <param name="assignment">The assignment to edit.</param>
     /// <param name="changed">Called after an edit.</param>
     /// <param name="remove">Called by <see cref="RemoveCommand"/>.</param>
-    public FlowAssignmentViewModel(FlowAssignment assignment, Action<FlowAssignmentViewModel> changed, Action<FlowAssignmentViewModel> remove)
+    /// <param name="context">Resolves and suggests the <c>{{variables}}</c> of the node; <see langword="null"/> keeps the box plain.</param>
+    public FlowAssignmentViewModel(FlowAssignment assignment, Action<FlowAssignmentViewModel> changed, Action<FlowAssignmentViewModel> remove, VariableContext? context = null)
     {
         ArgumentNullException.ThrowIfNull(assignment);
         _variable = assignment.Variable;
         _source = assignment.Source;
         _name = assignment.Name;
         _changed = changed;
+        _context = context;
         RemoveCommand = new RelayCommand(() => remove(this));
     }
+
+    /// <summary>Gets the context of the name box: only the text source reads it as a template.</summary>
+    public VariableContext? NameContext => Source == FlowValueSources.Text ? _context : null;
+
+    /// <summary>Gets the hint of the name box for the current source.</summary>
+    public string NameHint => FlowTexts.NameHint(Source);
+
+    /// <summary>Gets a value indicating whether the name box applies (it does not for the status).</summary>
+    public bool IsNameEnabled => Source != FlowValueSources.Status;
 
     /// <summary>Gets the sources to choose from.</summary>
     public static IReadOnlyList<FlowChoice> Sources => FlowCheckViewModel.Sources;

@@ -36,6 +36,7 @@ public sealed class FlowNodeView : Canvas
     private static readonly Geometry Cross = Geometry.Parse("M6 6l12 12M18 6l-12 12");
     private static readonly Geometry Exclamation = Geometry.Parse("M12 5v9M12 18v1");
     private static readonly Geometry Dash = Geometry.Parse("M6 12h12");
+    private static readonly Geometry ErrorMark = Geometry.Parse("M12 3a9 9 0 1 0 0.01 0zM12 8v5M12 16v1");
     private static readonly Geometry Triangle = Geometry.Parse("M12 4l9 16h-18zM12 10v4M12 17v1");
 
     private readonly Border _card = new() { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 3, 8, 0) };
@@ -176,7 +177,11 @@ public sealed class FlowNodeView : Canvas
         _glow.Background = FlowBrushes.Find(this, "YaapicAccentFillBrush");
         _title.Foreground = FlowBrushes.Find(this, "YaapicTextPrimaryBrush");
         _summary.Foreground = _count.Foreground = _glyph.Stroke = muted;
-        _warning.Stroke = FlowBrushes.Find(this, "YaapicWarningBrush");
+        if (_node is not null)
+        {
+            ShowWarning();
+        }
+
         _ring.Stroke = FlowBrushes.Find(this, "YaapicAccentFillBrush");
         foreach (var dot in _dots)
         {
@@ -239,7 +244,7 @@ public sealed class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
                 ShowRunState();
                 break;
-            case nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.WarningText):
+            case nameof(FlowNodeViewModel.HasError) or nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.IssueText) or nameof(FlowNodeViewModel.ToolTipText):
                 ShowWarning();
                 break;
         }
@@ -254,8 +259,11 @@ public sealed class FlowNodeView : Canvas
 
     private void ShowWarning()
     {
-        _warning.IsVisible = _node!.HasWarning;
-        AutomationProperties.SetHelpText(this, _node.HasWarning ? _node.WarningText : "");
+        _warning.IsVisible = _node!.HasError || _node.HasWarning;
+        _warning.Data = _node.HasError ? ErrorMark : Triangle;
+        _warning.Stroke = FlowBrushes.Find(this, _node.HasError ? "YaapicDangerBrush" : "YaapicWarningBrush");
+        AutomationProperties.SetHelpText(this, _node.IssueText);
+        ToolTip.SetTip(this, _node.ToolTipText.Length == 0 ? null : _node.ToolTipText);
     }
 
     private void OnCanvasChanged(object? sender, PropertyChangedEventArgs e)

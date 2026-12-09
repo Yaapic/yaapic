@@ -12,6 +12,7 @@ namespace Yaapic.ViewModels.Flows;
 public sealed partial class FlowsViewModel
 {
     private CancellationTokenSource? _cts;
+    private bool _selectingFromCanvas;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
@@ -108,8 +109,39 @@ public sealed partial class FlowsViewModel
         return true;
     }
 
+    // Clicking a node after a run selects its last top-level step; the step selection must not reveal the node again.
+    private void SelectStepOfSelectedNode()
+    {
+        if (_selectingFromCanvas || Canvas.SelectedNode is not { } node
+            || Steps.LastOrDefault(r => r.Step.NodeId == node.Id && r.Step.Depth == 0) is not { } row)
+        {
+            return;
+        }
+
+        _selectingFromCanvas = true;
+        try
+        {
+            IsResultsExpanded = true;
+            if (!row.Matches(Filter))
+            {
+                Filter = FlowStepFilter.All;
+            }
+
+            SelectedStep = row;
+        }
+        finally
+        {
+            _selectingFromCanvas = false;
+        }
+    }
+
     partial void OnSelectedStepChanged(FlowStepRowViewModel? value)
     {
+        if (_selectingFromCanvas)
+        {
+            return;
+        }
+
         // A nested step selects the flow node of its top-level ancestor.
         var row = value;
         while (row?.Step.ParentIndex is { } parent)

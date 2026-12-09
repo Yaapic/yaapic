@@ -781,6 +781,9 @@ public static class Strings
     /// <summary>Add node</summary>
     public static string FlowsAddNode => Localizer.Pick("Add node", "Ajouter un nœud");
 
+    /// <summary>Add node here</summary>
+    public static string FlowsAddNodeHere => Localizer.Pick("Add node here", "Ajouter un nœud ici");
+
     /// <summary>Flow canvas. Tab selects the next node, Escape leaves the canvas.</summary>
     public static string FlowsCanvas => Localizer.Pick("Flow canvas. Tab selects the next node, Escape leaves the canvas.", "Canevas du flux. Tab sélectionne le nœud suivant, Échap quitte le canevas.");
 
@@ -828,6 +831,24 @@ public static class Strings
 
     /// <summary>Fit to view</summary>
     public static string FlowsFit => Localizer.Pick("Fit to view", "Ajuster à la vue");
+
+    /// <summary>Fit to view (Ctrl+0)</summary>
+    public static string FlowsFitTip => Localizer.Pick("Fit to view (Ctrl+0)", "Ajuster à la vue (Ctrl+0)");
+
+    /// <summary>JSON path, e.g. $.results[0].name (empty: whole body)</summary>
+    public static string FlowsHintBody => Localizer.Pick("JSON path, e.g. $.results[0].name (empty: whole body)", "Chemin JSON, par ex. $.results[0].name (vide = tout le corps)");
+
+    /// <summary>Header name, e.g. Content-Type</summary>
+    public static string FlowsHintHeader => Localizer.Pick("Header name, e.g. Content-Type", "Nom d'en-tête, par ex. Content-Type");
+
+    /// <summary>Text with {{variables}}</summary>
+    public static string FlowsHintText => Localizer.Pick("Text with {{variables}}", "Texte avec des {{variables}}");
+
+    /// <summary>Expected value, {{variables}} allowed</summary>
+    public static string FlowsHintValue => Localizer.Pick("Expected value, {{variables}} allowed", "Valeur attendue, {{variables}} acceptées");
+
+    /// <summary>Variable name, without braces</summary>
+    public static string FlowsHintVariable => Localizer.Pick("Variable name, without braces", "Nom de variable, sans accolades");
 
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
@@ -929,6 +950,9 @@ public static class Strings
     /// <summary>Outputs ({0})</summary>
     public static string FlowsInspectorOutputsCount(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Outputs ({0})", "Sorties ({0})"), a0);
+
+    /// <summary>Reads the response that arrived on this node's input.</summary>
+    public static string FlowsInspectorPayloadCaption => Localizer.Pick("Reads the response that arrived on this node's input.", "Lit la réponse arrivée sur l'entrée de ce nœud.");
 
     /// <summary>Remove</summary>
     public static string FlowsInspectorRemove => Localizer.Pick("Remove", "Retirer");
@@ -1087,6 +1111,26 @@ public static class Strings
     /// <summary>Issues</summary>
     public static string FlowsIssues => Localizer.Pick("Issues", "Problèmes");
 
+    /// <summary>Issues: {0}</summary>
+    public static string FlowsIssuesButton(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Issues: {0}", "Problèmes : {0}"), a0);
+
+    /// <summary>{0} error</summary>
+    public static string FlowsIssuesErrorsOne(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} error", "{0} erreur"), a0);
+
+    /// <summary>{0} errors</summary>
+    public static string FlowsIssuesErrorsOther(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} errors", "{0} erreurs"), a0);
+
+    /// <summary>{0} warning</summary>
+    public static string FlowsIssuesWarningsOne(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} warning", "{0} avertissement"), a0);
+
+    /// <summary>{0} warnings</summary>
+    public static string FlowsIssuesWarningsOther(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} warnings", "{0} avertissements"), a0);
+
     /// <summary>Keep variable values</summary>
     public static string FlowsKeepValues => Localizer.Pick("Keep variable values", "Conserver les valeurs des variables");
 
@@ -1196,6 +1240,12 @@ public static class Strings
     /// <summary>Redo</summary>
     public static string FlowsRedo => Localizer.Pick("Redo", "Rétablir");
 
+    /// <summary>Redo (Ctrl+Y)</summary>
+    public static string FlowsRedoTip => Localizer.Pick("Redo (Ctrl+Y)", "Rétablir (Ctrl+Y)");
+
+    /// <summary>Resize the inspector</summary>
+    public static string FlowsResizeInspector => Localizer.Pick("Resize the inspector", "Redimensionner l'inspecteur");
+
     /// <summary>Resize the results panel</summary>
     public static string FlowsResizeResults => Localizer.Pick("Resize the results panel", "Redimensionner le panneau des résultats");
 
@@ -1226,12 +1276,46 @@ public static class Strings
     /// <summary>Taken after a failure</summary>
     public static string FlowsRunTakenAfterFailure => Localizer.Pick("Taken after a failure", "Emprunté après un échec");
 
+    /// <summary>Cannot run: {0}. Open the issue list to see them.</summary>
+    public static string FlowsRunBlocked(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Cannot run: {0}. Open the issue list to see them.", "Exécution impossible : {0}. Ouvrez la liste des problèmes pour les voir."), a0);
+
+    /// <summary>Run (F5 or Ctrl+Enter)</summary>
+    public static string FlowsRunTip => Localizer.Pick("Run (F5 or Ctrl+Enter)", "Exécuter (F5 ou Ctrl+Entrée)");
+
     /// <summary>Save</summary>
     public static string FlowsSave => Localizer.Pick("Save", "Enregistrer");
 
     /// <summary>The flow could not be saved: {0}</summary>
     public static string FlowsSaveFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The flow could not be saved: {0}", "Le flux n'a pas pu être enregistré : {0}"), a0);
+
+    /// <summary>Save (Ctrl+S)</summary>
+    public static string FlowsSaveTip => Localizer.Pick("Save (Ctrl+S)", "Enregistrer (Ctrl+S)");
+
+    /// <summary>Flow input</summary>
+    public static string FlowsScopeInput => Localizer.Pick("Flow input", "Entrée du flux");
+
+    /// <summary>Loop '{0}'</summary>
+    public static string FlowsScopeLoop(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Loop '{0}'", "Boucle '{0}'"), a0);
+
+    /// <summary>Item index, from 0</summary>
+    public static string FlowsScopeLoopIndex => Localizer.Pick("Item index, from 0", "Index de l'élément, à partir de 0");
+
+    /// <summary>Current item</summary>
+    public static string FlowsScopeLoopItem => Localizer.Pick("Current item", "Élément courant");
+
+    /// <summary>Output of '{0}'</summary>
+    public static string FlowsScopeOutputOf(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Output of '{0}'", "Sortie de '{0}'"), a0);
+
+    /// <summary>Set by '{0}'</summary>
+    public static string FlowsScopeSetBy(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Set by '{0}'", "Définie par '{0}'"), a0);
+
+    /// <summary>Flow variable</summary>
+    public static string FlowsScopeVariable => Localizer.Pick("Flow variable", "Variable du flux");
 
     /// <summary>{0} links: edit them on the canvas</summary>
     public static string FlowsSeveralLinks(object? a0) =>
@@ -1268,6 +1352,9 @@ public static class Strings
     /// <summary>Stop</summary>
     public static string FlowsStop => Localizer.Pick("Stop", "Arrêter");
 
+    /// <summary>Stop (Shift+F5)</summary>
+    public static string FlowsStopTip => Localizer.Pick("Stop (Shift+F5)", "Arrêter (Maj+F5)");
+
     /// <summary>{0} failed</summary>
     public static string FlowsSummaryFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} failed", "{0} en échec"), a0);
@@ -1302,11 +1389,20 @@ public static class Strings
     /// <summary>Undo</summary>
     public static string FlowsUndo => Localizer.Pick("Undo", "Annuler");
 
+    /// <summary>Undo (Ctrl+Z)</summary>
+    public static string FlowsUndoTip => Localizer.Pick("Undo (Ctrl+Z)", "Annuler (Ctrl+Z)");
+
     /// <summary>Zoom in</summary>
     public static string FlowsZoomIn => Localizer.Pick("Zoom in", "Zoom avant");
 
+    /// <summary>Zoom in (Ctrl+=)</summary>
+    public static string FlowsZoomInTip => Localizer.Pick("Zoom in (Ctrl+=)", "Zoom avant (Ctrl+=)");
+
     /// <summary>Zoom out</summary>
     public static string FlowsZoomOut => Localizer.Pick("Zoom out", "Zoom arrière");
+
+    /// <summary>Zoom out (Ctrl+-)</summary>
+    public static string FlowsZoomOutTip => Localizer.Pick("Zoom out (Ctrl+-)", "Zoom arrière (Ctrl+-)");
 
     /// <summary>100 %</summary>
     public static string FlowsZoomReset => Localizer.Pick("100 %", "100 %");

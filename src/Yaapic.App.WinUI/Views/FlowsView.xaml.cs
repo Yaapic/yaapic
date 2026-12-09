@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 using Windows.UI.Core;
+using Yaapic.Core.Preferences;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -45,6 +46,9 @@ public sealed partial class FlowsView : UserControl
         }
 
         FilterChips.SelectedIndex = 0;
+        // Bubbling, so a text box or the canvas that handles a key itself keeps it; the rest reaches the section shortcuts.
+        KeyDown += OnSectionKeyDown;
+        _ = new ColumnResizer(Root, InspectorHost, InspectorSplitter, PaneId.FlowsInspector, ((App)Application.Current).Panes, 180 + 360, fromRight: true);
     }
 
     /// <summary>Gets or sets the Flows view model.</summary>
@@ -61,6 +65,7 @@ public sealed partial class FlowsView : UserControl
             old.PropertyChanged -= OnViewModelPropertyChanged;
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
+            old.Canvas.RenameRequested -= OnRenameRequested;
         }
 
         if (ViewModel is { } vm)
@@ -68,6 +73,7 @@ public sealed partial class FlowsView : UserControl
             vm.PropertyChanged += OnViewModelPropertyChanged;
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
+            vm.Canvas.RenameRequested += OnRenameRequested;
         }
 
         Bindings.Update();
@@ -98,6 +104,70 @@ public sealed partial class FlowsView : UserControl
             or nameof(FlowInspectorViewModel.ForEachSource) or nameof(FlowInspectorViewModel.NodeKind))
         {
             SyncPickers();
+        }
+    }
+
+    private void OnSectionKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (!e.Handled && ViewModel is { } vm && FlowCanvas.MapKey(e.Key) is { } key)
+        {
+            var modifiers = (FlowCanvas.IsDown(VirtualKey.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
+                | (FlowCanvas.IsDown(VirtualKey.Control) ? FlowModifiers.Control : FlowModifiers.None);
+            e.Handled = vm.HandleShortcut(key, modifiers);
+        }
+    }
+
+    // Queued so the focus survives a menu closing and handing focus back to the canvas.
+    private void OnRenameRequested(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(() =>
+    {
+        NodeNameBox.Focus(FocusState.Keyboard);
+        NodeNameBox.SelectAll();
+    });
+
+    private void OnCanvasContextMenu(object? sender, Windows.Foundation.Point position)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        var menu = new MenuFlyout();
+        foreach (var item in Build(vm.BuildContextMenu(position.X, position.Y)))
+        {
+            menu.Items.Add(item);
+        }
+
+        menu.ShowAt(CanvasView, new Microsoft.UI.Xaml.Controls.Primitives.FlyoutShowOptions { Position = position });
+    }
+
+    private static IEnumerable<MenuFlyoutItemBase> Build(IReadOnlyList<FlowMenuItem> items)
+    {
+        foreach (var item in items)
+        {
+            if (item.IsSeparator)
+            {
+                yield return new MenuFlyoutSeparator();
+            }
+            else if (item.Children is { } children)
+            {
+                var sub = new MenuFlyoutSubItem { Text = item.Text, IsEnabled = item.IsEnabled };
+                foreach (var child in Build(children))
+                {
+                    sub.Items.Add(child);
+                }
+
+                yield return sub;
+            }
+            else
+            {
+                var entry = new MenuFlyoutItem { Text = item.Text, IsEnabled = item.IsEnabled, KeyboardAcceleratorTextOverride = item.Shortcut ?? "" };
+                if (item.Execute is { } execute)
+                {
+                    entry.Click += (_, _) => execute();
+                }
+
+                yield return entry;
+            }
         }
     }
 
@@ -190,7 +260,11 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
-    private void OnIssueClick(object sender, ItemClickEventArgs e) => ViewModel?.Issues.SelectIssueCommand.Execute(e.ClickedItem as FlowIssueRow);
+    private void OnIssueClick(object sender, ItemClickEventArgs e)
+    {
+        ViewModel?.Issues.SelectIssueCommand.Execute(e.ClickedItem as FlowIssueRow);
+        IssuesPill.Flyout?.Hide();
+    }
 
     private void OnRequestSearchFocused(object sender, RoutedEventArgs e) => RequestSearch.IsSuggestionListOpen = true;
 

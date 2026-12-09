@@ -60,7 +60,11 @@ public sealed partial class FlowCanvas : UserControl
         PointerCaptureLost += OnPointerCaptureLost;
         PointerWheelChanged += OnPointerWheelChanged;
         KeyDown += OnKeyDown;
+        ContextRequested += OnContextRequested;
     }
+
+    /// <summary>Raised with a position in canvas pixels when the user opens the context menu: right click, the Menu key or Shift+F10.</summary>
+    public event EventHandler<Windows.Foundation.Point>? ContextMenuRequested;
 
     /// <summary>Gets or sets the canvas view model drawn by the control.</summary>
     public FlowCanvasViewModel? ViewModel
@@ -73,9 +77,12 @@ public sealed partial class FlowCanvas : UserControl
         (modifiers.HasFlag(VirtualKeyModifiers.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
         | (modifiers.HasFlag(VirtualKeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None);
 
-    private static bool IsDown(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
+    internal static bool IsDown(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
-    private static FlowKey? MapKey(VirtualKey key) => key switch
+    private const int OemPlus = 0xBB;
+    private const int OemMinus = 0xBD;
+
+    internal static FlowKey? MapKey(VirtualKey key) => key switch
     {
         VirtualKey.Delete => FlowKey.Delete,
         VirtualKey.Left => FlowKey.Left,
@@ -85,6 +92,14 @@ public sealed partial class FlowCanvas : UserControl
         VirtualKey.Tab => FlowKey.Tab,
         VirtualKey.Z => FlowKey.Z,
         VirtualKey.Y => FlowKey.Y,
+        VirtualKey.A => FlowKey.A,
+        VirtualKey.S => FlowKey.S,
+        VirtualKey.Enter => FlowKey.Enter,
+        VirtualKey.F2 => FlowKey.F2,
+        VirtualKey.F5 => FlowKey.F5,
+        VirtualKey.Number0 or VirtualKey.NumberPad0 => FlowKey.Zero,
+        VirtualKey.Add or (VirtualKey)OemPlus => FlowKey.Plus,
+        VirtualKey.Subtract or (VirtualKey)OemMinus => FlowKey.Minus,
         _ => null,
     };
 
@@ -398,10 +413,31 @@ public sealed partial class FlowCanvas : UserControl
         var button = props.IsMiddleButtonPressed ? FlowPointerButton.Middle
             : props.IsRightButtonPressed ? FlowPointerButton.Right
             : FlowPointerButton.Left;
-        _pressed = CapturePointer(e.Pointer);
         _last = point.Position;
+        // A right press is left unhandled and uncaptured so the context menu request still follows it.
+        if (button == FlowPointerButton.Right)
+        {
+            vm.PointerPressed(_last.X, _last.Y, button, Modifiers(e.KeyModifiers));
+            return;
+        }
+
+        _pressed = CapturePointer(e.Pointer);
         vm.PointerPressed(_last.X, _last.Y, button, Modifiers(e.KeyModifiers));
         e.Handled = true;
+    }
+
+    // A pointer request carries its position; the Menu key and Shift+F10 carry none, so the menu opens on the selected node.
+    private void OnContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (_attached is not { } vm)
+        {
+            return;
+        }
+
+        var keyboard = vm.KeyboardContextPoint();
+        var position = args.TryGetPosition(this, out var p) ? p : new Windows.Foundation.Point(keyboard.X, keyboard.Y);
+        ContextMenuRequested?.Invoke(this, position);
+        args.Handled = true;
     }
 
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)

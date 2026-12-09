@@ -164,6 +164,48 @@ public sealed class FlowsViewModelRunTests
     }
 
     [Fact]
+    public async Task Run_help_text_gives_the_reason_while_an_error_blocks_the_run()
+    {
+        var vm = await LoadedAsync();
+        Assert.Equal(Strings.FlowsRunTip, vm.RunHelpText);
+
+        vm.Canvas.Apply(vm.Canvas.Definition with { Nodes = [.. vm.Canvas.Definition.Nodes, FlowNode.Create(FlowNodeKind.Start, "Again", 0, 200)] });
+
+        Assert.Equal(vm.Issues.RunBlockedText, vm.RunHelpText);
+        Assert.NotEqual(Strings.FlowsRunTip, vm.RunHelpText);
+    }
+
+    [Fact]
+    public async Task Selecting_a_node_after_a_run_selects_its_step_and_opens_the_results()
+    {
+        var vm = await LoadedAsync();
+        await vm.RunCommand.ExecuteAsync(null);
+        vm.IsResultsExpanded = false;
+        vm.Filter = FlowStepFilter.Failed;
+
+        vm.Canvas.Select(_call.Id);
+
+        Assert.Equal(_call.Id, vm.SelectedStep?.Step.NodeId);
+        Assert.True(vm.IsResultsExpanded);
+        Assert.Equal(FlowStepFilter.All, vm.Filter);
+        Assert.Equal(_call.Id, vm.Canvas.SelectedNode?.Id);
+    }
+
+    [Fact]
+    public async Task Selecting_a_node_that_did_not_run_keeps_the_step_selection()
+    {
+        var orphan = FlowNode.Create(FlowNodeKind.End, "Orphan", 600, 200);
+        var vm = await LoadedAsync(flows: Flow() with { Nodes = [_start, _call, _check, _end, orphan] });
+        await vm.RunCommand.ExecuteAsync(null);
+        vm.Canvas.Select(_call.Id);
+        var selected = vm.SelectedStep;
+
+        vm.Canvas.Select(orphan.Id);
+
+        Assert.Same(selected, vm.SelectedStep);
+    }
+
+    [Fact]
     public async Task Stop_cancels_and_the_canvas_is_read_only_during_the_run()
     {
         var vm = await LoadedAsync(HeldOpen(), flows: [Flow("a"), Flow("b")]);
