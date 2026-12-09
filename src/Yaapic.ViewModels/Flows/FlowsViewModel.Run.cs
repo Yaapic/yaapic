@@ -23,6 +23,7 @@ public sealed partial class FlowsViewModel
     [NotifyCanExecuteChangedFor(nameof(NewFlowCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RenameCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportJsonCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportJUnitCommand))]
     private bool _isRunning;
@@ -182,6 +183,7 @@ public sealed partial class FlowsViewModel
     private async Task RunAsync()
     {
         var flow = Canvas.Definition;
+        var item = _selectedFlow;
         ClearResults();
         IsRunning = true;
         Canvas.IsReadOnly = true;
@@ -203,6 +205,12 @@ public sealed partial class FlowsViewModel
 
         Canvas.EndRun(result.Status);
         Result = result;
+        item?.LastRun = result.Status switch
+        {
+            RunStatus.Completed when !result.Steps.Any(s => s.Outcome is FlowStepOutcome.Failed or FlowStepOutcome.Error) => FlowListRun.Passed,
+            RunStatus.Canceled => FlowListRun.Canceled,
+            _ => FlowListRun.Failed,
+        };
         Variables = [.. result.Variables.Select(FlowVariableRow.From)];
         var s = FlowRunSummary.From(result);
         SummaryText = string.Join(" · ",

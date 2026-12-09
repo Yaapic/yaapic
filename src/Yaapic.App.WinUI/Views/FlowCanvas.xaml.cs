@@ -59,6 +59,7 @@ public sealed partial class FlowCanvas : UserControl
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
         PointerWheelChanged += OnPointerWheelChanged;
+        DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
         ContextRequested += OnContextRequested;
     }
@@ -75,7 +76,13 @@ public sealed partial class FlowCanvas : UserControl
 
     private static FlowModifiers Modifiers(VirtualKeyModifiers modifiers) =>
         (modifiers.HasFlag(VirtualKeyModifiers.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
-        | (modifiers.HasFlag(VirtualKeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None);
+        | (modifiers.HasFlag(VirtualKeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None)
+        | (modifiers.HasFlag(VirtualKeyModifiers.Menu) ? FlowModifiers.Alt : FlowModifiers.None);
+
+    internal static FlowModifiers HeldModifiers() =>
+        (IsDown(VirtualKey.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
+        | (IsDown(VirtualKey.Control) ? FlowModifiers.Control : FlowModifiers.None)
+        | (IsDown(VirtualKey.Menu) ? FlowModifiers.Alt : FlowModifiers.None);
 
     internal static bool IsDown(VirtualKey key) => InputKeyboardSource.GetKeyStateForCurrentThread(key).HasFlag(CoreVirtualKeyStates.Down);
 
@@ -479,6 +486,17 @@ public sealed partial class FlowCanvas : UserControl
         }
     }
 
+    // A double click on a node opens what it calls (the section decides: sub-flow or request).
+    private void OnDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (_attached is { } vm)
+        {
+            var point = e.GetPosition(this);
+            vm.Activate(point.X, point.Y);
+            e.Handled = true;
+        }
+    }
+
     private void OnPointerWheelChanged(object sender, PointerRoutedEventArgs e)
     {
         if (_attached is not { } vm)
@@ -498,9 +516,7 @@ public sealed partial class FlowCanvas : UserControl
             return;
         }
 
-        var modifiers = (IsDown(VirtualKey.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
-            | (IsDown(VirtualKey.Control) ? FlowModifiers.Control : FlowModifiers.None);
-        e.Handled = vm.KeyDown(key, modifiers);
+        e.Handled = vm.KeyDown(key, HeldModifiers());
     }
 
     /// <summary>A Bézier path whose figure and segment are updated in place.</summary>

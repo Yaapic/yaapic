@@ -16,8 +16,19 @@ For step-by-step examples with a public API, see [Flow examples](Flows-Examples)
 3. In the inspector, type a name in **Flow name**.
 4. Select **Save**.
 
+A flow with only its Start node shows a hint on the canvas: drag from the output port of Start to create the next node, or select
+**Add request** to add a request node after Start.
+
 The flow is saved as a file in the `flows` folder of the workspace, so it can go into Git. Switching to another flow or closing Yaapic
 with unsaved changes asks whether to save them.
+
+### The flow list
+
+Type in **Search flows** above the list to keep only the flows whose name contains the text. Right-click a flow (or press
+<kbd>Shift</kbd>+<kbd>F10</kbd>) for **New flow**, **Rename**, **Duplicate** and **Delete**. <kbd>F2</kbd> or a double click on a flow renames
+it: an unedited flow is saved with its new name at once; with unsaved edits the new name joins them. A flow you ran in this session shows
+a check mark (passed), a cross (failed or a failed test) or a square (stopped) next to its name; the glyph has a tooltip and an accessible
+name with the same text, and it resets when you close Yaapic.
 
 ## Build a flow on the canvas
 
@@ -103,7 +114,10 @@ A **Sub-flow** node runs another flow of the workspace, so a chain like "log in"
 
 1. Open the flow you want to reuse. With nothing selected, add rows under **Inputs** (a name, a **Default**, or **Required**) and
    **Outputs** (a name). Save it.
-2. In the calling flow, add a **Sub-flow** node and pick the flow in **Flow** (use **Search flows** to filter). **Open flow** jumps to it.
+2. In the calling flow, add a **Sub-flow** node and pick the flow in **Flow** (use **Search flows** to filter). **Open flow**, or a double
+   click on the node, jumps to it. A path such as **Parent > Child** appears above the canvas with a **Back** button
+   (<kbd>Alt</kbd>+<kbd>Left</kbd>) that returns to the calling flow. Leaving a flow with unsaved changes asks first; choosing a flow in
+   the list starts a new path. A double click on a Request node opens its saved request.
 3. Under **Inputs**, give each input a source and a value. Under **Outputs**, check the name of the variable that receives each output
    (it starts as the output name; clear it to ignore the output).
 4. Connect `out` to the next node and `error` to a handler.
@@ -127,8 +141,8 @@ are affected; their Sub-flow nodes then show **Missing flow**.
    `YAAPIC_REDUCE_MOTION=1` to turn them off.
 2. Select **Stop** to end the run early. The status is **Stopped** and the steps already done stay in the results.
 
-Only one flow runs at a time. You can show another section while it runs. **Keep variable values** saves changes that scripts make to the
-environment, collection and globals, as in the [Collection runner](Collection-Runner).
+Only one flow runs at a time. You can show another section while it runs. **Keep variable values**, in the menu next to **Run**, saves
+changes that scripts make to the environment, collection and globals, as in the [Collection runner](Collection-Runner).
 
 Before it runs, Yaapic checks the flow. Errors, such as no start node, a request node without a request or a call cycle, block the run
 and are listed. Warnings, such as a node that is never reached or a request that no longer exists, do not.

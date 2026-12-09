@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -48,6 +49,7 @@ public sealed partial class FlowsView : UserControl
         if (_vm is { } old)
         {
             old.PropertyChanged -= OnViewModelPropertyChanged;
+            old.FilteredFlows.CollectionChanged -= OnFilteredFlowsChanged;
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
             old.Canvas.RenameRequested -= OnRenameRequested;
@@ -58,6 +60,7 @@ public sealed partial class FlowsView : UserControl
         if (_vm is { } vm)
         {
             vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.FilteredFlows.CollectionChanged += OnFilteredFlowsChanged;
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
             vm.Canvas.RenameRequested += OnRenameRequested;
@@ -66,6 +69,7 @@ public sealed partial class FlowsView : UserControl
 
         // The flyout content sits in a popup, so its data context is set here.
         PillIssueList.DataContext = _vm?.Issues;
+        SyncKeepValues();
         SyncFlowSelection();
         SyncPickers();
         SyncResults();
@@ -78,6 +82,9 @@ public sealed partial class FlowsView : UserControl
         {
             case nameof(FlowsViewModel.SelectedFlow):
                 SyncFlowSelection();
+                break;
+            case nameof(FlowsViewModel.KeepVariableValues):
+                SyncKeepValues();
                 break;
             case nameof(FlowsViewModel.IsRunning) or nameof(FlowsViewModel.HasResult) or nameof(FlowsViewModel.IsResultsExpanded):
                 SyncResults();
@@ -128,16 +135,65 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
-    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Point position)
+    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Point position, Control? target = null)
     {
-        var menu = new ContextMenu { PlacementTarget = CanvasView, PlacementRect = new Rect(position, new Size(1, 1)), Placement = PlacementMode.BottomEdgeAlignedLeft };
+        target ??= CanvasView;
+        var menu = new ContextMenu { PlacementTarget = target, PlacementRect = new Rect(position, new Size(1, 1)), Placement = PlacementMode.BottomEdgeAlignedLeft };
         foreach (var item in Build(items))
         {
             menu.Items.Add(item);
         }
 
-        menu.Open(CanvasView);
+        menu.Open(target);
     }
+
+    // The flow under the pointer is selected first (asking about unsaved edits), then the menu acts on it.
+    private async void OnFlowListContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (_vm is not { } vm)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var position = e.TryGetPosition(FlowList, out var p) ? p : new Point(8, 8);
+        if ((e.Source as Control)?.DataContext is FlowListItemViewModel item && !await vm.SelectAsync(item))
+        {
+            return;
+        }
+
+        ShowMenu(vm.BuildFlowListMenu(), position, FlowList);
+    }
+
+    private void OnFlowListDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (_vm is { } vm && (e.Source as Control)?.DataContext is FlowListItemViewModel)
+        {
+            vm.RenameCommand.Execute(null);
+        }
+    }
+
+    private void OnFlowListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F2 && _vm is { } vm)
+        {
+            vm.RenameCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnFilteredFlowsChanged(object? sender, NotifyCollectionChangedEventArgs e) => SyncFlowSelection();
+
+    private void OnKeepValuesClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            vm.KeepVariableValues = KeepValuesItem.IsChecked;
+        }
+    }
+
+    // The flyout menu item is not bound (a popup does not inherit the data context), so the view keeps it in step.
+    private void SyncKeepValues() => KeepValuesItem.IsChecked = _vm?.KeepVariableValues ?? true;
 
     private static IEnumerable<Control> Build(IReadOnlyList<FlowMenuItem> items)
     {
@@ -234,13 +290,14 @@ public sealed partial class FlowsView : UserControl
 
     private async void OnFlowSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_syncing || _vm is not { } vm)
+        // A null selection is the list losing the selected flow to the search filter, not a user choice.
+        if (_syncing || _vm is not { } vm || FlowList.SelectedItem is not FlowListItemViewModel chosen)
         {
             return;
         }
 
         // Only a user click reaches here; the view model asks about unsaved edits and may refuse.
-        if (!await vm.SelectAsync((FlowListItemViewModel?)FlowList.SelectedItem))
+        if (!await vm.SelectAsync(chosen))
         {
             SyncFlowSelection();
         }

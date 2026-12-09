@@ -108,6 +108,9 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     /// <summary>Raised with a screen position when a connection is released on empty canvas; the view opens the kind menu there (<see cref="AddConnectedNodeAt"/>).</summary>
     public event EventHandler<FlowPoint>? ConnectionDropped;
 
+    /// <summary>Raised with the node id when the user double clicks a node; the section opens the request or flow it calls.</summary>
+    public event EventHandler<Guid>? NodeActivated;
+
     /// <summary>Raised when a connection is released on a node it cannot connect to.</summary>
     public event EventHandler? ConnectionRejected;
 
@@ -379,17 +382,18 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     public bool KeyDown(FlowKey key, FlowModifiers modifiers)
     {
         var control = modifiers.HasFlag(FlowModifiers.Control);
+        var alt = modifiers.HasFlag(FlowModifiers.Alt);
         switch (key)
         {
             case FlowKey.Delete:
                 return DeleteSelectionCore();
-            case FlowKey.Left:
+            case FlowKey.Left when !alt:
                 return MoveSelection(-FlowGeometry.Grid, 0);
-            case FlowKey.Right:
+            case FlowKey.Right when !alt:
                 return MoveSelection(FlowGeometry.Grid, 0);
-            case FlowKey.Up:
+            case FlowKey.Up when !alt:
                 return MoveSelection(0, -FlowGeometry.Grid);
-            case FlowKey.Down:
+            case FlowKey.Down when !alt:
                 return MoveSelection(0, FlowGeometry.Grid);
             case FlowKey.C when control:
                 return Copy();
@@ -674,6 +678,18 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
                 return FlowContextTarget.Edge;
             default:
                 return FlowContextTarget.Background;
+        }
+    }
+
+    /// <summary>Handles a double click: raises <see cref="NodeActivated"/> when it lands on a node.</summary>
+    /// <param name="x">The horizontal position, in screen pixels.</param>
+    /// <param name="y">The vertical position, in screen pixels.</param>
+    public void Activate(double x, double y)
+    {
+        var hit = FlowHitTester.HitTest(_flow, _viewport.ToCanvas(new FlowPoint(x, y)), Zoom);
+        if (hit.Kind is FlowHitKind.Node or FlowHitKind.InputPort or FlowHitKind.OutputPort)
+        {
+            NodeActivated?.Invoke(this, hit.NodeId!.Value);
         }
     }
 

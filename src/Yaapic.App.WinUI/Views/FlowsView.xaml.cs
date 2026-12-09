@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.ComponentModel;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -64,6 +65,7 @@ public sealed partial class FlowsView : UserControl
         if (old is not null)
         {
             old.PropertyChanged -= OnViewModelPropertyChanged;
+            old.FilteredFlows.CollectionChanged -= OnFilteredFlowsChanged;
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
             old.Canvas.RenameRequested -= OnRenameRequested;
@@ -73,6 +75,7 @@ public sealed partial class FlowsView : UserControl
         if (ViewModel is { } vm)
         {
             vm.PropertyChanged += OnViewModelPropertyChanged;
+            vm.FilteredFlows.CollectionChanged += OnFilteredFlowsChanged;
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
             vm.Canvas.RenameRequested += OnRenameRequested;
@@ -114,9 +117,7 @@ public sealed partial class FlowsView : UserControl
     {
         if (!e.Handled && ViewModel is { } vm && FlowCanvas.MapKey(e.Key) is { } key)
         {
-            var modifiers = (FlowCanvas.IsDown(VirtualKey.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
-                | (FlowCanvas.IsDown(VirtualKey.Control) ? FlowModifiers.Control : FlowModifiers.None);
-            e.Handled = vm.HandleShortcut(key, modifiers);
+            e.Handled = vm.HandleShortcut(key, FlowCanvas.HeldModifiers());
         }
     }
 
@@ -146,7 +147,44 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
-    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Windows.Foundation.Point position)
+    // The flow under the pointer is selected first (asking about unsaved edits), then the menu acts on it.
+    private async void OnFlowListContextRequested(UIElement sender, ContextRequestedEventArgs args)
+    {
+        if (ViewModel is not { } vm)
+        {
+            return;
+        }
+
+        args.Handled = true;
+        var position = args.TryGetPosition(FlowList, out var p) ? p : new Windows.Foundation.Point(8, 8);
+        if ((args.OriginalSource as FrameworkElement)?.DataContext is FlowListItemViewModel item && !await vm.SelectAsync(item))
+        {
+            return;
+        }
+
+        ShowMenu(vm.BuildFlowListMenu(), position, FlowList);
+    }
+
+    private void OnFlowListDoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
+    {
+        if (ViewModel is { } vm && (e.OriginalSource as FrameworkElement)?.DataContext is FlowListItemViewModel)
+        {
+            vm.RenameCommand.Execute(null);
+        }
+    }
+
+    private void OnFlowListKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key == VirtualKey.F2 && ViewModel is { } vm)
+        {
+            vm.RenameCommand.Execute(null);
+            e.Handled = true;
+        }
+    }
+
+    private void OnFilteredFlowsChanged(object? sender, NotifyCollectionChangedEventArgs e) => SyncFlowSelection();
+
+    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Windows.Foundation.Point position, FrameworkElement? target = null)
     {
         var menu = new MenuFlyout();
         foreach (var item in Build(items))
@@ -154,7 +192,7 @@ public sealed partial class FlowsView : UserControl
             menu.Items.Add(item);
         }
 
-        menu.ShowAt(CanvasView, new Microsoft.UI.Xaml.Controls.Primitives.FlyoutShowOptions { Position = position });
+        menu.ShowAt(target ?? CanvasView, new Microsoft.UI.Xaml.Controls.Primitives.FlyoutShowOptions { Position = position });
     }
 
     private static IEnumerable<MenuFlyoutItemBase> Build(IReadOnlyList<FlowMenuItem> items)
@@ -235,13 +273,14 @@ public sealed partial class FlowsView : UserControl
 
     private async void OnFlowSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_syncing || ViewModel is not { } vm)
+        // A null selection is the list losing the selected flow to the search filter, not a user choice.
+        if (_syncing || ViewModel is not { } vm || FlowList.SelectedItem is not FlowListItemViewModel chosen)
         {
             return;
         }
 
         // Only a user click reaches here; the view model asks about unsaved edits and may refuse.
-        if (!await vm.SelectAsync((FlowListItemViewModel?)FlowList.SelectedItem))
+        if (!await vm.SelectAsync(chosen))
         {
             SyncFlowSelection();
         }

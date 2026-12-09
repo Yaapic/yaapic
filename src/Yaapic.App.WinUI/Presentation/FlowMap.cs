@@ -73,6 +73,26 @@ public static class FlowMap
         _ => "YaapicTextSecondaryBrush",
     });
 
+    /// <summary>Gets the Segoe Fluent Icons glyph of the last run outcome of a flow (the item adds the text as name and tooltip).</summary>
+    /// <param name="run">The last run outcome.</param>
+    /// <returns>A check mark, a cross or a stop square.</returns>
+    public static string LastRunGlyph(FlowListRun run) => run switch
+    {
+        FlowListRun.Passed => "\uE73E",
+        FlowListRun.Failed => "\uE711",
+        _ => "\uE71A",
+    };
+
+    /// <summary>Gets the brush of the last run glyph of a flow.</summary>
+    /// <param name="run">The last run outcome.</param>
+    /// <returns>Success for passed, danger for failed, else the secondary text brush.</returns>
+    public static Brush LastRunBrush(FlowListRun run) => BrushMap.Themed(run switch
+    {
+        FlowListRun.Passed => "YaapicSuccessBrush",
+        FlowListRun.Failed => "YaapicDangerBrush",
+        _ => "YaapicTextSecondaryBrush",
+    });
+
     /// <summary>Gets the Segoe Fluent Icons glyph of an issue.</summary>
     /// <param name="severity">The issue severity.</param>
     /// <returns>An error badge or a warning sign.</returns>

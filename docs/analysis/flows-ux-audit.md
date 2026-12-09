@@ -152,7 +152,7 @@ went wrong / how do I do X" friction before the larger canvas work:
 8. **F-07** Canvas context menu (the only M of the batch; unlocks "Add node here" and keyboard access through Shift+F10).
 
 Next batch candidates, in order: F-10 (response in step details, also the best input for B), F-08 (drop a connection on empty space),
-F-09 (copy/paste), F-11 (flow variables view), F-14, F-15.
+F-09 (copy/paste), F-11 (flow variables view), F-14, F-15 (all done, see Status).
 
 ## 4. Status
 
@@ -165,3 +165,14 @@ F-09 (copy/paste), F-11 (flow variables view), F-14, F-15.
 - **F-11 done**: a "Variables (n)" toggle in the results header swaps the steps for the final flow variables (name, value, "Set by
   node" or "Initial value"). Secret rows of the flow are masked; vault values inside any value are masked by the runner's redactor.
   Values of sub-flow variables are not shown (only the root flow's).
+- **F-13 done (hint only)**: while the flow has only Start, a card at the bottom of the canvas says to drag from Start's port or add a
+  request, with an "Add request" button (adds a connected request node after Start). The optional "New from example" templates were not done.
+- **F-14 done**: search box above the list, context menu (New flow, Rename, Duplicate, Delete), F2 or double click renames through a
+  text prompt, and a last-run glyph (check, cross, square) with a tooltip and accessible name, kept for the session only.
+- **F-15 done**: a double click on a sub-flow node opens the called flow (a request node opens its request); a "Parent > Child"
+  breadcrumb with a Back button and Alt+Left returns. Unsaved edits are asked about when leaving; a list click clears the trail. The
+  optional "3 inputs mapped" node subtitle was not done.
+- **F-19 done**: undo, redo, fit and zoom use the app's glyph set (Avalonia gained those paths; WinUI already used Fluent icons); the
+  toolbar is grouped with separators (Run with its options menu and the issue pill, Save and dirty marker, edit tools, view tools) and
+  "Keep variable values" moved into the menu of the chevron next to Run (a button plus a chevron button, not a split button, so the
+  accent style stays). "Run with environment" is not there yet.

@@ -1281,5 +1281,17 @@
   "flows.issues.warnings.other": "{0} warnings",
   "flows.issues.button": "Issues: {0}",
   "flows.runBlocked": "Cannot run: {0}. Open the issue list to see them.",
-  "flows.inspector.payloadCaption": "Reads the response that arrived on this node's input."
+  "flows.inspector.payloadCaption": "Reads the response that arrived on this node's input.",
+  "flows.emptyGuidance": "This flow only has a Start node. Drag from its output port to create the next node, or add a request.",
+  "flows.emptyAddRequest": "Add request",
+  "flows.search": "Search flows",
+  "flows.searchNone": "No flow matches.",
+  "flows.renameTitle": "Rename flow",
+  "flows.lastRun.passed": "Last run passed",
+  "flows.lastRun.failed": "Last run failed",
+  "flows.lastRun.canceled": "Last run canceled",
+  "flows.back": "Back",
+  "flows.backTip": "Back to the calling flow (Alt+Left)",
+  "flows.breadcrumb": "Flow path",
+  "flows.runOptions": "Run options"
 }

@@ -1281,5 +1281,17 @@
   "flows.issues.warnings.other": "{0} avertissements",
   "flows.issues.button": "Problèmes : {0}",
   "flows.runBlocked": "Exécution impossible : {0}. Ouvrez la liste des problèmes pour les voir.",
-  "flows.inspector.payloadCaption": "Lit la réponse arrivée sur l'entrée de ce nœud."
+  "flows.inspector.payloadCaption": "Lit la réponse arrivée sur l'entrée de ce nœud.",
+  "flows.emptyGuidance": "Ce flux ne contient que le nœud Début. Tirez depuis son port de sortie pour créer le nœud suivant, ou ajoutez une requête.",
+  "flows.emptyAddRequest": "Ajouter une requête",
+  "flows.search": "Rechercher un flux",
+  "flows.searchNone": "Aucun flux ne correspond.",
+  "flows.renameTitle": "Renommer le flux",
+  "flows.lastRun.passed": "Dernière exécution réussie",
+  "flows.lastRun.failed": "Dernière exécution en échec",
+  "flows.lastRun.canceled": "Dernière exécution annulée",
+  "flows.back": "Retour",
+  "flows.backTip": "Retour au flux appelant (Alt+Gauche)",
+  "flows.breadcrumb": "Chemin du flux",
+  "flows.runOptions": "Options d'exécution"
 }

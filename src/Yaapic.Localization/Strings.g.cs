@@ -790,6 +790,15 @@ public static class Strings
     /// <summary>Add node here</summary>
     public static string FlowsAddNodeHere => Localizer.Pick("Add node here", "Ajouter un nœud ici");
 
+    /// <summary>Back</summary>
+    public static string FlowsBack => Localizer.Pick("Back", "Retour");
+
+    /// <summary>Back to the calling flow (Alt+Left)</summary>
+    public static string FlowsBackTip => Localizer.Pick("Back to the calling flow (Alt+Left)", "Retour au flux appelant (Alt+Gauche)");
+
+    /// <summary>Flow path</summary>
+    public static string FlowsBreadcrumb => Localizer.Pick("Flow path", "Chemin du flux");
+
     /// <summary>Flow canvas. Tab selects the next node, Escape leaves the canvas.</summary>
     public static string FlowsCanvas => Localizer.Pick("Flow canvas. Tab selects the next node, Escape leaves the canvas.", "Canevas du flux. Tab sélectionne le nœud suivant, Échap quitte le canevas.");
 
@@ -825,6 +834,12 @@ public static class Strings
 
     /// <summary>No flow yet. Create one to chain requests visually.</summary>
     public static string FlowsEmpty => Localizer.Pick("No flow yet. Create one to chain requests visually.", "Aucun flux. Créez-en un pour enchaîner des requêtes visuellement.");
+
+    /// <summary>Add request</summary>
+    public static string FlowsEmptyAddRequest => Localizer.Pick("Add request", "Ajouter une requête");
+
+    /// <summary>This flow only has a Start node. Drag from its output port to create the next node, or add a request.</summary>
+    public static string FlowsEmptyGuidance => Localizer.Pick("This flow only has a Start node. Drag from its output port to create the next node, or add a request.", "Ce flux ne contient que le nœud Début. Tirez depuis son port de sortie pour créer le nœud suivant, ou ajoutez une requête.");
 
     /// <summary>Export JUnit</summary>
     public static string FlowsExportJUnit => Localizer.Pick("Export JUnit", "Exporter en JUnit");
@@ -1173,6 +1188,15 @@ public static class Strings
     /// <summary>Start</summary>
     public static string FlowsKindStart => Localizer.Pick("Start", "Début");
 
+    /// <summary>Last run canceled</summary>
+    public static string FlowsLastRunCanceled => Localizer.Pick("Last run canceled", "Dernière exécution annulée");
+
+    /// <summary>Last run failed</summary>
+    public static string FlowsLastRunFailed => Localizer.Pick("Last run failed", "Dernière exécution en échec");
+
+    /// <summary>Last run passed</summary>
+    public static string FlowsLastRunPassed => Localizer.Pick("Last run passed", "Dernière exécution réussie");
+
     /// <summary>All checks</summary>
     public static string FlowsMatchAll => Localizer.Pick("All checks", "Toutes les conditions");
 
@@ -1252,6 +1276,9 @@ public static class Strings
     /// <summary>Redo (Ctrl+Y)</summary>
     public static string FlowsRedoTip => Localizer.Pick("Redo (Ctrl+Y)", "Rétablir (Ctrl+Y)");
 
+    /// <summary>Rename flow</summary>
+    public static string FlowsRenameTitle => Localizer.Pick("Rename flow", "Renommer le flux");
+
     /// <summary>Resize the inspector</summary>
     public static string FlowsResizeInspector => Localizer.Pick("Resize the inspector", "Redimensionner l'inspecteur");
 
@@ -1295,6 +1322,9 @@ public static class Strings
     public static string FlowsRunBlocked(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Cannot run: {0}. Open the issue list to see them.", "Exécution impossible : {0}. Ouvrez la liste des problèmes pour les voir."), a0);
 
+    /// <summary>Run options</summary>
+    public static string FlowsRunOptions => Localizer.Pick("Run options", "Options d'exécution");
+
     /// <summary>Run (F5 or Ctrl+Enter)</summary>
     public static string FlowsRunTip => Localizer.Pick("Run (F5 or Ctrl+Enter)", "Exécuter (F5 ou Ctrl+Entrée)");
 
@@ -1331,6 +1361,12 @@ public static class Strings
 
     /// <summary>Flow variable</summary>
     public static string FlowsScopeVariable => Localizer.Pick("Flow variable", "Variable du flux");
+
+    /// <summary>Search flows</summary>
+    public static string FlowsSearch => Localizer.Pick("Search flows", "Rechercher un flux");
+
+    /// <summary>No flow matches.</summary>
+    public static string FlowsSearchNone => Localizer.Pick("No flow matches.", "Aucun flux ne correspond.");
 
     /// <summary>{0} links: edit them on the canvas</summary>
     public static string FlowsSeveralLinks(object? a0) =>

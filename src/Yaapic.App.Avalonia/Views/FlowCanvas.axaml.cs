@@ -43,7 +43,8 @@ public sealed partial class FlowCanvas : UserControl
 
     internal static FlowModifiers Modifiers(KeyModifiers modifiers) =>
         (modifiers.HasFlag(KeyModifiers.Shift) ? FlowModifiers.Shift : FlowModifiers.None)
-        | (modifiers.HasFlag(KeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None);
+        | (modifiers.HasFlag(KeyModifiers.Control) ? FlowModifiers.Control : FlowModifiers.None)
+        | (modifiers.HasFlag(KeyModifiers.Alt) ? FlowModifiers.Alt : FlowModifiers.None);
 
     internal static FlowKey? MapKey(Key key) => key switch
     {
@@ -95,6 +96,11 @@ public sealed partial class FlowCanvas : UserControl
         _pressed = true;
         _last = point.Position;
         vm.PointerPressed(_last.X, _last.Y, button, Modifiers(e.KeyModifiers));
+        if (button == FlowPointerButton.Left && e.ClickCount == 2)
+        {
+            vm.Activate(_last.X, _last.Y);
+        }
+
         e.Handled = true;
     }
 

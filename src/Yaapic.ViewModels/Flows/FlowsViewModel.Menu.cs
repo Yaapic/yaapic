@@ -25,6 +25,9 @@ public sealed partial class FlowsViewModel
             case FlowKey.S when control:
                 Invoke(SaveCommand);
                 return true;
+            case FlowKey.Left when modifiers.HasFlag(FlowModifiers.Alt):
+                Invoke(BackCommand);
+                return true;
             case FlowKey.F5 when shift:
                 Invoke(StopCommand);
                 return true;
@@ -81,6 +84,16 @@ public sealed partial class FlowsViewModel
                 ];
         }
     }
+
+    /// <summary>Builds the context menu of the flow list. The flow it opens on is selected first (see <see cref="SelectAsync"/>), so the entries act on it.</summary>
+    /// <returns>New, Rename, Duplicate and Delete.</returns>
+    public IReadOnlyList<FlowMenuItem> BuildFlowListMenu() =>
+    [
+        new(Strings.FlowsNew, () => NewFlowCommand.Execute(null), NewFlowCommand.CanExecute(null)),
+        new(Strings.CommonRename, () => RenameCommand.Execute(null), RenameCommand.CanExecute(null), "F2"),
+        new(Strings.CommonDuplicate, () => DuplicateCommand.Execute(null), DuplicateCommand.CanExecute(null)),
+        new(Strings.CommonDelete, () => DeleteCommand.Execute(null), DeleteCommand.CanExecute(null), "Delete"),
+    ];
 
     /// <summary>Builds the node-kind menu shown when a connection is released on empty canvas: choosing a kind creates the node there, connected.</summary>
     /// <param name="x">The horizontal position, in screen pixels.</param>

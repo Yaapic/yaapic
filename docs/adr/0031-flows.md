@@ -196,7 +196,18 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
 - `ShellSection.Flows`: a rail entry between Runner and Load test (icon `YiFlow`, a new icon of the kit, tooltip and accessible name
   `flows.title` "Flows" / "Flux"), shown as ADR 0023 describes (sidebar and request area hidden, state kept while another section is
   shown). Palette entries: "Flows" (shows the section) and "New flow" (shows the section and creates a flow).
-- Layout: the flow list on the left (180 dip: New, Duplicate, Delete), the toolbar and canvas in the centre, the inspector on the right
+- Flow list, guidance and sub-flow navigation (amendment, flows UX audit F-13, F-14, F-15, F-19): the list has a search box (`FlowSearch`, a
+  case-insensitive part of the name, applied to `FilteredFlows` with the fewest changes so the selection survives), a context menu
+  (`BuildFlowListMenu`: New, Rename, Duplicate, Delete; the flow under the pointer is selected first), F2 or a double click to rename
+  (`RenameCommand`: a text prompt; an unedited flow is saved at once, a dirty one keeps the rename with its edits) and a glyph with text
+  for the last run of the session (`FlowListItemViewModel.LastRun`: passed, failed or any failed step, canceled; kept in memory only).
+  A flow with only Start shows a guidance card on the canvas (`ShowEmptyGuidance`) with an Add request button. A double click on a
+  sub-flow node opens the called flow, on a request node its saved request (`FlowCanvasViewModel.Activate`, `NodeActivated`); the flows
+  opened this way form a trail (`Breadcrumb` "Parent > Child", `BackCommand`, Alt+Left, which the canvas leaves alone because arrows with
+  Alt no longer move nodes). The same unsaved-edits question as any switch applies and a refusal leaves the trail unchanged; choosing a
+  flow in the list clears the trail. The toolbar groups Run with its options menu (Keep variable values moved there) and the issue pill,
+  Save, edit tools (undo, redo, add node) and view tools (fit, zoom), with icons of the app's glyph set.
+- Layout: the flow list on the left (180 dip: search, New, Duplicate, Delete), the toolbar and canvas in the centre, the inspector on the right
   (260 dip: the selected node's name and settings, or the flow name and initial variables when nothing is selected), the run results
   below the canvas (a splitter, collapsed until the first run).
 - Request picker in the inspector: every saved request as "Collection/Folder/Request" with a search box; a missing request shows

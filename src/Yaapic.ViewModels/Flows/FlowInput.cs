@@ -25,6 +25,9 @@ public enum FlowModifiers
 
     /// <summary>Control.</summary>
     Control = 2,
+
+    /// <summary>Alt.</summary>
+    Alt = 4,
 }
 
 /// <summary>The keys the canvas handles.</summary>
