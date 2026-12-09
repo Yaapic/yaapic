@@ -204,7 +204,8 @@ public sealed partial class FlowNodeView : Canvas
             case nameof(FlowNodeViewModel.IsSelected):
                 ShowSelection();
                 break;
-            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText):
+            case nameof(FlowNodeViewModel.RunState) or nameof(FlowNodeViewModel.RunCountText) or nameof(FlowNodeViewModel.RunStateText)
+                or nameof(FlowNodeViewModel.ConnectHint):
                 ShowRunState();
                 break;
             case nameof(FlowNodeViewModel.HasError) or nameof(FlowNodeViewModel.HasWarning) or nameof(FlowNodeViewModel.IssueText) or nameof(FlowNodeViewModel.ToolTipText):
@@ -239,7 +240,8 @@ public sealed partial class FlowNodeView : Canvas
 
     private void ShowSelection()
     {
-        var selected = _node?.IsSelected == true;
+        // While a connection is dragged, a node that can take it is outlined like a selected one.
+        var selected = _node?.IsSelected == true || _node?.ConnectHint == FlowConnectHint.Target;
         var state = _node?.RunState ?? FlowNodeRunState.None;
         var stateBrush = state switch
         {
@@ -284,7 +286,7 @@ public sealed partial class FlowNodeView : Canvas
             FlowNodeRunState.Failed or FlowNodeRunState.Error => _brushes.ErrorBackground,
             _ => _brushes.Card,
         };
-        Opacity = state == FlowNodeRunState.NotReached ? FlowRunMotion.NotReachedOpacity : 1;
+        Opacity = state == FlowNodeRunState.NotReached || _node?.ConnectHint == FlowConnectHint.Dimmed ? FlowRunMotion.NotReachedOpacity : 1;
         AutomationProperties.SetItemStatus(this, _node?.RunStateText ?? "");
         ShowGlow(state == FlowNodeRunState.Running);
         _badgeHost.Visibility = state == FlowNodeRunState.None ? Visibility.Collapsed : Visibility.Visible;

@@ -108,14 +108,22 @@ public sealed partial class FlowCanvas : UserControl
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (!_pressed || _attached is not { } vm)
+        if (_attached is not { } vm)
         {
             return;
         }
 
+        // Moves without a press are forwarded too: the view model shows the label of a hovered port.
         _last = e.GetPosition(this);
         vm.PointerMoved(_last.X, _last.Y);
-        e.Handled = true;
+        e.Handled = _pressed;
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        _attached?.PointerExited();
     }
 
     /// <inheritdoc />
@@ -203,6 +211,8 @@ public sealed partial class FlowCanvas : UserControl
         _pressed = false;
         Edges.ViewModel = vm;
         NodeHost.ItemsSource = vm?.Nodes;
+        EdgeMirror.ItemsSource = vm?.Edges;
+        ShowOverlays();
         if (vm is null)
         {
             return;
@@ -224,6 +234,28 @@ public sealed partial class FlowCanvas : UserControl
         if (e.PropertyName is nameof(FlowCanvasViewModel.Zoom) or nameof(FlowCanvasViewModel.OffsetX) or nameof(FlowCanvasViewModel.OffsetY))
         {
             UpdateViewport();
+        }
+        else if (e.PropertyName is nameof(FlowCanvasViewModel.Marquee) or nameof(FlowCanvasViewModel.PortHint))
+        {
+            ShowOverlays();
+        }
+    }
+
+    private void ShowOverlays()
+    {
+        MarqueeBox.IsVisible = _attached?.Marquee is not null;
+        if (_attached?.Marquee is { } r)
+        {
+            MarqueeBox.Margin = new Thickness(r.X, r.Y, 0, 0);
+            MarqueeBox.Width = r.Width;
+            MarqueeBox.Height = r.Height;
+        }
+
+        PortHintBox.IsVisible = _attached?.PortHint is not null;
+        if (_attached?.PortHint is { } hint)
+        {
+            PortHintText.Text = hint.Text;
+            PortHintBox.Margin = new Thickness(hint.Position.X + 10, hint.Position.Y - 10, 0, 0);
         }
     }
 

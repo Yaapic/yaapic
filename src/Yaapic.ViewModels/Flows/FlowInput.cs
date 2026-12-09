@@ -1,3 +1,5 @@
+using Yaapic.Core.Flows.Canvas;
+
 namespace Yaapic.ViewModels.Flows;
 
 /// <summary>The pointer button of a canvas press.</summary>
@@ -103,6 +105,24 @@ public enum FlowContextTarget
     /// <summary>An edge.</summary>
     Edge,
 }
+
+/// <summary>How a node shows while a connection is being dragged.</summary>
+public enum FlowConnectHint
+{
+    /// <summary>No connection in progress, or the node the connection starts from.</summary>
+    None,
+
+    /// <summary>The connection can be dropped on the node: highlighted.</summary>
+    Target,
+
+    /// <summary>The connection cannot end on the node: dimmed.</summary>
+    Dimmed,
+}
+
+/// <summary>The label of a port shown on hover, for ports that draw no label of their own.</summary>
+/// <param name="Text">The port label.</param>
+/// <param name="Position">The port centre, in screen pixels.</param>
+public sealed record FlowPortHint(string Text, FlowPoint Position);
 
 /// <summary>One entry of a canvas context menu, built by the view models and drawn by the views.</summary>
 /// <param name="Text">The label; empty for a separator.</param>

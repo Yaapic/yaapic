@@ -138,6 +138,15 @@ public sealed partial class FlowsView : UserControl
         ShowMenu(vm.BuildContextMenu(position.X, position.Y), position);
     }
 
+    // Built on each click: the entries depend on the current selection.
+    private void OnArrangeClick(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm)
+        {
+            ShowMenu(vm.BuildArrangeMenu(), new Windows.Foundation.Point(0, ArrangeButton.ActualHeight), ArrangeButton);
+        }
+    }
+
     // A connection released on empty canvas: the node-kind menu opens where it was dropped.
     private void OnConnectionDropped(object? sender, FlowPoint point)
     {

@@ -58,6 +58,7 @@ public sealed partial class FlowCanvas : UserControl
         PointerMoved += OnPointerMoved;
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
+        PointerExited += (_, _) => _attached?.PointerExited();
         PointerWheelChanged += OnPointerWheelChanged;
         DoubleTapped += OnDoubleTapped;
         KeyDown += OnKeyDown;
@@ -148,6 +149,7 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         UpdatePending();
+        ShowOverlays();
         if (ActualWidth > 0 && ActualHeight > 0)
         {
             vm.SetViewportSize(ActualWidth, ActualHeight);
@@ -173,6 +175,10 @@ public sealed partial class FlowCanvas : UserControl
         Root.Background = _brushes.Background;
         GridDots.Stroke = _brushes.Dots;
         PendingPath.Stroke = _brushes.Accent;
+        MarqueeBox.BorderBrush = MarqueeFill.Fill = _brushes.Accent;
+        PortHintBox.Background = _brushes.Card;
+        PortHintBox.BorderBrush = _brushes.Border;
+        PortHintText.Foreground = _brushes.Muted;
         foreach (var (edge, shape) in _edges)
         {
             ApplyEdgeStroke(edge, shape.Path);
@@ -190,6 +196,9 @@ public sealed partial class FlowCanvas : UserControl
                 break;
             case nameof(FlowCanvasViewModel.PendingEdge):
                 UpdatePending();
+                break;
+            case nameof(FlowCanvasViewModel.Marquee) or nameof(FlowCanvasViewModel.PortHint):
+                ShowOverlays();
                 break;
             case nameof(FlowCanvasViewModel.IsRunAnimated) or nameof(FlowCanvasViewModel.ReduceMotion):
                 NodeHost.SetMotion(((FlowCanvasViewModel)sender!).IsRunAnimated, ((FlowCanvasViewModel)sender).ReduceMotion);
@@ -238,6 +247,24 @@ public sealed partial class FlowCanvas : UserControl
         }
 
         GridDots.Data = group;
+    }
+
+    private void ShowOverlays()
+    {
+        MarqueeBox.Visibility = _attached?.Marquee is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_attached?.Marquee is { } r)
+        {
+            MarqueeBox.Margin = new Thickness(r.X, r.Y, 0, 0);
+            MarqueeBox.Width = r.Width;
+            MarqueeBox.Height = r.Height;
+        }
+
+        PortHintBox.Visibility = _attached?.PortHint is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_attached?.PortHint is { } hint)
+        {
+            PortHintText.Text = hint.Text;
+            PortHintBox.Margin = new Thickness(hint.Position.X + 10, hint.Position.Y - 10, 0, 0);
+        }
     }
 
     private void UpdatePending()
@@ -450,16 +477,17 @@ public sealed partial class FlowCanvas : UserControl
         args.Handled = true;
     }
 
+    // Moves without a press are forwarded too: the view model shows the label of a hovered port.
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
-        if (!_pressed || _attached is not { } vm)
+        if (_attached is not { } vm)
         {
             return;
         }
 
         _last = e.GetCurrentPoint(this).Position;
         vm.PointerMoved(_last.X, _last.Y);
-        e.Handled = true;
+        e.Handled = _pressed;
     }
 
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)

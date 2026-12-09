@@ -114,6 +114,8 @@
               <MenuFlyout Placement="Bottom" />
             </DropDownButton.Flyout>
           </DropDownButton>
+          <Button x:Name="ArrangeButton" Content="{x:Static loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Static loc:Strings.FlowsArrange}"
+                  ToolTip.Tip="{x:Static loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick" />
           <Border Width="1" Margin="6,4" Background="{DynamicResource YaapicBorderDefaultBrush}" />
           <Button Classes="icon" Command="{Binding Canvas.FitCommand}"
                   AutomationProperties.Name="{x:Static loc:Strings.FlowsFit}" ToolTip.Tip="{x:Static loc:Strings.FlowsFitTip}">

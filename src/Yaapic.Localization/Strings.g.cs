@@ -790,6 +790,18 @@ public static class Strings
     /// <summary>Add node here</summary>
     public static string FlowsAddNodeHere => Localizer.Pick("Add node here", "Ajouter un nœud ici");
 
+    /// <summary>Align left</summary>
+    public static string FlowsAlignLeft => Localizer.Pick("Align left", "Aligner à gauche");
+
+    /// <summary>Align top</summary>
+    public static string FlowsAlignTop => Localizer.Pick("Align top", "Aligner en haut");
+
+    /// <summary>Arrange</summary>
+    public static string FlowsArrange => Localizer.Pick("Arrange", "Disposer");
+
+    /// <summary>Align the selected nodes or tidy the whole flow</summary>
+    public static string FlowsArrangeTip => Localizer.Pick("Align the selected nodes or tidy the whole flow", "Aligner les nœuds sélectionnés ou ranger tout le flux");
+
     /// <summary>Back</summary>
     public static string FlowsBack => Localizer.Pick("Back", "Retour");
 
@@ -824,6 +836,12 @@ public static class Strings
     /// <summary>'{0}' is used by {1} other flows; their sub-flow nodes will show 'Missing flow'.</summary>
     public static string FlowsDeleteUsedText(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' is used by {1} other flows; their sub-flow nodes will show 'Missing flow'.", "« {0} » est utilisé par {1} autres flux ; leurs nœuds de sous-flux afficheront « Flux introuvable »."), a0, a1);
+
+    /// <summary>Distribute horizontally</summary>
+    public static string FlowsDistributeHorizontally => Localizer.Pick("Distribute horizontally", "Répartir horizontalement");
+
+    /// <summary>Distribute vertically</summary>
+    public static string FlowsDistributeVertically => Localizer.Pick("Distribute vertically", "Répartir verticalement");
 
     /// <summary>Duplicate</summary>
     public static string FlowsDuplicate => Localizer.Pick("Duplicate", "Dupliquer");
@@ -1451,6 +1469,9 @@ public static class Strings
     /// <summary>{0} steps</summary>
     public static string FlowsSummaryStepsOther(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} steps", "{0} étapes"), a0);
+
+    /// <summary>Tidy layout</summary>
+    public static string FlowsTidy => Localizer.Pick("Tidy layout", "Ranger la disposition");
 
     /// <summary>Flows</summary>
     public static string FlowsTitle => Localizer.Pick("Flows", "Flux");

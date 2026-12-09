@@ -275,11 +275,29 @@ public sealed class FlowShortcutsAndMenuTests
 
         var menu = vm.BuildContextMenu(x, y);
 
-        Assert.Equal([Strings.FlowsAddNodeHere, Strings.CommonPaste, Strings.FlowsFit], menu.Select(i => i.Text));
+        Assert.Equal([Strings.FlowsAddNodeHere, Strings.CommonPaste, Strings.FlowsFit, Strings.FlowsTidy], menu.Select(i => i.Text));
         var kinds = menu[0].Children!;
         Assert.Equal(Enum.GetValues<FlowNodeKind>().Count(k => k != FlowNodeKind.Start), kinds.Count);
         kinds.Single(k => k.Text == FlowTexts.KindName(FlowNodeKind.Script)).Execute!();
         Assert.Single(vm.Canvas.Definition.Nodes, n => n.Kind == FlowNodeKind.Script);
+    }
+
+    [Fact]
+    public async Task Several_selected_nodes_get_an_arrange_submenu_and_the_toolbar_menu_ends_with_tidy()
+    {
+        var vm = await LoadedAsync();
+        vm.Canvas.KeyDown(FlowKey.A, FlowModifiers.Control);
+        var centre = vm.Canvas.KeyboardContextPoint();
+
+        var arrange = vm.BuildContextMenu(centre.X, centre.Y)[^1];
+
+        Assert.Equal(Strings.FlowsArrange, arrange.Text);
+        Assert.Equal(
+            [Strings.FlowsAlignLeft, Strings.FlowsAlignTop, Strings.FlowsDistributeHorizontally, Strings.FlowsDistributeVertically],
+            arrange.Children!.Select(i => i.Text));
+        var toolbar = vm.BuildArrangeMenu();
+        Assert.Equal(Strings.FlowsTidy, toolbar[^1].Text);
+        Assert.True(toolbar[^1].IsEnabled);
     }
 
     [Fact]

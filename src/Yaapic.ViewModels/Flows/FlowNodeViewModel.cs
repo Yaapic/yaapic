@@ -26,6 +26,9 @@ public sealed partial class FlowNodeViewModel : ObservableObject
     private bool _isSelected;
 
     [ObservableProperty]
+    private FlowConnectHint _connectHint;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RunStateText))]
     private FlowNodeRunState _runState;
 

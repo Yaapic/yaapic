@@ -164,6 +164,8 @@
               <MenuFlyout x:Name="AddNodeMenu" Placement="Bottom"/>
             </DropDownButton.Flyout>
           </DropDownButton>
+          <Button x:Name="ArrangeButton" Content="{x:Bind loc:Strings.FlowsArrange}" AutomationProperties.Name="{x:Bind loc:Strings.FlowsArrange}"
+                  ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsArrangeTip}" Click="OnArrangeClick"/>
           <Rectangle Width="1" Margin="6,4" Fill="{ThemeResource YaapicBorderDefaultBrush}"/>
           <Button Style="{StaticResource YaapicIconButtonStyle}" Command="{x:Bind ViewModel.Canvas.FitCommand, Mode=OneWay}"
                   AutomationProperties.Name="{x:Bind loc:Strings.FlowsFit}" ToolTipService.ToolTip="{x:Bind loc:Strings.FlowsFitTip}">

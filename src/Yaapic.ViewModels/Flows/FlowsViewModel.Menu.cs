@@ -63,6 +63,11 @@ public sealed partial class FlowsViewModel
                     new(Strings.CommonDuplicate, Canvas.DuplicateSelection, copyable),
                     new(Strings.CommonDelete, () => Canvas.DeleteSelectionCommand.Execute(null), copyable, "Delete"),
                 ];
+                if (nodes.Count > 1)
+                {
+                    items.AddRange([FlowMenuItem.Separator, new(Strings.FlowsArrange, Children: ArrangeItems())]);
+                }
+
                 if (nodes is [{ RequestId: not null }])
                 {
                     items.AddRange([FlowMenuItem.Separator, new(Strings.FlowsInspectorOpenRequest, () => Inspector.OpenRequestCommand.Execute(null))]);
@@ -81,9 +86,26 @@ public sealed partial class FlowsViewModel
                             .Select(k => new FlowMenuItem(FlowTexts.KindName(k), () => Canvas.AddNodeAt(k, x, y), editable))]),
                     new(Strings.CommonPaste, () => Canvas.Paste(new FlowPoint(x, y)), Canvas.CanPaste, "Ctrl+V"),
                     new(Strings.FlowsFit, () => Canvas.FitCommand.Execute(null), true, "Ctrl+0"),
+                    new(Strings.FlowsTidy, () => Canvas.Tidy(), editable),
                 ];
         }
     }
+
+    /// <summary>Builds the menu of the toolbar's Arrange button: the alignments of the selection, then Tidy for the whole flow.</summary>
+    /// <returns>Align left, Align top, Distribute horizontally, Distribute vertically, a separator and Tidy layout.</returns>
+    public IReadOnlyList<FlowMenuItem> BuildArrangeMenu() =>
+        [.. ArrangeItems(), FlowMenuItem.Separator, new(Strings.FlowsTidy, () => Canvas.Tidy(), !Canvas.IsReadOnly)];
+
+    private List<FlowMenuItem> ArrangeItems() =>
+    [
+        ArrangeItem(Strings.FlowsAlignLeft, FlowArrangement.AlignLeft),
+        ArrangeItem(Strings.FlowsAlignTop, FlowArrangement.AlignTop),
+        ArrangeItem(Strings.FlowsDistributeHorizontally, FlowArrangement.DistributeHorizontally),
+        ArrangeItem(Strings.FlowsDistributeVertically, FlowArrangement.DistributeVertically),
+    ];
+
+    private FlowMenuItem ArrangeItem(string text, FlowArrangement arrangement) =>
+        new(text, () => Canvas.Arrange(arrangement), Canvas.CanArrange(arrangement));
 
     /// <summary>Builds the context menu of the flow list. The flow it opens on is selected first (see <see cref="SelectAsync"/>), so the entries act on it.</summary>
     /// <returns>New, Rename, Duplicate and Delete.</returns>

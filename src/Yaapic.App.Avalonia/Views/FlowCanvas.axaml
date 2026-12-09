@@ -31,5 +31,25 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    <!-- The edge layer draws the edges itself, so this invisible mirror gives each edge an automation element: its name and run status
+         (WinUI names each edge path). shortcut: the mirror elements sit at the top-left corner, not on their curves; place them on the
+         curve midpoints if a screen reader user needs the highlight on the edge. -->
+    <ItemsControl x:Name="EdgeMirror" Opacity="0" IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Left" VerticalAlignment="Top">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:FlowEdgeViewModel">
+          <TextBlock FontSize="1" Text="{Binding AccessibleName}" AutomationProperties.ItemStatus="{Binding RunStateText}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <!-- Screen-space overlays: the selection rectangle (Shift or Ctrl drag) and the label of a hovered lone "out" port. -->
+    <Border x:Name="MarqueeBox" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+            BorderThickness="1" BorderBrush="{DynamicResource YaapicAccentFillBrush}">
+      <Panel Background="{DynamicResource YaapicAccentFillBrush}" Opacity="0.12"/>
+    </Border>
+    <Border x:Name="PortHintBox" IsVisible="False" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+            Padding="6,2" CornerRadius="4" BorderThickness="1" BorderBrush="{DynamicResource YaapicBorderDefaultBrush}"
+            Background="{DynamicResource YaapicSurfaceRaisedBrush}">
+      <TextBlock x:Name="PortHintText" FontSize="11" Foreground="{DynamicResource YaapicTextSecondaryBrush}"/>
+    </Border>
   </Panel>
 </UserControl>
