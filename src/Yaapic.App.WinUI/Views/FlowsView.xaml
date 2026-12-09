@@ -106,6 +106,9 @@
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsNew}" Command="{x:Bind ViewModel.NewFlowCommand, Mode=OneWay}"/>
         <Button HorizontalAlignment="Stretch" Content="{x:Bind loc:Strings.FlowsDuplicate}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsDuplicate}" Command="{x:Bind ViewModel.DuplicateCommand, Mode=OneWay}"/>
+        <Button x:Name="TransferButton" HorizontalAlignment="Stretch" Content="{x:Bind loc:Strings.FlowsTransfer}"
+                AutomationProperties.Name="{x:Bind loc:Strings.FlowsTransfer}" Click="OnTransferClick"
+                Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.CanTransfer), Mode=OneWay}"/>
         <Button HorizontalAlignment="Stretch" Style="{StaticResource YaapicDangerButtonStyle}" Content="{x:Bind loc:Strings.FlowsDelete}"
                 AutomationProperties.Name="{x:Bind loc:Strings.FlowsDelete}" Command="{x:Bind ViewModel.DeleteCommand, Mode=OneWay}"/>
       </StackPanel>

@@ -177,7 +177,8 @@ public static class AppComposition
         var step = new RunStepExecutor(scriptedSender, new CollectionTreeScriptChainProvider(collections), runSource);
         AttachAutomation(shell, workspaceRoot, dialogs, importReader, step, runSource, scopes, console, collectionStore, environmentStore, time);
         shell.AttachFlows(new FlowsViewModel(
-            new FileFlowStore(workspaceRoot), dialogs, console, step, new FlowScriptRunner(sender, engines, time, runSource, redactor), time, scopes));
+            new FileFlowStore(workspaceRoot), dialogs, console, step, new FlowScriptRunner(sender, engines, time, runSource, redactor), time, scopes,
+            new FlowBundleSerializer(), importReader));
         shell.Own(realTransport);
         shell.Own(certificates);
         shell.AttachPalette(new CommandPaletteViewModel(

@@ -32,6 +32,15 @@ public sealed class AvaloniaDialogService : IDialogService
         (Strings.CommonContinue, true, "accent"), (Strings.CommonCancel, false, null));
 
     /// <inheritdoc />
+    public async Task<int> ChooseAsync(string title, string message, IReadOnlyList<string> choices)
+    {
+        // Results are shifted by one so a window closed without a button (default 0) means canceled.
+        (string, int, string?)[] buttons =
+            [.. choices.Select((c, i) => (c, i + 1, i == 0 ? "accent" : (string?)null)), (Strings.CommonCancel, 0, null)];
+        return await ShowAsync(title, message, 0, buttons) - 1;
+    }
+
+    /// <inheritdoc />
     public Task<UnsavedChoice> ConfirmUnsavedAsync(string itemName) => ShowAsync(
         Strings.DialogSaveChangesTitle(itemName),
         Strings.DialogSaveChangesBody,

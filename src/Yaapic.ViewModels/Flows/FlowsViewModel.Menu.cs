@@ -108,13 +108,15 @@ public sealed partial class FlowsViewModel
         new(text, () => Canvas.Arrange(arrangement), Canvas.CanArrange(arrangement));
 
     /// <summary>Builds the context menu of the flow list. The flow it opens on is selected first (see <see cref="SelectAsync"/>), so the entries act on it.</summary>
-    /// <returns>New, Rename, Duplicate and Delete.</returns>
+    /// <returns>New, Rename, Duplicate and Delete, then the entries of <see cref="BuildTransferMenu"/>.</returns>
     public IReadOnlyList<FlowMenuItem> BuildFlowListMenu() =>
     [
         new(Strings.FlowsNew, () => NewFlowCommand.Execute(null), NewFlowCommand.CanExecute(null)),
         new(Strings.CommonRename, () => RenameCommand.Execute(null), RenameCommand.CanExecute(null), "F2"),
         new(Strings.CommonDuplicate, () => DuplicateCommand.Execute(null), DuplicateCommand.CanExecute(null)),
         new(Strings.CommonDelete, () => DeleteCommand.Execute(null), DeleteCommand.CanExecute(null), "Delete"),
+        FlowMenuItem.Separator,
+        .. BuildTransferMenu(),
     ];
 
     /// <summary>Builds the node-kind menu shown when a connection is released on empty canvas: choosing a kind creates the node there, connected.</summary>

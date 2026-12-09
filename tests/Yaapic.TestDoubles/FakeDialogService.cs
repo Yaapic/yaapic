@@ -30,6 +30,19 @@ public sealed class FakeDialogService : IDialogService
         return Task.FromResult(ConfirmAnswer);
     }
 
+    /// <summary>Gets or sets the answer to <see cref="ChooseAsync"/>.</summary>
+    public int ChooseAnswer { get; set; }
+
+    /// <summary>Gets the messages passed to <see cref="ChooseAsync"/>.</summary>
+    public List<string> ChooseMessages { get; } = [];
+
+    /// <inheritdoc/>
+    public Task<int> ChooseAsync(string title, string message, IReadOnlyList<string> choices)
+    {
+        ChooseMessages.Add(message);
+        return Task.FromResult(ChooseAnswer);
+    }
+
     /// <inheritdoc/>
     public Task<UnsavedChoice> ConfirmUnsavedAsync(string itemName)
     {

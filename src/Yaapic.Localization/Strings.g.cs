@@ -859,11 +859,21 @@ public static class Strings
     /// <summary>This flow only has a Start node. Drag from its output port to create the next node, or add a request.</summary>
     public static string FlowsEmptyGuidance => Localizer.Pick("This flow only has a Start node. Drag from its output port to create the next node, or add a request.", "Ce flux ne contient que le nœud Début. Tirez depuis son port de sortie pour créer le nœud suivant, ou ajoutez une requête.");
 
+    /// <summary>Export flow…</summary>
+    public static string FlowsExport => Localizer.Pick("Export flow…", "Exporter le flux…");
+
+    /// <summary>Export all flows…</summary>
+    public static string FlowsExportAll => Localizer.Pick("Export all flows…", "Exporter tous les flux…");
+
     /// <summary>Export JUnit</summary>
     public static string FlowsExportJUnit => Localizer.Pick("Export JUnit", "Exporter en JUnit");
 
     /// <summary>Export JSON</summary>
     public static string FlowsExportJson => Localizer.Pick("Export JSON", "Exporter en JSON");
+
+    /// <summary>{0} flows exported to {1} (called flows included).</summary>
+    public static string FlowsExported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} flows exported to {1} (called flows included).", "{0} flux exportés vers {1} (flux appelés inclus)."), a0, a1);
 
     /// <summary>All</summary>
     public static string FlowsFilterAll => Localizer.Pick("All", "Tout");
@@ -891,6 +901,69 @@ public static class Strings
 
     /// <summary>Variable name, e.g. token or {{token}}</summary>
     public static string FlowsHintVariable => Localizer.Pick("Variable name, e.g. token or {{token}}", "Nom de variable, par ex. token ou {{token}}");
+
+    /// <summary>Import flows…</summary>
+    public static string FlowsImport => Localizer.Pick("Import flows…", "Importer des flux…");
+
+    /// <summary>These flows already exist in the workspace: {0}. What should the import do with them?</summary>
+    public static string FlowsImportCollisions(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("These flows already exist in the workspace: {0}. What should the import do with them?", "Ces flux existent déjà dans l'espace de travail : {0}. Que faire à l'import ?"), a0);
+
+    /// <summary>'{0}' appears twice in the file; the second copy was ignored.</summary>
+    public static string FlowsImportDuplicate(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' appears twice in the file; the second copy was ignored.", "« {0} » apparaît deux fois dans le fichier ; la seconde copie a été ignorée."), a0);
+
+    /// <summary>The file could not be imported: {0}</summary>
+    public static string FlowsImportFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The file could not be imported: {0}", "Le fichier n'a pas pu être importé : {0}"), a0);
+
+    /// <summary>'{0}': the called flow {1} is neither in the file nor in the workspace.</summary>
+    public static string FlowsImportFlowMissing(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': the called flow {1} is neither in the file nor in the workspace.", "« {0} » : le flux appelé {1} n'est ni dans le fichier ni dans l'espace de travail."), a0, a1);
+
+    /// <summary>'{0}' has {1} errors to fix before it can run.</summary>
+    public static string FlowsImportInvalid(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' has {1} errors to fix before it can run.", "« {0} » a {1} erreurs à corriger avant de pouvoir s'exécuter."), a0, a1);
+
+    /// <summary>'{0}' was not imported: a flow has at most {1} nodes and {2} edges.</summary>
+    public static string FlowsImportRejected(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' was not imported: a flow has at most {1} nodes and {2} edges.", "« {0} » n'a pas été importé : un flux a au plus {1} nœuds et {2} liens."), a0, a1, a2);
+
+    /// <summary>Keep both (rename)</summary>
+    public static string FlowsImportRename => Localizer.Pick("Keep both (rename)", "Garder les deux (renommer)");
+
+    /// <summary>'{0}' was imported as '{1}'.</summary>
+    public static string FlowsImportRenamed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' was imported as '{1}'.", "« {0} » a été importé sous le nom « {1} »."), a0, a1);
+
+    /// <summary>Replace the existing ones</summary>
+    public static string FlowsImportReplace => Localizer.Pick("Replace the existing ones", "Remplacer les existants");
+
+    /// <summary>'{0}' replaced the existing flow '{1}'.</summary>
+    public static string FlowsImportReplaced(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' replaced the existing flow '{1}'.", "« {0} » a remplacé le flux existant « {1} »."), a0, a1);
+
+    /// <summary>'{0}': request '{1}' is not in this workspace; its node shows 'Missing request'.</summary>
+    public static string FlowsImportRequestMissing(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': request '{1}' is not in this workspace; its node shows 'Missing request'.", "« {0} » : la requête « {1} » n'est pas dans cet espace de travail ; son nœud affiche « Requête introuvable »."), a0, a1);
+
+    /// <summary>'{0}': request '{1}' was found by its path.</summary>
+    public static string FlowsImportRequestRemapped(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}': request '{1}' was found by its path.", "« {0} » : la requête « {1} » a été retrouvée par son chemin."), a0, a1);
+
+    /// <summary>Skip them</summary>
+    public static string FlowsImportSkip => Localizer.Pick("Skip them", "Les ignorer");
+
+    /// <summary>'{0}' was skipped: the workspace already has it.</summary>
+    public static string FlowsImportSkipped(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("'{0}' was skipped: the workspace already has it.", "« {0} » a été ignoré : l'espace de travail l'a déjà."), a0);
+
+    /// <summary>Import flows</summary>
+    public static string FlowsImportTitle => Localizer.Pick("Import flows", "Importer des flux");
+
+    /// <summary>{0} flows imported: {1}</summary>
+    public static string FlowsImported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} flows imported: {1}", "{0} flux importés : {1}"), a0, a1);
 
     /// <summary>Add assignment</summary>
     public static string FlowsInspectorAddAssignment => Localizer.Pick("Add assignment", "Ajouter une affectation");
@@ -1508,6 +1581,9 @@ public static class Strings
 
     /// <summary>Flows</summary>
     public static string FlowsTitle => Localizer.Pick("Flows", "Flux");
+
+    /// <summary>Import / export</summary>
+    public static string FlowsTransfer => Localizer.Pick("Import / export", "Importer / exporter");
 
     /// <summary>Undo</summary>
     public static string FlowsUndo => Localizer.Pick("Undo", "Annuler");

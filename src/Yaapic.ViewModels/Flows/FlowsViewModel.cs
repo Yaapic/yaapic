@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Flows;
+using Yaapic.Core.Import;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Storage;
 using Yaapic.Domain.Collections;
@@ -47,9 +48,11 @@ public sealed partial class FlowsViewModel : ObservableObject
     /// <param name="scripts">The runner of <c>script</c> nodes.</param>
     /// <param name="time">The clock of the runs.</param>
     /// <param name="scopes">The variable scopes the inspector fields resolve <c>{{variables}}</c> against; <see langword="null"/> keeps them plain.</param>
+    /// <param name="flowFormat">The flow export file format; <see langword="null"/> (or no <paramref name="files"/>) disables export and import.</param>
+    /// <param name="files">The reader of the files to import, with the import size limits.</param>
     public FlowsViewModel(
         IFlowStore store, IDialogService dialogs, ConsoleViewModel console, RunStepExecutor step, FlowScriptRunner scripts, TimeProvider time,
-        Requests.IVariableScopeProvider? scopes = null)
+        Requests.IVariableScopeProvider? scopes = null, IFlowBundleFormat? flowFormat = null, IImportInputReader? files = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -63,6 +66,8 @@ public sealed partial class FlowsViewModel : ObservableObject
         _step = step;
         _scripts = scripts;
         _time = time;
+        _flowFormat = flowFormat;
+        _files = files;
         Canvas = new FlowCanvasViewModel(new TreeFlowRequestResolver([])) { IsReadOnly = true };
         Inspector = new FlowInspectorViewModel(Canvas, scopes, LastRunVariables, dialogs.SetClipboardTextAsync);
         Issues = new FlowIssuesViewModel(Canvas);
@@ -415,6 +420,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         item?.IsDirty = IsDirty;
         RunCommand.NotifyCanExecuteChanged();
         RenameCommand.NotifyCanExecuteChanged();
+        ExportFlowCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(ShowEmptyGuidance));
         _trail.RemoveAll(id => Flows.All(f => f.Id != id));
         NotifyTrail();

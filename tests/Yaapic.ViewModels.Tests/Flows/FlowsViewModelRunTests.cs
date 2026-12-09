@@ -29,7 +29,9 @@ internal static class FlowsRig
         ConsoleViewModel console,
         FakeHttpTransport? transport = null,
         FakeScriptEngine? engine = null,
-        FakeVariableScopeProvider? provider = null)
+        FakeVariableScopeProvider? provider = null,
+        IFlowBundleFormat? format = null,
+        Yaapic.Core.Import.IImportInputReader? files = null)
     {
         transport ??= new FakeHttpTransport((r, _) => Task.FromResult(
             SendResult.Success(new HttpResponseData(200, "OK", [], [1], TimeSpan.FromMilliseconds(5), r.Url))));
@@ -44,7 +46,9 @@ internal static class FlowsRig
             console,
             new RunStepExecutor(new ScriptedRequestSender(sender, registry, time), new FakeScriptChainProvider(), scopes),
             new FlowScriptRunner(sender, registry, time, scopes),
-            time);
+            time,
+            flowFormat: format,
+            files: files);
     }
 }
 

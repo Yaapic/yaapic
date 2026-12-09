@@ -33,6 +33,9 @@ public sealed partial class FlowsViewModel
     [NotifyCanExecuteChangedFor(nameof(RenameCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportJsonCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportJUnitCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportFlowsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportFlowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ExportAllFlowsCommand))]
     private bool _isRunning;
 
     [ObservableProperty]

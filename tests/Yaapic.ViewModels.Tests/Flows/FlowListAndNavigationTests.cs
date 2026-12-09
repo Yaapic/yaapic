@@ -148,8 +148,12 @@ public sealed class FlowListAndNavigationTests
 
         var menu = vm.BuildFlowListMenu();
 
-        Assert.Equal([Strings.FlowsNew, Strings.CommonRename, Strings.CommonDuplicate, Strings.CommonDelete], menu.Select(m => m.Text));
-        Assert.All(menu, m => Assert.True(m.IsEnabled));
+        Assert.Equal(
+            [Strings.FlowsNew, Strings.CommonRename, Strings.CommonDuplicate, Strings.CommonDelete, FlowMenuItem.Separator.Text,
+             Strings.FlowsImport, Strings.FlowsExport, Strings.FlowsExportAll],
+            menu.Select(m => m.Text));
+        Assert.All(menu.Take(4), m => Assert.True(m.IsEnabled));
+        Assert.All(menu.Skip(5), m => Assert.False(m.IsEnabled)); // no flow format given to this view model
         menu[2].Execute!();
         await Task.Delay(100, TestContext.Current.CancellationToken);
         Assert.Contains(vm.Flows, f => f.Name.StartsWith("Child ", StringComparison.Ordinal));

@@ -72,6 +72,8 @@
                 AutomationProperties.Name="{x:Static loc:Strings.FlowsNew}" Command="{Binding NewFlowCommand}" />
         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsDuplicate}"
                 AutomationProperties.Name="{x:Static loc:Strings.FlowsDuplicate}" Command="{Binding DuplicateCommand}" />
+        <Button x:Name="TransferButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{x:Static loc:Strings.FlowsTransfer}"
+                AutomationProperties.Name="{x:Static loc:Strings.FlowsTransfer}" IsVisible="{Binding CanTransfer}" Click="OnTransferClick" />
         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Classes="danger" Content="{x:Static loc:Strings.FlowsDelete}"
                 AutomationProperties.Name="{x:Static loc:Strings.FlowsDelete}" Command="{Binding DeleteCommand}" />
       </StackPanel>

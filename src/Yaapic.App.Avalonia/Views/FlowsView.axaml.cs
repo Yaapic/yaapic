@@ -135,6 +135,14 @@ public sealed partial class FlowsView : UserControl
         }
     }
 
+    private void OnTransferClick(object? sender, RoutedEventArgs e)
+    {
+        if (_vm is { } vm)
+        {
+            ShowMenu(vm.BuildTransferMenu(), new Point(0, TransferButton.Bounds.Height), TransferButton);
+        }
+    }
+
     // A connection released on empty canvas: the node-kind menu opens where it was dropped.
     private void OnConnectionDropped(object? sender, FlowPoint point)
     {
