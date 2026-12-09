@@ -174,6 +174,19 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   with a "Next node" picker.
 - Nodes are added from an "Add node" menu (every kind but `start`) at the centre of the viewport, moved down one grid step at a time while
   the place (grown by one grid step on each side) overlaps a node, at most 100 steps; the new node is selected.
+- Shortcuts (amendment, flows UX audit F-05): the section handles Ctrl+S (save), F5 or Ctrl+Enter (run) and Shift+F5 (stop) wherever the
+  focus is inside the Flows section, as a bubbling key handler, so a text box or the canvas that consumes a key itself keeps it; the main
+  window's Ctrl+S routes to the flow save while the Flows section is shown (the Requests section keeps saving the active tab). The canvas
+  handles, only while it has the focus so text editing is never hijacked: Ctrl+A (select every node), F2 (focus the name box of the
+  selected node, with exactly one selected), Ctrl+0 (fit to view), Ctrl+= and Ctrl+- (zoom in and out; the numpad keys too). The decisions
+  live in `FlowsViewModel.HandleShortcut` and `FlowCanvasViewModel.KeyDown`; the views only map keys. The key is part of every tooltip
+  ("Save (Ctrl+S)", "Run (F5 or Ctrl+Enter)", ...). This replaces "Ctrl+S keeps doing nothing outside the requests section" for Flows.
+- Context menu (amendment, F-07): right click, the Menu key or Shift+F10 opens a menu at the pointer, or on the selected node (the view
+  centre without selection) from the keyboard. On a node (a right click on an unselected node selects it first, a selected one keeps a
+  multiple selection): Rename (F2), Duplicate (copies without edges, never `start`), Delete, and Open request or Open flow when the node
+  calls one. On an edge: Delete. On the background: "Add node here" (a submenu by kind, the node lands under the pointer, unconnected,
+  same overlap rule as above) and Fit. The entries are built by `FlowsViewModel.BuildContextMenu` as `FlowMenuItem` data; each view
+  draws them with its native menu. Paste waits for copy and paste; "select in results" already happens when a node is selected.
 - Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
 
 ### Main window section
@@ -187,7 +200,7 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
 - Request picker in the inspector: every saved request as "Collection/Folder/Request" with a search box; a missing request shows
   "Missing request" in the node summary with the warning colour.
 - Saving: a Save button and a dirty marker, as mock servers: switching flows or closing Yaapic with unsaved edits asks Save / Discard /
-  Cancel (`ConfirmUnsavedAsync`). Ctrl+S keeps doing nothing outside the requests section (ADR 0023).
+  Cancel (`ConfirmUnsavedAsync`). Ctrl+S saves the flow while the section is shown (see Shortcuts below; ADR 0023 for the requests section).
 - Run state on the canvas: each node shows a badge of its last outcome in the current run (running, passed, failed, error, skipped, or
   not reached once the run ended without visiting it) and how many times it ran when more than once. Edges are active (being travelled,
   dash march), taken, taken after a failure, or not taken. The canvas view model decides every state; the views only draw them. With the
