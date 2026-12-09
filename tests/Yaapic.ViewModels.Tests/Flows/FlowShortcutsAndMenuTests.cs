@@ -200,10 +200,10 @@ public sealed class FlowShortcutsAndMenuTests
 
         Assert.Equal(_call.Id, vm.Canvas.SelectedNode?.Id);
         Assert.Equal(
-            [Strings.CommonRename, Strings.CommonDuplicate, Strings.CommonDelete, "", Strings.FlowsInspectorOpenRequest],
+            [Strings.CommonRename, Strings.CommonCut, Strings.CommonCopy, Strings.CommonPaste, Strings.CommonDuplicate, Strings.CommonDelete, "", Strings.FlowsInspectorOpenRequest],
             menu.Select(i => i.Text));
-        Assert.All(menu.Where(i => !i.IsSeparator), i => Assert.True(i.IsEnabled));
-        menu[2].Execute!();
+        Assert.All(menu.Where(i => !i.IsSeparator && i.Text != Strings.CommonPaste), i => Assert.True(i.IsEnabled));
+        menu[5].Execute!();
         Assert.DoesNotContain(vm.Canvas.Definition.Nodes, n => n.Id == _call.Id);
     }
 
@@ -219,7 +219,7 @@ public sealed class FlowShortcutsAndMenuTests
         var menu = vm.BuildContextMenu(at.X, at.Y);
 
         menu[0].Execute!();
-        menu[4].Execute!();
+        menu[7].Execute!();
 
         Assert.Equal(1, renames);
         Assert.Equal(_request.Id, opened);
@@ -233,8 +233,8 @@ public sealed class FlowShortcutsAndMenuTests
 
         var menu = vm.BuildContextMenu(at.X, at.Y);
 
-        Assert.False(menu[1].IsEnabled);
-        Assert.False(menu[2].IsEnabled);
+        Assert.False(menu[4].IsEnabled);
+        Assert.False(menu[5].IsEnabled);
         Assert.True(menu[0].IsEnabled);
     }
 
@@ -275,7 +275,7 @@ public sealed class FlowShortcutsAndMenuTests
 
         var menu = vm.BuildContextMenu(x, y);
 
-        Assert.Equal([Strings.FlowsAddNodeHere, Strings.FlowsFit], menu.Select(i => i.Text));
+        Assert.Equal([Strings.FlowsAddNodeHere, Strings.CommonPaste, Strings.FlowsFit], menu.Select(i => i.Text));
         var kinds = menu[0].Children!;
         Assert.Equal(Enum.GetValues<FlowNodeKind>().Count(k => k != FlowNodeKind.Start), kinds.Count);
         kinds.Single(k => k.Text == FlowTexts.KindName(FlowNodeKind.Script)).Execute!();

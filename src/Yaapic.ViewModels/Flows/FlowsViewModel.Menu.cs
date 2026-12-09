@@ -1,3 +1,4 @@
+using Yaapic.Core.Flows.Canvas;
 using Yaapic.Domain.Flows;
 using Yaapic.Localization;
 
@@ -53,6 +54,9 @@ public sealed partial class FlowsViewModel
                 List<FlowMenuItem> items =
                 [
                     new(Strings.CommonRename, () => Canvas.KeyDown(FlowKey.F2, FlowModifiers.None), Canvas.SelectedNode is not null, "F2"),
+                    new(Strings.CommonCut, () => Canvas.Cut(), copyable, "Ctrl+X"),
+                    new(Strings.CommonCopy, () => Canvas.Copy(), copyable, "Ctrl+C"),
+                    new(Strings.CommonPaste, () => Canvas.Paste(null), Canvas.CanPaste, "Ctrl+V"),
                     new(Strings.CommonDuplicate, Canvas.DuplicateSelection, copyable),
                     new(Strings.CommonDelete, () => Canvas.DeleteSelectionCommand.Execute(null), copyable, "Delete"),
                 ];
@@ -72,10 +76,19 @@ public sealed partial class FlowsViewModel
                     new(Strings.FlowsAddNodeHere, Children:
                         [.. Enum.GetValues<FlowNodeKind>().Where(k => k != FlowNodeKind.Start)
                             .Select(k => new FlowMenuItem(FlowTexts.KindName(k), () => Canvas.AddNodeAt(k, x, y), editable))]),
+                    new(Strings.CommonPaste, () => Canvas.Paste(new FlowPoint(x, y)), Canvas.CanPaste, "Ctrl+V"),
                     new(Strings.FlowsFit, () => Canvas.FitCommand.Execute(null), true, "Ctrl+0"),
                 ];
         }
     }
+
+    /// <summary>Builds the node-kind menu shown when a connection is released on empty canvas: choosing a kind creates the node there, connected.</summary>
+    /// <param name="x">The horizontal position, in screen pixels.</param>
+    /// <param name="y">The vertical position, in screen pixels.</param>
+    /// <returns>One entry per node kind but <c>start</c>.</returns>
+    public IReadOnlyList<FlowMenuItem> BuildDropMenu(double x, double y) =>
+        [.. Enum.GetValues<FlowNodeKind>().Where(k => k != FlowNodeKind.Start)
+            .Select(k => new FlowMenuItem(FlowTexts.KindName(k), () => Canvas.AddConnectedNodeAt(k, x, y), !Canvas.IsReadOnly))];
 
     private static void Invoke(System.Windows.Input.ICommand command)
     {

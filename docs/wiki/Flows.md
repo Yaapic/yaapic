@@ -31,6 +31,8 @@ with unsaved changes asks whether to save them.
 5. Drag the background, or use the middle button anywhere, to pan. Use the mouse wheel to zoom, **Fit to view** to see every node and
    **100 %** to reset the zoom.
 
+Release a link on empty canvas to pick the kind of a new node, created there and connected. A link released on a node it cannot reach is reported in the console.
+
 Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while selecting to select several nodes and move them together. **Undo** and **Redo** (or
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>) go back up to 50 changes.
 
@@ -41,6 +43,7 @@ Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while selecting to select several nodes
 | <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> | Select the next or previous node |
 | Arrow keys | Move the selected nodes by one grid step |
 | <kbd>Delete</kbd> | Remove the selected nodes and links |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>X</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd> | Copy, cut and paste nodes with the links between them (never Start) |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Undo and redo |
 | <kbd>Esc</kbd> | Leave the canvas |
 

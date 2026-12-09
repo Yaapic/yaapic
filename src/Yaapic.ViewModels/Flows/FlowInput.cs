@@ -57,6 +57,15 @@ public enum FlowKey
     /// <summary>A: select every node with Control.</summary>
     A,
 
+    /// <summary>C: copy the selected nodes with Control.</summary>
+    C,
+
+    /// <summary>X: cut the selected nodes with Control.</summary>
+    X,
+
+    /// <summary>V: paste the copied nodes with Control.</summary>
+    V,
+
     /// <summary>S: save with Control.</summary>
     S,
 

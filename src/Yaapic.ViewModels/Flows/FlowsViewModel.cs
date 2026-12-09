@@ -72,6 +72,7 @@ public sealed partial class FlowsViewModel : ObservableObject
         };
         Canvas.SelectionChanged += (_, _) => SelectStepOfSelectedNode();
         Canvas.DefinitionChanged += (_, _) => UpdateDirty();
+        Canvas.ConnectionRejected += (_, _) => _console.AppendSystem(ConsoleLevel.Warn, Strings.FlowsConnectionRejected);
         Inspector.OpenRequestRequested += (_, id) => OpenRequestRequested?.Invoke(this, id);
         Inspector.OpenFlowRequested += async (_, id) => await SelectAsync(Flows.FirstOrDefault(f => f.Id == id));
     }

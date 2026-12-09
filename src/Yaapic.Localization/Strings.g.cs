@@ -344,6 +344,9 @@ public static class Strings
     /// <summary>Create</summary>
     public static string CommonCreate => Localizer.Pick("Create", "Créer");
 
+    /// <summary>Cut</summary>
+    public static string CommonCut => Localizer.Pick("Cut", "Couper");
+
     /// <summary>Delete</summary>
     public static string CommonDelete => Localizer.Pick("Delete", "Supprimer");
 
@@ -382,6 +385,9 @@ public static class Strings
 
     /// <summary>Open</summary>
     public static string CommonOpen => Localizer.Pick("Open", "Ouvrir");
+
+    /// <summary>Paste</summary>
+    public static string CommonPaste => Localizer.Pick("Paste", "Coller");
 
     /// <summary>Rename</summary>
     public static string CommonRename => Localizer.Pick("Rename", "Renommer");
@@ -786,6 +792,9 @@ public static class Strings
 
     /// <summary>Flow canvas. Tab selects the next node, Escape leaves the canvas.</summary>
     public static string FlowsCanvas => Localizer.Pick("Flow canvas. Tab selects the next node, Escape leaves the canvas.", "Canevas du flux. Tab sélectionne le nœud suivant, Échap quitte le canevas.");
+
+    /// <summary>Cannot connect there: drop the link on another node that can follow it.</summary>
+    public static string FlowsConnectionRejected => Localizer.Pick("Cannot connect there: drop the link on another node that can follow it.", "Connexion impossible ici : relâchez le lien sur un autre nœud pouvant lui succéder.");
 
     /// <summary>copy</summary>
     public static string FlowsCopySuffix => Localizer.Pick("copy", "copie");

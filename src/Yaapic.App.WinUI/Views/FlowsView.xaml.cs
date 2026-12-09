@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Windows.System;
 using Windows.UI.Core;
 using Yaapic.Core.Preferences;
+using Yaapic.Core.Flows.Canvas;
 using Yaapic.Domain.Flows;
 using Yaapic.ViewModels.Flows;
 
@@ -66,6 +67,7 @@ public sealed partial class FlowsView : UserControl
             old.Inspector.PropertyChanged -= OnInspectorPropertyChanged;
             old.Canvas.AddNodeCommand.CanExecuteChanged -= OnAddNodeCanExecuteChanged;
             old.Canvas.RenameRequested -= OnRenameRequested;
+            old.Canvas.ConnectionDropped -= OnConnectionDropped;
         }
 
         if (ViewModel is { } vm)
@@ -74,6 +76,7 @@ public sealed partial class FlowsView : UserControl
             vm.Inspector.PropertyChanged += OnInspectorPropertyChanged;
             vm.Canvas.AddNodeCommand.CanExecuteChanged += OnAddNodeCanExecuteChanged;
             vm.Canvas.RenameRequested += OnRenameRequested;
+            vm.Canvas.ConnectionDropped += OnConnectionDropped;
         }
 
         Bindings.Update();
@@ -131,8 +134,22 @@ public sealed partial class FlowsView : UserControl
             return;
         }
 
+        ShowMenu(vm.BuildContextMenu(position.X, position.Y), position);
+    }
+
+    // A connection released on empty canvas: the node-kind menu opens where it was dropped.
+    private void OnConnectionDropped(object? sender, FlowPoint point)
+    {
+        if (ViewModel is { } vm)
+        {
+            ShowMenu(vm.BuildDropMenu(point.X, point.Y), new Windows.Foundation.Point(point.X, point.Y));
+        }
+    }
+
+    private void ShowMenu(IReadOnlyList<FlowMenuItem> items, Windows.Foundation.Point position)
+    {
         var menu = new MenuFlyout();
-        foreach (var item in Build(vm.BuildContextMenu(position.X, position.Y)))
+        foreach (var item in Build(items))
         {
             menu.Items.Add(item);
         }

@@ -186,7 +186,9 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
   multiple selection): Rename (F2), Duplicate (copies without edges, never `start`), Delete, and Open request or Open flow when the node
   calls one. On an edge: Delete. On the background: "Add node here" (a submenu by kind, the node lands under the pointer, unconnected,
   same overlap rule as above) and Fit. The entries are built by `FlowsViewModel.BuildContextMenu` as `FlowMenuItem` data; each view
-  draws them with its native menu. Paste waits for copy and paste; "select in results" already happens when a node is selected.
+  draws them with its native menu. "Select in results" already happens when a node is selected.
+- Copy, cut and paste (amendment, F-09): Ctrl+C, Ctrl+X and Ctrl+V on the canvas (also Cut, Copy and Paste in the context menus). The selected nodes and the edges between them go to an in-memory canvas clipboard (never `start`; it lives with the canvas, so it works across flows of the app, not across apps). Paste creates new ids, offset by two more grid steps per paste, or with its top-left corner at the pointer from the background menu; one undo step, pasted nodes selected. Cut is copy then delete.
+- Connection dropped on empty canvas (amendment, F-08): releasing a pending edge on the background opens a menu of node kinds at the pointer (`FlowsViewModel.BuildDropMenu`); the chosen node is created there, snapped, connected from the dragged port, as one undo step. Releasing on a node the edge cannot reach writes a warning to the console.
 - Accessible name of a node: "{kind}: {name}"; of an edge: "{from} {port} to {to}".
 
 ### Main window section
@@ -210,6 +212,6 @@ Other per-kind keys: `script:` (`language`, `source`), `forEach:` (`source`, `na
 ### Out of scope
 
 Importing Postman Flows (undocumented format) and exporting flows; parallel branches; inline requests (sub-flows, a flow node calling
-another flow, were added by [ADR 0037](0037-sub-flows.md)); rectangle selection, copy/paste of nodes, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
+another flow, were added by [ADR 0037](0037-sub-flows.md)); rectangle selection, grouping, comments on the canvas, a minimap, auto-layout; plugin-defined
 node kinds (ADR 0033 may add them later); detaching the Flows view into its own window (ADR 0029); flows in monitors and load tests
 (ADR 0032).

@@ -160,6 +160,8 @@ F-09 (copy/paste), F-11 (flow variables view), F-14, F-15.
   request line with "Open request", then its response (status line, headers in an expander, body in the read-only code editor,
   pretty-printed as in the response panel). Bodies are cut at 256 KB per step and 16 MB per run (ADR 0032 amendment "Kept details").
   The Request tab of the proposal became the request line; Pretty/Raw, copy and save of the body are not offered there.
+- **F-08 done**: releasing a link on empty canvas opens a menu of node kinds at the pointer; the new node is connected from the dragged port in one undo step. An invalid target gives a console warning.
+- **F-09 done**: Ctrl+C, Ctrl+X, Ctrl+V and Cut, Copy, Paste in the context menus. The clipboard is in memory (canvas scope, so across flows of the app); the YAML text clipboard of the proposal (across apps) was not done.
 - **F-11 done**: a "Variables (n)" toggle in the results header swaps the steps for the final flow variables (name, value, "Set by
   node" or "Initial value"). Secret rows of the flow are masked; vault values inside any value are masked by the runner's redactor.
   Values of sub-flow variables are not shown (only the root flow's).

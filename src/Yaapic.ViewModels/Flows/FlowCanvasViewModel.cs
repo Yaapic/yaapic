@@ -49,6 +49,9 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
     private bool _pressOnBackground;
     private Guid _connectFrom;
     private string _connectPort = "";
+    private IReadOnlyList<FlowNode> _clipNodes = [];
+    private IReadOnlyList<FlowEdge> _clipEdges = [];
+    private int _pasteCount;
 
     [ObservableProperty]
     private FlowBezier? _pendingEdge;
@@ -101,6 +104,12 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
 
     /// <summary>Raised when the user asks to rename the selected node (F2, the context menu); the view focuses the name box of the inspector.</summary>
     public event EventHandler? RenameRequested;
+
+    /// <summary>Raised with a screen position when a connection is released on empty canvas; the view opens the kind menu there (<see cref="AddConnectedNodeAt"/>).</summary>
+    public event EventHandler<FlowPoint>? ConnectionDropped;
+
+    /// <summary>Raised when a connection is released on a node it cannot connect to.</summary>
+    public event EventHandler? ConnectionRejected;
 
     /// <summary>Raised when the selected nodes or edge change.</summary>
     public event EventHandler? SelectionChanged;
@@ -336,9 +345,20 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
             case PointerMode.Connecting:
                 PendingEdge = null;
                 var hit = FlowHitTester.HitTest(_flow, _viewport.ToCanvas(new FlowPoint(x, y)), Zoom);
-                if (hit.NodeId is { } to && FlowValidator.CanConnect(_flow, _connectFrom, _connectPort, to))
+                if (hit.NodeId is not { } to)
+                {
+                    if (!IsReadOnly)
+                    {
+                        ConnectionDropped?.Invoke(this, new FlowPoint(x, y));
+                    }
+                }
+                else if (FlowValidator.CanConnect(_flow, _connectFrom, _connectPort, to))
                 {
                     Commit(_flow with { Edges = [.. _flow.Edges, new FlowEdge(Guid.NewGuid(), _connectFrom, _connectPort, to)] });
+                }
+                else
+                {
+                    ConnectionRejected?.Invoke(this, EventArgs.Empty);
                 }
 
                 break;
@@ -371,6 +391,12 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
                 return MoveSelection(0, -FlowGeometry.Grid);
             case FlowKey.Down:
                 return MoveSelection(0, FlowGeometry.Grid);
+            case FlowKey.C when control:
+                return Copy();
+            case FlowKey.X when control:
+                return Cut();
+            case FlowKey.V when control:
+                return Paste(null);
             case FlowKey.Z when control:
                 Undo();
                 return true;
@@ -664,7 +690,77 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
         return new FlowPoint(_width / 2, _height / 2);
     }
 
-    private void Place(FlowNodeKind kind, FlowPoint p, FlowNode? from)
+    /// <summary>Adds a node at a screen position and connects it from the output port whose connection was just dropped there, as one undo step.</summary>
+    /// <param name="kind">The node kind; <see cref="FlowNodeKind.Start"/> is ignored.</param>
+    /// <param name="x">The horizontal position, in screen pixels.</param>
+    /// <param name="y">The vertical position, in screen pixels.</param>
+    public void AddConnectedNodeAt(FlowNodeKind kind, double x, double y)
+    {
+        if (kind != FlowNodeKind.Start && !IsReadOnly && _flow.FindNode(_connectFrom) is { } from)
+        {
+            Place(kind, FlowGeometry.Snap(_viewport.ToCanvas(new FlowPoint(x, y))), from, _connectPort);
+        }
+    }
+
+    /// <summary>Copies the selected nodes (never <c>start</c>) and the edges between them to the canvas clipboard.</summary>
+    /// <returns><see langword="true"/> when something was copied.</returns>
+    public bool Copy()
+    {
+        var nodes = _flow.Nodes.Where(n => n.Kind != FlowNodeKind.Start && _selectedNodes.Contains(n.Id)).ToList();
+        if (nodes.Count == 0)
+        {
+            return false;
+        }
+
+        var ids = nodes.Select(n => n.Id).ToHashSet();
+        _clipNodes = nodes;
+        _clipEdges = [.. _flow.Edges.Where(e => ids.Contains(e.From) && ids.Contains(e.To))];
+        _pasteCount = 0;
+        return true;
+    }
+
+    /// <summary>Copies the selected nodes, then removes them (one undo step).</summary>
+    /// <returns><see langword="true"/> when something was cut.</returns>
+    public bool Cut() => !IsReadOnly && Copy() && DeleteSelectionCore();
+
+    /// <summary>Gets a value indicating whether the canvas clipboard holds nodes and the canvas can be edited.</summary>
+    public bool CanPaste => !IsReadOnly && _clipNodes.Count > 0;
+
+    /// <summary>Pastes the clipboard as new nodes (new ids, edges between them kept) and selects them, as one undo step.</summary>
+    /// <param name="at">Where the top-left corner of the pasted group goes, in screen pixels; <see langword="null"/> offsets it by two more grid steps from the copied nodes on each paste.</param>
+    /// <returns><see langword="true"/> when the clipboard was non-empty (the key is handled).</returns>
+    public bool Paste(FlowPoint? at)
+    {
+        if (_clipNodes.Count == 0)
+        {
+            return false;
+        }
+
+        if (!CanPaste)
+        {
+            return true;
+        }
+
+        var step = 2 * FlowGeometry.Grid;
+        var (dx, dy) = (step * ++_pasteCount, step * _pasteCount);
+        if (at is { } screen)
+        {
+            var target = FlowGeometry.Snap(_viewport.ToCanvas(screen));
+            (dx, dy) = (target.X - _clipNodes.Min(n => n.X), target.Y - _clipNodes.Min(n => n.Y));
+        }
+
+        var ids = _clipNodes.ToDictionary(n => n.Id, _ => Guid.NewGuid());
+        var nodes = _clipNodes.Select(n => n with { Id = ids[n.Id], X = n.X + dx, Y = n.Y + dy }).ToList();
+        var edges = _clipEdges.Select(e => new FlowEdge(Guid.NewGuid(), ids[e.From], e.Port, ids[e.To]));
+        if (Commit(_flow with { Nodes = [.. _flow.Nodes, .. nodes], Edges = [.. _flow.Edges, .. edges] }))
+        {
+            SetSelection([.. nodes.Select(c => c.Id)], null);
+        }
+
+        return true;
+    }
+
+    private void Place(FlowNodeKind kind, FlowPoint p, FlowNode? from, string? port = null)
     {
         var size = FlowGeometry.NodeHeight(kind);
         for (var i = 0; i < 100 && Overlaps(p, size); i++)
@@ -674,10 +770,12 @@ public sealed partial class FlowCanvasViewModel : ObservableObject
 
         var node = FlowNode.Create(kind, FlowTexts.KindName(kind), p.X, p.Y);
         var next = _flow with { Nodes = [.. _flow.Nodes, node] };
-        if (from is not null && FlowPorts.OutputsOf(from.Kind) is [var port, ..]
-            && !_flow.Edges.Any(e => e.From == from.Id && e.Port == port) && FlowValidator.CanConnect(next, from.Id, port, node.Id))
+        // A dropped connection names its port; "Add node" follows the first output port of the selected node when it is still free.
+        var link = port ?? (from is not null && FlowPorts.OutputsOf(from.Kind) is [var first, ..]
+            && !_flow.Edges.Any(e => e.From == from.Id && e.Port == first) ? first : null);
+        if (from is not null && link is not null && FlowValidator.CanConnect(next, from.Id, link, node.Id))
         {
-            next = next with { Edges = [.. next.Edges, new FlowEdge(Guid.NewGuid(), from.Id, port, node.Id)] };
+            next = next with { Edges = [.. next.Edges, new FlowEdge(Guid.NewGuid(), from.Id, link, node.Id)] };
         }
 
         if (Commit(next))
