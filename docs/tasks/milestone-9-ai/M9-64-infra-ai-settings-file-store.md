@@ -1,6 +1,6 @@
 # M9-64: Infrastructure: AI settings file store
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-63
 
@@ -28,9 +28,9 @@ Settings UI (M9-78).
 
 ## Acceptance criteria
 
-- [ ] Tests on a temporary directory: round trip of every field; missing file, corrupt JSON, `version: 2` and an unknown provider read as
+- [x] Tests on a temporary directory: round trip of every field; missing file, corrupt JSON, `version: 2` and an unknown provider read as
   defaults; the write is atomic (no temp file left); the written JSON contains no `key` property.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
