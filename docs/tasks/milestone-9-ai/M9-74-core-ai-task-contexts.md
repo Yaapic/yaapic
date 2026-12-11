@@ -1,6 +1,6 @@
 # M9-74: Core: context recipes for explain, tests, documentation and chat
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-72
 
@@ -29,9 +29,9 @@ UI wiring (M9-80).
 
 ## Acceptance criteria
 
-- [ ] Tests: for each recipe the exact part kinds and order; required inputs enforced; a Lua post-response block gives a Lua plan; the
+- [x] Tests: for each recipe the exact part kinds and order; required inputs enforced; a Lua post-response block gives a Lua plan; the
   documentation response cap.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
