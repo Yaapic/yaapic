@@ -86,7 +86,7 @@ public sealed class QuickJsEngine : IScriptEngine
         }
     }
 
-    private static bool TryFindUserFrame(string stack, string origin, out int line, out int? column)
+    internal static bool TryFindUserFrame(string stack, string origin, out int line, out int? column)
     {
         line = 0;
         column = null;
