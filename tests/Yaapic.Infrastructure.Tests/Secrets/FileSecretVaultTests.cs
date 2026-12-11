@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Nodes;
+using Yaapic.Core.Ai;
 using Yaapic.Core.Secrets;
 using Yaapic.Infrastructure.Secrets;
 using Yaapic.Infrastructure.Storage;
@@ -175,6 +176,21 @@ public sealed class FileSecretVaultTests : IDisposable
         await reloaded.RemoveOwnerAsync(SecretOwnerKind.Certificate, Owner, Ct);
         Assert.False(reloaded.TryGet(cert, out _));
         Assert.Empty(reloaded.GetSecretValues());
+    }
+
+    [Fact]
+    public async Task AiProviderKeyRoundTrips()
+    {
+        var vault = Faked();
+        await vault.CreateAsync("fake", null, Ct);
+        var key = AiKeyStore.For(AiProviderKind.Anthropic);
+        await vault.SetAsync(key, "sk-ant-key", Ct);
+
+        var reloaded = Faked();
+        await reloaded.InitializeAsync(Ct);
+        Assert.True(reloaded.TryGet(key, out var value));
+        Assert.Equal("sk-ant-key", value);
+        Assert.Empty(reloaded.LoadWarnings);
     }
 
     [Fact]

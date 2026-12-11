@@ -1,6 +1,6 @@
 # M9-65: Core: AI provider keys in the vault
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62
 
@@ -29,10 +29,14 @@ Settings UI (M9-78).
 
 ## Acceptance criteria
 
-- [ ] Tests with the in-memory vault double: set, get, overwrite, empty removes, remove, locked vault `TryGet` false and `SetAsync`
+- [x] Tests with the in-memory vault double: set, get, overwrite, empty removes, remove, locked vault `TryGet` false and `SetAsync`
   throws `VaultException`; keys of the two kinds are independent; `SecretRedactor` masks a stored key in a text; the vault file round
   trip keeps an `AiProvider` entry.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
+
+## Notes
+
+An older reader skips an unknown `kind` entry with a load warning (file not refused); recorded in ADR 0036's accepted limits.
 
 ## Suggested commit message
 

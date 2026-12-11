@@ -151,3 +151,5 @@ UI action of the panel.
 - The provider's retention and training policies are outside Yaapic's control; the consent dialog says so.
 - Token estimates before sending are approximate (characters / 4).
 - One provider profile per workspace; each workspace is set up separately.
+- An older Yaapic reading a vault that holds an `AiProvider` entry skips that entry with a load warning (unknown owner kind, the
+  file is not refused); if that older version then saves the vault, the AI keys are dropped and must be entered again.

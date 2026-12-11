@@ -14,4 +14,7 @@ public enum SecretOwnerKind
 
     /// <summary>A client certificate.</summary>
     Certificate,
+
+    /// <summary>An AI provider; its secret is the API key.</summary>
+    AiProvider,
 }
