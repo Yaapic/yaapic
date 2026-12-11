@@ -107,6 +107,52 @@ public static class Strings
     /// <summary>Unlock the vault to use the AI assistant.</summary>
     public static string AiNotReadyVaultLocked => Localizer.Pick("Unlock the vault to use the AI assistant.", "Déverrouillez le coffre pour utiliser l’assistant IA.");
 
+    /// <summary>Cost: ~{0}</summary>
+    public static string AiPanelCost(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Cost: ~{0}", "Coût : ~{0}"), a0);
+
+    /// <summary>The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.</summary>
+    public static string AiPanelOff => Localizer.Pick("The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.", "L’assistant IA est désactivé pour cet espace de travail. Rien n’est envoyé tant que vous ne l’activez pas.");
+
+    /// <summary>The answer reached the output limit ({0} tokens).</summary>
+    public static string AiPanelOutputLimit(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The answer reached the output limit ({0} tokens).", "La réponse a atteint la limite de sortie ({0} jetons)."), a0);
+
+    /// <summary>Proposed documentation</summary>
+    public static string AiPanelProposedDocumentation => Localizer.Pick("Proposed documentation", "Documentation proposée");
+
+    /// <summary>Proposed request: {0}</summary>
+    public static string AiPanelProposedRequest(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proposed request: {0}", "Requête proposée : {0}"), a0);
+
+    /// <summary>Proposed script ({0})</summary>
+    public static string AiPanelProposedScript(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proposed script ({0})", "Script proposé ({0})"), a0);
+
+    /// <summary>{0} - {1}</summary>
+    public static string AiPanelProvider(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} - {1}", "{0} - {1}"), a0, a1);
+
+    /// <summary>The provider declined to answer this request.</summary>
+    public static string AiPanelRefused => Localizer.Pick("The provider declined to answer this request.", "Le fournisseur a refusé de répondre à cette demande.");
+
+    /// <summary>Retry</summary>
+    public static string AiPanelRetry => Localizer.Pick("Retry", "Réessayer");
+
+    /// <summary>Retry in {0} s</summary>
+    public static string AiPanelRetryIn(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Retry in {0} s", "Réessayer dans {0} s"), a0);
+
+    /// <summary>Stopped</summary>
+    public static string AiPanelStopped => Localizer.Pick("Stopped", "Arrêté");
+
+    /// <summary>Tokens: {0} in, {1} out (conversation: {2} in, {3} out)</summary>
+    public static string AiPanelTokens(object? a0, object? a1, object? a2, object? a3) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Tokens: {0} in, {1} out (conversation: {2} in, {3} out)", "Jetons : {0} en entrée, {1} en sortie (conversation : {2} en entrée, {3} en sortie)"), a0, a1, a2, a3);
+
+    /// <summary>Tokens: unknown</summary>
+    public static string AiPanelTokensUnknown => Localizer.Pick("Tokens: unknown", "Jetons : inconnus");
+
     /// <summary>Unknown authentication kind: {0}.</summary>
     public static string AiProposalBadAuthKind(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);

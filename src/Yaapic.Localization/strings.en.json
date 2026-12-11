@@ -1542,5 +1542,18 @@
   "ai.proposal.field.body": "Body",
   "ai.proposal.field.auth": "Authentication",
   "ai.proposal.field.pre": "Pre-request script",
-  "ai.proposal.field.post": "Post-response script"
+  "ai.proposal.field.post": "Post-response script",
+  "ai.panel.off": "The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.",
+  "ai.panel.provider": "{0} - {1}",
+  "ai.panel.stopped": "Stopped",
+  "ai.panel.proposedRequest": "Proposed request: {0}",
+  "ai.panel.proposedScript": "Proposed script ({0})",
+  "ai.panel.proposedDocumentation": "Proposed documentation",
+  "ai.panel.retry": "Retry",
+  "ai.panel.retryIn": "Retry in {0} s",
+  "ai.panel.refused": "The provider declined to answer this request.",
+  "ai.panel.outputLimit": "The answer reached the output limit ({0} tokens).",
+  "ai.panel.tokensUnknown": "Tokens: unknown",
+  "ai.panel.tokens": "Tokens: {0} in, {1} out (conversation: {2} in, {3} out)",
+  "ai.panel.cost": "Cost: ~{0}"
 }

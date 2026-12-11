@@ -1542,5 +1542,18 @@
   "ai.proposal.field.body": "Corps",
   "ai.proposal.field.auth": "Authentification",
   "ai.proposal.field.pre": "Script de pré-requête",
-  "ai.proposal.field.post": "Script de post-réponse"
+  "ai.proposal.field.post": "Script de post-réponse",
+  "ai.panel.off": "L’assistant IA est désactivé pour cet espace de travail. Rien n’est envoyé tant que vous ne l’activez pas.",
+  "ai.panel.provider": "{0} - {1}",
+  "ai.panel.stopped": "Arrêté",
+  "ai.panel.proposedRequest": "Requête proposée : {0}",
+  "ai.panel.proposedScript": "Script proposé ({0})",
+  "ai.panel.proposedDocumentation": "Documentation proposée",
+  "ai.panel.retry": "Réessayer",
+  "ai.panel.retryIn": "Réessayer dans {0} s",
+  "ai.panel.refused": "Le fournisseur a refusé de répondre à cette demande.",
+  "ai.panel.outputLimit": "La réponse a atteint la limite de sortie ({0} jetons).",
+  "ai.panel.tokensUnknown": "Jetons : inconnus",
+  "ai.panel.tokens": "Jetons : {0} en entrée, {1} en sortie (conversation : {2} en entrée, {3} en sortie)",
+  "ai.panel.cost": "Coût : ~{0}"
 }
