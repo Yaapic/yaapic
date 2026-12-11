@@ -1467,5 +1467,11 @@
   "plugin.approve.title": "Approve {0}?",
   "plugin.remove.workspace": "This deletes the plugin from the workspace; commit the change to remove it for your team.",
   "plugin.consent.warning": "Plugins run code inside Yaapic. Approve only plugins you trust. Yaapic limits what a plugin can reach, but an authentication plugin sees the requests it signs and the values of its fields, and can send them to the hosts listed here.",
-  "plugin.consent.confirm": "Approve and enable"
+  "plugin.consent.confirm": "Approve and enable",
+  "editor.hide": "Hide",
+  "auth.pluginChoice": "{0} ({1})",
+  "auth.pluginUnavailable": "The plugin {0} that signs this request is not installed or not enabled.",
+  "auth.pluginUnavailableChoice": "Unavailable: {0}/{1}",
+  "auth.kindBasic": "Basic Auth",
+  "auth.kindBearer": "Bearer Token"
 }

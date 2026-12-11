@@ -35,6 +35,6 @@ public sealed class FakePluginContributions : IPluginContributions
     public AuthMethodContribution? FindAuthMethod(string pluginId, string methodId, out PluginEntry? plugin)
     {
         plugin = null;
-        return null;
+        return AuthMethods.FirstOrDefault(m => m.PluginId == pluginId && m.Method.Id == methodId)?.Method;
     }
 }

@@ -1467,5 +1467,11 @@
   "plugin.approve.title": "Approuver {0} ?",
   "plugin.remove.workspace": "Cela supprime l'extension de l'espace de travail ; validez la modification pour la retirer à votre équipe.",
   "plugin.consent.warning": "Les extensions exécutent du code dans Yaapic. N'approuvez que des extensions de confiance. Yaapic limite ce qu'une extension peut atteindre, mais une extension d'authentification voit les requêtes qu'elle signe et les valeurs de ses champs, et peut les envoyer aux hôtes listés ici.",
-  "plugin.consent.confirm": "Approuver et activer"
+  "plugin.consent.confirm": "Approuver et activer",
+  "editor.hide": "Masquer",
+  "auth.pluginChoice": "{0} ({1})",
+  "auth.pluginUnavailable": "L'extension {0} qui signe cette requête n'est pas installée ou n'est pas activée.",
+  "auth.pluginUnavailableChoice": "Indisponible : {0}/{1}",
+  "auth.kindBasic": "Basic Auth",
+  "auth.kindBearer": "Jeton Bearer"
 }

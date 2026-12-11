@@ -2,6 +2,7 @@ using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Auth.OAuth2;
+using Yaapic.Core.Plugins;
 using Yaapic.Core.Http;
 using Yaapic.Core.Realtime;
 using Yaapic.Core.Scripting;
@@ -85,14 +86,14 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     [ObservableProperty]
     private bool _isActive;
 
-    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported, IProtocolSessionFactory? protocols)
+    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported, IProtocolSessionFactory? protocols, IPluginContributions? plugins)
     {
         _protocols = protocols;
         _http3Supported = http3Supported;
         _codeGeneration = codeGeneration;
         Auth = oauth2Tokens is null
-            ? new AuthEditorViewModel()
-            : new AuthEditorViewModel(oauth2Tokens, settings => RequestResolver.ResolveOAuth2(settings, scopes.GetScopes(id).CreateSource()), TimeProvider.System);
+            ? new AuthEditorViewModel(plugins)
+            : new AuthEditorViewModel(oauth2Tokens, settings => RequestResolver.ResolveOAuth2(settings, scopes.GetScopes(id).CreateSource()), TimeProvider.System, plugins);
         _scripting = scripting;
         Id = id;
         _sender = sender;
@@ -326,6 +327,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
     /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
+    /// <param name="plugins">Offers the plugin authentication methods in the Auth tab; <see langword="null"/> offers none.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel FromDefinition(
         HttpRequestDefinition definition,
@@ -337,12 +339,13 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
         IHttpVersionSupport? versionSupport = null,
-        IProtocolSessionFactory? protocols = null)
+        IProtocolSessionFactory? protocols = null,
+        IPluginContributions? plugins = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(scopes);
-        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols)
+        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols, plugins)
         {
             Name = definition.Name,
             Method = definition.Method,
@@ -387,6 +390,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
     /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
+    /// <param name="plugins">Offers the plugin authentication methods in the Auth tab; <see langword="null"/> offers none.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel CreateNew(
         RequestSender sender,
@@ -396,8 +400,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
         IHttpVersionSupport? versionSupport = null,
-        IProtocolSessionFactory? protocols = null) =>
-        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport, protocols);
+        IProtocolSessionFactory? protocols = null,
+        IPluginContributions? plugins = null) =>
+        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport, protocols, plugins);
 
     /// <summary>Builds the domain request from the current state.</summary>
     /// <returns>The request; a blank name becomes "New Request".</returns>

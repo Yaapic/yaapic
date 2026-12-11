@@ -43,6 +43,12 @@ public static class Strings
     /// <summary>AWS Signature v4</summary>
     public static string AuthKindAwsV4 => Localizer.Pick("AWS Signature v4", "AWS Signature v4");
 
+    /// <summary>Basic Auth</summary>
+    public static string AuthKindBasic => Localizer.Pick("Basic Auth", "Basic Auth");
+
+    /// <summary>Bearer Token</summary>
+    public static string AuthKindBearer => Localizer.Pick("Bearer Token", "Jeton Bearer");
+
     /// <summary>Digest</summary>
     public static string AuthKindDigest => Localizer.Pick("Digest", "Digest");
 
@@ -66,6 +72,18 @@ public static class Strings
 
     /// <summary>Password</summary>
     public static string AuthPassword => Localizer.Pick("Password", "Mot de passe");
+
+    /// <summary>{0} ({1})</summary>
+    public static string AuthPluginChoice(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} ({1})", "{0} ({1})"), a0, a1);
+
+    /// <summary>The plugin {0} that signs this request is not installed or not enabled.</summary>
+    public static string AuthPluginUnavailable(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} that signs this request is not installed or not enabled.", "L'extension {0} qui signe cette requête n'est pas installée ou n'est pas activée."), a0);
+
+    /// <summary>Unavailable: {0}/{1}</summary>
+    public static string AuthPluginUnavailableChoice(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unavailable: {0}/{1}", "Indisponible : {0}/{1}"), a0, a1);
 
     /// <summary>{0} is stored as plain text in the request. Use a secret variable instead.</summary>
     public static string AuthSecretLiteralHint(object? a0) =>
@@ -542,6 +560,9 @@ public static class Strings
 
     /// <summary>Code editor</summary>
     public static string EditorCode => Localizer.Pick("Code editor", "Éditeur de code");
+
+    /// <summary>Hide</summary>
+    public static string EditorHide => Localizer.Pick("Hide", "Masquer");
 
     /// <summary>Key</summary>
     public static string EditorKey => Localizer.Pick("Key", "Clé");
