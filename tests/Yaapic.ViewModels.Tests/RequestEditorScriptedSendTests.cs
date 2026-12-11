@@ -84,6 +84,21 @@ public sealed class RequestEditorScriptedSendTests
     }
 
     [Fact]
+    public async Task ScriptedSendWarnsWhenAPluginAuthFieldUsesALockedSecret()
+    {
+        var editor = Editor(new FakeScriptEngine(i => Succeeded(i)), secretGlobal: true);
+        editor.Auth.Load(RequestAuth.None with
+        {
+            Kind = AuthKind.Plugin,
+            Plugin = new PluginAuthSettings("com.example.acme", "hmac", [new KeyValueEntry("key", "{{token}}")]),
+        });
+
+        await editor.SendCommand.ExecuteAsync(null);
+
+        Assert.Equal(RequestEditorViewModel.VaultLockedWarning, editor.Response.UnresolvedWarning);
+    }
+
+    [Fact]
     public async Task PostResponseTestsLandInTheResponsePanelAndTheConsole()
     {
         var test = new TestResult("status is 200", true, null, TimeSpan.Zero, "request");

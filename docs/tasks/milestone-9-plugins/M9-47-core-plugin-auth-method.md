@@ -1,6 +1,6 @@
 # M9-47: Core: plugin authentication method
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-40, M9-43, M9-46
 
@@ -45,11 +45,11 @@ The Auth tab (M9-51), composition (M9-52), CLI options (M9-53).
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakePluginRuntime` and a fake transport: a send with plugin auth gets the returned headers (replacing an existing one)
+- [x] Tests with `FakePluginRuntime` and a fake transport: a send with plugin auth gets the returned headers (replacing an existing one)
   and query pairs; field defaults and extra fields reach the plugin; body passed, truncated and null cases; missing or disabled plugin;
   plugin `error`; invalid header name and CR/LF value refused; unresolved field variable reported; a WebSocket handshake through
   `IRequestAuthenticator` is signed; the code generation note; the locked-vault warning for a secret used in a field.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

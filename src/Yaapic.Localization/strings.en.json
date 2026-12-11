@@ -1425,5 +1425,9 @@
   "plugin.export.authNotExported": "Authentication {0} of {1} is not exported.",
   "plugin.export.bodyNotExported": "The {0} body of {1} is not exported.",
   "plugin.export.unsafeFileName": "The plugin returned an unsafe file name: {0}.",
-  "plugin.export.noFile": "The plugin returned no file."
+  "plugin.export.noFile": "The plugin returned no file.",
+  "plugin.auth.notInstalled": "The plugin {0} that signs this request is not installed or not enabled.",
+  "plugin.auth.failed": "The plugin {0} could not sign the request: {1}",
+  "plugin.auth.invalidHeader": "The plugin returned an invalid header: {0}.",
+  "plugin.auth.note": "Signed by the plugin {0}; not reproduced."
 }

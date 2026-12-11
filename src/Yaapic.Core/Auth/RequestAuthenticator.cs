@@ -32,9 +32,19 @@ public sealed class RequestAuthenticator : IRequestAuthenticator
     /// <param name="transport">The transport the Digest probe uses.</param>
     /// <param name="tokens">The OAuth 2.0 token service.</param>
     /// <param name="time">The clock.</param>
+    /// <param name="pluginMethod">The plugin authentication method, or <see langword="null"/> when plugins are not wired.</param>
     /// <returns>The authenticator.</returns>
-    public static RequestAuthenticator CreateDefault(IHttpTransport transport, IOAuth2TokenService tokens, TimeProvider time) =>
-        new([new JwtAuthMethod(time), new DigestAuthMethod(transport), new AwsV4AuthMethod(time), new OAuth2AuthMethod(tokens)]);
+    public static RequestAuthenticator CreateDefault(
+        IHttpTransport transport, IOAuth2TokenService tokens, TimeProvider time, IAuthMethod? pluginMethod = null)
+    {
+        List<IAuthMethod> methods = [new JwtAuthMethod(time), new DigestAuthMethod(transport), new AwsV4AuthMethod(time), new OAuth2AuthMethod(tokens)];
+        if (pluginMethod is not null)
+        {
+            methods.Add(pluginMethod);
+        }
+
+        return new(methods);
+    }
 
     /// <inheritdoc/>
     public Task<AuthenticationResult> AuthenticateAsync(ResolvedRequest request, CancellationToken ct)

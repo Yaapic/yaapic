@@ -3179,6 +3179,22 @@ public static class Strings
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
 
+    /// <summary>The plugin {0} could not sign the request: {1}</summary>
+    public static string PluginAuthFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} could not sign the request: {1}", "Le plugin {0} n'a pas pu signer la requête : {1}"), a0, a1);
+
+    /// <summary>The plugin returned an invalid header: {0}.</summary>
+    public static string PluginAuthInvalidHeader(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned an invalid header: {0}.", "Le plugin a renvoyé un en-tête invalide : {0}."), a0);
+
+    /// <summary>The plugin {0} that signs this request is not installed or not enabled.</summary>
+    public static string PluginAuthNotInstalled(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} that signs this request is not installed or not enabled.", "Le plugin {0} qui signe cette requête n'est pas installé ou pas activé."), a0);
+
+    /// <summary>Signed by the plugin {0}; not reproduced.</summary>
+    public static string PluginAuthNote(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Signed by the plugin {0}; not reproduced.", "Signée par le plugin {0} ; non reproduite."), a0);
+
     /// <summary>Changed since you approved it.</summary>
     public static string PluginCatalogChanged => Localizer.Pick("Changed since you approved it.", "Modifié depuis votre approbation.");
 

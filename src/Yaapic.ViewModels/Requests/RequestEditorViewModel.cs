@@ -573,7 +573,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         var enabled = request.QueryParams.Concat(request.Headers).Where(e => e.Enabled).SelectMany(e => new[] { e.Key, e.Value });
         var fields = request.Body.Fields.Where(f => f.Enabled).SelectMany(f => new[] { f.Key, f.Value });
         var auth = request.Auth;
+        var pluginFields = (auth.Plugin?.Fields ?? []).Select(f => f.Value);
         return new[] { request.Url, request.Body.Text, auth.Username, auth.Password, auth.Token, auth.Key, auth.Value }
+            .Concat(pluginFields)
             .Concat(enabled)
             .Concat(fields)
             .Any(text => Variables.Tokenize(text).Any(t => t.Hint is { IsSecret: true, Value.Length: 0 }));

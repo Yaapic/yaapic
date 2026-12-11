@@ -1425,5 +1425,9 @@
   "plugin.export.authNotExported": "L'authentification {0} de {1} n'est pas exportée.",
   "plugin.export.bodyNotExported": "Le corps {0} de {1} n'est pas exporté.",
   "plugin.export.unsafeFileName": "Le plugin a renvoyé un nom de fichier dangereux : {0}.",
-  "plugin.export.noFile": "Le plugin n'a renvoyé aucun fichier."
+  "plugin.export.noFile": "Le plugin n'a renvoyé aucun fichier.",
+  "plugin.auth.notInstalled": "Le plugin {0} qui signe cette requête n'est pas installé ou pas activé.",
+  "plugin.auth.failed": "Le plugin {0} n'a pas pu signer la requête : {1}",
+  "plugin.auth.invalidHeader": "Le plugin a renvoyé un en-tête invalide : {0}.",
+  "plugin.auth.note": "Signée par le plugin {0} ; non reproduite."
 }
