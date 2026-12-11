@@ -1,4 +1,5 @@
 using System.Reflection;
+using Yaapic.Core.Ai;
 using Yaapic.Core.Auth;
 using Yaapic.Core.Auth.OAuth2;
 using Yaapic.Core.CodeGeneration;
@@ -27,6 +28,7 @@ using Yaapic.Core.Secrets;
 using Yaapic.Core.Storage;
 using Yaapic.Core.Updates;
 using Yaapic.Domain.Scripting;
+using Yaapic.Infrastructure.Ai;
 using Yaapic.Infrastructure.Auth;
 using Yaapic.Infrastructure.Certificates;
 using Yaapic.Infrastructure.Grpc;
@@ -41,6 +43,7 @@ using Yaapic.Localization;
 using Yaapic.Scripting.Lua;
 using Yaapic.Scripting.QuickJs;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Ai;
 using Yaapic.ViewModels.Collections;
 using Yaapic.ViewModels.Console;
 using Yaapic.ViewModels.Environments;
@@ -103,7 +106,8 @@ public static class AppComposition
         string? userDataDirectory = null,
         IHttpTransport? transport = null,
         TimeProvider? time = null,
-        ProtocolServices? protocolServices = null)
+        ProtocolServices? protocolServices = null,
+        HttpMessageHandler? aiHandler = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workspaceRoot);
         ArgumentNullException.ThrowIfNull(dialogs);
@@ -200,6 +204,7 @@ public static class AppComposition
         _ = new PluginSnippetSync(plugins.Contributions);
         _ = ReloadPluginsAsync(plugins.Catalog, console);
         shell.Own(certificates);
+        AttachAssistant(shell, workspaceRoot, dialogs, vault, redactor, tabs, scopes, console, aiHandler);
         shell.AttachPalette(new CommandPaletteViewModel(
         [
             new CommandsPaletteSource(shell, tokens),
@@ -208,6 +213,31 @@ public static class AppComposition
             new TabsPaletteSource(tabs),
         ]));
         return shell;
+    }
+
+    // Nothing reaches the network until the user turns the assistant on and sends a message; loading the settings only reads a file (ADR 0036).
+    private static void AttachAssistant(
+        ShellViewModel shell, string workspaceRoot, IDialogService dialogs, ISecretVault vault, ISecretRedactor secrets, TabsViewModel tabs,
+        VariableScopeProvider scopes, ConsoleViewModel console, HttpMessageHandler? handler)
+    {
+        var settingsStore = new FileAiSettingsStore(workspaceRoot);
+        var keys = new AiKeyStore(vault);
+        var factory = new HttpAiProviderFactory(handler);
+        var service = new AiAssistantService(settingsStore, keys, vault, factory, TimeProvider.System);
+        var contextBuilder = new AiContextBuilder(new AiRedactor(secrets));
+        var contexts = new AiTaskContext(contextBuilder);
+        var generator = new AiRequestGenerator(contextBuilder);
+        var target = new ShellProposalTarget(tabs, scopes, dialogs);
+        var dialogHost = new AssistantDialogsHost(dialogs);
+        var panel = new AssistantPanelViewModel(service, contexts, () => target.State(), dialogHost, target, TimeProvider.System);
+        shell.AttachAssistant(panel, new AssistantEntryPoints(service, panel, contexts, target), () => new NewRequestFromTextViewModel(generator, tabs, panel, () => target.State()));
+        shell.AttachAssistantUi(dialogHost, () => new AiSettingsViewModel(service, settingsStore, keys, dialogs, vault, TimeProvider.System));
+        shell.Own(factory);
+        _ = LoadAsync(async () =>
+        {
+            await service.ReloadSettingsAsync(CancellationToken.None);
+            panel.Refresh();
+        }, console);
     }
 
     // Importers register in tie-break order of ImporterRegistry.Detect; each dialog opening gets a new view model.

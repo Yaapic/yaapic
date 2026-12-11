@@ -7,6 +7,7 @@ namespace Yaapic.ViewModels.Shell;
 public sealed partial class ShellViewModel
 {
     private Func<NewRequestFromTextViewModel>? _createNewFromText;
+    private Func<AiSettingsViewModel>? _createAiSettings;
 
     /// <summary>Gets the AI assistant panel; <see langword="null"/> until <see cref="AttachAssistant"/> is called.</summary>
     public AssistantPanelViewModel? Assistant { get; private set; }
@@ -57,6 +58,49 @@ public sealed partial class ShellViewModel
         OnPropertyChanged(nameof(Assistant));
         OnPropertyChanged(nameof(IsAssistantVisible));
         OnPropertyChanged(nameof(IsAiReady));
+    }
+
+    /// <summary>Gets the host the front-end gives its assistant dialogs to; <see langword="null"/> until <see cref="AttachAssistantUi"/> is called.</summary>
+    public AssistantDialogsHost? AssistantDialogs { get; private set; }
+
+    /// <summary>Hands the shell what the views need around the assistant; the composition root calls it once.</summary>
+    /// <param name="dialogs">The host the front-end plugs its dialogs into.</param>
+    /// <param name="settings">Creates the AI settings view model.</param>
+    public void AttachAssistantUi(AssistantDialogsHost dialogs, Func<AiSettingsViewModel> settings)
+    {
+        ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(settings);
+        (AssistantDialogs, _createAiSettings) = (dialogs, settings);
+    }
+
+    /// <summary>
+    /// Creates the AI settings view model: its vault request opens the vault setup or unlock dialog and a saved change refreshes the panel.
+    /// The view calls <see cref="AiSettingsViewModel.LoadAsync"/>.
+    /// </summary>
+    /// <returns>A new view model.</returns>
+    /// <exception cref="InvalidOperationException"><see cref="AttachAssistantUi"/> was not called.</exception>
+    public AiSettingsViewModel CreateAiSettings()
+    {
+        var settings = (_createAiSettings ?? throw new InvalidOperationException("The assistant is not attached.")).Invoke();
+        settings.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AiSettingsViewModel.IsEnabled))
+            {
+                Assistant?.Refresh();
+            }
+        };
+        settings.VaultRequested += (_, _) =>
+        {
+            if (Vault.RequestSetupCommand.CanExecute(null))
+            {
+                Vault.RequestSetupCommand.Execute(null);
+            }
+            else if (Vault.RequestUnlockCommand.CanExecute(null))
+            {
+                Vault.RequestUnlockCommand.Execute(null);
+            }
+        };
+        return settings;
     }
 
     /// <summary>Asks the views to open the AI settings.</summary>
