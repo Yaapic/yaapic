@@ -1331,5 +1331,14 @@
   "flows.back": "Back",
   "flows.backTip": "Back to the calling flow (Alt+Left)",
   "flows.breadcrumb": "Flow path",
-  "flows.runOptions": "Run options"
+  "flows.runOptions": "Run options",
+  "plugin.host.empty": "A host pattern cannot be empty or '*'.",
+  "plugin.host.wildcard": "A wildcard is allowed only as the first label: {0}.",
+  "plugin.host.wildcardLabels": "A wildcard needs at least two labels after it: {0}.",
+  "plugin.host.scheme": "Write only a host name, without scheme or path: {0}.",
+  "plugin.host.port": "Invalid port in {0}.",
+  "plugin.host.invalid": "Invalid host name: {0}.",
+  "plugin.net.notAbsolute": "The URL must be absolute: {0}.",
+  "plugin.net.httpsOnly": "Only https is allowed: {0}.",
+  "plugin.net.denied": "The plugin is not allowed to reach {0}."
 }

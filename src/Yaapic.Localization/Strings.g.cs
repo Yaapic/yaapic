@@ -3179,6 +3179,41 @@ public static class Strings
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
 
+    /// <summary>A host pattern cannot be empty or '*'.</summary>
+    public static string PluginHostEmpty => Localizer.Pick("A host pattern cannot be empty or '*'.", "Un motif d'hôte ne peut pas être vide ni « * ».");
+
+    /// <summary>Invalid host name: {0}.</summary>
+    public static string PluginHostInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid host name: {0}.", "Nom d'hôte invalide : {0}."), a0);
+
+    /// <summary>Invalid port in {0}.</summary>
+    public static string PluginHostPort(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid port in {0}.", "Port invalide dans {0}."), a0);
+
+    /// <summary>Write only a host name, without scheme or path: {0}.</summary>
+    public static string PluginHostScheme(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Write only a host name, without scheme or path: {0}.", "Écrivez seulement un nom d'hôte, sans schéma ni chemin : {0}."), a0);
+
+    /// <summary>A wildcard is allowed only as the first label: {0}.</summary>
+    public static string PluginHostWildcard(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard is allowed only as the first label: {0}.", "Un joker n'est autorisé que comme premier label : {0}."), a0);
+
+    /// <summary>A wildcard needs at least two labels after it: {0}.</summary>
+    public static string PluginHostWildcardLabels(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard needs at least two labels after it: {0}.", "Un joker doit être suivi d'au moins deux labels : {0}."), a0);
+
+    /// <summary>The plugin is not allowed to reach {0}.</summary>
+    public static string PluginNetDenied(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin is not allowed to reach {0}.", "Le plugin n'a pas le droit d'accéder à {0}."), a0);
+
+    /// <summary>Only https is allowed: {0}.</summary>
+    public static string PluginNetHttpsOnly(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only https is allowed: {0}.", "Seul https est autorisé : {0}."), a0);
+
+    /// <summary>The URL must be absolute: {0}.</summary>
+    public static string PluginNetNotAbsolute(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The URL must be absolute: {0}.", "L'URL doit être absolue : {0}."), a0);
+
     /// <summary>Duplicate type {0}</summary>
     public static string ProtoDuplicateType(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);

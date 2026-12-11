@@ -1331,5 +1331,14 @@
   "flows.back": "Retour",
   "flows.backTip": "Retour au flux appelant (Alt+Gauche)",
   "flows.breadcrumb": "Chemin du flux",
-  "flows.runOptions": "Options d'exécution"
+  "flows.runOptions": "Options d'exécution",
+  "plugin.host.empty": "Un motif d'hôte ne peut pas être vide ni « * ».",
+  "plugin.host.wildcard": "Un joker n'est autorisé que comme premier label : {0}.",
+  "plugin.host.wildcardLabels": "Un joker doit être suivi d'au moins deux labels : {0}.",
+  "plugin.host.scheme": "Écrivez seulement un nom d'hôte, sans schéma ni chemin : {0}.",
+  "plugin.host.port": "Port invalide dans {0}.",
+  "plugin.host.invalid": "Nom d'hôte invalide : {0}.",
+  "plugin.net.notAbsolute": "L'URL doit être absolue : {0}.",
+  "plugin.net.httpsOnly": "Seul https est autorisé : {0}.",
+  "plugin.net.denied": "Le plugin n'a pas le droit d'accéder à {0}."
 }
