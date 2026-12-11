@@ -231,7 +231,7 @@ PublishScripts/
 # except build/, which is used as an MSBuild target.
 !**/[Pp]ackages/build/
 # Plugin package sources (not a NuGet packages folder).
-!/src/Yaapic.Core/Plugins/Packages/
+!/src/Yaapic.Core/Plugins/Packages/*
 # Uncomment if necessary however generally it will be regenerated when needed
 #!**/[Pp]ackages/repositories.config
 # NuGet v3's project.json files produces more ignorable files
