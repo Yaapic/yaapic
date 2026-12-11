@@ -55,6 +55,8 @@ public static class ScriptSnippetCatalogue
     private const ScriptSnippetPhase Post = ScriptSnippetPhase.PostResponse;
     private const ScriptSnippetPhase Any = ScriptSnippetPhase.Any;
 
+    private static ScriptSnippet[] _contributed = [];
+
     /// <summary>Gets every built-in snippet.</summary>
     public static IReadOnlyList<ScriptSnippet> All { get; } =
     [
@@ -218,5 +220,13 @@ public static class ScriptSnippetCatalogue
     /// <param name="editorPhase">The phase the editor shows.</param>
     /// <returns>The matching snippets, in catalogue order.</returns>
     public static IReadOnlyList<ScriptSnippet> For(bool lua, ScriptSnippetPhase editorPhase) =>
-        [.. All.Where(s => s.AppliesTo(lua, editorPhase))];
+        [.. All.Concat(Volatile.Read(ref _contributed)).Where(s => s.AppliesTo(lua, editorPhase))];
+
+    /// <summary>Replaces the snippets contributed by plugins; <see cref="For"/> lists them after the built-in ones.</summary>
+    /// <param name="snippets">The contributed snippets; the previous list is dropped.</param>
+    public static void SetContributed(IReadOnlyList<ScriptSnippet> snippets)
+    {
+        ArgumentNullException.ThrowIfNull(snippets);
+        Volatile.Write(ref _contributed, [.. snippets]);
+    }
 }
