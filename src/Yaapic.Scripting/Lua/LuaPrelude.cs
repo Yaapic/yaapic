@@ -122,7 +122,7 @@ internal static class LuaPrelude
     internal static string Context(string phase, string origin) =>
         $"__yaapic = {{ phase = {Literal(phase)}, origin = {Literal(origin)} }}";
 
-    private static string Literal(string text)
+    internal static string Literal(string text)
     {
         StringBuilder sb = new("\"");
         foreach (var c in text)

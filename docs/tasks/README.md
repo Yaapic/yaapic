@@ -1006,7 +1006,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-39](milestone-9-plugins/M9-39-core-plugin-runtime-port.md) | Core: plugin runtime port, host contract and limits | any | M9-32 | done |
 | [M9-40](milestone-9-plugins/M9-40-core-plugin-host-services.md) | Core: plugin host services (crypto, encoding, gated HTTP) | any | M9-33, M9-38, M9-39 | done |
 | [M9-41](milestone-9-plugins/M9-41-scripting-javascript-plugin-runtime.md) | Scripting: JavaScript plugin runtime | any | M9-32, M9-39 | done |
-| [M9-42](milestone-9-plugins/M9-42-scripting-lua-plugin-runtime.md) | Scripting: Lua plugin runtime | any | M9-41 | todo |
+| [M9-42](milestone-9-plugins/M9-42-scripting-lua-plugin-runtime.md) | Scripting: Lua plugin runtime | any | M9-41 | done |
 | [M9-43](milestone-9-plugins/M9-43-core-live-plugin-contributions.md) | Core: live plugin contributions in the registries | any | M9-38, M9-40 | todo |
 | [M9-44](milestone-9-plugins/M9-44-core-plugin-code-generators.md) | Core: plugin code generators | any | M9-43 | todo |
 | [M9-45](milestone-9-plugins/M9-45-core-plugin-importers-and-exporters.md) | Core: plugin importers and exporters | any | M9-43 | todo |

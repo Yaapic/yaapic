@@ -149,17 +149,7 @@ public class PluginRuntimeTests
         Assert.Equal("1", (await Call(Source)).ResultJson);
     }
 
-    [Fact]
-    public async Task Lua_is_unavailable_for_now()
-    {
-        Assert.False(_runtime.IsAvailable(ScriptLanguage.Lua, out var reason));
-        Assert.Equal("Lua plugins are not supported yet.", reason);
-        var call = new PluginCall("p", "1", ScriptLanguage.Lua, "main.lua", "", "run", "{}", PluginCallKind.Auth, Limits(), new FakeHost());
-        var result = await _runtime.CallAsync(call, TestContext.Current.CancellationToken);
-        Assert.Equal(PluginCallStatus.Unavailable, result.Status);
-    }
-
-    private sealed class FakeHost : IPluginHost
+    internal sealed class FakeHost : IPluginHost
     {
         public string? LastRequest { get; private set; }
 

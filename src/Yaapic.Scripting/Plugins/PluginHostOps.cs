@@ -5,6 +5,7 @@ internal static class PluginHostOps
 {
     internal const string Info = "plugin.info";
     internal const string Console = "console";
+    internal const string ConsolePlain = "console.plain";
     internal const string Hash = "crypto.hash";
     internal const string Hmac = "crypto.hmac";
     internal const string Base64Encode = "base64.encode";

@@ -34,6 +34,14 @@ internal sealed class PluginHostBridge(PluginCall call, RunCollector collector)
     private string Dispatch(string op, string argsJson)
     {
         var host = call.Host;
+        if (op == PluginHostOps.ConsolePlain)
+        {
+            // "level\ntext": the Lua console has no JSON codec at that point.
+            var split = argsJson.IndexOf('\n');
+            collector.AddConsole(Enum.TryParse<ConsoleLevel>(split < 0 ? "" : argsJson[..split], true, out var plain) ? plain : ConsoleLevel.Log, split < 0 ? argsJson : argsJson[(split + 1)..]);
+            return "null";
+        }
+
         using var doc = JsonDocument.Parse(argsJson);
         var args = doc.RootElement;
         switch (op)

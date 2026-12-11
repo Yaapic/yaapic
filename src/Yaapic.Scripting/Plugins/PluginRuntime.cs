@@ -7,10 +7,9 @@ namespace Yaapic.Scripting.Plugins;
 /// <summary>Runs plugin calls on the embedded script engines, routing by language.</summary>
 public sealed class PluginRuntime : IPluginRuntime
 {
-    private const string LuaUnavailable = "Lua plugins are not supported yet.";
-
     private readonly QuickJsEngine _javaScript;
     private readonly QuickJsPluginRuntime _javaScriptRuntime;
+    private readonly LuaPluginRuntime _luaRuntime;
 
     /// <summary>Initializes a runtime using the system clock.</summary>
     public PluginRuntime()
@@ -25,18 +24,13 @@ public sealed class PluginRuntime : IPluginRuntime
         ArgumentNullException.ThrowIfNull(time);
         _javaScript = new QuickJsEngine(time);
         _javaScriptRuntime = new QuickJsPluginRuntime(time);
+        _luaRuntime = new LuaPluginRuntime(time);
     }
 
     /// <inheritdoc />
     public bool IsAvailable(ScriptLanguage language, out string? reason)
     {
-        if (language == ScriptLanguage.JavaScript)
-        {
-            return _javaScript.IsAvailable(out reason);
-        }
-
-        reason = LuaUnavailable;
-        return false;
+        return language == ScriptLanguage.JavaScript ? _javaScript.IsAvailable(out reason) : _luaRuntime.IsAvailable(out reason);
     }
 
     /// <inheritdoc />
@@ -48,6 +42,6 @@ public sealed class PluginRuntime : IPluginRuntime
             return Task.FromResult(new PluginCallResult(PluginCallStatus.Unavailable, null, reason, [], TimeSpan.Zero));
         }
 
-        return _javaScriptRuntime.CallAsync(call, ct);
+        return call.Language == ScriptLanguage.JavaScript ? _javaScriptRuntime.CallAsync(call, ct) : _luaRuntime.CallAsync(call, ct);
     }
 }
