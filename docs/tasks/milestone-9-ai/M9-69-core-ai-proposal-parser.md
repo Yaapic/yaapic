@@ -1,6 +1,6 @@
 # M9-69: Core: AI answer parsing into proposals
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62
 
@@ -36,10 +36,10 @@ Diffs and applying (M9-77).
 
 ## Acceptance criteria
 
-- [ ] Tests: text only; one request block (every field mapped); invalid JSON, unknown method and empty URL give invalid segments;
+- [x] Tests: text only; one request block (every field mapped); invalid JSON, unknown method and empty URL give invalid segments;
   JavaScript and Lua scripts; a `pm.test` script converted with its warnings; wrong-language script; markdown; two request blocks (second
   is code); unterminated fence; `~~~` fences; CRLF answers.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

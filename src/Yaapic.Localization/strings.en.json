@@ -1495,5 +1495,13 @@
   "ai.context.scriptTitle": "Script",
   "ai.context.folderTitle": "Folder: {0}",
   "ai.context.variablesTitle": "Variable names",
-  "ai.context.userTextTitle": "Your text"
+  "ai.context.userTextTitle": "Your text",
+  "ai.proposal.invalid": "This proposal could not be read: {0}",
+  "ai.proposal.badJson": "The JSON is not valid.",
+  "ai.proposal.badMethod": "Unknown HTTP method: {0}.",
+  "ai.proposal.emptyUrl": "The URL is empty.",
+  "ai.proposal.badBodyKind": "Unknown body kind: {0}.",
+  "ai.proposal.badAuthKind": "Unknown authentication kind: {0}.",
+  "ai.proposal.badLocation": "Unknown API key location: {0}.",
+  "ai.proposal.wrongLanguage": "This script is in {0}; the request uses {1}."
 }

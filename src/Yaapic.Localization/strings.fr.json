@@ -1495,5 +1495,13 @@
   "ai.context.scriptTitle": "Script",
   "ai.context.folderTitle": "Dossier : {0}",
   "ai.context.variablesTitle": "Noms des variables",
-  "ai.context.userTextTitle": "Votre texte"
+  "ai.context.userTextTitle": "Votre texte",
+  "ai.proposal.invalid": "Cette proposition n’a pas pu être lue : {0}",
+  "ai.proposal.badJson": "Le JSON n’est pas valide.",
+  "ai.proposal.badMethod": "Méthode HTTP inconnue : {0}.",
+  "ai.proposal.emptyUrl": "L’URL est vide.",
+  "ai.proposal.badBodyKind": "Type de corps inconnu : {0}.",
+  "ai.proposal.badAuthKind": "Type d’authentification inconnu : {0}.",
+  "ai.proposal.badLocation": "Emplacement de clé d’API inconnu : {0}.",
+  "ai.proposal.wrongLanguage": "Ce script est en {0} ; la requête utilise {1}."
 }

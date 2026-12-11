@@ -57,6 +57,36 @@ public static class Strings
     /// <summary>Variable names</summary>
     public static string AiContextVariablesTitle => Localizer.Pick("Variable names", "Noms des variables");
 
+    /// <summary>Unknown authentication kind: {0}.</summary>
+    public static string AiProposalBadAuthKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);
+
+    /// <summary>Unknown body kind: {0}.</summary>
+    public static string AiProposalBadBodyKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown body kind: {0}.", "Type de corps inconnu : {0}."), a0);
+
+    /// <summary>The JSON is not valid.</summary>
+    public static string AiProposalBadJson => Localizer.Pick("The JSON is not valid.", "Le JSON n’est pas valide.");
+
+    /// <summary>Unknown API key location: {0}.</summary>
+    public static string AiProposalBadLocation(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown API key location: {0}.", "Emplacement de clé d’API inconnu : {0}."), a0);
+
+    /// <summary>Unknown HTTP method: {0}.</summary>
+    public static string AiProposalBadMethod(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown HTTP method: {0}.", "Méthode HTTP inconnue : {0}."), a0);
+
+    /// <summary>The URL is empty.</summary>
+    public static string AiProposalEmptyUrl => Localizer.Pick("The URL is empty.", "L’URL est vide.");
+
+    /// <summary>This proposal could not be read: {0}</summary>
+    public static string AiProposalInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This proposal could not be read: {0}", "Cette proposition n’a pas pu être lue : {0}"), a0);
+
+    /// <summary>This script is in {0}; the request uses {1}.</summary>
+    public static string AiProposalWrongLanguage(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This script is in {0}; the request uses {1}.", "Ce script est en {0} ; la requête utilise {1}."), a0, a1);
+
     /// <summary>Enter an absolute http or https URL.</summary>
     public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
 
