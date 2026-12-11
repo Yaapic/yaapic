@@ -1,6 +1,6 @@
 # M9-70: Infrastructure: Anthropic Messages provider
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62
 
@@ -42,11 +42,11 @@ OpenAI-compatible endpoints (M9-71).
 
 ## Acceptance criteria
 
-- [ ] Tests with a fake `HttpMessageHandler` (no network): request URL, headers and body JSON exact; a canned stream with
+- [x] Tests with a fake `HttpMessageHandler` (no network): request URL, headers and body JSON exact; a canned stream with
   `message_start`, two text deltas, a thinking delta (ignored), `message_delta`, `message_stop` gives the expected events; `refusal` and
   `max_tokens` stop reasons; mid-stream `error` event; early end; each HTTP status mapping with `retry-after`; idle timeout with a fake
   `TimeProvider`; user cancellation; model list paging stops at 5 pages; the key does not appear in any exception message.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green; AOT publish of one app still 0 IL2xxx/IL3xxx warnings.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green; AOT publish of one app still 0 IL2xxx/IL3xxx warnings.
 
 ## Suggested commit message
 
