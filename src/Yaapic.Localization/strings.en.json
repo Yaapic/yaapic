@@ -1388,5 +1388,8 @@
   "plugin.pkg.tooManyFiles": "The plugin has more than 200 files.",
   "plugin.pkg.tooLarge": "The plugin is larger than 10 MiB.",
   "plugin.pkg.fileTooLarge": "{0} is larger than 5 MiB.",
-  "plugin.pkg.noManifest": "The plugin has no plugin.yaml at its root."
+  "plugin.pkg.noManifest": "The plugin has no plugin.yaml at its root.",
+  "plugin.pkg.symlink": "Symbolic links are not allowed in a plugin.",
+  "plugin.pkg.suspiciousRatio": "{0} is compressed suspiciously well.",
+  "plugin.pkg.notAPackage": "This file is not a plugin package."
 }

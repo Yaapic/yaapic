@@ -1388,5 +1388,8 @@
   "plugin.pkg.tooManyFiles": "Le plugin a plus de 200 fichiers.",
   "plugin.pkg.tooLarge": "Le plugin dépasse 10 Mio.",
   "plugin.pkg.fileTooLarge": "{0} dépasse 5 Mio.",
-  "plugin.pkg.noManifest": "Le plugin n'a pas de plugin.yaml à sa racine."
+  "plugin.pkg.noManifest": "Le plugin n'a pas de plugin.yaml à sa racine.",
+  "plugin.pkg.symlink": "Les liens symboliques sont interdits dans un plugin.",
+  "plugin.pkg.suspiciousRatio": "{0} est compressé de façon suspecte.",
+  "plugin.pkg.notAPackage": "Ce fichier n'est pas un paquet de plugin."
 }

@@ -3349,6 +3349,9 @@ public static class Strings
     /// <summary>The plugin has no plugin.yaml at its root.</summary>
     public static string PluginPkgNoManifest => Localizer.Pick("The plugin has no plugin.yaml at its root.", "Le plugin n'a pas de plugin.yaml à sa racine.");
 
+    /// <summary>This file is not a plugin package.</summary>
+    public static string PluginPkgNotAPackage => Localizer.Pick("This file is not a plugin package.", "Ce fichier n'est pas un paquet de plugin.");
+
     /// <summary>Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\'.</summary>
     public static string PluginPkgPathBackslash(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\\'.", "Chemin non sûr dans le plugin : {0}. Les chemins utilisent « / » comme séparateur, jamais « \\ »."), a0);
@@ -3384,6 +3387,13 @@ public static class Strings
     /// <summary>Unsafe path in the plugin: {0}. Segments are at most 100 characters.</summary>
     public static string PluginPkgPathSegmentLong(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Segments are at most 100 characters.", "Chemin non sûr dans le plugin : {0}. Les segments font au plus 100 caractères."), a0);
+
+    /// <summary>{0} is compressed suspiciously well.</summary>
+    public static string PluginPkgSuspiciousRatio(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is compressed suspiciously well.", "{0} est compressé de façon suspecte."), a0);
+
+    /// <summary>Symbolic links are not allowed in a plugin.</summary>
+    public static string PluginPkgSymlink => Localizer.Pick("Symbolic links are not allowed in a plugin.", "Les liens symboliques sont interdits dans un plugin.");
 
     /// <summary>The plugin is larger than 10 MiB.</summary>
     public static string PluginPkgTooLarge => Localizer.Pick("The plugin is larger than 10 MiB.", "Le plugin dépasse 10 Mio.");
