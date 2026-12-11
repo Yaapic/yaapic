@@ -3,6 +3,12 @@ using Yaapic.Core.Import;
 using Yaapic.Core.LoadTesting;
 using Yaapic.Core.Mocks;
 using Yaapic.Core.Monitors;
+using Yaapic.Core.Plugins;
+using Yaapic.Core.Plugins.Catalog;
+using Yaapic.Core.Plugins.Manifest;
+using Yaapic.Core.Plugins.Packages;
+using Yaapic.Core.Plugins.Storage;
+using Yaapic.Core.Updates;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Scripting;
 using Yaapic.Core.Variables;
@@ -23,6 +29,7 @@ using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
 using Yaapic.ViewModels.Palette;
+using Yaapic.ViewModels.Plugins;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Runner;
 using Yaapic.ViewModels.Shell;
@@ -699,6 +706,88 @@ public sealed class AutomationShellTests : IAsyncDisposable
         Assert.True(await _shell.RequestCloseAsync());
 
         Assert.Equal(["s:sync", "a:async"], log);
+    }
+
+    private sealed class JsonYaml : IYamlTreeReader
+    {
+        public DataNode Parse(string yaml) => DataNodeJson.Parse(yaml);
+    }
+
+    private sealed class RecordingReader : IPluginPackageReader
+    {
+        public List<string> Paths { get; } = [];
+
+        public Task<PluginPackage> ReadAsync(string path, CancellationToken ct)
+        {
+            Paths.Add(path);
+            throw new PluginPackageException("bad package");
+        }
+    }
+
+    private readonly RecordingReader _pluginReader = new();
+
+    private PluginsViewModel CreatePlugins()
+    {
+        var folders = new InMemoryPluginFolderStore();
+        var state = new InMemoryPluginStateStore();
+        var parser = new PluginManifestParser(new JsonYaml());
+        var app = new AppInfo(AppVersion.Parse("0.6.0"));
+        var catalog = new PluginCatalog(folders, state, parser, app, () => "w1");
+        return new PluginsViewModel(
+            new PluginManager(catalog, folders, state, _pluginReader, parser, app, () => "w1", TimeProvider.System), catalog, _dialogs, new ConsoleViewModel(), () => true);
+    }
+
+    [Fact]
+    public void Plugins_not_attached_has_no_command_section_or_palette_entries()
+    {
+        _shell.RequestPlugins();
+
+        Assert.Null(_shell.Plugins);
+        Assert.False(_shell.ShowPluginsCommand.CanExecute(null));
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.DoesNotContain("command:plugins", Slugs());
+        Assert.DoesNotContain("command:plugins-install", Slugs());
+        Assert.Throws<ArgumentNullException>(() => _shell.AttachPlugins(null!));
+    }
+
+    [Fact]
+    public void Show_plugins_sets_the_section_and_a_tab_returns_to_the_requests()
+    {
+        var plugins = CreatePlugins();
+        _shell.AttachPlugins(plugins);
+        Assert.Throws<InvalidOperationException>(() => _shell.AttachPlugins(plugins));
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.True(_shell.ShowPluginsCommand.CanExecute(null));
+
+        _shell.ShowPluginsCommand.Execute(null);
+
+        Assert.Same(plugins, _shell.Plugins);
+        Assert.Equal(ShellSection.Plugins, _shell.Section);
+        Assert.True(_shell.IsPluginsSection);
+        // The views only act on Ctrl+W and Ctrl+S while the requests are shown.
+        Assert.False(_shell.IsRequestsSection);
+
+        _shell.Tabs.NewTab();
+        Assert.Equal(ShellSection.Requests, _shell.Section);
+        Assert.False(_shell.IsPluginsSection);
+    }
+
+    [Fact]
+    public async Task The_palette_shows_the_plugins_and_starts_an_install()
+    {
+        _shell.AttachPlugins(CreatePlugins());
+        _dialogs.PickFileAnswer = "acme.yaapic-plugin";
+        var items = new CommandsPaletteSource(_shell).GetItems();
+        Assert.Equal(Strings.PluginsTitle, items.Single(i => i.Id == "command:plugins").Title);
+        Assert.Equal(Strings.PluginsInstallPalette, items.Single(i => i.Id == "command:plugins-install").Title);
+
+        await items.Single(i => i.Id == "command:plugins").Execute();
+        Assert.Equal(ShellSection.Plugins, _shell.Section);
+
+        _shell.ShowCollectionsCommand.Execute(null);
+        await items.Single(i => i.Id == "command:plugins-install").Execute();
+        Assert.Equal(ShellSection.Plugins, _shell.Section);
+        Assert.Equal(["acme.yaapic-plugin"], _pluginReader.Paths);
     }
 
     private async Task<FlowDefinition> SavedFlowAsync(string name = "flow")

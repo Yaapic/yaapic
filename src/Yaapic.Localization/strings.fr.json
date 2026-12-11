@@ -1435,6 +1435,8 @@
   "plugins.title": "Extensions",
   "plugins.install": "Installer depuis un fichier...",
   "plugins.installWorkspace": "Installer pour cet espace de travail...",
+  "plugins.installPalette": "Installer une extension depuis un fichier...",
+  "plugins.loadFailed": "Les extensions n'ont pas pu être chargées : {0}",
   "plugins.reload": "Recharger",
   "plugins.empty": "Aucune extension installée. Installez un fichier .yaapic-plugin ou ajoutez-en une au dossier des extensions de l'espace de travail.",
   "plugins.approve": "Approuver",

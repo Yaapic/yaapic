@@ -41,16 +41,19 @@ public static class HeadlessComposition
         var httpTransport = transport ?? realTransport;
         IOAuth2TokenService tokens = new HeadlessTokenService(
             new OAuth2TokenService(httpTransport, new InMemoryOAuth2TokenCache(), time, new TcpLoopbackRedirectReceiver(), new HeadlessBrowser()));
-        var sender = new RequestSender(httpTransport, RequestAuthenticator.CreateDefault(httpTransport, tokens, time));
+                var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
+        // The plugins get their own transport (no client certificate); the catalog is not reloaded here.
+        var pluginTransport = transport ?? new HttpClientTransport(DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30));
+        var plugins = PluginStack.Create(workspaceRoot, null, pluginTransport, redactor, time, AppComposition.CreateAppInfo(), (_, _) => { });
+        var sender = new RequestSender(httpTransport, RequestAuthenticator.CreateDefault(httpTransport, tokens, time, plugins.AuthMethod));
         var registry = new ScriptEngineRegistry();
         foreach (var engine in engines)
         {
             registry.Add(engine);
         }
 
-        var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
         var scripted = new ScriptedRequestSender(sender, registry, time, redactor);
-        return new HeadlessRunServices(workspaceRoot, overrides, scripted, sender, registry, redactor, time, [realTransport, certificates]);
+        return new HeadlessRunServices(workspaceRoot, overrides, scripted, sender, registry, redactor, time, plugins.Catalog, transport is null ? [realTransport, certificates, (IDisposable)pluginTransport] : [realTransport, certificates]);
     }
 
     private const string NoBrowser =

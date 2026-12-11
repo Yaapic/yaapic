@@ -20,4 +20,7 @@ public enum ShellSection
 
     /// <summary>The flows (ADR 0031).</summary>
     Flows,
+
+    /// <summary>The plugins manager (ADR 0033).</summary>
+    Plugins,
 }

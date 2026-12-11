@@ -18,6 +18,8 @@ using Yaapic.Core.Import.OpenApi;
 using Yaapic.Core.Import.Postman;
 using Yaapic.Core.LoadTesting;
 using Yaapic.Core.Mocks;
+using Yaapic.Core.Plugins;
+using Yaapic.Core.Plugins.Catalog;
 using Yaapic.Core.Monitors;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Scripting;
@@ -35,6 +37,7 @@ using Yaapic.Infrastructure.Realtime;
 using Yaapic.Infrastructure.Secrets;
 using Yaapic.Infrastructure.Storage;
 using Yaapic.Infrastructure.Updates;
+using Yaapic.Localization;
 using Yaapic.Scripting.Lua;
 using Yaapic.Scripting.QuickJs;
 using Yaapic.UI.Abstractions;
@@ -48,8 +51,10 @@ using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
 using Yaapic.ViewModels.Palette;
+using Yaapic.ViewModels.Plugins;
 using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
+using Yaapic.ViewModels.Scripting;
 using Yaapic.ViewModels.Runner;
 using Yaapic.ViewModels.Settings;
 using Yaapic.ViewModels.Shell;
@@ -117,7 +122,14 @@ public static class AppComposition
             DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30), certificates, support: versionSupport);
         var httpTransport = transport ?? realTransport;
         var tokens = new OAuth2TokenService(httpTransport, new InMemoryOAuth2TokenCache(), time, new TcpLoopbackRedirectReceiver(), new SystemBrowserLauncher());
-        var authenticator = RequestAuthenticator.CreateDefault(httpTransport, tokens, time);
+        var redactor = new SecretRedactor(vault);
+        var console = new ConsoleViewModel(dialogs);
+        // Plugins call out through their own transport: no client certificate, no cookie (ADR 0034).
+        var pluginTransport = transport ?? new HttpClientTransport(DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30));
+        var appInfo = CreateAppInfo();
+        var plugins = PluginStack.Create(
+            workspaceRoot, userDataDirectory, pluginTransport, redactor, time, appInfo, (entry, origin) => console.AppendEntries([entry], origin));
+        var authenticator = RequestAuthenticator.CreateDefault(httpTransport, tokens, time, plugins.AuthMethod);
         var sender = new RequestSender(httpTransport, authenticator);
         var protocols = new ProtocolSessionFactory(
             protocolServices ?? new ProtocolServices(
@@ -129,7 +141,8 @@ public static class AppComposition
             [
                 new CurlCodeGenerator(), new JavaScriptFetchCodeGenerator(), new PythonRequestsCodeGenerator(),
                 new CSharpHttpClientCodeGenerator(), new PowerShellCodeGenerator(), new GoCodeGenerator(),
-            ]),
+            ],
+            plugins.Contributions),
             AppPreferences.CreateStore(userDataDirectory),
             dialogs);
         var reloader = new DeferredReloader();
@@ -141,9 +154,7 @@ public static class AppComposition
             engines.Add(engine);
         }
 
-        var redactor = new SecretRedactor(vault);
         var scriptedSender = new ScriptedRequestSender(sender, engines, time, redactor);
-        var console = new ConsoleViewModel(dialogs);
         var environmentStore = new SecretAwareEnvironmentStore(new FileEnvironmentStore(workspaceRoot), vault);
         var globalsStore = new SecretAwareGlobalsStore(new FileGlobalsStore(workspaceRoot), vault);
         var collectionStore = new SecretAwareCollectionStore(new FileCollectionStore(workspaceRoot), vault);
@@ -172,7 +183,7 @@ public static class AppComposition
         var shell = new ShellViewModel(tabs, requests, collections, history, environments, globals, sessionStore, dialogs, console, vaultViewModel, engines, updates, layout);
         reloader.Target = shell;
         shell.AttachTools(() => new CertificatesViewModel(certificateStore, vault, dialogs), () => new JwtDecoderViewModel(time));
-        var importReader = AttachImportExport(shell, dialogs, vault, requestStore, collectionStore, environmentStore, globalsStore);
+        var importReader = AttachImportExport(shell, dialogs, vault, requestStore, collectionStore, environmentStore, globalsStore, plugins.Contributions);
         var runSource = new VariableScopeRunSource(scopes);
         var step = new RunStepExecutor(scriptedSender, new CollectionTreeScriptChainProvider(collections), runSource);
         AttachAutomation(shell, workspaceRoot, dialogs, importReader, step, runSource, scopes, console, collectionStore, environmentStore, time);
@@ -180,6 +191,14 @@ public static class AppComposition
             new FileFlowStore(workspaceRoot), dialogs, console, step, new FlowScriptRunner(sender, engines, time, runSource, redactor), time, scopes,
             new FlowBundleSerializer(), importReader));
         shell.Own(realTransport);
+        if (transport is null)
+        {
+            shell.Own((IDisposable)pluginTransport);
+        }
+
+        shell.AttachPlugins(new PluginsViewModel(plugins.CreateManager(appInfo, workspaceRoot, time), plugins.Catalog, dialogs, console, () => true));
+        _ = new PluginSnippetSync(plugins.Contributions);
+        _ = ReloadPluginsAsync(plugins.Catalog, console);
         shell.Own(certificates);
         shell.AttachPalette(new CommandPaletteViewModel(
         [
@@ -194,21 +213,21 @@ public static class AppComposition
     // Importers register in tie-break order of ImporterRegistry.Detect; each dialog opening gets a new view model.
     private static FileImportInputReader AttachImportExport(
         ShellViewModel shell, IDialogService dialogs, ISecretVault vault, IRequestStore requestStore,
-        ICollectionStore collectionStore, IEnvironmentStore environmentStore, IGlobalsStore globalsStore)
+        ICollectionStore collectionStore, IEnvironmentStore environmentStore, IGlobalsStore globalsStore, IPluginContributions plugins)
     {
         var structured = new StructuredTextReader(new VYamlTreeReader());
         var importers = new ImporterRegistry(
         [
             new PostmanCollectionImporter(), new PostmanEnvironmentImporter(), new OpenApiImporter(structured),
             new InsomniaImporter(), new HarImporter(), new BrunoImporter(), new CurlImporter(),
-        ]);
+        ], plugins);
         var service = new ImportService(importers, new ImportApplier(requestStore, collectionStore, environmentStore, globalsStore, () => vault.State == VaultState.Unlocked));
         var inputReader = new FileImportInputReader();
         var exporters = new ExporterRegistry(
         [
             new PostmanCollectionExporter(), new PostmanEnvironmentExporter(), new OpenApiJsonExporter(),
             new OpenApiYamlExporter(), new InsomniaExporter(), new BrunoExporter(),
-        ]);
+        ], plugins);
         var sourceReader = new ExportSourceReader(collectionStore, environmentStore, globalsStore);
         shell.AttachImportExport(
             () => new ImportViewModel(service, importers, inputReader, dialogs, shell.ReloadAsync),
@@ -239,6 +258,19 @@ public static class AppComposition
         _ = LoadAsync(mocks.LoadAsync, console);
         _ = LoadAsync(monitors.LoadAsync, console);
         scheduler.Start();
+    }
+
+    // Start-up never fails because of plugins.
+    private static async Task ReloadPluginsAsync(PluginCatalog catalog, ConsoleViewModel console)
+    {
+        try
+        {
+            await catalog.ReloadAsync(CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            console.AppendSystem(ConsoleLevel.Warn, Strings.PluginsLoadFailed(ex.Message));
+        }
     }
 
     private static async Task LoadAsync(Func<Task> load, ConsoleViewModel console)

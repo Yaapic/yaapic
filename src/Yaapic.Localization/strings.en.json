@@ -1435,6 +1435,8 @@
   "plugins.title": "Plugins",
   "plugins.install": "Install from file...",
   "plugins.installWorkspace": "Install for this workspace...",
+  "plugins.installPalette": "Install plugin from file...",
+  "plugins.loadFailed": "Plugins could not be loaded: {0}",
   "plugins.reload": "Reload",
   "plugins.empty": "No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.",
   "plugins.approve": "Approve",

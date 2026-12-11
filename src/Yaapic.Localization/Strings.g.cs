@@ -3677,8 +3677,15 @@ public static class Strings
     /// <summary>Install from file...</summary>
     public static string PluginsInstall => Localizer.Pick("Install from file...", "Installer depuis un fichier...");
 
+    /// <summary>Install plugin from file...</summary>
+    public static string PluginsInstallPalette => Localizer.Pick("Install plugin from file...", "Installer une extension depuis un fichier...");
+
     /// <summary>Install for this workspace...</summary>
     public static string PluginsInstallWorkspace => Localizer.Pick("Install for this workspace...", "Installer pour cet espace de travail...");
+
+    /// <summary>Plugins could not be loaded: {0}</summary>
+    public static string PluginsLoadFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Plugins could not be loaded: {0}", "Les extensions n'ont pas pu être chargées : {0}"), a0);
 
     /// <summary>Reload</summary>
     public static string PluginsReload => Localizer.Pick("Reload", "Recharger");

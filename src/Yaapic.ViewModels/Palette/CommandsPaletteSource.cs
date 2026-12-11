@@ -142,6 +142,16 @@ public sealed class CommandsPaletteSource : IPaletteSource
             }));
         }
 
+        if (_shell.Plugins is { } plugins)
+        {
+            items.Add(Item("plugins", Strings.PluginsTitle, null, () => _shell.RequestPlugins()));
+            items.Add(new PaletteItem("command:plugins-install", Strings.PluginsInstallPalette, null, Category, null, () =>
+            {
+                _shell.RequestPlugins();
+                return plugins.InstallCommand.ExecuteAsync(null);
+            }));
+        }
+
         if (_oauth2Tokens is not null)
         {
             items.Add(Item("clear-oauth-tokens", Strings.PaletteClearOAuthTokens, null, () => _oauth2Tokens.ClearAllTokens()));

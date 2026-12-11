@@ -8,6 +8,7 @@ using Yaapic.ViewModels.Flows;
 using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
 using Yaapic.ViewModels.Monitors;
+using Yaapic.ViewModels.Plugins;
 using Yaapic.ViewModels.Runner;
 
 namespace Yaapic.ViewModels.Shell;
@@ -24,6 +25,7 @@ public sealed partial class ShellViewModel
     [NotifyPropertyChangedFor(nameof(IsMockServersSection))]
     [NotifyPropertyChangedFor(nameof(IsMonitorsSection))]
     [NotifyPropertyChangedFor(nameof(IsFlowsSection))]
+    [NotifyPropertyChangedFor(nameof(IsPluginsSection))]
     [NotifyPropertyChangedFor(nameof(IsCollectionsSelected))]
     [NotifyPropertyChangedFor(nameof(IsHistorySelected))]
     private ShellSection _section = ShellSection.Requests;
@@ -96,6 +98,44 @@ public sealed partial class ShellViewModel
 
     [RelayCommand(CanExecute = nameof(HasFlows))]
     private Task ShowFlowsAsync() => RequestFlowsAsync();
+
+    /// <summary>Gets a value indicating whether the main area shows the plugins manager.</summary>
+    public bool IsPluginsSection => Section == ShellSection.Plugins;
+
+    /// <summary>Gets the Plugins section view model; null until <see cref="AttachPlugins"/> is called.</summary>
+    public PluginsViewModel? Plugins { get; private set; }
+
+    /// <summary>Gets a value indicating whether <see cref="AttachPlugins"/> was called.</summary>
+    public bool HasPlugins => Plugins is not null;
+
+    /// <summary>Hands the shell the Plugins section view model, which lives as long as the shell; the composition root calls it once.</summary>
+    /// <param name="plugins">The Plugins section.</param>
+    /// <exception cref="InvalidOperationException">Already attached.</exception>
+    public void AttachPlugins(PluginsViewModel plugins)
+    {
+        ArgumentNullException.ThrowIfNull(plugins);
+        if (HasPlugins)
+        {
+            throw new InvalidOperationException("The Plugins section is already attached.");
+        }
+
+        Plugins = plugins;
+        OnPropertyChanged(nameof(Plugins));
+        OnPropertyChanged(nameof(HasPlugins));
+        ShowPluginsCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Shows the plugins manager in the main area; does nothing when the section is not attached.</summary>
+    public void RequestPlugins()
+    {
+        if (Plugins is not null)
+        {
+            Section = ShellSection.Plugins;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(HasPlugins))]
+    private void ShowPlugins() => RequestPlugins();
 
     /// <summary>Gets a value indicating whether the Collections rail entry is the selected one.</summary>
     public bool IsCollectionsSelected => IsRequestsSection && Mode == SidebarMode.Collections;
