@@ -1,6 +1,6 @@
 # M9-71: Infrastructure: OpenAI-compatible provider
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62, M9-70
 
@@ -31,10 +31,10 @@ Provider-specific extras (OpenAI Responses API, Ollama native `/api/chat`), tool
 
 ## Acceptance criteria
 
-- [ ] Tests with a fake handler: request with and without key; canned OpenAI stream with usage in the last chunk; canned Ollama stream
+- [x] Tests with a fake handler: request with and without key; canned OpenAI stream with usage in the last chunk; canned Ollama stream
   without usage (no `AiUsage`, completes on `[DONE]`); `length` and `content_filter`; error body as object and as string; 401, 404,
   429 with `retry-after`, 503; model list; idle timeout; cancellation.
-- [ ] The shared helper is used by both adapters (M9-70 tests still green); architecture tests green, 0 warnings, XML docs, all tests
+- [x] The shared helper is used by both adapters (M9-70 tests still green); architecture tests green, 0 warnings, XML docs, all tests
   green.
 
 ## Suggested commit message

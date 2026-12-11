@@ -1050,7 +1050,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-68](milestone-9-ai/M9-68-core-ai-prompts-and-preview.md) | Core: AI prompts and outbound preview | any | M9-67 | done |
 | [M9-69](milestone-9-ai/M9-69-core-ai-proposal-parser.md) | Core: AI answer parsing into proposals | any | M9-62 | done |
 | [M9-70](milestone-9-ai/M9-70-infra-anthropic-provider.md) | Infrastructure: Anthropic Messages provider | any | M9-62 | done |
-| [M9-71](milestone-9-ai/M9-71-infra-openai-compatible-provider.md) | Infrastructure: OpenAI-compatible provider | any | M9-62, M9-70 | todo |
+| [M9-71](milestone-9-ai/M9-71-infra-openai-compatible-provider.md) | Infrastructure: OpenAI-compatible provider | any | M9-62, M9-70 | done |
 | [M9-72](milestone-9-ai/M9-72-core-ai-assistant-service.md) | Core: AI assistant service and conversation | any | M9-63, M9-65, M9-68, M9-69 | todo |
 | [M9-73](milestone-9-ai/M9-73-core-ai-generate-request.md) | Core: generate a request (with the local cURL short-cut) | any | M9-72 | todo |
 | [M9-74](milestone-9-ai/M9-74-core-ai-task-contexts.md) | Core: context recipes for explain, tests, documentation and chat | any | M9-72 | todo |
