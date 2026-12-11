@@ -1,6 +1,6 @@
 # M9-66: Core: AI context redaction
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62
 
@@ -32,10 +32,10 @@ Choosing what is sent (M9-67).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Ai/`: every sensitive header name and a non-sensitive one; `{{token}}` kept; each auth kind's secret
+- [x] Tests in `Yaapic.Core.Tests/Ai/`: every sensitive header name and a non-sensitive one; `{{token}}` kept; each auth kind's secret
   fields masked and template fields kept; a vault value masked through a fake `ISecretRedactor`; JWT, `Bearer abc...` and a PEM private
   key masked in a JSON body; a JWT-looking text inside `{{...}}` kept; counts exact for a mixed sample.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
