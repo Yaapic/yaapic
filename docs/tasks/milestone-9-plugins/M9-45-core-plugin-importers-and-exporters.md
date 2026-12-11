@@ -1,6 +1,6 @@
 # M9-45: Core: plugin importers and exporters
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-43
 
@@ -53,12 +53,12 @@ Plugin auth on import (a plugin cannot produce `AuthKind.Plugin` in v1), environ
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakePluginRuntime`: collection JSON round trip for every body and auth kind, folders, variables, scripts; import report
+- [x] Tests with `FakePluginRuntime`: collection JSON round trip for every body and auth kind, folders, variables, scripts; import report
   warnings (plugin warnings, unsupported kinds, bad method); sniff mapping including garbage and failure; export input for a collection
   with a secret row (blank value), a gRPC request (skipped), an OAuth 2.0 request (none plus warning); export output with two files,
   an unsafe name, no file; failures become the right exceptions.
-- [ ] Both dialogs list plugin formats after the built-ins (view model tests) and stay responsive during a slow fake call.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Both dialogs list plugin formats after the built-ins (view model tests) and stay responsive during a slow fake call.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

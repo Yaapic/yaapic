@@ -1414,5 +1414,16 @@
   "plugin.run.memory": "The call used too much memory.",
   "plugin.run.unavailable": "The script engine is not available.",
   "plugin.run.noEntry": "The plugin has no entry script.",
-  "plugin.run.mustReturnString": "The plugin must return a string."
+  "plugin.run.mustReturnString": "The plugin must return a string.",
+  "plugin.run.mustReturnObject": "The plugin must return an object.",
+  "plugin.import.warning": "{0}: {1}",
+  "plugin.import.unsupportedBody": "Unsupported body kind \"{0}\" in {1} was replaced by none.",
+  "plugin.import.unsupportedAuth": "Unsupported authentication kind \"{0}\" in {1} was replaced by none.",
+  "plugin.import.unsupportedMethod": "Unsupported method \"{0}\" in {1} was replaced by GET.",
+  "plugin.import.unsupportedScript": "Unsupported script language \"{0}\" in {1} was ignored.",
+  "plugin.import.unsupportedItem": "Unsupported item type \"{0}\" in {1} was skipped.",
+  "plugin.export.authNotExported": "Authentication {0} of {1} is not exported.",
+  "plugin.export.bodyNotExported": "The {0} body of {1} is not exported.",
+  "plugin.export.unsafeFileName": "The plugin returned an unsafe file name: {0}.",
+  "plugin.export.noFile": "The plugin returned no file."
 }

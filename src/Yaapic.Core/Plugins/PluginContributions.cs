@@ -83,11 +83,12 @@ public sealed class PluginContributions : IPluginContributions
             enabled);
     }
 
-    // M9-45 creates the importer and exporter adapters here.
     private IEnumerable<ICodeGenerator> CodeGeneratorsOf(PluginEntry plugin) =>
         plugin.Manifest!.Contributes.CodeGenerators.Select(c => new PluginCodeGenerator(plugin, c, _calls));
 
-    private static IEnumerable<IImporter> ImportersOf(PluginEntry plugin) => [];
+    private IEnumerable<IImporter> ImportersOf(PluginEntry plugin) =>
+        plugin.Manifest!.Contributes.Importers.Select(i => new PluginImporter(plugin, i, _calls));
 
-    private static IEnumerable<IExporter> ExportersOf(PluginEntry plugin) => [];
+    private IEnumerable<IExporter> ExportersOf(PluginEntry plugin) =>
+        plugin.Manifest!.Contributes.Exporters.Select(e => new PluginExporter(plugin, e, _calls));
 }

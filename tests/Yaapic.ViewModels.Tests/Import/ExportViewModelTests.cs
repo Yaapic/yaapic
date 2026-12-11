@@ -103,6 +103,29 @@ public sealed class ExportViewModelTests
     }
 
     [Fact]
+    public async Task A_slow_exporter_runs_off_the_calling_thread_and_the_view_model_stays_busy()
+    {
+        using var release = new ManualResetEventSlim();
+        using var started = new ManualResetEventSlim();
+        var vm = await MakeAsync(null, Collection(_ =>
+        {
+            started.Set();
+            release.Wait(TestContext.Current.CancellationToken);
+            return One();
+        }));
+
+        var export = vm.ExportCommand.ExecuteAsync(null);
+        Assert.True(started.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+
+        Assert.True(vm.IsBusy);
+        Assert.False(export.IsCompleted);
+        release.Set();
+        await export;
+        Assert.False(vm.IsBusy);
+        Assert.True(vm.Saved);
+    }
+
+    [Fact]
     public async Task Several_files_are_saved_as_a_zip_named_after_the_collection()
     {
         var many = Collection(_ => new([new ExportFile("a.bru", [1]), new ExportFile("b.bru", [2])], new ImportReport()));

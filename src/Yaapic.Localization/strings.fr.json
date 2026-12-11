@@ -1414,5 +1414,16 @@
   "plugin.run.memory": "L'appel a utilisé trop de mémoire.",
   "plugin.run.unavailable": "Le moteur de script n'est pas disponible.",
   "plugin.run.noEntry": "Le plugin n'a pas de script d'entrée.",
-  "plugin.run.mustReturnString": "Le plugin doit renvoyer une chaîne."
+  "plugin.run.mustReturnString": "Le plugin doit renvoyer une chaîne.",
+  "plugin.run.mustReturnObject": "Le plugin doit renvoyer un objet.",
+  "plugin.import.warning": "{0} : {1}",
+  "plugin.import.unsupportedBody": "Le type de corps \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun.",
+  "plugin.import.unsupportedAuth": "Le type d'authentification \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun.",
+  "plugin.import.unsupportedMethod": "La méthode \"{0}\" de {1} n'est pas prise en charge et a été remplacée par GET.",
+  "plugin.import.unsupportedScript": "Le langage de script \"{0}\" de {1} n'est pas pris en charge et a été ignoré.",
+  "plugin.import.unsupportedItem": "Le type d'élément \"{0}\" de {1} n'est pas pris en charge et a été ignoré.",
+  "plugin.export.authNotExported": "L'authentification {0} de {1} n'est pas exportée.",
+  "plugin.export.bodyNotExported": "Le corps {0} de {1} n'est pas exporté.",
+  "plugin.export.unsafeFileName": "Le plugin a renvoyé un nom de fichier dangereux : {0}.",
+  "plugin.export.noFile": "Le plugin n'a renvoyé aucun fichier."
 }

@@ -3206,6 +3206,21 @@ public static class Strings
     /// <summary>Open the workspace to approve its plugins.</summary>
     public static string PluginCatalogOpenWorkspace => Localizer.Pick("Open the workspace to approve its plugins.", "Ouvrez l'espace de travail pour approuver ses plugins.");
 
+    /// <summary>Authentication {0} of {1} is not exported.</summary>
+    public static string PluginExportAuthNotExported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Authentication {0} of {1} is not exported.", "L'authentification {0} de {1} n'est pas exportée."), a0, a1);
+
+    /// <summary>The {0} body of {1} is not exported.</summary>
+    public static string PluginExportBodyNotExported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The {0} body of {1} is not exported.", "Le corps {0} de {1} n'est pas exporté."), a0, a1);
+
+    /// <summary>The plugin returned no file.</summary>
+    public static string PluginExportNoFile => Localizer.Pick("The plugin returned no file.", "Le plugin n'a renvoyé aucun fichier.");
+
+    /// <summary>The plugin returned an unsafe file name: {0}.</summary>
+    public static string PluginExportUnsafeFileName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned an unsafe file name: {0}.", "Le plugin a renvoyé un nom de fichier dangereux : {0}."), a0);
+
     /// <summary>yaapic.http.send is only available to authentication methods.</summary>
     public static string PluginHostAuthOnly => Localizer.Pick("yaapic.http.send is only available to authentication methods.", "yaapic.http.send n'est disponible que pour les méthodes d'authentification.");
 
@@ -3254,6 +3269,30 @@ public static class Strings
     /// <summary>A wildcard needs at least two labels after it: {0}.</summary>
     public static string PluginHostWildcardLabels(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard needs at least two labels after it: {0}.", "Un joker doit être suivi d'au moins deux labels : {0}."), a0);
+
+    /// <summary>Unsupported authentication kind "{0}" in {1} was replaced by none.</summary>
+    public static string PluginImportUnsupportedAuth(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported authentication kind \"{0}\" in {1} was replaced by none.", "Le type d'authentification \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun."), a0, a1);
+
+    /// <summary>Unsupported body kind "{0}" in {1} was replaced by none.</summary>
+    public static string PluginImportUnsupportedBody(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported body kind \"{0}\" in {1} was replaced by none.", "Le type de corps \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun."), a0, a1);
+
+    /// <summary>Unsupported item type "{0}" in {1} was skipped.</summary>
+    public static string PluginImportUnsupportedItem(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported item type \"{0}\" in {1} was skipped.", "Le type d'élément \"{0}\" de {1} n'est pas pris en charge et a été ignoré."), a0, a1);
+
+    /// <summary>Unsupported method "{0}" in {1} was replaced by GET.</summary>
+    public static string PluginImportUnsupportedMethod(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported method \"{0}\" in {1} was replaced by GET.", "La méthode \"{0}\" de {1} n'est pas prise en charge et a été remplacée par GET."), a0, a1);
+
+    /// <summary>Unsupported script language "{0}" in {1} was ignored.</summary>
+    public static string PluginImportUnsupportedScript(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported script language \"{0}\" in {1} was ignored.", "Le langage de script \"{0}\" de {1} n'est pas pris en charge et a été ignoré."), a0, a1);
+
+    /// <summary>{0}: {1}</summary>
+    public static string PluginImportWarning(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
 
     /// <summary>{0} must be one of the choices.</summary>
     public static string PluginManifestChoiceDefault(object? a0) =>
@@ -3467,6 +3506,9 @@ public static class Strings
 
     /// <summary>The call used too much memory.</summary>
     public static string PluginRunMemory => Localizer.Pick("The call used too much memory.", "L'appel a utilisé trop de mémoire.");
+
+    /// <summary>The plugin must return an object.</summary>
+    public static string PluginRunMustReturnObject => Localizer.Pick("The plugin must return an object.", "Le plugin doit renvoyer un objet.");
 
     /// <summary>The plugin must return a string.</summary>
     public static string PluginRunMustReturnString => Localizer.Pick("The plugin must return a string.", "Le plugin doit renvoyer une chaîne.");
