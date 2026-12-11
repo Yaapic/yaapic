@@ -3179,6 +3179,10 @@ public static class Strings
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
 
+    /// <summary>Approve {0}?</summary>
+    public static string PluginApproveTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Approve {0}?", "Approuver {0} ?"), a0);
+
     /// <summary>The plugin {0} could not sign the request: {1}</summary>
     public static string PluginAuthFailed(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} could not sign the request: {1}", "Le plugin {0} n'a pas pu signer la requête : {1}"), a0, a1);
@@ -3221,6 +3225,16 @@ public static class Strings
 
     /// <summary>Open the workspace to approve its plugins.</summary>
     public static string PluginCatalogOpenWorkspace => Localizer.Pick("Open the workspace to approve its plugins.", "Ouvrez l'espace de travail pour approuver ses plugins.");
+
+    /// <summary>Yaapic {0}</summary>
+    public static string PluginCompatibility(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Yaapic {0}", "Yaapic {0}"), a0);
+
+    /// <summary>Approve and enable</summary>
+    public static string PluginConsentConfirm => Localizer.Pick("Approve and enable", "Approuver et activer");
+
+    /// <summary>Plugins run code inside Yaapic. Approve only plugins you trust. Yaapic limits what a plugin can reach, but an authentication plugin sees the requests it signs and the values of its fields, and can send them to the hosts listed here.</summary>
+    public static string PluginConsentWarning => Localizer.Pick("Plugins run code inside Yaapic. Approve only plugins you trust. Yaapic limits what a plugin can reach, but an authentication plugin sees the requests it signs and the values of its fields, and can send them to the hosts listed here.", "Les extensions exécutent du code dans Yaapic. N'approuvez que des extensions de confiance. Yaapic limite ce qu'une extension peut atteindre, mais une extension d'authentification voit les requêtes qu'elle signe et les valeurs de ses champs, et peut les envoyer aux hôtes listés ici.");
 
     /// <summary>Authentication {0} of {1} is not exported.</summary>
     public static string PluginExportAuthNotExported(object? a0, object? a1) =>
@@ -3286,6 +3300,10 @@ public static class Strings
     public static string PluginHostWildcardLabels(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard needs at least two labels after it: {0}.", "Un joker doit être suivi d'au moins deux labels : {0}."), a0);
 
+    /// <summary>{0} (new)</summary>
+    public static string PluginHostNew(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} (new)", "{0} (nouveau)"), a0);
+
     /// <summary>Unsupported authentication kind "{0}" in {1} was replaced by none.</summary>
     public static string PluginImportUnsupportedAuth(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported authentication kind \"{0}\" in {1} was replaced by none.", "Le type d'authentification \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun."), a0, a1);
@@ -3309,6 +3327,53 @@ public static class Strings
     /// <summary>{0}: {1}</summary>
     public static string PluginImportWarning(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
+
+    /// <summary>Cannot install this plugin</summary>
+    public static string PluginInstallCannotTitle => Localizer.Pick("Cannot install this plugin", "Impossible d'installer cette extension");
+
+    /// <summary>Plugin {0} {1} installed.</summary>
+    public static string PluginInstallDone(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Plugin {0} {1} installed.", "Extension {0} {1} installée."), a0, a1);
+
+    /// <summary>Choose a plugin package</summary>
+    public static string PluginInstallPick => Localizer.Pick("Choose a plugin package", "Choisir un paquet d'extension");
+
+    /// <summary>Downgrade {0} from {1} to {2}?</summary>
+    public static string PluginInstallTitleDowngrade(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Downgrade {0} from {1} to {2}?", "Revenir de {1} à {2} pour {0} ?"), a0, a1, a2);
+
+    /// <summary>Install {0}?</summary>
+    public static string PluginInstallTitleNew(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Install {0}?", "Installer {0} ?"), a0);
+
+    /// <summary>Reinstall {0}?</summary>
+    public static string PluginInstallTitleReinstall(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Reinstall {0}?", "Réinstaller {0} ?"), a0);
+
+    /// <summary>Update {0} from {1} to {2}?</summary>
+    public static string PluginInstallTitleUpdate(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Update {0} from {1} to {2}?", "Mettre à jour {0} de {1} vers {2} ?"), a0, a1, a2);
+
+    /// <summary>Authentication</summary>
+    public static string PluginKindAuth => Localizer.Pick("Authentication", "Authentification");
+
+    /// <summary>Code generator</summary>
+    public static string PluginKindCodeGenerator => Localizer.Pick("Code generator", "Générateur de code");
+
+    /// <summary>Exporter</summary>
+    public static string PluginKindExporter => Localizer.Pick("Exporter", "Exporteur");
+
+    /// <summary>Importer</summary>
+    public static string PluginKindImporter => Localizer.Pick("Importer", "Importeur");
+
+    /// <summary>Snippet</summary>
+    public static string PluginKindSnippet => Localizer.Pick("Snippet", "Extrait");
+
+    /// <summary>For me</summary>
+    public static string PluginLocationUser => Localizer.Pick("For me", "Pour moi");
+
+    /// <summary>Workspace</summary>
+    public static string PluginLocationWorkspace => Localizer.Pick("Workspace", "Espace de travail");
 
     /// <summary>You also have this plugin installed for you; your copy will be used.</summary>
     public static string PluginManagerAlsoUser => Localizer.Pick("You also have this plugin installed for you; your copy will be used.", "Vous avez aussi installé ce plugin pour vous ; votre copie sera utilisée.");
@@ -3452,6 +3517,9 @@ public static class Strings
     public static string PluginNetNotAbsolute(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The URL must be absolute: {0}.", "L'URL doit être absolue : {0}."), a0);
 
+    /// <summary>No network access</summary>
+    public static string PluginNoNetwork => Localizer.Pick("No network access", "Aucun accès réseau");
+
     /// <summary>Two files differ only by case: {0} and {1}.</summary>
     public static string PluginPkgCaseDuplicate(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Two files differ only by case: {0} and {1}.", "Deux fichiers ne diffèrent que par la casse : {0} et {1}."), a0, a1);
@@ -3515,12 +3583,19 @@ public static class Strings
     /// <summary>The plugin has more than 200 files.</summary>
     public static string PluginPkgTooManyFiles => Localizer.Pick("The plugin has more than 200 files.", "Le plugin a plus de 200 fichiers.");
 
+    /// <summary>{0} (not verified)</summary>
+    public static string PluginPublisherNotVerified(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} (not verified)", "{0} (non vérifié)"), a0);
+
     /// <summary>Invalid version comparator: {0}.</summary>
     public static string PluginRangeComparator(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid version comparator: {0}.", "Comparateur de version invalide : {0}."), a0);
 
     /// <summary>A version range needs at least one comparator such as &gt;=1.0.0.</summary>
     public static string PluginRangeEmpty => Localizer.Pick("A version range needs at least one comparator such as >=1.0.0.", "Une plage de versions a besoin d'au moins un comparateur, comme >=1.0.0.");
+
+    /// <summary>This deletes the plugin from the workspace; commit the change to remove it for your team.</summary>
+    public static string PluginRemoveWorkspace => Localizer.Pick("This deletes the plugin from the workspace; commit the change to remove it for your team.", "Cela supprime l'extension de l'espace de travail ; validez la modification pour la retirer à votre équipe.");
 
     /// <summary>The plugin {0} failed: {1}</summary>
     public static string PluginRunFailed(object? a0, object? a1) =>
@@ -3550,6 +3625,48 @@ public static class Strings
     /// <summary>The plugin returned more than {0}.</summary>
     public static string PluginRuntimeResultTooLarge(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned more than {0}.", "Le plugin a renvoyé plus de {0}."), a0);
+
+    /// <summary>Conflict</summary>
+    public static string PluginStateConflict => Localizer.Pick("Conflict", "Conflit");
+
+    /// <summary>Disabled</summary>
+    public static string PluginStateDisabled => Localizer.Pick("Disabled", "Désactivée");
+
+    /// <summary>Enabled</summary>
+    public static string PluginStateEnabled => Localizer.Pick("Enabled", "Activée");
+
+    /// <summary>Incompatible</summary>
+    public static string PluginStateIncompatible => Localizer.Pick("Incompatible", "Incompatible");
+
+    /// <summary>Invalid</summary>
+    public static string PluginStateInvalid => Localizer.Pick("Invalid", "Invalide");
+
+    /// <summary>Needs review</summary>
+    public static string PluginStateNeedsReview => Localizer.Pick("Needs review", "À examiner");
+
+    /// <summary>Approve</summary>
+    public static string PluginsApprove => Localizer.Pick("Approve", "Approuver");
+
+    /// <summary>No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.</summary>
+    public static string PluginsEmpty => Localizer.Pick("No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.", "Aucune extension installée. Installez un fichier .yaapic-plugin ou ajoutez-en une au dossier des extensions de l'espace de travail.");
+
+    /// <summary>Enabled</summary>
+    public static string PluginsEnabled => Localizer.Pick("Enabled", "Activée");
+
+    /// <summary>Install from file...</summary>
+    public static string PluginsInstall => Localizer.Pick("Install from file...", "Installer depuis un fichier...");
+
+    /// <summary>Install for this workspace...</summary>
+    public static string PluginsInstallWorkspace => Localizer.Pick("Install for this workspace...", "Installer pour cet espace de travail...");
+
+    /// <summary>Reload</summary>
+    public static string PluginsReload => Localizer.Pick("Reload", "Recharger");
+
+    /// <summary>Remove</summary>
+    public static string PluginsRemove => Localizer.Pick("Remove", "Supprimer");
+
+    /// <summary>Plugins</summary>
+    public static string PluginsTitle => Localizer.Pick("Plugins", "Extensions");
 
     /// <summary>Duplicate type {0}</summary>
     public static string ProtoDuplicateType(object? a0) =>

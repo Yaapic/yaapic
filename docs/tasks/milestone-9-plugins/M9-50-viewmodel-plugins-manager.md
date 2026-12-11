@@ -1,6 +1,6 @@
 # M9-50: ViewModel: plugins manager and consent
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-49
 
@@ -51,12 +51,12 @@ The shell section and palette (M9-52), the views (M9-54, M9-56).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Plugins/` with the in-memory stores, a fake reader and a recording dialog service: load lists
+- [x] Tests in `Yaapic.ViewModels.Tests/Plugins/` with the in-memory stores, a fake reader and a recording dialog service: load lists
   plugins with every text; empty state; install new (consent shown with contributions and hosts; cancel changes nothing; confirm
   installs, selects and logs); update and downgrade titles; a package with problems shows them and does not install; install for the
   workspace disabled without a workspace; approve with a new host flagged; toggle enabled and its revert on failure; remove for me and
   for the workspace (extra confirmation); selection kept across reload; `ConfirmPluginAsync` default falls back to `ConfirmAsync`.
-- [ ] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps still build.
+- [x] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps still build.
 
 ## Suggested commit message
 
