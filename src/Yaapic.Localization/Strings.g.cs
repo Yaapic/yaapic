@@ -248,6 +248,12 @@ public static class Strings
     public static string AiReviewUnknownVariables(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Variables not defined here: {0}", "Variables non définies ici : {0}"), a0);
 
+    /// <summary>API key</summary>
+    public static string AiSettingsApiKey => Localizer.Pick("API key", "Clé d’API");
+
+    /// <summary>Base URL</summary>
+    public static string AiSettingsBaseUrl => Localizer.Pick("Base URL", "URL de base");
+
     /// <summary>Enter an absolute http or https URL.</summary>
     public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
 
@@ -269,8 +275,17 @@ public static class Strings
     public static string AiSettingsContactTitle(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Contact {0}?", "Contacter {0} ?"), a0);
 
+    /// <summary>Cost (optional)</summary>
+    public static string AiSettingsCost => Localizer.Pick("Cost (optional)", "Coût (facultatif)");
+
+    /// <summary>Response excerpt (KiB)</summary>
+    public static string AiSettingsExcerptKb => Localizer.Pick("Response excerpt (KiB)", "Extrait de la réponse (Kio)");
+
     /// <summary>The response excerpt must be between 0 and 65536 bytes.</summary>
     public static string AiSettingsExcerptRange => Localizer.Pick("The response excerpt must be between 0 and 65536 bytes.", "L’extrait de réponse doit faire entre 0 et 65536 octets.");
+
+    /// <summary>Input price per million tokens</summary>
+    public static string AiSettingsInputPrice => Localizer.Pick("Input price per million tokens", "Prix d’entrée par million de jetons");
 
     /// <summary>Enter an API key first.</summary>
     public static string AiSettingsKeyMissing => Localizer.Pick("Enter an API key first.", "Saisissez d’abord une clé d’API.");
@@ -278,12 +293,36 @@ public static class Strings
     /// <summary>The provider refused the key.</summary>
     public static string AiSettingsKeyRefused => Localizer.Pick("The provider refused the key.", "Le fournisseur a refusé la clé.");
 
+    /// <summary>A key is stored for this provider.</summary>
+    public static string AiSettingsKeyStored => Localizer.Pick("A key is stored for this provider.", "Une clé est enregistrée pour ce fournisseur.");
+
+    /// <summary>Limits and privacy</summary>
+    public static string AiSettingsLimits => Localizer.Pick("Limits and privacy", "Limites et confidentialité");
+
+    /// <summary>Load models</summary>
+    public static string AiSettingsLoadModels => Localizer.Pick("Load models", "Charger les modèles");
+
+    /// <summary>Max output tokens</summary>
+    public static string AiSettingsMaxOutputTokens => Localizer.Pick("Max output tokens", "Jetons de sortie max.");
+
     /// <summary>Max output tokens must be between 256 and 64000.</summary>
     public static string AiSettingsMaxOutputTokensRange => Localizer.Pick("Max output tokens must be between 256 and 64000.", "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.");
+
+    /// <summary>Model</summary>
+    public static string AiSettingsModel => Localizer.Pick("Model", "Modèle");
 
     /// <summary>Model list not available: {0}</summary>
     public static string AiSettingsModelListFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Model list not available: {0}", "Liste des modèles indisponible : {0}"), a0);
+
+    /// <summary>Open vault...</summary>
+    public static string AiSettingsOpenVault => Localizer.Pick("Open vault...", "Ouvrir le coffre...");
+
+    /// <summary>Output price per million tokens</summary>
+    public static string AiSettingsOutputPrice => Localizer.Pick("Output price per million tokens", "Prix de sortie par million de jetons");
+
+    /// <summary>Show what will be sent before each message</summary>
+    public static string AiSettingsPreviewEach => Localizer.Pick("Show what will be sent before each message", "Afficher ce qui sera envoyé avant chaque message");
 
     /// <summary>Enter a price as a number, or leave it empty.</summary>
     public static string AiSettingsPriceInvalid => Localizer.Pick("Enter a price as a number, or leave it empty.", "Saisissez un prix sous forme de nombre, ou laissez vide.");
@@ -291,14 +330,41 @@ public static class Strings
     /// <summary>A price cannot be negative.</summary>
     public static string AiSettingsPriceNegative => Localizer.Pick("A price cannot be negative.", "Un prix ne peut pas être négatif.");
 
+    /// <summary>Provider</summary>
+    public static string AiSettingsProvider => Localizer.Pick("Provider", "Fournisseur");
+
+    /// <summary>Remove key</summary>
+    public static string AiSettingsRemoveKey => Localizer.Pick("Remove key", "Supprimer la clé");
+
     /// <summary>The assistant stops working with this provider until you enter a key again.</summary>
     public static string AiSettingsRemoveKeyMessage => Localizer.Pick("The assistant stops working with this provider until you enter a key again.", "L’assistant ne fonctionnera plus avec ce fournisseur tant que vous n’aurez pas saisi une nouvelle clé.");
 
     /// <summary>Remove the API key?</summary>
     public static string AiSettingsRemoveKeyTitle => Localizer.Pick("Remove the API key?", "Supprimer la clé d’API ?");
 
+    /// <summary>Save key</summary>
+    public static string AiSettingsSaveKey => Localizer.Pick("Save key", "Enregistrer la clé");
+
+    /// <summary>Off for this workspace</summary>
+    public static string AiSettingsStatusOff => Localizer.Pick("Off for this workspace", "Désactivé pour cet espace de travail");
+
+    /// <summary>On for this workspace</summary>
+    public static string AiSettingsStatusOn => Localizer.Pick("On for this workspace", "Activé pour cet espace de travail");
+
+    /// <summary>Test connection</summary>
+    public static string AiSettingsTestConnection => Localizer.Pick("Test connection", "Tester la connexion");
+
     /// <summary>The provider did not answer in time.</summary>
     public static string AiSettingsTimedOut => Localizer.Pick("The provider did not answer in time.", "Le fournisseur n’a pas répondu à temps.");
+
+    /// <summary>AI assistant settings</summary>
+    public static string AiSettingsTitle => Localizer.Pick("AI assistant settings", "Paramètres de l’assistant IA");
+
+    /// <summary>Turn off</summary>
+    public static string AiSettingsTurnOff => Localizer.Pick("Turn off", "Désactiver");
+
+    /// <summary>Turn on</summary>
+    public static string AiSettingsTurnOn => Localizer.Pick("Turn on", "Activer");
 
     /// <summary>The provider cannot be reached.</summary>
     public static string AiSettingsUnreachable => Localizer.Pick("The provider cannot be reached.", "Le fournisseur est injoignable.");

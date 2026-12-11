@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     private bool _closeConfirmed;
     private bool _closePending;
     private bool _dialogOpen;
+    private bool _aiSettingsOpen;
     private Views.DetachedViewWindow? _monitorsWindow;
     private const double ConsoleReservedHeight = 300;
     private const VirtualKey ConsoleToggleKey = (VirtualKey)0xC0;
@@ -85,6 +86,7 @@ public sealed partial class MainWindow : Window
                 _viewModel.EnvironmentsRequested -= OnEnvironmentsRequested;
                 _viewModel.CertificatesRequested -= OnCertificatesRequested;
                 _viewModel.JwtDecoderRequested -= OnJwtDecoderRequested;
+                _viewModel.AiSettingsRequested -= OnAiSettingsRequested;
                 _viewModel.ImportRequested -= OnImportRequested;
                 _viewModel.ExportRequested -= OnExportRequested;
                 _viewModel.Vault.SetupRequested -= OnVaultRequested;
@@ -102,6 +104,7 @@ public sealed partial class MainWindow : Window
                 _viewModel.EnvironmentsRequested += OnEnvironmentsRequested;
                 _viewModel.CertificatesRequested += OnCertificatesRequested;
                 _viewModel.JwtDecoderRequested += OnJwtDecoderRequested;
+                _viewModel.AiSettingsRequested += OnAiSettingsRequested;
                 _viewModel.ImportRequested += OnImportRequested;
                 _viewModel.ExportRequested += OnExportRequested;
                 _viewModel.Vault.SetupRequested += OnVaultRequested;
@@ -519,7 +522,7 @@ public sealed partial class MainWindow : Window
 
     private async void OnVaultRequested(object? sender, EventArgs e)
     {
-        if (_viewModel is null || _dialogOpen)
+        if (_viewModel is null || (_dialogOpen && !_aiSettingsOpen))
         {
             return;
         }
@@ -531,12 +534,13 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
-            _dialogOpen = false;
+            _dialogOpen = _aiSettingsOpen;
         }
     }
 
     private Task ShowVaultDialogAsync(ShellViewModel shell) =>
-        new Views.VaultDialog(shell.Vault) { XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme }.ShowAsync().AsTask();
+        Services.WinUIDialogService.NestedAsync(
+            () => new Views.VaultDialog(shell.Vault) { XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme }.ShowAsync().AsTask());
 
     private async void OnCertificatesRequested(object? sender, EventArgs e)
     {
@@ -618,6 +622,28 @@ public sealed partial class MainWindow : Window
     }
 
     private void OnUpdatesClick(object sender, RoutedEventArgs e) => OnUpdatesRequested(sender, EventArgs.Empty);
+
+    private async void OnAiSettingsRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is not { } shell || _dialogOpen)
+        {
+            return;
+        }
+
+        _dialogOpen = true;
+        _aiSettingsOpen = true;
+        try
+        {
+            var settings = shell.CreateAiSettings();
+            await settings.LoadAsync(CancellationToken.None);
+            await Views.AiSettingsDialog.RunAsync(settings, Root.XamlRoot, Root.RequestedTheme);
+        }
+        finally
+        {
+            _aiSettingsOpen = false;
+            _dialogOpen = false;
+        }
+    }
 
     private async void OnUpdatesRequested(object? sender, EventArgs e)
     {

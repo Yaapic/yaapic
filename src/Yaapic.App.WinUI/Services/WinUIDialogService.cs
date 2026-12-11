@@ -10,10 +10,46 @@ using Yaapic.UI.Abstractions.Plugins;
 
 namespace Yaapic.App.WinUI.Services;
 
+/// <summary>A dialog that hides while another dialog is shown, then comes back (WinUI shows one ContentDialog at a time).</summary>
+internal interface ISuspendableDialog
+{
+    /// <summary>Hides the dialog and completes once it is hidden.</summary>
+    /// <returns>A task completing when the dialog is closed.</returns>
+    Task SuspendAsync();
+
+    /// <summary>Lets the owner show the dialog again.</summary>
+    void Resume();
+}
+
 /// <summary>Shows the ViewModel confirmation prompts as <see cref="ContentDialog"/>s on the Yaapic window the user is in.</summary>
 public sealed class WinUIDialogService : IDialogService
 {
     private readonly Func<Window> _owner;
+
+    /// <summary>Gets or sets the dialog currently open that nested dialogs must hide first.</summary>
+    internal static ISuspendableDialog? Foreground { get; set; }
+
+    /// <summary>Runs a dialog, hiding the foreground dialog while it is shown.</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="show">Shows the dialog.</param>
+    /// <returns>The result of <paramref name="show"/>.</returns>
+    internal static async Task<T> NestedAsync<T>(Func<Task<T>> show)
+    {
+        if (Foreground is not { } parent)
+        {
+            return await show();
+        }
+
+        await parent.SuspendAsync();
+        try
+        {
+            return await show();
+        }
+        finally
+        {
+            parent.Resume();
+        }
+    }
 
     /// <summary>Creates the service.</summary>
     /// <param name="owner">Returns the window that owns the dialogs and the file pickers, evaluated at each call.</param>
@@ -28,7 +64,7 @@ public sealed class WinUIDialogService : IDialogService
         await ShowAsync(new ContentDialog
         {
             Title = title,
-            Content = Body(message),
+            Content = new ScrollViewer { MaxHeight = 360, Content = Body(message) },
             PrimaryButtonText = Strings.CommonContinue,
             PrimaryButtonStyle = (Style)Application.Current.Resources["YaapicPrimaryButtonStyle"],
             CloseButtonText = Strings.CommonCancel,
@@ -204,6 +240,6 @@ public sealed class WinUIDialogService : IDialogService
         DialogButtons.Normalize(dialog);
         // A dialog is hosted in a popup layer that ignores the window content theme override.
         dialog.RequestedTheme = ((FrameworkElement)root.Content).RequestedTheme;
-        return await dialog.ShowAsync();
+        return await NestedAsync(() => dialog.ShowAsync().AsTask());
     }
 }
