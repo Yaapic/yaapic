@@ -40,7 +40,7 @@ public sealed class AssistantPanelViewModelTests
     private AssistantPanelViewModel Make() => new(
         _service, _contexts,
         () => new AiEditorState(HttpRequestDefinition.Create("R"), null, null, [], []),
-        _dialogs, _time);
+        _dialogs, new FakeProposalTarget(), _time);
 
     private async Task<AssistantPanelViewModel> MakeReadyAsync(AiSettings? settings = null)
     {

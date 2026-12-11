@@ -1555,5 +1555,10 @@
   "ai.panel.outputLimit": "La réponse a atteint la limite de sortie ({0} jetons).",
   "ai.panel.tokensUnknown": "Jetons : inconnus",
   "ai.panel.tokens": "Jetons : {0} en entrée, {1} en sortie (conversation : {2} en entrée, {3} en sortie)",
-  "ai.panel.cost": "Coût : ~{0}"
+  "ai.panel.cost": "Coût : ~{0}",
+  "ai.preview.header": "Vers {0}, modèle {1}",
+  "ai.preview.redactions": "{0} valeurs masquées",
+  "ai.preview.summary": "{0} caractères, environ {1} jetons, {2} valeurs masquées",
+  "ai.preview.history": "{0} messages précédents sont inclus",
+  "ai.review.unknownVariables": "Variables non définies ici : {0}"
 }

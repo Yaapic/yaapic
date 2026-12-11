@@ -1555,5 +1555,10 @@
   "ai.panel.outputLimit": "The answer reached the output limit ({0} tokens).",
   "ai.panel.tokensUnknown": "Tokens: unknown",
   "ai.panel.tokens": "Tokens: {0} in, {1} out (conversation: {2} in, {3} out)",
-  "ai.panel.cost": "Cost: ~{0}"
+  "ai.panel.cost": "Cost: ~{0}",
+  "ai.preview.header": "To {0}, model {1}",
+  "ai.preview.redactions": "{0} values hidden",
+  "ai.preview.summary": "{0} characters, about {1} tokens, {2} values hidden",
+  "ai.preview.history": "{0} earlier messages are included",
+  "ai.review.unknownVariables": "Variables not defined here: {0}"
 }

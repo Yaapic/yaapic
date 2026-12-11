@@ -18,6 +18,7 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
     private readonly AiTaskContext _contexts;
     private readonly Func<AiEditorState> _editorState;
     private readonly IAssistantDialogs _dialogs;
+    private readonly IProposalTarget _target;
     private readonly TimeProvider _time;
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private readonly AiConversation _conversation = new();
@@ -45,16 +46,19 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
     /// <param name="contexts">The context recipes.</param>
     /// <param name="editorState">Gives what the editor shows now.</param>
     /// <param name="dialogs">The dialogs.</param>
+    /// <param name="target">Where reviewed proposals are applied.</param>
     /// <param name="time">The clock ticking the retry countdowns.</param>
     public AssistantPanelViewModel(
-        AiAssistantService service, AiTaskContext contexts, Func<AiEditorState> editorState, IAssistantDialogs dialogs, TimeProvider time)
+        AiAssistantService service, AiTaskContext contexts, Func<AiEditorState> editorState, IAssistantDialogs dialogs, IProposalTarget target,
+        TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(contexts);
         ArgumentNullException.ThrowIfNull(editorState);
         ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(target);
         ArgumentNullException.ThrowIfNull(time);
-        (_service, _contexts, _editorState, _dialogs, _time) = (service, contexts, editorState, dialogs, time);
+        (_service, _contexts, _editorState, _dialogs, _target, _time) = (service, contexts, editorState, dialogs, target, time);
         _service.ReadinessChanged += (_, _) => Post(Refresh);
         _conversation.EntriesChanged += (_, _) => Post(SyncEntries);
     }
@@ -271,7 +275,7 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
         {
             Entries.Add(new AssistantEntryViewModel(
                 list[i], _time, Post, () => _service.Settings.MaxOutputTokens,
-                p => _dialogs.ShowReviewAsync(new ProposalReviewViewModel(p)), _dialogs.SetClipboardTextAsync, RetryAsync));
+                p => _dialogs.ShowReviewAsync(new ProposalReviewViewModel(p, _target)), _dialogs.SetClipboardTextAsync, RetryAsync));
         }
 
         OnPropertyChanged(nameof(StatusText));

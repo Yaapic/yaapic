@@ -153,6 +153,22 @@ public static class Strings
     /// <summary>Tokens: unknown</summary>
     public static string AiPanelTokensUnknown => Localizer.Pick("Tokens: unknown", "Jetons : inconnus");
 
+    /// <summary>To {0}, model {1}</summary>
+    public static string AiPreviewHeader(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("To {0}, model {1}", "Vers {0}, modèle {1}"), a0, a1);
+
+    /// <summary>{0} earlier messages are included</summary>
+    public static string AiPreviewHistory(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} earlier messages are included", "{0} messages précédents sont inclus"), a0);
+
+    /// <summary>{0} values hidden</summary>
+    public static string AiPreviewRedactions(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} values hidden", "{0} valeurs masquées"), a0);
+
+    /// <summary>{0} characters, about {1} tokens, {2} values hidden</summary>
+    public static string AiPreviewSummary(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} characters, about {1} tokens, {2} values hidden", "{0} caractères, environ {1} jetons, {2} valeurs masquées"), a0, a1, a2);
+
     /// <summary>Unknown authentication kind: {0}.</summary>
     public static string AiProposalBadAuthKind(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);
@@ -206,6 +222,10 @@ public static class Strings
     /// <summary>This script is in {0}; the request uses {1}.</summary>
     public static string AiProposalWrongLanguage(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This script is in {0}; the request uses {1}.", "Ce script est en {0} ; la requête utilise {1}."), a0, a1);
+
+    /// <summary>Variables not defined here: {0}</summary>
+    public static string AiReviewUnknownVariables(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Variables not defined here: {0}", "Variables non définies ici : {0}"), a0);
 
     /// <summary>Enter an absolute http or https URL.</summary>
     public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
