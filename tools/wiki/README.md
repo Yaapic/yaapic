@@ -9,7 +9,7 @@ Everything the user wiki (`docs/wiki/`, see [ADR 0030](../../docs/adr/0030-user-
 | `sample-imports/` | A small fictional Postman v2.1 collection and a cURL command, used only by the Import and export page |
 | `Capture-Wiki.ps1` | Regenerates the screenshots of a wiki page into `docs/wiki/images` |
 | `Test-WikiLinks.ps1` | Checks the links and images of `docs/wiki/` |
-| `Publish-Wiki.ps1` | Publishes the committed `docs/wiki` pages and images to the GitHub wiki |
+| `Publish-Wiki.ps1` | Mirrors `docs/wiki` into the GitHub wiki clone, shows the diff, pushes only with `-Push` |
 | `Start-WikiApp.ps1` | Starts the published WinUI app in English and the light theme on a throw-away copy of the sample workspace, with the local servers |
 | `../screenshots/ProtocolServers/` | The local servers (not part of `Yaapic.sln`): `SampleApi.cs` is the Bookstore API |
 
@@ -95,12 +95,24 @@ Errors: missing, unreferenced, duplicated or badly named images, images without 
 ## Publish to the GitHub wiki
 
 ```powershell
-git push                      # the script publishes the committed content of HEAD
-pwsh tools/wiki/Publish-Wiki.ps1 -Message 'docs: publish wiki pages W-08'
+pwsh tools/wiki/Publish-Wiki.ps1                 # dry run: clone, mirror, print git status and diff --stat, stop
+pwsh tools/wiki/Publish-Wiki.ps1 -Push           # commit "Update the wiki from <short hash>" (GPG-signed) and push
 ```
 
-**Publish-Wiki.ps1** clones `https://github.com/Yaapic/yaapic.wiki.git` into a temp folder, copies `*.md` and `images/` of `docs/wiki` (from
-`git archive`, so only committed files) over it, signs the commit with the key of `user.signingkey` (`-Gpg` points at the `gpg.exe` that
-holds it), pushes to `master` and deletes the clone. While `docs/wiki/Home.md` does not exist (until W-21) it writes a temporary Home that
-lists the sidebar pages that exist. It never deletes a page from the wiki. `-Ref` publishes another commit and `-WikiUrl` accepts a local
-bare repository for a dry run. After a push, open the new pages and check that their images return 200.
+**Dry run (default).** Clones `-Remote` (default `https://github.com/Yaapic/yaapic.wiki.git`) into `%TEMP%\yaapic-wiki-publish-<guid>`
+(or reuses `-Clone <dir>`), mirrors `docs/wiki/` into it (every file copied, wiki files absent from `docs/wiki/` deleted, `.git` never
+touched), prints `git status --short`, `git diff --stat` and the clone path, then stops. If the clone fails, the wiki does not exist yet:
+GitHub creates `yaapic.wiki.git` only after a first page is saved in the web UI, which is the product owner's action.
+Open `Home.md` in the clone and check that every image path is `images/<file>`.
+
+**Approval rule.** `-Push` is run only after the product owner explicitly approves it. It refuses when the clone has no changes, signs
+with `user.signingkey` through `-Gpg` (the `gpg.exe` that holds the key), adds no trailer and never uses `--no-gpg-sign`. Push the
+repository branch first so the wiki matches the remote; the approved command is
+`pwsh tools/wiki/Publish-Wiki.ps1 -Push`.
+
+**Post-push check.** Open the wiki Home page on GitHub and confirm the images render. If they do not, rerun with `-RawImageUrls`
+(`pwsh tools/wiki/Publish-Wiki.ps1 -RawImageUrls -Push`): it rewrites `](images/` to
+`https://raw.githubusercontent.com/wiki/Yaapic/yaapic/images/` in the clone only (ADR 0030 fallback); `docs/wiki/` is never changed.
+
+**After a later release.** Rerun `Capture-Wiki.ps1` for the changed pages, then `Test-WikiLinks.ps1 -Strict` (W-22's checks), commit
+and push the repository, then do the dry run and, once approved, `-Push`.
