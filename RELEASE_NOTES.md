@@ -1,13 +1,14 @@
 <!-- lang:en -->
-## What's new in 0.6.0
+## What's new in 0.7.0
 
-Yaapic now chains requests into flows.
+Flows are easier to build, reuse and share.
 
-- **Flows.** Build a test scenario on a canvas: send saved requests, check responses, branch on conditions, loop over a list, wait, set variables and assert. Flows are saved as files in the `flows` folder of your workspace, so they go into Git. Run one and read the results step by step, then export a JSON or JUnit report.
-- **Sub-flows.** A flow can call another flow, with its own inputs and outputs, so a chain such as "log in" is built once and reused. Calls are checked for cycles and missing flows.
-- **Run visuals.** While a flow runs, nodes and links show their state (running, passed, failed, skipped, not reached) with colours and badges, and a screen reader reads the same status. Animations follow your system's reduced-motion setting.
-- **A comfortable canvas.** Collapsible results panel, step selection that reveals the node, drag, zoom, fit to view, undo and redo, and a full keyboard mode.
-- **Flows from the command line.** `yaapic-cli flow <workspace> --flow <name>` runs a flow in a terminal or a CI job and writes a JUnit or JSON report.
+- **Export and import.** Export the open flow or all flows to a single `.flows.yaml` file (secret values blanked) and import it back, choosing Rename, Replace or Skip when a flow already exists. Sub-flows are carried along and requests are found again by path.
+- **Easier variables.** Variable names are normalised (`token` and `{{token}}` mean the same), variables set by upstream scripts and blocks are suggested as you type, and an unresolved `{{name}}` explains which block should have set it.
+- **Run details.** Select a step to see its request, status, headers and response, and read the final flow variables after a run. Send a step's request again on its own, and go back to any of the last five runs of a flow.
+- **A more capable canvas.** Drop a link on empty space to create a connected node, copy, cut and paste nodes, rectangle selection, re-target a link, align and tidy, and open a sub-flow with a breadcrumb and Back.
+- **Flow list and toolbar.** Search, rename and last-run status in the flow list, a guidance card for an empty flow, a resizable inspector panel and a compact, consistent toolbar.
+- **Fix.** The Windows app no longer crashes at start-up because of a missing toolbar style.
 
 ### Known limits
 
@@ -15,15 +16,16 @@ Yaapic now chains requests into flows.
 - Monitors and mock servers only run while Yaapic is open.
 
 <!-- lang:fr -->
-## Nouveautés de la 0.6.0
+## Nouveautés de la 0.7.0
 
-Yaapic enchaîne maintenant les requêtes en flows.
+Les flows sont plus faciles à construire, réutiliser et partager.
 
-- **Flows.** Construisez un scénario de test sur un canevas : envoyez des requêtes enregistrées, vérifiez les réponses, branchez selon des conditions, bouclez sur une liste, attendez, définissez des variables et faites des assertions. Les flows sont enregistrés comme fichiers dans le dossier `flows` de votre espace de travail et peuvent donc aller dans Git. Lancez-en un, lisez les résultats étape par étape, puis exportez un rapport JSON ou JUnit.
-- **Sous-flows.** Un flow peut en appeler un autre, avec ses propres entrées et sorties : une chaîne comme « se connecter » se construit une fois et se réutilise. Les appels sont vérifiés (cycles, flows manquants).
-- **Visuels d'exécution.** Pendant l'exécution, les nœuds et les liens montrent leur état (en cours, réussi, échoué, ignoré, non atteint) par des couleurs et des pastilles, et un lecteur d'écran lit le même état. Les animations suivent le réglage de réduction des animations du système.
-- **Un canevas confortable.** Panneau de résultats repliable, sélection d'une étape qui révèle le nœud, glisser, zoom, ajuster à la vue, annuler et rétablir, et un mode clavier complet.
-- **Les flows en ligne de commande.** `yaapic-cli flow <espace> --flow <nom>` exécute un flow dans un terminal ou un job CI et écrit un rapport JUnit ou JSON.
+- **Export et import.** Exportez le flow ouvert ou tous les flows dans un seul fichier `.flows.yaml` (valeurs secrètes vidées) et réimportez-le en choisissant Renommer, Remplacer ou Ignorer quand un flow existe déjà. Les sous-flows suivent et les requêtes sont retrouvées par chemin.
+- **Variables plus simples.** Les noms de variables sont normalisés (`token` et `{{token}}` sont équivalents), les variables définies par les scripts et blocs en amont sont suggérées à la saisie, et un `{{nom}}` non résolu explique quel bloc aurait dû le définir.
+- **Détails d'exécution.** Sélectionnez une étape pour voir sa requête, son statut, ses en-têtes et sa réponse, et lisez les variables finales du flow après une exécution. Renvoyez la requête d'une étape seule et revenez à l'une des cinq dernières exécutions d'un flow.
+- **Un canevas plus capable.** Relâchez un lien dans le vide pour créer un nœud connecté, copier, couper et coller des nœuds, sélection par rectangle, re-cibler un lien, aligner et ranger, ouvrir un sous-flow avec un fil d'Ariane et Retour.
+- **Liste des flows et barre d'outils.** Recherche, renommage et dernier résultat dans la liste, carte d'aide pour un flow vide, panneau d'inspection redimensionnable et barre d'outils compacte et cohérente.
+- **Correctif.** L'application Windows ne plante plus au démarrage à cause d'un style de barre d'outils manquant.
 
 ### Limites connues
 
