@@ -1481,5 +1481,11 @@
   "auth.pluginUnavailable": "The plugin {0} that signs this request is not installed or not enabled.",
   "auth.pluginUnavailableChoice": "Unavailable: {0}/{1}",
   "auth.kindBasic": "Basic Auth",
-  "auth.kindBearer": "Bearer Token"
+  "auth.kindBearer": "Bearer Token",
+  "ai.settings.useHttps": "Use https for a remote provider.",
+  "ai.settings.baseUrlInvalid": "Enter an absolute http or https URL.",
+  "ai.settings.maxOutputTokensRange": "Max output tokens must be between 256 and 64000.",
+  "ai.settings.excerptRange": "The response excerpt must be between 0 and 65536 bytes.",
+  "ai.settings.priceNegative": "A price cannot be negative.",
+  "ai.settings.chooseModel": "Choose a model."
 }

@@ -31,6 +31,24 @@ public static class Strings
     /// <summary>Teal</summary>
     public static string AccentTeal => Localizer.Pick("Teal", "Turquoise");
 
+    /// <summary>Enter an absolute http or https URL.</summary>
+    public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
+
+    /// <summary>Choose a model.</summary>
+    public static string AiSettingsChooseModel => Localizer.Pick("Choose a model.", "Choisissez un modèle.");
+
+    /// <summary>The response excerpt must be between 0 and 65536 bytes.</summary>
+    public static string AiSettingsExcerptRange => Localizer.Pick("The response excerpt must be between 0 and 65536 bytes.", "L’extrait de réponse doit faire entre 0 et 65536 octets.");
+
+    /// <summary>Max output tokens must be between 256 and 64000.</summary>
+    public static string AiSettingsMaxOutputTokensRange => Localizer.Pick("Max output tokens must be between 256 and 64000.", "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.");
+
+    /// <summary>A price cannot be negative.</summary>
+    public static string AiSettingsPriceNegative => Localizer.Pick("A price cannot be negative.", "Un prix ne peut pas être négatif.");
+
+    /// <summary>Use https for a remote provider.</summary>
+    public static string AiSettingsUseHttps => Localizer.Pick("Use https for a remote provider.", "Utilisez https pour un fournisseur distant.");
+
     /// <summary>Add to</summary>
     public static string AuthAddTo => Localizer.Pick("Add to", "Ajouter à");
 
