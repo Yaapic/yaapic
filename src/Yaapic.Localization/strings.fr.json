@@ -1374,5 +1374,19 @@
   "plugin.manifest.choiceDefault": "{0} doit être l'un des choix.",
   "plugin.manifest.prefix": "{0} doit faire de 2 à 30 minuscules ou chiffres, en commençant par une lettre.",
   "plugin.manifest.phase": "{0} doit valoir any, preRequest ou postResponse.",
-  "plugin.manifest.snippetCode": "{0} a besoin de code javascript ou lua."
+  "plugin.manifest.snippetCode": "{0} a besoin de code javascript ou lua.",
+  "plugin.pkg.pathEmpty": "Chemin non sûr dans le plugin : {0}. Les chemins et leurs segments ne peuvent pas être vides.",
+  "plugin.pkg.pathDot": "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir de segment « . » ou « .. ».",
+  "plugin.pkg.pathLeadingSlash": "Chemin non sûr dans le plugin : {0}. Les chemins doivent être relatifs, sans « / » initial.",
+  "plugin.pkg.pathDrive": "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas commencer par une lettre de lecteur.",
+  "plugin.pkg.pathBackslash": "Chemin non sûr dans le plugin : {0}. Les chemins utilisent « / » comme séparateur, jamais « \\ ».",
+  "plugin.pkg.pathChar": "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir : * ? \" < > | ni de caractère de contrôle.",
+  "plugin.pkg.pathSegmentLong": "Chemin non sûr dans le plugin : {0}. Les segments font au plus 100 caractères.",
+  "plugin.pkg.pathLong": "Chemin non sûr dans le plugin : {0}. Les chemins font au plus 260 caractères.",
+  "plugin.pkg.pathReserved": "Chemin non sûr dans le plugin : {0}. Les noms réservés de Windows (CON, PRN, AUX, NUL, COM1-9, LPT1-9) sont interdits.",
+  "plugin.pkg.caseDuplicate": "Deux fichiers ne diffèrent que par la casse : {0} et {1}.",
+  "plugin.pkg.tooManyFiles": "Le plugin a plus de 200 fichiers.",
+  "plugin.pkg.tooLarge": "Le plugin dépasse 10 Mio.",
+  "plugin.pkg.fileTooLarge": "{0} dépasse 5 Mio.",
+  "plugin.pkg.noManifest": "Le plugin n'a pas de plugin.yaml à sa racine."
 }

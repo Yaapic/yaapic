@@ -3338,6 +3338,59 @@ public static class Strings
     public static string PluginNetNotAbsolute(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The URL must be absolute: {0}.", "L'URL doit être absolue : {0}."), a0);
 
+    /// <summary>Two files differ only by case: {0} and {1}.</summary>
+    public static string PluginPkgCaseDuplicate(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Two files differ only by case: {0} and {1}.", "Deux fichiers ne diffèrent que par la casse : {0} et {1}."), a0, a1);
+
+    /// <summary>{0} is larger than 5 MiB.</summary>
+    public static string PluginPkgFileTooLarge(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is larger than 5 MiB.", "{0} dépasse 5 Mio."), a0);
+
+    /// <summary>The plugin has no plugin.yaml at its root.</summary>
+    public static string PluginPkgNoManifest => Localizer.Pick("The plugin has no plugin.yaml at its root.", "Le plugin n'a pas de plugin.yaml à sa racine.");
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\'.</summary>
+    public static string PluginPkgPathBackslash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\\'.", "Chemin non sûr dans le plugin : {0}. Les chemins utilisent « / » comme séparateur, jamais « \\ »."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot contain : * ? " &lt; &gt; | or control characters.</summary>
+    public static string PluginPkgPathChar(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot contain : * ? \" < > | or control characters.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir : * ? \" < > | ni de caractère de contrôle."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot contain '.' or '..' segments.</summary>
+    public static string PluginPkgPathDot(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot contain '.' or '..' segments.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir de segment « . » ou « .. »."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot start with a drive letter.</summary>
+    public static string PluginPkgPathDrive(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot start with a drive letter.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas commencer par une lettre de lecteur."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths and their segments cannot be empty.</summary>
+    public static string PluginPkgPathEmpty(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths and their segments cannot be empty.", "Chemin non sûr dans le plugin : {0}. Les chemins et leurs segments ne peuvent pas être vides."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths must be relative, without a leading '/'.</summary>
+    public static string PluginPkgPathLeadingSlash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths must be relative, without a leading '/'.", "Chemin non sûr dans le plugin : {0}. Les chemins doivent être relatifs, sans « / » initial."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths are at most 260 characters.</summary>
+    public static string PluginPkgPathLong(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths are at most 260 characters.", "Chemin non sûr dans le plugin : {0}. Les chemins font au plus 260 caractères."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) are not allowed.</summary>
+    public static string PluginPkgPathReserved(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) are not allowed.", "Chemin non sûr dans le plugin : {0}. Les noms réservés de Windows (CON, PRN, AUX, NUL, COM1-9, LPT1-9) sont interdits."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Segments are at most 100 characters.</summary>
+    public static string PluginPkgPathSegmentLong(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Segments are at most 100 characters.", "Chemin non sûr dans le plugin : {0}. Les segments font au plus 100 caractères."), a0);
+
+    /// <summary>The plugin is larger than 10 MiB.</summary>
+    public static string PluginPkgTooLarge => Localizer.Pick("The plugin is larger than 10 MiB.", "Le plugin dépasse 10 Mio.");
+
+    /// <summary>The plugin has more than 200 files.</summary>
+    public static string PluginPkgTooManyFiles => Localizer.Pick("The plugin has more than 200 files.", "Le plugin a plus de 200 fichiers.");
+
     /// <summary>Invalid version comparator: {0}.</summary>
     public static string PluginRangeComparator(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid version comparator: {0}.", "Comparateur de version invalide : {0}."), a0);

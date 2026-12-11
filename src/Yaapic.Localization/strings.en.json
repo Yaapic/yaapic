@@ -1374,5 +1374,19 @@
   "plugin.manifest.choiceDefault": "{0} must be one of the choices.",
   "plugin.manifest.prefix": "{0} must be 2 to 30 lower-case letters or digits, starting with a letter.",
   "plugin.manifest.phase": "{0} must be any, preRequest or postResponse.",
-  "plugin.manifest.snippetCode": "{0} needs javascript or lua code."
+  "plugin.manifest.snippetCode": "{0} needs javascript or lua code.",
+  "plugin.pkg.pathEmpty": "Unsafe path in the plugin: {0}. Paths and their segments cannot be empty.",
+  "plugin.pkg.pathDot": "Unsafe path in the plugin: {0}. Paths cannot contain '.' or '..' segments.",
+  "plugin.pkg.pathLeadingSlash": "Unsafe path in the plugin: {0}. Paths must be relative, without a leading '/'.",
+  "plugin.pkg.pathDrive": "Unsafe path in the plugin: {0}. Paths cannot start with a drive letter.",
+  "plugin.pkg.pathBackslash": "Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\\'.",
+  "plugin.pkg.pathChar": "Unsafe path in the plugin: {0}. Paths cannot contain : * ? \" < > | or control characters.",
+  "plugin.pkg.pathSegmentLong": "Unsafe path in the plugin: {0}. Segments are at most 100 characters.",
+  "plugin.pkg.pathLong": "Unsafe path in the plugin: {0}. Paths are at most 260 characters.",
+  "plugin.pkg.pathReserved": "Unsafe path in the plugin: {0}. Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) are not allowed.",
+  "plugin.pkg.caseDuplicate": "Two files differ only by case: {0} and {1}.",
+  "plugin.pkg.tooManyFiles": "The plugin has more than 200 files.",
+  "plugin.pkg.tooLarge": "The plugin is larger than 10 MiB.",
+  "plugin.pkg.fileTooLarge": "{0} is larger than 5 MiB.",
+  "plugin.pkg.noManifest": "The plugin has no plugin.yaml at its root."
 }
