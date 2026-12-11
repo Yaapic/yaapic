@@ -144,14 +144,45 @@ public static class Strings
     /// <summary>Choose a model.</summary>
     public static string AiSettingsChooseModel => Localizer.Pick("Choose a model.", "Choisissez un modèle.");
 
+    /// <summary>Connected: {0} answered.</summary>
+    public static string AiSettingsConnected(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected: {0} answered.", "Connecté : {0} a répondu."), a0);
+
+    /// <summary>Connection failed: {0}</summary>
+    public static string AiSettingsConnectionFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connection failed: {0}", "Échec de la connexion : {0}"), a0);
+
+    /// <summary>This sends a short test message (no workspace data).</summary>
+    public static string AiSettingsContactMessage => Localizer.Pick("This sends a short test message (no workspace data).", "Cela envoie un court message de test (aucune donnée de l’espace de travail).");
+
+    /// <summary>Contact {0}?</summary>
+    public static string AiSettingsContactTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Contact {0}?", "Contacter {0} ?"), a0);
+
     /// <summary>The response excerpt must be between 0 and 65536 bytes.</summary>
     public static string AiSettingsExcerptRange => Localizer.Pick("The response excerpt must be between 0 and 65536 bytes.", "L’extrait de réponse doit faire entre 0 et 65536 octets.");
+
+    /// <summary>The provider refused the key.</summary>
+    public static string AiSettingsKeyRefused => Localizer.Pick("The provider refused the key.", "Le fournisseur a refusé la clé.");
 
     /// <summary>Max output tokens must be between 256 and 64000.</summary>
     public static string AiSettingsMaxOutputTokensRange => Localizer.Pick("Max output tokens must be between 256 and 64000.", "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.");
 
+    /// <summary>Model list not available: {0}</summary>
+    public static string AiSettingsModelListFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Model list not available: {0}", "Liste des modèles indisponible : {0}"), a0);
+
+    /// <summary>Enter a price as a number, or leave it empty.</summary>
+    public static string AiSettingsPriceInvalid => Localizer.Pick("Enter a price as a number, or leave it empty.", "Saisissez un prix sous forme de nombre, ou laissez vide.");
+
     /// <summary>A price cannot be negative.</summary>
     public static string AiSettingsPriceNegative => Localizer.Pick("A price cannot be negative.", "Un prix ne peut pas être négatif.");
+
+    /// <summary>The provider did not answer in time.</summary>
+    public static string AiSettingsTimedOut => Localizer.Pick("The provider did not answer in time.", "Le fournisseur n’a pas répondu à temps.");
+
+    /// <summary>The provider cannot be reached.</summary>
+    public static string AiSettingsUnreachable => Localizer.Pick("The provider cannot be reached.", "Le fournisseur est injoignable.");
 
     /// <summary>Use https for a remote provider.</summary>
     public static string AiSettingsUseHttps => Localizer.Pick("Use https for a remote provider.", "Utilisez https pour un fournisseur distant.");
