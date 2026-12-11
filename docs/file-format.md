@@ -54,7 +54,7 @@ body:
   variables: ""        # graphql: variables as JSON text; omitted when empty
   operationName: ""    # graphql: operation to run; omitted when empty
 auth:
-  type: none           # none | basic | bearer | apikey | oauth2 | jwt | digest | awsv4
+  type: none           # none | basic | bearer | apikey | oauth2 | jwt | digest | awsv4 | plugin
   username: ""         # basic, digest
   password: ""         # basic, digest
   token: ""            # bearer
@@ -278,6 +278,21 @@ auth:
     sessionToken: ""
     region: eu-west-1
     service: s3
+```
+
+`auth.type: plugin` (signed by a plugin authentication method, see [ADR 0033](adr/0033-plugins.md)) adds `auth.plugin` with
+`id`, `method` and `fields` (a mapping of field name to string value, written in order; `{}` when empty). A missing `plugin`
+section or an empty `id` or `method` reads as no authentication; unknown keys are ignored. An older Yaapic reads the type as
+unknown.
+
+```yaml
+auth:
+  type: plugin
+  plugin:
+    id: acme.hmac
+    method: sign
+    fields:
+      key: "{{hmacKey}}"
 ```
 
 `auth.type: digest` has no nested mapping: it reuses `auth.username` and `auth.password`. As with every auth field, keep

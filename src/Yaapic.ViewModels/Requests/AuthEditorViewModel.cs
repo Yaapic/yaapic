@@ -10,6 +10,9 @@ public sealed partial class AuthEditorViewModel : ObservableObject
 {
     private bool _loading;
 
+    // A plugin authentication has no form yet (M9-51): kept as is while the kind stays None.
+    private RequestAuth? _plugin;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsActive))]
     private AuthKind _kind;
@@ -86,7 +89,8 @@ public sealed partial class AuthEditorViewModel : ObservableObject
         _loading = true;
         try
         {
-            Kind = auth.Kind;
+            _plugin = auth.Kind == AuthKind.Plugin ? auth : null;
+            Kind = _plugin is null ? auth.Kind : AuthKind.None;
             Username = auth.Username;
             Password = auth.Password;
             Token = auth.Token;
@@ -105,7 +109,7 @@ public sealed partial class AuthEditorViewModel : ObservableObject
 
     /// <summary>Builds the domain authentication from the current state.</summary>
     /// <returns>The authentication.</returns>
-    public RequestAuth ToAuth() => new(Kind, Username, Password, Token, Key, Value, Location)
+    public RequestAuth ToAuth() => Kind == AuthKind.None && _plugin is not null ? _plugin : new(Kind, Username, Password, Token, Key, Value, Location)
     {
         OAuth2 = Kind == AuthKind.OAuth2 ? OAuth2.ToSettings() : null,
         Jwt = Kind == AuthKind.Jwt ? Jwt.ToSettings() : null,
@@ -120,6 +124,11 @@ public sealed partial class AuthEditorViewModel : ObservableObject
         base.OnPropertyChanged(e);
         if (!_loading && e.PropertyName != nameof(IsActive))
         {
+            if (e.PropertyName == nameof(Kind))
+            {
+                _plugin = null;
+            }
+
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }

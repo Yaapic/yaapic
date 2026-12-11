@@ -1,6 +1,6 @@
 # M9-46: Domain and YAML: plugin authentication
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-30
 
@@ -34,10 +34,10 @@ Signing (M9-47), the Auth tab form (M9-51).
 
 ## Acceptance criteria
 
-- [ ] Infrastructure tests: write and read back a request with plugin auth (fields order kept, `{{variables}}` kept); exact YAML text
+- [x] Infrastructure tests: write and read back a request with plugin auth (fields order kept, `{{variables}}` kept); exact YAML text
   for one example; missing section and empty id read as none; unknown keys ignored.
-- [ ] Domain and ViewModels tests: opening and saving a plugin-auth request in the editor keeps `RequestAuth.Plugin` unchanged.
-- [ ] `docs/file-format.md` documents the `plugin` auth type. Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Domain and ViewModels tests: opening and saving a plugin-auth request in the editor keeps `RequestAuth.Plugin` unchanged.
+- [x] `docs/file-format.md` documents the `plugin` auth type. Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

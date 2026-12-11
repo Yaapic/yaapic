@@ -107,4 +107,18 @@ public sealed class AuthEditorKindsTests
 
         Assert.Equal("https://auth.test/token", Assert.Single(tokens.NewTokenCalls).TokenUrl);
     }
+
+    [Fact]
+    public void Plugin_auth_shows_none_and_is_kept_on_save()
+    {
+        var plugin = None(AuthKind.Plugin) with { Plugin = new PluginAuthSettings("p", "m", [new KeyValueEntry("k", "v")]) };
+        AuthEditorViewModel vm = new();
+        vm.Load(plugin);
+        Assert.Equal(AuthKind.None, vm.Kind);
+        Assert.Same(plugin, vm.ToAuth());
+        vm.Kind = AuthKind.Bearer;
+        Assert.Equal(AuthKind.Bearer, vm.ToAuth().Kind);
+        vm.Kind = AuthKind.None;
+        Assert.Equal(RequestAuth.None, vm.ToAuth());
+    }
 }

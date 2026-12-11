@@ -1010,7 +1010,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-43](milestone-9-plugins/M9-43-core-live-plugin-contributions.md) | Core: live plugin contributions in the registries | any | M9-38, M9-40 | done |
 | [M9-44](milestone-9-plugins/M9-44-core-plugin-code-generators.md) | Core: plugin code generators | any | M9-43 | done |
 | [M9-45](milestone-9-plugins/M9-45-core-plugin-importers-and-exporters.md) | Core: plugin importers and exporters | any | M9-43 | done |
-| [M9-46](milestone-9-plugins/M9-46-domain-yaml-plugin-auth.md) | Domain and YAML: plugin authentication | any | M9-30 | todo |
+| [M9-46](milestone-9-plugins/M9-46-domain-yaml-plugin-auth.md) | Domain and YAML: plugin authentication | any | M9-30 | done |
 | [M9-47](milestone-9-plugins/M9-47-core-plugin-auth-method.md) | Core: plugin authentication method | any | M9-40, M9-43, M9-46 | todo |
 | [M9-48](milestone-9-plugins/M9-48-plugin-snippets.md) | Plugin snippets in the script editors | any | M9-43 | todo |
 | [M9-49](milestone-9-plugins/M9-49-core-plugin-manager.md) | Core: plugin manager (install, approve, enable, remove) | any | M9-38 | todo |

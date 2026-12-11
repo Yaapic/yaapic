@@ -26,4 +26,7 @@ public enum AuthKind
 
     /// <summary>AWS Signature Version 4.</summary>
     AwsV4,
+
+    /// <summary>Signed by a plugin authentication method.</summary>
+    Plugin,
 }

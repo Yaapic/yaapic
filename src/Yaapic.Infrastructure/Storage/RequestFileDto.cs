@@ -181,6 +181,18 @@ internal partial class AuthDto
     public JwtDto? Jwt { get; set; }
 
     public AwsV4Dto? Awsv4 { get; set; }
+
+    public PluginAuthDto? Plugin { get; set; }
+}
+
+[YamlObject(NamingConvention.LowerCamelCase)]
+internal partial class PluginAuthDto
+{
+    public string? Id { get; set; }
+
+    public string? Method { get; set; }
+
+    public Dictionary<string, string>? Fields { get; set; }
 }
 
 [YamlObject(NamingConvention.LowerCamelCase)]

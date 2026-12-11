@@ -26,6 +26,9 @@ public sealed record RequestAuth(
     /// <summary>The AWS Signature v4 settings, used when <c>Kind</c> is <see cref="AuthKind.AwsV4"/>.</summary>
     public AwsV4Settings? AwsV4 { get; init; }
 
+    /// <summary>The plugin authentication settings, used when <c>Kind</c> is <see cref="AuthKind.Plugin"/>.</summary>
+    public PluginAuthSettings? Plugin { get; init; }
+
     /// <summary>No authentication: every string is empty.</summary>
     public static RequestAuth None { get; } = new(AuthKind.None, "", "", "", "", "", ApiKeyLocation.Header);
 }
