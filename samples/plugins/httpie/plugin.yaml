@@ -1,0 +1,37 @@
+apiVersion: 1
+id: dev.yaapic.samples.httpie
+name: HTTPie sample
+version: 1.0.0
+publisher: Yaapic samples
+description: Generates HTTPie commands and adds two script snippets (JavaScript sample plugin).
+license: MIT
+engines:
+  yaapic: ">=0.6.0"
+runtime:
+  language: javascript
+  entry: main.js
+contributes:
+  codeGenerators:
+    - id: httpie
+      name: HTTPie
+      editorLanguage: shell
+      function: generateHttpie
+  snippets:
+    - prefix: statusok
+      name: Test that the status is 200
+      phase: postResponse
+      javascript: |
+        yaapic.test("Status is 200", () => {
+            yaapic.response.to.have.status(200);
+        });
+      lua: |
+        yaapic.test("Status is 200", function()
+            yaapic.response.to.have.status(200)
+        end)
+    - prefix: logurl
+      name: Log the request URL
+      phase: preRequest
+      javascript: |
+        console.log(yaapic.request.method + " " + yaapic.request.url.toString());
+      lua: |
+        console.log(yaapic.request.method .. " " .. yaapic.request.url.to_string())

@@ -1022,7 +1022,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-55](milestone-9-plugins/M9-55-winui-plugin-auth-form.md) | WinUI: plugin authentication form | windows X
 | [M9-56](milestone-9-plugins/M9-56-avalonia-plugins-view.md) | Avalonia: Plugins view, rail entry and consent dialog | unix | M9-52, M9-54 | todo |
 | [M9-57](milestone-9-plugins/M9-57-avalonia-plugin-auth-form.md) | Avalonia: plugin authentication form | unix | M9-52, M9-55 | todo |
-| [M9-58](milestone-9-plugins/M9-58-sample-plugins-and-end-to-end.md) | Sample plugins and end-to-end tests | any | M9-52, M9-53 | todo |
+| [M9-58](milestone-9-plugins/M9-58-sample-plugins-and-end-to-end.md) | Sample plugins and end-to-end tests | any | M9-52, M9-53 | done |
 | [M9-59](milestone-9-plugins/M9-59-plugins-docs.md) | Plugins docs | any | M9-54, M9-55, M9-56, M9-57, M9-58 | todo |
 
 ### Optional AI assistant

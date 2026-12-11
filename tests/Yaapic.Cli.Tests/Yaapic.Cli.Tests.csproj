@@ -18,6 +18,9 @@
     <Compile Include="..\Yaapic.Infrastructure.Tests\EndToEnd\FlowSamples.cs" Link="Shared\FlowSamples.cs" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\samples\plugins\**" Link="samples-plugins\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Yaapic.Cli\Yaapic.Cli.csproj" />
   </ItemGroup>
 </Project>
