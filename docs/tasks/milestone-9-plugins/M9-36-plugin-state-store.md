@@ -1,6 +1,6 @@
 # M9-36: Core and Infrastructure: plugin state store
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-31
 
@@ -35,10 +35,10 @@ Deciding states (M9-38), the manager (M9-49).
 
 ## Acceptance criteria
 
-- [ ] Core tests: `PluginStateKey` for both locations and the exception.
-- [ ] Infrastructure tests in a temporary directory: round trip; missing file -> empty; corrupt JSON -> empty; other `version` ->
+- [x] Core tests: `PluginStateKey` for both locations and the exception.
+- [x] Infrastructure tests in a temporary directory: round trip; missing file -> empty; corrupt JSON -> empty; other `version` ->
   empty; entries written sorted by key; the temp file is gone after a save; on Unix the mode is 0600 (skipped on Windows).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
