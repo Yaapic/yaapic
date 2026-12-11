@@ -116,7 +116,13 @@ public sealed class FilePluginFolderStore(string? workspaceRoot, string? userDat
         }
     }
 
-    private static async Task<PluginFolder> ReadFolderAsync(PluginLocation location, string name, string dir, CancellationToken ct)
+    /// <summary>Reads one plugin folder: its files, or the package-rule problems that stop it being read.</summary>
+    /// <param name="location">The location recorded on the result.</param>
+    /// <param name="name">The folder name.</param>
+    /// <param name="dir">The folder path.</param>
+    /// <param name="ct">The cancellation token.</param>
+    /// <returns>The folder.</returns>
+    public static async Task<PluginFolder> ReadFolderAsync(PluginLocation location, string name, string dir, CancellationToken ct)
     {
         var listed = new List<(string Path, long Size)>();
         if (!Collect(dir, dir, listed))

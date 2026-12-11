@@ -20,15 +20,18 @@ public static class HeadlessComposition
     /// <summary>Creates the services of a headless run; nothing is checked on disk.</summary>
     /// <param name="workspaceRoot">The workspace root directory.</param>
     /// <param name="overrides">The <c>YAAPIC_VAR_</c> overrides; their values are redacted from script output.</param>
+    /// <param name="userDataDirectory">Replaces the per-user data directory that holds user plugins and approvals; <see langword="null"/> for the real one.</param>
+    /// <param name="pluginConsole">Receives the console lines of plugin calls with their origin; <see langword="null"/> drops them.</param>
     /// <returns>The services; dispose them after the run.</returns>
     /// <exception cref="ArgumentException"><paramref name="workspaceRoot"/> is blank.</exception>
-    public static HeadlessRunServices Create(string workspaceRoot, IReadOnlyList<KeyValueEntry> overrides) =>
-        Create(workspaceRoot, overrides, [new QuickJsEngine(), new LuaEngine()]);
+    public static HeadlessRunServices Create(
+        string workspaceRoot, IReadOnlyList<KeyValueEntry> overrides, string? userDataDirectory = null, Action<ConsoleEntry, string>? pluginConsole = null) =>
+        Create(workspaceRoot, overrides, [new QuickJsEngine(), new LuaEngine()], null, null, userDataDirectory, pluginConsole);
 
     // The seam of the tests: other engines, transport and clock.
     internal static HeadlessRunServices Create(
         string workspaceRoot, IReadOnlyList<KeyValueEntry> overrides, IEnumerable<IScriptEngine> engines,
-        IHttpTransport? transport = null, TimeProvider? time = null)
+        IHttpTransport? transport = null, TimeProvider? time = null, string? userDataDirectory = null, Action<ConsoleEntry, string>? pluginConsole = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(workspaceRoot);
         ArgumentNullException.ThrowIfNull(overrides);
@@ -44,7 +47,7 @@ public static class HeadlessComposition
                 var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
         // The plugins get their own transport (no client certificate); the catalog is not reloaded here.
         var pluginTransport = transport ?? new HttpClientTransport(DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30));
-        var plugins = PluginStack.Create(workspaceRoot, null, pluginTransport, redactor, time, AppComposition.CreateAppInfo(), (_, _) => { });
+        var plugins = PluginStack.Create(workspaceRoot, userDataDirectory, pluginTransport, redactor, time, AppComposition.CreateAppInfo(), pluginConsole ?? ((_, _) => { }));
         var sender = new RequestSender(httpTransport, RequestAuthenticator.CreateDefault(httpTransport, tokens, time, plugins.AuthMethod));
         var registry = new ScriptEngineRegistry();
         foreach (var engine in engines)

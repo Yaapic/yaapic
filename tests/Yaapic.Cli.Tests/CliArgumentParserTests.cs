@@ -20,7 +20,7 @@ public class CliArgumentParserTests
     }
 
     [Theory]
-    [InlineData("", "missing command (expected 'run' or 'flow')")]
+    [InlineData("", "missing command (expected 'run', 'flow' or 'plugin')")]
     [InlineData("go", "unknown command 'go'")]
     [InlineData("run --folder F", "missing <workspace>")]
     [InlineData("run ws other --folder F", "unexpected argument 'other'")]
@@ -80,4 +80,36 @@ public class CliArgumentParserTests
     [Fact]
     public void Help_and_version_work_after_flow() =>
         Assert.Equal([CliCommandKind.Help, CliCommandKind.Version], [Parse("flow ws --help").Kind, Parse("flow --version").Kind]);
+
+    [Fact]
+    public void Plugin_options_and_commands_are_parsed()
+    {
+        var run = Parse("run ws --folder F --no-plugins").Run!;
+        Assert.True(run.NoPlugins);
+        Assert.False(run.TrustWorkspacePlugins);
+        Assert.True(Parse("run ws --trust-workspace-plugins --folder F").Run!.TrustWorkspacePlugins);
+        Assert.Equal(new PluginArguments(false, "p", null), Parse("plugin validate p").Plugin);
+        Assert.Equal(new PluginArguments(true, "p", "o.yaapic-plugin"), Parse("plugin pack p --output o.yaapic-plugin").Plugin);
+        Assert.Equal(new PluginArguments(true, "p", "o"), Parse("plugin pack --output=o p").Plugin);
+    }
+
+    [Theory]
+    [InlineData("run ws --folder F --no-plugins --trust-workspace-plugins", "--no-plugins and --trust-workspace-plugins cannot be used together")]
+    [InlineData("run ws --folder F --no-plugins --no-plugins", "option '--no-plugins' is given twice")]
+    [InlineData("run ws --folder F --no-plugins=1", "option '--no-plugins' takes no value")]
+    [InlineData("flow ws --flow F --no-plugins", "Option '--no-plugins' is not valid for the flow command.")]
+    [InlineData("plugin", "expected 'plugin validate <path>' or 'plugin pack <folder> [--output <file>]'")]
+    [InlineData("plugin list", "expected 'plugin validate <path>' or 'plugin pack <folder> [--output <file>]'")]
+    [InlineData("plugin validate", "missing <path>")]
+    [InlineData("plugin pack", "missing <folder>")]
+    [InlineData("plugin validate a b", "unexpected argument 'b'")]
+    [InlineData("plugin validate a --output o", "unknown option '--output'")]
+    [InlineData("plugin pack a --output", "option '--output' needs a value")]
+    [InlineData("plugin pack a --output o --output p", "option '--output' is given twice")]
+    public void Plugin_errors(string line, string error)
+    {
+        var r = Parse(line);
+        Assert.Equal(CliCommandKind.Error, r.Kind);
+        Assert.Equal(error, r.Error);
+    }
 }

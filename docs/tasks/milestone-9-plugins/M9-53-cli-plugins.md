@@ -1,6 +1,6 @@
 # M9-53: CLI: plugins in runs and the `plugin` command
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-37, M9-47, M9-52
 
@@ -35,12 +35,12 @@ Installing or approving plugins from the CLI (use the app), listing plugins.
 
 ## Acceptance criteria
 
-- [ ] `Yaapic.Cli.Tests`: parser accepts and rejects the new options and command forms; a run over a loopback server with an approved
+- [x] `Yaapic.Cli.Tests`: parser accepts and rejects the new options and command forms; a run over a loopback server with an approved
   user plugin signs the request (header checked by the server); the same run with `--no-plugins` fails that request with the message;
   an unapproved workspace plugin fails the request, and passes with `--trust-workspace-plugins` (and `plugins.json` is unchanged
   afterwards); `validate` on a valid folder, an invalid folder and a package (exit codes and output); `pack` output is identical when
   run twice and validates.
-- [ ] AOT publish of `Yaapic.Cli`: 0 IL2xxx/IL3xxx warnings; 0 warnings, XML docs, all tests green.
+- [x] AOT publish of `Yaapic.Cli`: 0 IL2xxx/IL3xxx warnings; 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

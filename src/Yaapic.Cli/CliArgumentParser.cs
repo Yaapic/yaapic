@@ -18,7 +18,9 @@ internal static class CliArgumentParser
         if (args.Contains("--version"))
             return new(CliCommandKind.Version, null, null);
         if (args.Count == 0)
-            return Fail("missing command (expected 'run' or 'flow')");
+            return Fail("missing command (expected 'run', 'flow' or 'plugin')");
+        if (args[0] == "plugin")
+            return ParsePlugin(args);
         var isFlow = args[0] == "flow";
         if (args[0] != "run" && !isFlow)
             return Fail($"unknown command '{args[0]}'");
@@ -26,6 +28,7 @@ internal static class CliArgumentParser
         string? workspace = null;
         var values = new Dictionary<string, string>();
         var stopOnFailure = false;
+        var flags = new HashSet<string>();
         for (var i = 1; i < args.Count; i++)
         {
             var arg = args[i];
@@ -39,10 +42,19 @@ internal static class CliArgumentParser
 
             var eq = arg.IndexOf('=');
             var name = eq < 0 ? arg : arg[..eq];
-            if (isFlow && name is "--folder" or "--iterations" or "--data" or "--delay" or "--stop-on-failure")
+            if (isFlow && name is "--folder" or "--iterations" or "--data" or "--delay" or "--stop-on-failure" or "--no-plugins" or "--trust-workspace-plugins")
                 return Fail($"Option '{name}' is not valid for the flow command.");
             if (!isFlow && name == "--flow")
                 return Fail($"unknown option '{name}'");
+            if (name is "--no-plugins" or "--trust-workspace-plugins")
+            {
+                if (eq >= 0)
+                    return Fail($"option '{name}' takes no value");
+                if (!flags.Add(name))
+                    return Fail($"option '{name}' is given twice");
+                continue;
+            }
+
             if (name == "--stop-on-failure")
             {
                 if (eq >= 0)
@@ -68,6 +80,8 @@ internal static class CliArgumentParser
 
         if (workspace is null)
             return Fail("missing <workspace>");
+        if (flags.Count == 2)
+            return Fail("--no-plugins and --trust-workspace-plugins cannot be used together");
         if (isFlow)
             return ParseFlow(workspace, values);
         if (!values.TryGetValue("--folder", out var folder))
@@ -91,7 +105,41 @@ internal static class CliArgumentParser
 
         values.TryGetValue("--environment", out var environment);
         values.TryGetValue("--data", out var data);
-        return new(CliCommandKind.Run, new RunArguments(workspace, folder, environment, iterations, data, delay, stopOnFailure, reporter, output), null);
+        return new(CliCommandKind.Run, new RunArguments(workspace, folder, environment, iterations, data, delay, stopOnFailure, reporter, output, flags.Contains("--no-plugins"), flags.Contains("--trust-workspace-plugins")), null);
+    }
+
+    private static CliParseResult ParsePlugin(IReadOnlyList<string> args)
+    {
+        if (args.Count < 2 || args[1] is not ("validate" or "pack"))
+            return Fail("expected 'plugin validate <path>' or 'plugin pack <folder> [--output <file>]'");
+        var pack = args[1] == "pack";
+        string? path = null;
+        string? output = null;
+        for (var i = 2; i < args.Count; i++)
+        {
+            var arg = args[i];
+            if (pack && (arg == "--output" || arg.StartsWith("--output=", StringComparison.Ordinal)))
+            {
+                if (output is not null)
+                    return Fail("option '--output' is given twice");
+                if (arg.Length > 8)
+                    output = arg[9..];
+                else if (i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    output = args[++i];
+                else
+                    return Fail("option '--output' needs a value");
+            }
+            else if (arg.StartsWith("--", StringComparison.Ordinal))
+                return Fail($"unknown option '{arg}'");
+            else if (path is not null)
+                return Fail($"unexpected argument '{arg}'");
+            else
+                path = arg;
+        }
+
+        return path is null
+            ? Fail(pack ? "missing <folder>" : "missing <path>")
+            : new(CliCommandKind.Plugin, null, null, null, new PluginArguments(pack, path, output));
     }
 
     private static CliParseResult ParseFlow(string workspace, Dictionary<string, string> values)
