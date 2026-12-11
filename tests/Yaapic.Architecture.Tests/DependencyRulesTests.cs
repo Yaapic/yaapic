@@ -62,5 +62,12 @@ public class DependencyRulesTests
     [Fact]
     public void ViewModels_do_not_reference_Infrastructure() =>
         Assert.DoesNotContain("Yaapic.Infrastructure", ReadReferences()["Yaapic.ViewModels"]);
-}
 
+    [Fact]
+    public void Core_Ai_does_not_use_HttpClient()
+    {
+        var files = Directory.GetFiles(Path.Combine(SrcDir(), "Yaapic.Core", "Ai"), "*.cs");
+        Assert.NotEmpty(files);
+        Assert.DoesNotContain(files, f => File.ReadAllText(f).Contains("HttpClient", StringComparison.Ordinal));
+    }
+}

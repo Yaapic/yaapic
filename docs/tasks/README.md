@@ -1041,7 +1041,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 |---|---|---|---|---|
 | [M9-60](milestone-9-ai/M9-60-adr-ai-assistant.md) | ADR 0035: optional AI assistant | any | none | done |
 | [M9-61](milestone-9-ai/M9-61-adr-ai-privacy-and-providers.md) | ADR 0036: AI privacy, providers and API keys | any | M9-60 | done |
-| [M9-62](milestone-9-ai/M9-62-core-ai-provider-port.md) | Core: AI provider port and stream model | any | M9-61 | todo |
+| [M9-62](milestone-9-ai/M9-62-core-ai-provider-port.md) | Core: AI provider port and stream model | any | M9-61 | done |
 | [M9-63](milestone-9-ai/M9-63-core-ai-settings-model.md) | Core: AI settings model and readiness | any | M9-62 | todo |
 | [M9-64](milestone-9-ai/M9-64-infra-ai-settings-file-store.md) | Infrastructure: AI settings file store | any | M9-63 | todo |
 | [M9-65](milestone-9-ai/M9-65-core-ai-keys-in-vault.md) | Core: AI provider keys in the vault | any | M9-62 | todo |

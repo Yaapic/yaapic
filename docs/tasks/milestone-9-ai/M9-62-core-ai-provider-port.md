@@ -1,6 +1,6 @@
 # M9-62: Core: AI provider port and stream model
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-61
 
@@ -36,9 +36,9 @@ Real adapters (M9-70, M9-71), the service (M9-72).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Ai/`: `IsRetryable` for every kind; `AiProviderIds` round trip and unknown id; the fake replays events
+- [x] Tests in `Yaapic.Core.Tests/Ai/`: `IsRetryable` for every kind; `AiProviderIds` round trip and unknown id; the fake replays events
   in order, throws a scripted exception, honours cancellation during a delay, records requests.
-- [ ] Architecture tests green (Core has no `HttpClient` use in `Ai/`), 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green (Core has no `HttpClient` use in `Ai/`), 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
