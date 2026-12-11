@@ -6,7 +6,9 @@ using Yaapic.Localization;
 using Yaapic.ViewModels.Import;
 using Yaapic.ViewModels.LoadTesting;
 using Yaapic.ViewModels.Mocks;
+using Yaapic.UI.Abstractions.Plugins;
 using Yaapic.ViewModels.Monitors;
+using Yaapic.ViewModels.Plugins;
 using Yaapic.ViewModels.Protocols;
 using Yaapic.ViewModels.Requests;
 using Yaapic.ViewModels.Responses;
@@ -186,6 +188,21 @@ public static class ListMap
     /// <param name="items">The choices.</param>
     /// <returns>An observable collection of the choices.</returns>
     public static ObservableCollection<MonitorIntervalChoice> MonitorIntervals(IReadOnlyList<MonitorIntervalChoice> items) => new(items);
+
+    /// <summary>Copies plugin contributions into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The contributions to show.</param>
+    /// <returns>An observable collection of the rows.</returns>
+    public static ObservableCollection<PluginContributionRow> PluginContributions(IReadOnlyList<PluginContributionRow> items) => new(items);
+
+    /// <summary>Copies plugin network hosts into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The hosts to show.</param>
+    /// <returns>An observable collection of the lines.</returns>
+    public static ObservableCollection<PluginConsentLine> PluginHosts(IReadOnlyList<PluginConsentLine> items) => new(items);
+
+    /// <summary>Copies plugin problems into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The problems to show.</param>
+    /// <returns>An observable collection of the texts.</returns>
+    public static ObservableCollection<string> PluginProblems(IReadOnlyList<string> items) => new(items);
 }
 
 /// <summary>One row of the data file preview.</summary>

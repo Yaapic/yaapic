@@ -1018,7 +1018,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-51](milestone-9-plugins/M9-51-viewmodel-plugin-auth-form.md) | ViewModel: plugin authentication in the Auth tab | any | M9-46, M9-47 | done |
 | [M9-52](milestone-9-plugins/M9-52-shell-section-palette-and-composition.md) | ViewModel and composition: Plugins section, palette and wiring | any | M9-41, M9-42, M9-44, M9-45, M9-47, M9-48, M9-50, M9-51 | done |
 | [M9-53](milestone-9-plugins/M9-53-cli-plugins.md) | CLI: plugins in runs and the `plugin` command | any | M9-37, M9-47, M9-52 | done |
-| [M9-54](milestone-9-plugins/M9-54-winui-plugins-view.md) | WinUI: Plugins view, rail entry and consent dialog | windows | M9-52 | todo |
+| [M9-54](milestone-9-plugins/M9-54-winui-plugins-view.md) | WinUI: Plugins view, rail entry and consent dialog | windows | M9-52 | done |
 | [M9-55](milestone-9-plugins/M9-55-winui-plugin-auth-form.md) | WinUI: plugin authentication form | windows | M9-52 | todo |
 | [M9-56](milestone-9-plugins/M9-56-avalonia-plugins-view.md) | Avalonia: Plugins view, rail entry and consent dialog | unix | M9-52, M9-54 | todo |
 | [M9-57](milestone-9-plugins/M9-57-avalonia-plugin-auth-form.md) | Avalonia: plugin authentication form | unix | M9-52, M9-55 | todo |

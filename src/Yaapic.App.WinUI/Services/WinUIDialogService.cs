@@ -6,6 +6,7 @@ using Windows.Storage.Pickers;
 using WinRT.Interop;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.UI.Abstractions.Plugins;
 
 namespace Yaapic.App.WinUI.Services;
 
@@ -116,6 +117,10 @@ public sealed class WinUIDialogService : IDialogService
         box.TextChanged += (_, _) => dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(box.Text);
         return await ShowAsync(dialog) == ContentDialogResult.Primary ? box.Text.Trim() : null;
     }
+
+    /// <inheritdoc/>
+    public async Task<bool> ConfirmPluginAsync(PluginConsentRequest request) =>
+        await ShowAsync(Views.PluginConsentDialog.Create(request)) == ContentDialogResult.Primary;
 
     /// <inheritdoc/>
     public async Task<string?> PickFileAsync(string title)

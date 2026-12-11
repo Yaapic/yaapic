@@ -3668,11 +3668,23 @@ public static class Strings
     /// <summary>Approve</summary>
     public static string PluginsApprove => Localizer.Pick("Approve", "Approuver");
 
+    /// <summary>Contributes</summary>
+    public static string PluginsContributes => Localizer.Pick("Contributes", "Apports");
+
     /// <summary>No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.</summary>
     public static string PluginsEmpty => Localizer.Pick("No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.", "Aucune extension installée. Installez un fichier .yaapic-plugin ou ajoutez-en une au dossier des extensions de l'espace de travail.");
 
     /// <summary>Enabled</summary>
     public static string PluginsEnabled => Localizer.Pick("Enabled", "Activée");
+
+    /// <summary>Folder</summary>
+    public static string PluginsFolder => Localizer.Pick("Folder", "Dossier");
+
+    /// <summary>Homepage</summary>
+    public static string PluginsHomepage => Localizer.Pick("Homepage", "Page d'accueil");
+
+    /// <summary>Id</summary>
+    public static string PluginsId => Localizer.Pick("Id", "Identifiant");
 
     /// <summary>Install from file...</summary>
     public static string PluginsInstall => Localizer.Pick("Install from file...", "Installer depuis un fichier...");
@@ -3686,6 +3698,12 @@ public static class Strings
     /// <summary>Plugins could not be loaded: {0}</summary>
     public static string PluginsLoadFailed(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Plugins could not be loaded: {0}", "Les extensions n'ont pas pu être chargées : {0}"), a0);
+
+    /// <summary>Network access</summary>
+    public static string PluginsNetwork => Localizer.Pick("Network access", "Accès réseau");
+
+    /// <summary>Problems</summary>
+    public static string PluginsProblems => Localizer.Pick("Problems", "Problèmes");
 
     /// <summary>Reload</summary>
     public static string PluginsReload => Localizer.Pick("Reload", "Recharger");

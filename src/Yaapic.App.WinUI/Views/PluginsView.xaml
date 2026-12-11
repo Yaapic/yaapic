@@ -1,0 +1,156 @@
+<UserControl
+    x:Class="Yaapic.App.WinUI.Views.PluginsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:loc="using:Yaapic.Localization"
+    xmlns:p="using:Yaapic.App.WinUI.Presentation"
+    xmlns:v="using:Yaapic.App.WinUI.Views"
+    xmlns:m="using:Yaapic.ViewModels.Plugins"
+    xmlns:a="using:Yaapic.UI.Abstractions.Plugins">
+  <UserControl.Resources>
+    <!-- An "on" switch otherwise takes the system accent (blue), not the Yaapic accent. -->
+    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{ThemeResource YaapicAccentFillColor}"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{ThemeResource YaapicAccentFillHoverColor}"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{ThemeResource YaapicAccentFillPressedColor}"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="{ThemeResource YaapicAccentFillColor}"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{ThemeResource YaapicAccentFillHoverColor}"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{ThemeResource YaapicAccentFillPressedColor}"/>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Orientation="Horizontal" Spacing="8" Padding="12,8" BorderThickness="0,0,0,1"
+                BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
+      <Button Content="{x:Bind loc:Strings.PluginsInstall}" AutomationProperties.Name="{x:Bind loc:Strings.PluginsInstall}"
+              Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.InstallCommand, Mode=OneWay}"/>
+      <Button Content="{x:Bind loc:Strings.PluginsInstallWorkspace}" AutomationProperties.Name="{x:Bind loc:Strings.PluginsInstallWorkspace}"
+              Command="{x:Bind ViewModel.InstallForWorkspaceCommand, Mode=OneWay}"/>
+      <Button Content="{x:Bind loc:Strings.PluginsReload}" AutomationProperties.Name="{x:Bind loc:Strings.PluginsReload}"
+              Command="{x:Bind ViewModel.ReloadCommand, Mode=OneWay}"/>
+    </StackPanel>
+
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="280"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- Plugins -->
+      <Grid Padding="12" BorderThickness="0,0,1,0" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}">
+        <ListView x:Name="PluginList" SelectionMode="Single" AutomationProperties.Name="{x:Bind loc:Strings.PluginsTitle}"
+                  ItemsSource="{x:Bind ViewModel.Plugins, Mode=OneWay}"
+                  SelectedItem="{x:Bind ViewModel.SelectedPlugin, Mode=TwoWay}">
+          <ListView.ItemTemplate>
+            <DataTemplate x:DataType="m:PluginItemViewModel">
+              <Grid ColumnSpacing="8" Padding="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="2">
+                  <TextBlock TextTrimming="CharacterEllipsis" Text="{x:Bind Name, Mode=OneWay}"/>
+                  <TextBlock TextTrimming="CharacterEllipsis" Style="{StaticResource YaapicCaptionTextStyle}"
+                             Foreground="{ThemeResource YaapicTextSecondaryBrush}">
+                    <Run Text="{x:Bind Version}"/><Run Text=" - "/><Run Text="{x:Bind LocationText}"/>
+                  </TextBlock>
+                  <Border HorizontalAlignment="Left" BorderThickness="1" CornerRadius="4" Padding="6,1"
+                          BorderBrush="{x:Bind p:BrushMap.PluginState(State), Mode=OneWay}">
+                    <TextBlock Style="{StaticResource YaapicBadgeTextStyle}" Text="{x:Bind StateText, Mode=OneWay}"
+                               Foreground="{x:Bind p:BrushMap.PluginState(State), Mode=OneWay}"/>
+                  </Border>
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" MinWidth="0" VerticalAlignment="Top" OnContent="" OffContent=""
+                              AutomationProperties.Name="{x:Bind loc:Strings.PluginsEnabled}"
+                              IsEnabled="{x:Bind CanToggle}" IsOn="{x:Bind IsEnabled, Mode=TwoWay}"/>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+        </ListView>
+        <TextBlock Margin="8,16" TextWrapping="Wrap" VerticalAlignment="Top" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                   Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
+                   Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsEmpty), Mode=OneWay}"/>
+      </Grid>
+
+      <!-- Selected plugin -->
+      <ScrollViewer Grid.Column="1" Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.SelectedPlugin), Mode=OneWay}">
+        <StackPanel Padding="16" Spacing="10">
+          <TextBlock Style="{StaticResource YaapicTitleTextStyle}">
+            <Run Text="{x:Bind ViewModel.SelectedPlugin.Name, Mode=OneWay}"/><Run Text=" "/><Run Text="{x:Bind ViewModel.SelectedPlugin.Version, Mode=OneWay}"/>
+          </TextBlock>
+          <TextBlock IsTextSelectionEnabled="True" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                     Foreground="{ThemeResource YaapicTextSecondaryBrush}">
+            <Run Text="{x:Bind loc:Strings.PluginsId}"/><Run Text=": "/><Run Text="{x:Bind ViewModel.SelectedPlugin.Id, Mode=OneWay}"/>
+          </TextBlock>
+          <TextBlock Text="{x:Bind ViewModel.SelectedPlugin.Publisher, Mode=OneWay}"/>
+          <TextBlock TextWrapping="Wrap" Text="{x:Bind ViewModel.SelectedPlugin.Description, Mode=OneWay}"
+                     Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.SelectedPlugin.Description), Mode=OneWay}"/>
+          <HyperlinkButton Padding="0" Click="OnHomepageClick" Content="{x:Bind ViewModel.SelectedPlugin.Homepage, Mode=OneWay}"
+                           AutomationProperties.Name="{x:Bind loc:Strings.PluginsHomepage}"
+                           Visibility="{x:Bind v:PluginsView.WhenHttps(ViewModel.SelectedPlugin.Homepage), Mode=OneWay}"/>
+          <TextBlock IsTextSelectionEnabled="True" TextWrapping="Wrap" Style="{StaticResource YaapicCodeSmallTextStyle}">
+            <Run Text="{x:Bind loc:Strings.PluginsFolder}"/><Run Text=": "/><Run Text="{x:Bind ViewModel.SelectedPlugin.FolderPath, Mode=OneWay}"/>
+          </TextBlock>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock FontWeight="SemiBold" Text="{x:Bind ViewModel.SelectedPlugin.StateText, Mode=OneWay}"
+                       Foreground="{x:Bind p:BrushMap.PluginState(ViewModel.SelectedPlugin.State), Mode=OneWay}"/>
+            <TextBlock TextWrapping="Wrap" Text="{x:Bind ViewModel.SelectedPlugin.Reason, Mode=OneWay}"
+                       Foreground="{ThemeResource YaapicTextSecondaryBrush}"/>
+          </StackPanel>
+          <TextBlock Text="{x:Bind ViewModel.SelectedPlugin.CompatibilityText, Mode=OneWay}"
+                     Foreground="{ThemeResource YaapicTextSecondaryBrush}"/>
+
+          <StackPanel Spacing="2" Visibility="{x:Bind v:PluginsView.WhenAny(ViewModel.SelectedPlugin.Problems.Count), Mode=OneWay}">
+            <TextBlock FontWeight="SemiBold" Text="{x:Bind loc:Strings.PluginsProblems}"/>
+            <ItemsControl ItemsSource="{x:Bind p:ListMap.PluginProblems(ViewModel.SelectedPlugin.Problems), Mode=OneWay}"
+                          AutomationProperties.Name="{x:Bind loc:Strings.PluginsProblems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource YaapicDangerBrush}" Text="{x:Bind}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="2" Visibility="{x:Bind v:PluginsView.WhenAny(ViewModel.SelectedPlugin.Contributions.Count), Mode=OneWay}">
+            <TextBlock FontWeight="SemiBold" Text="{x:Bind loc:Strings.PluginsContributes}"/>
+            <ItemsControl ItemsSource="{x:Bind p:ListMap.PluginContributions(ViewModel.SelectedPlugin.Contributions), Mode=OneWay}"
+                          AutomationProperties.Name="{x:Bind loc:Strings.PluginsContributes}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="m:PluginContributionRow">
+                  <TextBlock Text="{x:Bind Text}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="2">
+            <TextBlock FontWeight="SemiBold" Text="{x:Bind loc:Strings.PluginsNetwork}"/>
+            <TextBlock Text="{x:Bind ViewModel.SelectedPlugin.NoNetworkText, Mode=OneWay}"
+                       Visibility="{x:Bind v:PluginsView.WhenNone(ViewModel.SelectedPlugin.NetworkHosts.Count), Mode=OneWay}"/>
+            <ItemsControl ItemsSource="{x:Bind p:ListMap.PluginHosts(ViewModel.SelectedPlugin.NetworkHosts), Mode=OneWay}"
+                          AutomationProperties.Name="{x:Bind loc:Strings.PluginsNetwork}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:PluginConsentLine">
+                  <TextBlock Style="{StaticResource YaapicCodeSmallTextStyle}" Text="{x:Bind v:PluginsView.HostText(Text, IsNew)}"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+            <Button Style="{StaticResource AccentButtonStyle}" Content="{x:Bind loc:Strings.PluginsApprove}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.PluginsApprove}"
+                    Command="{x:Bind ViewModel.SelectedPlugin.ApproveCommand, Mode=OneWay}"
+                    Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.SelectedPlugin.CanApprove), Mode=OneWay}"/>
+            <Button Style="{StaticResource YaapicDangerButtonStyle}" Content="{x:Bind loc:Strings.PluginsRemove}"
+                    AutomationProperties.Name="{x:Bind loc:Strings.PluginsRemove}"
+                    Command="{x:Bind ViewModel.SelectedPlugin.RemoveCommand, Mode=OneWay}"/>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>
