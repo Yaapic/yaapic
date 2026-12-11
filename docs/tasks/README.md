@@ -1059,7 +1059,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-77](milestone-9-ai/M9-77-viewmodel-ai-enable-consent-and-key.md) | ViewModel: turning the assistant on, consent and API key | any | M9-76 | done |
 | [M9-78](milestone-9-ai/M9-78-viewmodel-assistant-panel.md) | ViewModel: assistant panel | any | M9-74, M9-75 | done |
 | [M9-79](milestone-9-ai/M9-79-viewmodel-preview-and-review.md) | ViewModel: outbound preview and proposal review | any | M9-78 | done |
-| [M9-80](milestone-9-ai/M9-80-viewmodel-shell-and-editor-entry-points.md) | ViewModel: shell and editor entry points | any | M9-73, M9-79 | todo |
+| [M9-80](milestone-9-ai/M9-80-viewmodel-shell-and-editor-entry-points.md) | ViewModel: shell and editor entry points | any | M9-73, M9-79 | done |
 | [M9-81](milestone-9-ai/M9-81-composition-ai-wiring.md) | Composition: wire the AI services | any | M9-70, M9-71, M9-77, M9-80 | todo |
 | [M9-82](milestone-9-ai/M9-82-winui-ai-settings-dialog.md) | WinUI: AI settings dialog | windows | M9-81 | todo |
 | [M9-83](milestone-9-ai/M9-83-winui-assistant-panel.md) | WinUI: assistant panel | windows | M9-82 | todo |

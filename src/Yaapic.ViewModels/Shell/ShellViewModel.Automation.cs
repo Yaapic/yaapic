@@ -26,6 +26,7 @@ public sealed partial class ShellViewModel
     [NotifyPropertyChangedFor(nameof(IsMonitorsSection))]
     [NotifyPropertyChangedFor(nameof(IsFlowsSection))]
     [NotifyPropertyChangedFor(nameof(IsPluginsSection))]
+    [NotifyPropertyChangedFor(nameof(IsAssistantVisible))]
     [NotifyPropertyChangedFor(nameof(IsCollectionsSelected))]
     [NotifyPropertyChangedFor(nameof(IsHistorySelected))]
     private ShellSection _section = ShellSection.Requests;

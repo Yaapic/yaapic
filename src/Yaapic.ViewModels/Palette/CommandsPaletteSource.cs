@@ -152,6 +152,16 @@ public sealed class CommandsPaletteSource : IPaletteSource
             }));
         }
 
+        if (_shell.Assistant is not null)
+        {
+            items.Add(Item("toggle-assistant", Strings.PaletteToggleAssistant, "Ctrl+Shift+I", _shell.ToggleAssistantCommand));
+            items.Add(Item("ai-settings", Strings.PaletteAiSettings, null, () => _shell.RequestAiSettings()));
+            if (_shell.IsAiReady)
+            {
+                items.Add(Item("new-request-from-description", Strings.PaletteNewRequestFromDescription, null, () => _shell.RequestNewRequestFromText()));
+            }
+        }
+
         if (_oauth2Tokens is not null)
         {
             items.Add(Item("clear-oauth-tokens", Strings.PaletteClearOAuthTokens, null, () => _oauth2Tokens.ClearAllTokens()));

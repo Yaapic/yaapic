@@ -11,6 +11,7 @@ using Yaapic.Domain.Http;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Ai;
 using Yaapic.ViewModels.Editing;
 using Yaapic.ViewModels.GraphQl;
 using Yaapic.ViewModels.Protocols;
@@ -36,6 +37,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     private HttpRequestDefinition? _passthrough;
     private HttpRequestDefinition? _baseline;
     private bool _syncingUrl;
+    private AssistantEntryPoints? _assistant;
 
     [ObservableProperty]
     private string _name = "";
@@ -295,6 +297,47 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <summary>Gets or sets the request / response layout shared by all tabs; the composition root replaces the default with the shell's.</summary>
     public PaneLayoutViewModel Layout { get; set; } = new();
 
+    /// <summary>Gets or sets the AI assistant entry points; <see langword="null"/> until the shell connects them. The quick actions stay hidden without them.</summary>
+    public AssistantEntryPoints? Assistant
+    {
+        get => _assistant;
+        set
+        {
+            if (ReferenceEquals(_assistant, value))
+            {
+                return;
+            }
+
+            if (_assistant is not null)
+            {
+                _assistant.ReadinessChanged -= OnAssistantReadinessChanged;
+            }
+
+            _assistant = value;
+            if (value is not null)
+            {
+                value.ReadinessChanged += OnAssistantReadinessChanged;
+            }
+
+            Response.AttachAssistant(value, value is null ? null : () => value.ExplainAsync(this));
+            RefreshAssistant();
+        }
+    }
+
+    /// <summary>Gets a value indicating whether "Generate tests with AI" is offered: the assistant is ready and this is an HTTP request.</summary>
+    public bool IsGenerateTestsVisible => _assistant is { IsReady: true } && IsHttp;
+
+    [RelayCommand(CanExecute = nameof(IsGenerateTestsVisible))]
+    private Task GenerateTestsAsync() => _assistant is { } assistant ? assistant.GenerateTestsAsync(this) : Task.CompletedTask;
+
+    private void OnAssistantReadinessChanged(object? sender, EventArgs e) => RefreshAssistant();
+
+    private void RefreshAssistant()
+    {
+        OnPropertyChanged(nameof(IsGenerateTestsVisible));
+        GenerateTestsCommand.NotifyCanExecuteChanged();
+    }
+
     /// <summary>Gets a value indicating whether a send is in flight.</summary>
     public bool IsSending => SendCommand.IsRunning;
 
@@ -345,40 +388,42 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(scopes);
-        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols, plugins)
-        {
-            Name = definition.Name,
-            Method = definition.Method,
-            BodyKind = definition.Body.Kind,
-            BodyContentType = definition.Body.ContentType,
-            BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text,
-            GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "",
-            GraphQlVariables = definition.Body.GraphQlVariables,
-            GraphQlOperationName = definition.Body.GraphQlOperationName,
-            BinaryFilePath = definition.Body.FilePath,
-            FollowRedirects = definition.Settings.FollowRedirects,
-            TimeoutSeconds = definition.Settings.TimeoutSeconds,
-            HttpVersion = definition.Settings.HttpVersion,
-        };
-        editor.Auth.Load(definition.Auth);
-        editor.Scripts.Load(definition.Scripts);
-        editor.LoadUrlAndParams(definition);
-        editor.Headers.Load(definition.Headers);
-        if (definition.Body.Kind == BodyKind.UrlEncoded)
-        {
-            editor.UrlEncodedFields.Load(definition.Body.Fields.Select(f => new KeyValueEntry(f.Key, f.Value, f.Enabled)));
-        }
-        else if (definition.Body.Kind == BodyKind.FormData)
-        {
-            editor.FormData.Load(definition.Body.Fields);
-        }
-
+        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols, plugins);
+        editor.ApplyDraft(definition);
         editor._protocol = definition.Protocol;
         editor._passthrough = definition;
         editor.ReplaceSession(definition.Protocol, definition);
         editor._baseline = editor.ToDefinition();
         editor.IsNew = isNew;
         return editor;
+    }
+
+    /// <summary>Loads the editable fields of an HTTP definition into this draft; the baseline is kept, so the tab becomes dirty when they differ.</summary>
+    /// <param name="definition">The definition to show.</param>
+    public void ApplyDraft(HttpRequestDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        Name = definition.Name;
+        Method = definition.Method;
+        BodyKind = definition.Body.Kind;
+        BodyContentType = definition.Body.ContentType;
+        BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text;
+        GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "";
+        GraphQlVariables = definition.Body.GraphQlVariables;
+        GraphQlOperationName = definition.Body.GraphQlOperationName;
+        BinaryFilePath = definition.Body.FilePath;
+        FollowRedirects = definition.Settings.FollowRedirects;
+        TimeoutSeconds = definition.Settings.TimeoutSeconds;
+        HttpVersion = definition.Settings.HttpVersion;
+        Auth.Load(definition.Auth);
+        Scripts.Load(definition.Scripts);
+        LoadUrlAndParams(definition);
+        Headers.Load(definition.Headers);
+        UrlEncodedFields.Load(definition.Body.Kind == BodyKind.UrlEncoded
+            ? definition.Body.Fields.Select(f => new KeyValueEntry(f.Key, f.Value, f.Enabled))
+            : []);
+        FormData.Load(definition.Body.Kind == BodyKind.FormData ? definition.Body.Fields : []);
+        Refresh();
     }
 
     /// <summary>Creates an editor for a new, unsaved request.</summary>
@@ -436,6 +481,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <returns>A task that completes when the session is closed.</returns>
     public async ValueTask DisposeAsync()
     {
+        Assistant = null;
         var session = Session;
         Session = null;
         if (session is not null)
@@ -697,6 +743,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         OnPropertyChanged(nameof(IsSocketIo));
         OnPropertyChanged(nameof(IsMqtt));
         OnPropertyChanged(nameof(IsGrpc));
+        RefreshAssistant();
         OnPropertyChanged(nameof(ShowsParams));
         OnPropertyChanged(nameof(ShowsHeaders));
         OnPropertyChanged(nameof(ShowsBody));

@@ -8,6 +8,7 @@ using Yaapic.Core.Soap;
 using Yaapic.Domain.Http;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Ai;
 
 namespace Yaapic.ViewModels.Responses;
 
@@ -20,6 +21,8 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
     private readonly IDialogService? _dialogs;
     private readonly TimeProvider _time;
     private HttpResponseData? _response;
+    private AssistantEntryPoints? _assistant;
+    private Func<Task>? _explain;
 
     [ObservableProperty]
     private BodyViewMode _viewMode = BodyViewMode.Pretty;
@@ -64,7 +67,56 @@ public sealed partial class ResponsePanelViewModel : ObservableObject
     public TestResultsViewModel Tests { get; } = new();
 
     /// <summary>Gets what the panel is showing.</summary>
-    public ResponseState State { get => _state; private set => SetProperty(ref _state, value); }
+    public ResponseState State
+    {
+        get => _state;
+        private set
+        {
+            if (SetProperty(ref _state, value))
+            {
+                RefreshExplain();
+            }
+        }
+    }
+
+    /// <summary>Gets the response shown, or <see langword="null"/> when there is none.</summary>
+    public HttpResponseData? Data => _response;
+
+    /// <summary>Gets the failure shown, or <see langword="null"/> when the last send did not fail.</summary>
+    public SendFailure? Failure => State == ResponseState.Failed ? new SendFailure(SendFailureKind.Unknown, ErrorMessage ?? Strings.RequestFailed) : null;
+
+    /// <summary>Gets a value indicating whether "Explain with AI" is offered: the assistant is ready and there is a response or a failure.</summary>
+    public bool IsExplainVisible => _assistant is { IsReady: true } && State is ResponseState.Completed or ResponseState.Failed;
+
+    /// <summary>Connects the quick action to the assistant; called by the request editor.</summary>
+    /// <param name="assistant">The assistant entry points, or <see langword="null"/> to disconnect.</param>
+    /// <param name="explain">Runs the explain action for the owning request.</param>
+    public void AttachAssistant(AssistantEntryPoints? assistant, Func<Task>? explain)
+    {
+        if (_assistant is not null)
+        {
+            _assistant.ReadinessChanged -= OnAssistantReadinessChanged;
+        }
+
+        (_assistant, _explain) = (assistant, explain);
+        if (assistant is not null)
+        {
+            assistant.ReadinessChanged += OnAssistantReadinessChanged;
+        }
+
+        RefreshExplain();
+    }
+
+    private void OnAssistantReadinessChanged(object? sender, EventArgs e) => RefreshExplain();
+
+    private void RefreshExplain()
+    {
+        OnPropertyChanged(nameof(IsExplainVisible));
+        ExplainCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand(CanExecute = nameof(IsExplainVisible))]
+    private Task ExplainAsync() => _explain is { } explain ? explain() : Task.CompletedTask;
 
     /// <summary>Gets the status line, such as <c>200 OK</c>; the reason is omitted when empty.</summary>
     public string StatusText { get => _statusText; private set => SetProperty(ref _statusText, value); }

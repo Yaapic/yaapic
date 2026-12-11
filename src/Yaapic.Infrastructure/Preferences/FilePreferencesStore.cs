@@ -31,7 +31,7 @@ public sealed class FilePreferencesStore(string? userDataDirectory = null) : IPr
                     AccentChoice.IsValid(dto.Accent) ? dto.Accent! : AccentChoice.Default,
                     string.IsNullOrWhiteSpace(dto.CodegenTarget) ? "curl" : dto.CodegenTarget)
                 {
-                    Panes = PaneWidths.From(dto.SidebarWidth, dto.RunnerListWidth, dto.LoadTestListWidth, dto.FlowsInspectorWidth),
+                    Panes = PaneWidths.From(dto.SidebarWidth, dto.RunnerListWidth, dto.LoadTestListWidth, dto.FlowsInspectorWidth, dto.AssistantWidth),
                 };
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
@@ -53,6 +53,7 @@ public sealed class FilePreferencesStore(string? userDataDirectory = null) : IPr
             RunnerListWidth = preferences.Panes.RunnerList,
             LoadTestListWidth = preferences.Panes.LoadTestList,
             FlowsInspectorWidth = preferences.Panes.FlowsInspector,
+            AssistantWidth = preferences.Panes.Assistant,
         };
         try
         {
@@ -80,6 +81,8 @@ internal sealed class PreferencesDto
     public double? LoadTestListWidth { get; set; }
 
     public double? FlowsInspectorWidth { get; set; }
+
+    public double? AssistantWidth { get; set; }
 }
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]

@@ -5,7 +5,7 @@ namespace Yaapic.Core.Tests;
 
 public sealed class PaneWidthsTests
 {
-    public static TheoryData<PaneId> Panes => [PaneId.Sidebar, PaneId.RunnerList, PaneId.LoadTestList, PaneId.FlowsInspector];
+    public static TheoryData<PaneId> Panes => [PaneId.Sidebar, PaneId.RunnerList, PaneId.LoadTestList, PaneId.FlowsInspector, PaneId.Assistant];
 
     [Theory]
     [MemberData(nameof(Panes))]
@@ -35,6 +35,13 @@ public sealed class PaneWidthsTests
 
         Assert.True(PaneLimits.Min(PaneId.Sidebar) >= 200);
         Assert.True(window - rail - PaneLimits.Max(PaneId.Sidebar) >= minEditor);
+    }
+
+    [Fact]
+    public void The_assistant_pane_is_380_wide_between_300_and_640()
+    {
+        Assert.Equal((300, 640, 380), (PaneLimits.Min(PaneId.Assistant), PaneLimits.Max(PaneId.Assistant), PaneWidths.Default.Assistant));
+        Assert.Equal(640, PaneWidths.From(null, null, null, null, 9999).Assistant);
     }
 
     [Fact]

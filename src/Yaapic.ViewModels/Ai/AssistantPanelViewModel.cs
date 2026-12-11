@@ -38,7 +38,7 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
     private bool _includeActiveRequest = true;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(StopCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendCommand), nameof(StopCommand), nameof(DocumentRequestCommand))]
     private bool _isBusy;
 
     /// <summary>Initializes a new instance.</summary>
@@ -126,6 +126,7 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
         OnPropertyChanged(nameof(NotReadyText));
         OnPropertyChanged(nameof(ProviderText));
         OnPropertyChanged(nameof(StatusText));
+        DocumentRequestCommand.NotifyCanExecuteChanged();
         RebuildChips();
     }
 
@@ -145,6 +146,11 @@ public sealed partial class AssistantPanelViewModel : ObservableObject
         _removed.Clear();
         RebuildChips();
     }
+
+    [RelayCommand(CanExecute = nameof(CanDocumentRequest))]
+    private Task DocumentRequestAsync() => RunAsync(_contexts.DocumentRequest(_editorState()), "");
+
+    private bool CanDocumentRequest() => IsReady && !IsBusy && _editorState().Request is not null;
 
     [RelayCommand]
     private void SetUp() => SettingsRequested?.Invoke(this, EventArgs.Empty);

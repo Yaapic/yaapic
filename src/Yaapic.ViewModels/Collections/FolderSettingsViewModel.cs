@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Storage;
 using Yaapic.Domain.Collections;
+using Yaapic.Domain.Http;
+using Yaapic.ViewModels.Ai;
 using Yaapic.Localization;
 using Yaapic.ViewModels.Editing;
 using Yaapic.ViewModels.Scripting;
@@ -14,6 +16,7 @@ public sealed partial class FolderSettingsViewModel : ObservableObject
 {
     private readonly ICollectionStore _store;
     private FolderDefinition _baseline;
+    private AssistantEntryPoints? _assistant;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsDirty))]
@@ -63,6 +66,45 @@ public sealed partial class FolderSettingsViewModel : ObservableObject
 
     /// <summary>Raised after the folder has been saved.</summary>
     public event EventHandler? Saved;
+
+    /// <summary>Gets the folder as edited now (name and description); the other fields are the saved ones.</summary>
+    public FolderDefinition Folder => _baseline with { Name = Name, Description = Description };
+
+    /// <summary>Gets or sets the requests of this folder and its sub-folders, which the AI description is written from.</summary>
+    public IReadOnlyList<HttpRequestDefinition> Children { get; set; } = [];
+
+    /// <summary>Gets or sets the AI assistant entry points; <see langword="null"/> keeps "Write the description with AI" hidden.</summary>
+    public AssistantEntryPoints? Assistant
+    {
+        get => _assistant;
+        set
+        {
+            if (_assistant is not null)
+            {
+                _assistant.ReadinessChanged -= OnAssistantReadinessChanged;
+            }
+
+            _assistant = value;
+            if (value is not null)
+            {
+                value.ReadinessChanged += OnAssistantReadinessChanged;
+            }
+
+            OnAssistantReadinessChanged(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Gets a value indicating whether "Write the description with AI" is offered.</summary>
+    public bool IsWriteDescriptionVisible => _assistant is { IsReady: true };
+
+    [RelayCommand(CanExecute = nameof(IsWriteDescriptionVisible))]
+    private Task WriteDescriptionAsync() => _assistant is { } assistant ? assistant.WriteDescriptionAsync(this) : Task.CompletedTask;
+
+    private void OnAssistantReadinessChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(IsWriteDescriptionVisible));
+        WriteDescriptionCommand.NotifyCanExecuteChanged();
+    }
 
     /// <summary>Gets the variables editor.</summary>
     public KeyValueEditorViewModel Variables { get; } = new() { AllowSecrets = true };

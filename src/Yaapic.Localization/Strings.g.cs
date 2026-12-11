@@ -31,6 +31,18 @@ public static class Strings
     /// <summary>Teal</summary>
     public static string AccentTeal => Localizer.Pick("Teal", "Turquoise");
 
+    /// <summary>Document this request</summary>
+    public static string AiActionDocumentRequest => Localizer.Pick("Document this request", "Documenter cette requête");
+
+    /// <summary>Explain with AI</summary>
+    public static string AiActionExplain => Localizer.Pick("Explain with AI", "Expliquer avec l’IA");
+
+    /// <summary>Generate tests with AI</summary>
+    public static string AiActionGenerateTests => Localizer.Pick("Generate tests with AI", "Générer des tests avec l’IA");
+
+    /// <summary>Write the description with AI</summary>
+    public static string AiActionWriteDescription => Localizer.Pick("Write the description with AI", "Rédiger la description avec l’IA");
+
     /// <summary>What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.</summary>
     public static string AiConsentNeverSent => Localizer.Pick("What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.", "Ce qui n’est jamais envoyé : les valeurs de variables, les secrets du coffre, l’historique, les cookies, les certificats clients, le corps des autres requêtes et les fichiers du disque. Les secrets connus et les en-têtes sensibles sont masqués.");
 
@@ -83,11 +95,20 @@ public static class Strings
     /// <summary>Older messages are no longer sent.</summary>
     public static string AiConversationOlderDropped => Localizer.Pick("Older messages are no longer sent.", "Les anciens messages ne sont plus envoyés.");
 
+    /// <summary>Converted locally from cURL; nothing was sent.</summary>
+    public static string AiGenerateConvertedLocally => Localizer.Pick("Converted locally from cURL; nothing was sent.", "Converti localement depuis cURL ; rien n’a été envoyé.");
+
     /// <summary>Request from cURL</summary>
     public static string AiGenerateCurlName => Localizer.Pick("Request from cURL", "Requête depuis cURL");
 
+    /// <summary>Describe the request, or paste a cURL command.</summary>
+    public static string AiGenerateTextHint => Localizer.Pick("Describe the request, or paste a cURL command.", "Décrivez la requête, ou collez une commande cURL.");
+
     /// <summary>The text is too long to send (over 200 000 characters).</summary>
     public static string AiGenerateTextTooLong => Localizer.Pick("The text is too long to send (over 200 000 characters).", "Le texte est trop long pour être envoyé (plus de 200 000 caractères).");
+
+    /// <summary>New request from description</summary>
+    public static string AiGenerateTitle => Localizer.Pick("New request from description", "Nouvelle requête depuis une description");
 
     /// <summary>The AI assistant settings are not valid.</summary>
     public static string AiNotReadyInvalid => Localizer.Pick("The AI assistant settings are not valid.", "Les réglages de l’assistant IA ne sont pas valides.");
@@ -3288,6 +3309,9 @@ public static class Strings
     /// <summary>Active</summary>
     public static string PaletteActive => Localizer.Pick("Active", "Actif");
 
+    /// <summary>AI assistant settings...</summary>
+    public static string PaletteAiSettings => Localizer.Pick("AI assistant settings...", "Paramètres de l’assistant IA...");
+
     /// <summary>Cancel request</summary>
     public static string PaletteCancelRequest => Localizer.Pick("Cancel request", "Annuler la requête");
 
@@ -3377,6 +3401,9 @@ public static class Strings
     /// <summary>New request</summary>
     public static string PaletteNewRequest => Localizer.Pick("New request", "Nouvelle requête");
 
+    /// <summary>New request from description...</summary>
+    public static string PaletteNewRequestFromDescription => Localizer.Pick("New request from description...", "Nouvelle requête depuis une description...");
+
     /// <summary>New SOAP request</summary>
     public static string PaletteNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
 
@@ -3433,6 +3460,9 @@ public static class Strings
 
     /// <summary>Command palette (Ctrl+P)</summary>
     public static string PaletteTitleTip => Localizer.Pick("Command palette (Ctrl+P)", "Palette de commandes (Ctrl+P)");
+
+    /// <summary>Toggle assistant</summary>
+    public static string PaletteToggleAssistant => Localizer.Pick("Toggle assistant", "Afficher ou masquer l’assistant");
 
     /// <summary>Toggle console</summary>
     public static string PaletteToggleConsole => Localizer.Pick("Toggle console", "Afficher ou masquer la console");
