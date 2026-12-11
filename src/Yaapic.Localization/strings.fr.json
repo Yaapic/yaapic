@@ -1400,6 +1400,8 @@
   "plugin.catalog.newHosts": "Demande de nouveaux hôtes réseau.",
   "plugin.catalog.notApproved": "Pas encore approuvé.",
   "plugin.catalog.openWorkspace": "Ouvrez l'espace de travail pour approuver ses plugins.",
+  "plugin.manager.openWorkspace": "Ouvrez un espace de travail pour y installer un plugin.",
+  "plugin.manager.alsoUser": "Vous avez aussi installé ce plugin pour vous ; votre copie sera utilisée.",
   "plugin.runtime.resultTooLarge": "Le plugin a renvoyé plus de {0}.",
   "plugin.runtime.inputTooLarge": "L'entrée dépasse 20 Mio.",
   "plugin.host.unknownHash": "Algorithme de hachage inconnu : {0}.",

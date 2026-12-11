@@ -3310,6 +3310,12 @@ public static class Strings
     public static string PluginImportWarning(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
 
+    /// <summary>You also have this plugin installed for you; your copy will be used.</summary>
+    public static string PluginManagerAlsoUser => Localizer.Pick("You also have this plugin installed for you; your copy will be used.", "Vous avez aussi installé ce plugin pour vous ; votre copie sera utilisée.");
+
+    /// <summary>Open a workspace to install a plugin for it.</summary>
+    public static string PluginManagerOpenWorkspace => Localizer.Pick("Open a workspace to install a plugin for it.", "Ouvrez un espace de travail pour y installer un plugin.");
+
     /// <summary>{0} must be one of the choices.</summary>
     public static string PluginManifestChoiceDefault(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be one of the choices.", "{0} doit être l'un des choix."), a0);
