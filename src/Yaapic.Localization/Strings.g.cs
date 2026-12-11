@@ -106,6 +106,30 @@ public static class Strings
     /// <summary>The URL is empty.</summary>
     public static string AiProposalEmptyUrl => Localizer.Pick("The URL is empty.", "L’URL est vide.");
 
+    /// <summary>Authentication</summary>
+    public static string AiProposalFieldAuth => Localizer.Pick("Authentication", "Authentification");
+
+    /// <summary>Body</summary>
+    public static string AiProposalFieldBody => Localizer.Pick("Body", "Corps");
+
+    /// <summary>Headers</summary>
+    public static string AiProposalFieldHeaders => Localizer.Pick("Headers", "En-têtes");
+
+    /// <summary>Method</summary>
+    public static string AiProposalFieldMethod => Localizer.Pick("Method", "Méthode");
+
+    /// <summary>Post-response script</summary>
+    public static string AiProposalFieldPost => Localizer.Pick("Post-response script", "Script de post-réponse");
+
+    /// <summary>Pre-request script</summary>
+    public static string AiProposalFieldPre => Localizer.Pick("Pre-request script", "Script de pré-requête");
+
+    /// <summary>Query parameters</summary>
+    public static string AiProposalFieldQuery => Localizer.Pick("Query parameters", "Paramètres de requête");
+
+    /// <summary>URL</summary>
+    public static string AiProposalFieldUrl => Localizer.Pick("URL", "URL");
+
     /// <summary>This proposal could not be read: {0}</summary>
     public static string AiProposalInvalid(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This proposal could not be read: {0}", "Cette proposition n’a pas pu être lue : {0}"), a0);

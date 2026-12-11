@@ -1481,7 +1481,8 @@
   "auth.pluginUnavailable": "L'extension {0} qui signe cette requête n'est pas installée ou n'est pas activée.",
   "auth.pluginUnavailableChoice": "Indisponible : {0}/{1}",
   "auth.kindBasic": "Basic Auth",
-  "auth.kindBearer": "Jeton Bearer",
+  "auth.kindBearer": "Jeton Bearer"
+,
   "ai.settings.useHttps": "Utilisez https pour un fournisseur distant.",
   "ai.settings.baseUrlInvalid": "Saisissez une URL http ou https absolue.",
   "ai.settings.maxOutputTokensRange": "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.",
@@ -1512,5 +1513,13 @@
   "ai.notReady.invalid": "Les réglages de l’assistant IA ne sont pas valides.",
   "ai.conversation.olderDropped": "Les anciens messages ne sont plus envoyés.",
   "ai.generate.textTooLong": "Le texte est trop long pour être envoyé (plus de 200 000 caractères).",
-  "ai.generate.curlName": "Requête depuis cURL"
+  "ai.generate.curlName": "Requête depuis cURL",
+  "ai.proposal.field.method": "Méthode",
+  "ai.proposal.field.url": "URL",
+  "ai.proposal.field.query": "Paramètres de requête",
+  "ai.proposal.field.headers": "En-têtes",
+  "ai.proposal.field.body": "Corps",
+  "ai.proposal.field.auth": "Authentification",
+  "ai.proposal.field.pre": "Script de pré-requête",
+  "ai.proposal.field.post": "Script de post-réponse"
 }

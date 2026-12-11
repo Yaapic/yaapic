@@ -1054,7 +1054,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-72](milestone-9-ai/M9-72-core-ai-assistant-service.md) | Core: AI assistant service and conversation | any | M9-63, M9-65, M9-68, M9-69 | done |
 | [M9-73](milestone-9-ai/M9-73-core-ai-generate-request.md) | Core: generate a request (with the local cURL short-cut) | any | M9-72 | done |
 | [M9-74](milestone-9-ai/M9-74-core-ai-task-contexts.md) | Core: context recipes for explain, tests, documentation and chat | any | M9-72 | done |
-| [M9-75](milestone-9-ai/M9-75-core-ai-proposal-diff-and-apply.md) | Core: proposal diffs and application | any | M9-69 | todo |
+| [M9-75](milestone-9-ai/M9-75-core-ai-proposal-diff-and-apply.md) | Core: proposal diffs and application | any | M9-69 | done |
 | [M9-76](milestone-9-ai/M9-76-viewmodel-ai-settings.md) | ViewModel: AI settings | any | M9-64, M9-72 | todo |
 | [M9-77](milestone-9-ai/M9-77-viewmodel-ai-enable-consent-and-key.md) | ViewModel: turning the assistant on, consent and API key | any | M9-76 | todo |
 | [M9-78](milestone-9-ai/M9-78-viewmodel-assistant-panel.md) | ViewModel: assistant panel | any | M9-74, M9-75 | todo |

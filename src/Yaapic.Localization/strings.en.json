@@ -1481,7 +1481,8 @@
   "auth.pluginUnavailable": "The plugin {0} that signs this request is not installed or not enabled.",
   "auth.pluginUnavailableChoice": "Unavailable: {0}/{1}",
   "auth.kindBasic": "Basic Auth",
-  "auth.kindBearer": "Bearer Token",
+  "auth.kindBearer": "Bearer Token"
+,
   "ai.settings.useHttps": "Use https for a remote provider.",
   "ai.settings.baseUrlInvalid": "Enter an absolute http or https URL.",
   "ai.settings.maxOutputTokensRange": "Max output tokens must be between 256 and 64000.",
@@ -1512,5 +1513,13 @@
   "ai.notReady.invalid": "The AI assistant settings are not valid.",
   "ai.conversation.olderDropped": "Older messages are no longer sent.",
   "ai.generate.textTooLong": "The text is too long to send (over 200 000 characters).",
-  "ai.generate.curlName": "Request from cURL"
+  "ai.generate.curlName": "Request from cURL",
+  "ai.proposal.field.method": "Method",
+  "ai.proposal.field.url": "URL",
+  "ai.proposal.field.query": "Query parameters",
+  "ai.proposal.field.headers": "Headers",
+  "ai.proposal.field.body": "Body",
+  "ai.proposal.field.auth": "Authentication",
+  "ai.proposal.field.pre": "Pre-request script",
+  "ai.proposal.field.post": "Post-response script"
 }
