@@ -128,9 +128,27 @@ public static class Strings
     /// <summary>Unlock the vault to use the AI assistant.</summary>
     public static string AiNotReadyVaultLocked => Localizer.Pick("Unlock the vault to use the AI assistant.", "Déverrouillez le coffre pour utiliser l’assistant IA.");
 
+    /// <summary>Context attached to the next message</summary>
+    public static string AiPanelContext => Localizer.Pick("Context attached to the next message", "Contexte joint au prochain message");
+
+    /// <summary>Conversation</summary>
+    public static string AiPanelConversation => Localizer.Pick("Conversation", "Conversation");
+
+    /// <summary>Copy code</summary>
+    public static string AiPanelCopyCode => Localizer.Pick("Copy code", "Copier le code");
+
     /// <summary>Cost: ~{0}</summary>
     public static string AiPanelCost(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Cost: ~{0}", "Coût : ~{0}"), a0);
+
+    /// <summary>Message to the assistant</summary>
+    public static string AiPanelInput => Localizer.Pick("Message to the assistant", "Message à l’assistant");
+
+    /// <summary>Ask about this request (Ctrl+Enter to send)</summary>
+    public static string AiPanelInputHint => Localizer.Pick("Ask about this request (Ctrl+Enter to send)", "Posez une question sur cette requête (Ctrl+Entrée pour envoyer)");
+
+    /// <summary>New conversation</summary>
+    public static string AiPanelNewConversation => Localizer.Pick("New conversation", "Nouvelle conversation");
 
     /// <summary>The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.</summary>
     public static string AiPanelOff => Localizer.Pick("The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.", "L’assistant IA est désactivé pour cet espace de travail. Rien n’est envoyé tant que vous ne l’activez pas.");
@@ -157,6 +175,13 @@ public static class Strings
     /// <summary>The provider declined to answer this request.</summary>
     public static string AiPanelRefused => Localizer.Pick("The provider declined to answer this request.", "Le fournisseur a refusé de répondre à cette demande.");
 
+    /// <summary>Do not attach {0} to the next message</summary>
+    public static string AiPanelRemoveChip(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Do not attach {0} to the next message", "Ne pas joindre {0} au prochain message"), a0);
+
+    /// <summary>Resize the assistant panel</summary>
+    public static string AiPanelResize => Localizer.Pick("Resize the assistant panel", "Redimensionner le panneau de l’assistant");
+
     /// <summary>Retry</summary>
     public static string AiPanelRetry => Localizer.Pick("Retry", "Réessayer");
 
@@ -164,8 +189,26 @@ public static class Strings
     public static string AiPanelRetryIn(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Retry in {0} s", "Réessayer dans {0} s"), a0);
 
+    /// <summary>Review...</summary>
+    public static string AiPanelReview => Localizer.Pick("Review...", "Examiner...");
+
+    /// <summary>Send</summary>
+    public static string AiPanelSend => Localizer.Pick("Send", "Envoyer");
+
+    /// <summary>Set up...</summary>
+    public static string AiPanelSetUp => Localizer.Pick("Set up...", "Configurer...");
+
+    /// <summary>AI settings</summary>
+    public static string AiPanelSettings => Localizer.Pick("AI settings", "Paramètres IA");
+
+    /// <summary>Stop</summary>
+    public static string AiPanelStop => Localizer.Pick("Stop", "Arrêter");
+
     /// <summary>Stopped</summary>
     public static string AiPanelStopped => Localizer.Pick("Stopped", "Arrêté");
+
+    /// <summary>Assistant</summary>
+    public static string AiPanelTitle => Localizer.Pick("Assistant", "Assistant");
 
     /// <summary>Tokens: {0} in, {1} out (conversation: {2} in, {3} out)</summary>
     public static string AiPanelTokens(object? a0, object? a1, object? a2, object? a3) =>
@@ -173,6 +216,12 @@ public static class Strings
 
     /// <summary>Tokens: unknown</summary>
     public static string AiPanelTokensUnknown => Localizer.Pick("Tokens: unknown", "Jetons : inconnus");
+
+    /// <summary>Assistant (Ctrl+Shift+I)</summary>
+    public static string AiPanelToolbarTip => Localizer.Pick("Assistant (Ctrl+Shift+I)", "Assistant (Ctrl+Maj+I)");
+
+    /// <summary>The assistant is answering</summary>
+    public static string AiPanelWorking => Localizer.Pick("The assistant is answering", "L’assistant répond");
 
     /// <summary>To {0}, model {1}</summary>
     public static string AiPreviewHeader(object? a0, object? a1) =>

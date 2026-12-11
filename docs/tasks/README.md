@@ -1062,7 +1062,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-80](milestone-9-ai/M9-80-viewmodel-shell-and-editor-entry-points.md) | ViewModel: shell and editor entry points | any | M9-73, M9-79 | done |
 | [M9-81](milestone-9-ai/M9-81-composition-ai-wiring.md) | Composition: wire the AI services | any | M9-70, M9-71, M9-77, M9-80 | done |
 | [M9-82](milestone-9-ai/M9-82-winui-ai-settings-dialog.md) | WinUI: AI settings dialog | windows | M9-81 | done |
-| [M9-83](milestone-9-ai/M9-83-winui-assistant-panel.md) | WinUI: assistant panel | windows | M9-82 | todo |
+| [M9-83](milestone-9-ai/M9-83-winui-assistant-panel.md) | WinUI: assistant panel | windows | M9-82 | done |
 | [M9-84](milestone-9-ai/M9-84-winui-preview-review-and-entry-points.md) | WinUI: preview and review dialogs, editor entry points | windows | M9-83 | todo |
 | [M9-85](milestone-9-ai/M9-85-avalonia-ai-settings-window.md) | Avalonia: AI settings window | unix | M9-81, M9-82 | todo |
 | [M9-86](milestone-9-ai/M9-86-avalonia-assistant-panel.md) | Avalonia: assistant panel | unix | M9-85, M9-83 | todo |

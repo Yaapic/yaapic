@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         _ = new Views.ColumnResizer(Body, Sidebar, SidebarSplitter, PaneId.Sidebar, ((App)Application.Current).Panes, 48 + 400); // the rail and a usable editor
+        _ = new Views.ColumnResizer(Body, AssistantHost, AssistantSplitter, PaneId.Assistant, ((App)Application.Current).Panes, 48 + 272 + 360, fromRight: true);
         // Mica is applied to the title bar only: the content grid paints an opaque surface.
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
@@ -427,6 +428,12 @@ public sealed partial class MainWindow : Window
     private void OnPaletteShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         _viewModel?.OpenPaletteCommand.Execute(null);
+        args.Handled = true;
+    }
+
+    private void OnAssistantShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        _viewModel?.ToggleAssistantCommand.Execute(null);
         args.Handled = true;
     }
 

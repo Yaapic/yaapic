@@ -1,6 +1,6 @@
 # M9-83: WinUI: assistant panel
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-82
 
@@ -31,11 +31,23 @@ Preview/review dialogs and editor buttons (M9-84).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Runtime check with the assistant off (panel shows the off text, nothing sent) and, if a local Ollama or LM Studio is available,
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [~] Runtime check with the assistant off (panel shows the off text, nothing sent) and, if a local Ollama or LM Studio is available,
   on: stream an answer, stop it, see a proposal card, resize and reopen (width kept); record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the assistant panel`
+
+## Notes
+
+- AOT publish: 0 IL2xxx/IL3xxx warnings; the exe started and ran 8 s, then was stopped (publish output deleted).
+- Runtime check not run interactively (no UI automation in this session; no real API or key used): off text, streaming, Stop, proposal card,
+  resize and reopen (width kept), focus on open and accessible names remain to be checked in M9-88.
+- `AssistantDialogs.Target` is not set here: this card needs no dialog of its own (Copy goes through the host's clipboard fallback).
+  M9-84 must implement `IAssistantDialogs` (preview and review dialogs, `WinUIDialogService.NestedAsync`) and assign it to `shell.AssistantDialogs.Target`;
+  until then a preview counts as cancelled and a Review click does nothing.
+- Not in the view: a control for `IncludeActiveRequest` (chips already remove the active request for one message).
+- Toolbar glyph is the FluentIcons `Sparkle` icon, as the other toolbar buttons use FluentIcons.
+- 16 `ai.panel.*` labels added to both catalogues.

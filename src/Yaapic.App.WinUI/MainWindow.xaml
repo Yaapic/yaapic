@@ -21,6 +21,7 @@
       <KeyboardAccelerator Key="P" Modifiers="Control" Invoked="OnPaletteShortcut"/>
       <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="OnPaletteShortcut"/>
       <KeyboardAccelerator Key="P" Modifiers="Control,Shift" Invoked="OnPaletteShortcut"/>
+      <KeyboardAccelerator Key="I" Modifiers="Control,Shift" Invoked="OnAssistantShortcut"/>
       <KeyboardAccelerator Key="Down" Modifiers="Menu" Invoked="OnNextTabShortcut"/>
       <KeyboardAccelerator Key="Up" Modifiers="Menu" Invoked="OnPreviousTabShortcut"/>
     </Grid.KeyboardAccelerators>
@@ -52,6 +53,12 @@
         <TextBlock Text="Yaapic" VerticalAlignment="Center" Style="{StaticResource YaapicBodyStrongTextStyle}"/>
       </StackPanel>
       <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="0,0,8,0">
+        <Button Style="{StaticResource YaapicIconButtonStyle}"
+                AutomationProperties.Name="{x:Bind loc:Strings.AiPanelTitle}" ToolTipService.ToolTip="{x:Bind loc:Strings.AiPanelToolbarTip}"
+                Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.Assistant), Mode=OneWay}"
+                Command="{x:Bind ViewModel.ToggleAssistantCommand}">
+          <ic:FluentIcon Icon="Sparkle" IconVariant="Regular" IconSize="Size16"/>
+        </Button>
         <Button Style="{StaticResource YaapicIconButtonStyle}"
                 AutomationProperties.Name="{x:Bind loc:Strings.PaletteTitle}" ToolTipService.ToolTip="{x:Bind loc:Strings.PaletteTitleTip}"
                 Command="{x:Bind ViewModel.OpenPaletteCommand}">
@@ -118,6 +125,7 @@
         <ColumnDefinition Width="48"/>
         <ColumnDefinition Width="Auto"/>
         <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
       <Border Background="{ThemeResource YaapicSurfaceAppBrush}" BorderBrush="{ThemeResource YaapicBorderSubtleBrush}"
               BorderThickness="0,0,1,0" Padding="0,8">
@@ -496,6 +504,18 @@
         </Border>
         <v:MonitorsView Grid.Row="1" ViewModel="{x:Bind ViewModel.Monitors, Mode=OneWay}" AutomationProperties.Name="{x:Bind loc:Strings.MonitorTitle}"/>
       </Grid>
+      </Grid>
+      <Grid x:Name="AssistantHost" Grid.Column="3"
+            Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsAssistantVisible), Mode=OneWay}">
+        <v:AssistantPanelView ViewModel="{x:Bind ViewModel.Assistant, Mode=OneWay}"/>
+        <v:SplitterHandle x:Name="AssistantSplitter" Width="5" HorizontalAlignment="Left" Background="Transparent"
+                          IsTabStop="True" UseSystemFocusVisuals="True" AutomationProperties.Name="{x:Bind loc:Strings.AiPanelResize}">
+          <v:SplitterHandle.Template>
+            <ControlTemplate TargetType="Control">
+              <Border Background="Transparent"/>
+            </ControlTemplate>
+          </v:SplitterHandle.Template>
+        </v:SplitterHandle>
       </Grid>
     </Grid>
     <v:ConsolePanelView x:Name="ConsolePanel" Grid.Row="3" Shell="{x:Bind ViewModel, Mode=OneWay}"/>
