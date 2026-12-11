@@ -1,6 +1,6 @@
 # M9-32: Spike: plugin function calls on QuickJS-NG and Lua under Native AOT
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-30, M9-31
 
@@ -40,10 +40,16 @@ Yaapic production code.
 
 ## Acceptance criteria
 
-- [ ] The spike program and `docs/spikes/m9-plugins.md` committed; the document gives the timings, the AOT publish warnings (must be
+- [x] The spike program and `docs/spikes/m9-plugins.md` committed; the document gives the timings, the AOT publish warnings (must be
   0 IL2xxx/IL3xxx), the five checks per engine and the three decisions.
-- [ ] `Yaapic.sln` unchanged, build still 0 warnings; no process left running.
+- [x] `Yaapic.sln` unchanged, build still 0 warnings; no process left running.
 
 ## Suggested commit message
 
 `docs(spike): measure plugin calls on QuickJS-NG and Lua under Native AOT`
+
+## Outcome
+
+Results and decisions are in [`docs/spikes/m9-plugins.md`](../../spikes/m9-plugins.md). Decisions (1) and (3) follow the plan.
+**Decision (2) differs for Lua:** `LuaState.Run` returns no value, so the Lua call returns its result through a `plugin.return`
+host op (JavaScript still uses the value of the final `Eval`). M9-42 must be updated before it is picked.
