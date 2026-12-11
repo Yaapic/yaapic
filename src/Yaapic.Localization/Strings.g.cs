@@ -3202,6 +3202,130 @@ public static class Strings
     public static string PluginHostWildcardLabels(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard needs at least two labels after it: {0}.", "Un joker doit être suivi d'au moins deux labels : {0}."), a0);
 
+    /// <summary>{0} must be one of the choices.</summary>
+    public static string PluginManifestChoiceDefault(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be one of the choices.", "{0} doit être l'un des choix."), a0);
+
+    /// <summary>{0} needs 1 to 20 choices.</summary>
+    public static string PluginManifestChoices(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} needs 1 to 20 choices.", "{0} doit contenir de 1 à 20 choix."), a0);
+
+    /// <summary>{0} must be 1 to 40 characters: lower-case letters, digits and dashes.</summary>
+    public static string PluginManifestContributionId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be 1 to 40 characters: lower-case letters, digits and dashes.", "{0} doit faire de 1 à 40 caractères : minuscules, chiffres et tirets."), a0);
+
+    /// <summary>{0} repeats the id {1}.</summary>
+    public static string PluginManifestDuplicate(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} repeats the id {1}.", "{0} répète l'identifiant {1}."), a0, a1);
+
+    /// <summary>{0} must be a relative path ending in {1}.</summary>
+    public static string PluginManifestEntry(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a relative path ending in {1}.", "{0} doit être un chemin relatif se terminant par {1}."), a0, a1);
+
+    /// <summary>{0} must start with a dot.</summary>
+    public static string PluginManifestExtension(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must start with a dot.", "{0} doit commencer par un point."), a0);
+
+    /// <summary>{0} must be text, secret, multiline or choice.</summary>
+    public static string PluginManifestFieldKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be text, secret, multiline or choice.", "{0} doit valoir text, secret, multiline ou choice."), a0);
+
+    /// <summary>{0} must be unique, start with a letter and use only letters, digits and underscores (40 characters at most).</summary>
+    public static string PluginManifestFieldName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be unique, start with a letter and use only letters, digits and underscores (40 characters at most).", "{0} doit être unique, commencer par une lettre et ne contenir que des lettres, chiffres et tirets bas (40 caractères au plus)."), a0);
+
+    /// <summary>{0} must be a valid function name.</summary>
+    public static string PluginManifestFunction(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a valid function name.", "{0} doit être un nom de fonction valide."), a0);
+
+    /// <summary>{0} must be an absolute https URL.</summary>
+    public static string PluginManifestHomepage(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be an absolute https URL.", "{0} doit être une URL https absolue."), a0);
+
+    /// <summary>{0} must be lower-case reverse-DNS text such as com.example.acme (3 to 100 characters).</summary>
+    public static string PluginManifestId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be lower-case reverse-DNS text such as com.example.acme (3 to 100 characters).", "{0} doit être un identifiant DNS inversé en minuscules, comme com.example.acme (3 à 100 caractères)."), a0);
+
+    /// <summary>This plugin needs plugin API version {0}; this Yaapic supports 1.</summary>
+    public static string PluginManifestIncompatible(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This plugin needs plugin API version {0}; this Yaapic supports 1.", "Ce plugin demande la version {0} de l'API des plugins ; cette version de Yaapic prend en charge la version 1."), a0);
+
+    /// <summary>{0} must be javascript or lua.</summary>
+    public static string PluginManifestLanguage(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be javascript or lua.", "{0} doit valoir javascript ou lua."), a0);
+
+    /// <summary>{0} must be {1} to {2} characters.</summary>
+    public static string PluginManifestLength(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be {1} to {2} characters.", "{0} doit faire de {1} à {2} caractères."), a0, a1, a2);
+
+    /// <summary>Missing {0}.</summary>
+    public static string PluginManifestMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Missing {0}.", "{0} est manquant."), a0);
+
+    /// <summary>{0} must be true or false.</summary>
+    public static string PluginManifestNotBool(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be true or false.", "{0} doit valoir true ou false."), a0);
+
+    /// <summary>{0} must be a list.</summary>
+    public static string PluginManifestNotList(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a list.", "{0} doit être une liste."), a0);
+
+    /// <summary>{0} must be a mapping.</summary>
+    public static string PluginManifestNotObject(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a mapping.", "{0} doit être un objet."), a0);
+
+    /// <summary>{0} must be text.</summary>
+    public static string PluginManifestNotText(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be text.", "{0} doit être du texte."), a0);
+
+    /// <summary>{0} must be any, preRequest or postResponse.</summary>
+    public static string PluginManifestPhase(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be any, preRequest or postResponse.", "{0} doit valoir any, preRequest ou postResponse."), a0);
+
+    /// <summary>{0} must be 2 to 30 lower-case letters or digits, starting with a letter.</summary>
+    public static string PluginManifestPrefix(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be 2 to 30 lower-case letters or digits, starting with a letter.", "{0} doit faire de 2 à 30 minuscules ou chiffres, en commençant par une lettre."), a0);
+
+    /// <summary>Process plugins are not supported in this version of Yaapic.</summary>
+    public static string PluginManifestProcess => Localizer.Pick("Process plugins are not supported in this version of Yaapic.", "Les plugins de type processus ne sont pas pris en charge dans cette version de Yaapic.");
+
+    /// <summary>{0} is not a valid version range: {1}</summary>
+    public static string PluginManifestRange(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid version range: {1}", "{0} n'est pas une plage de versions valide : {1}"), a0, a1);
+
+    /// <summary>runtime is not allowed when the plugin has no code generator, importer, exporter or authentication method.</summary>
+    public static string PluginManifestRuntimeForbidden => Localizer.Pick("runtime is not allowed when the plugin has no code generator, importer, exporter or authentication method.", "runtime n'est pas autorisé quand le plugin n'a ni générateur de code, ni importeur, ni exporteur, ni méthode d'authentification.");
+
+    /// <summary>runtime is required for code generators, importers, exporters and authentication methods.</summary>
+    public static string PluginManifestRuntimeRequired => Localizer.Pick("runtime is required for code generators, importers, exporters and authentication methods.", "runtime est obligatoire pour les générateurs de code, les importeurs, les exporteurs et les méthodes d'authentification.");
+
+    /// <summary>{0} needs javascript or lua code.</summary>
+    public static string PluginManifestSnippetCode(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} needs javascript or lua code.", "{0} a besoin de code javascript ou lua."), a0);
+
+    /// <summary>plugin.yaml is larger than 64 KiB.</summary>
+    public static string PluginManifestTooLarge => Localizer.Pick("plugin.yaml is larger than 64 KiB.", "plugin.yaml dépasse 64 Kio.");
+
+    /// <summary>{0} has more than {1} entries.</summary>
+    public static string PluginManifestTooMany(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} has more than {1} entries.", "{0} a plus de {1} entrées."), a0, a1);
+
+    /// <summary>Unknown key {0} is ignored.</summary>
+    public static string PluginManifestUnknownKey(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown key {0} is ignored.", "La clé inconnue {0} est ignorée."), a0);
+
+    /// <summary>Unknown permission: {0}.</summary>
+    public static string PluginManifestUnknownPermission(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown permission: {0}.", "Permission inconnue : {0}."), a0);
+
+    /// <summary>{0} is not a valid version: {1}.</summary>
+    public static string PluginManifestVersion(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid version: {1}.", "{0} n'est pas une version valide : {1}."), a0, a1);
+
+    /// <summary>plugin.yaml is not valid YAML: {0}</summary>
+    public static string PluginManifestYaml(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("plugin.yaml is not valid YAML: {0}", "plugin.yaml n'est pas du YAML valide : {0}"), a0);
+
     /// <summary>The plugin is not allowed to reach {0}.</summary>
     public static string PluginNetDenied(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin is not allowed to reach {0}.", "Le plugin n'a pas le droit d'accéder à {0}."), a0);
@@ -3213,6 +3337,13 @@ public static class Strings
     /// <summary>The URL must be absolute: {0}.</summary>
     public static string PluginNetNotAbsolute(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The URL must be absolute: {0}.", "L'URL doit être absolue : {0}."), a0);
+
+    /// <summary>Invalid version comparator: {0}.</summary>
+    public static string PluginRangeComparator(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid version comparator: {0}.", "Comparateur de version invalide : {0}."), a0);
+
+    /// <summary>A version range needs at least one comparator such as &gt;=1.0.0.</summary>
+    public static string PluginRangeEmpty => Localizer.Pick("A version range needs at least one comparator such as >=1.0.0.", "Une plage de versions a besoin d'au moins un comparateur, comme >=1.0.0.");
 
     /// <summary>Duplicate type {0}</summary>
     public static string ProtoDuplicateType(object? a0) =>

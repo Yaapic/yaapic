@@ -998,7 +998,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-31](milestone-9-plugins/M9-31-adr-plugin-security.md) | ADR 0034: plugin security | any | M9-30 | done |
 | [M9-32](milestone-9-plugins/M9-32-spike-plugin-calls-under-aot.md) | Spike: plugin function calls on QuickJS-NG and Lua under Native AOT | any | M9-30, M9-31 | done |
 | [M9-33](milestone-9-plugins/M9-33-core-network-host-patterns.md) | Core: network host patterns and permission policy | any | M9-31 | done |
-| [M9-34](milestone-9-plugins/M9-34-core-plugin-manifest.md) | Core: plugin manifest model, parser and validation | any | M9-30, M9-33 | todo |
+| [M9-34](milestone-9-plugins/M9-34-core-plugin-manifest.md) | Core: plugin manifest model, parser and validation | any | M9-30, M9-33 | done |
 | [M9-35](milestone-9-plugins/M9-35-core-package-rules-and-hash.md) | Core: plugin package rules and content hash | any | M9-31 | todo |
 | [M9-36](milestone-9-plugins/M9-36-plugin-state-store.md) | Core and Infrastructure: plugin state store | any | M9-31 | todo |
 | [M9-37](milestone-9-plugins/M9-37-plugin-folder-store-and-zip-packages.md) | Core and Infrastructure: plugin folder store and ZIP packages | any | M9-35, M9-36 | todo |
