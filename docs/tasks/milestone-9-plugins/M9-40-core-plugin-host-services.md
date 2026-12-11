@@ -1,6 +1,6 @@
 # M9-40: Core: plugin host services (crypto, encoding, gated HTTP)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-33, M9-38, M9-39
 
@@ -43,13 +43,13 @@ The engines (M9-41, M9-42), the adapters.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/PluginHostTests.cs` with a fake transport and a manual clock: known SHA-256, SHA-512 and HMAC
+- [x] Tests in `Yaapic.Core.Tests/Plugins/PluginHostTests.cs` with a fake transport and a manual clock: known SHA-256, SHA-512 and HMAC
   vectors (RFC 4231 case 2 for SHA-256 and SHA-512); Base64 round trip and invalid input; `Send` refused outside `Auth`; denied host
   (message and `Denied` raised, transport not called); `http` to a non-loopback host refused; the 11th call refused; redirect returned
   as is (`FollowRedirects` false on the request); body truncation at 5 MiB; timeout = remaining time; transport failure message.
-- [ ] `PluginCallRunnerTests` with `FakePluginRuntime`: console entries redacted and forwarded with the origin; failure writes the
+- [x] `PluginCallRunnerTests` with `FakePluginRuntime`: console entries redacted and forwarded with the origin; failure writes the
   `warn` line; the input reaches the runtime unchanged.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

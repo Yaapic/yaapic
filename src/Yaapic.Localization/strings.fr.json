@@ -1401,5 +1401,17 @@
   "plugin.catalog.notApproved": "Pas encore approuvé.",
   "plugin.catalog.openWorkspace": "Ouvrez l'espace de travail pour approuver ses plugins.",
   "plugin.runtime.resultTooLarge": "Le plugin a renvoyé plus de {0}.",
-  "plugin.runtime.inputTooLarge": "L'entrée dépasse 20 Mio."
+  "plugin.runtime.inputTooLarge": "L'entrée dépasse 20 Mio.",
+  "plugin.host.unknownHash": "Algorithme de hachage inconnu : {0}.",
+  "plugin.host.badBase64": "Le texte n'est pas du Base64 valide.",
+  "plugin.host.authOnly": "yaapic.http.send n'est disponible que pour les méthodes d'authentification.",
+  "plugin.host.tooManyCalls": "Le plugin a fait plus de {0} appels HTTP.",
+  "plugin.host.badMethod": "Méthode HTTP non prise en charge : {0}.",
+  "plugin.host.requestFailed": "La requête vers {0} a échoué : {1}.",
+  "plugin.host.deniedLog": "Le plugin {0} a tenté d'atteindre un hôte non autorisé : {1}",
+  "plugin.run.failed": "Le plugin {0} a échoué : {1}",
+  "plugin.run.timedOut": "L'appel a dépassé le temps imparti.",
+  "plugin.run.memory": "L'appel a utilisé trop de mémoire.",
+  "plugin.run.unavailable": "Le moteur de script n'est pas disponible.",
+  "plugin.run.noEntry": "Le plugin n'a pas de script d'entrée."
 }

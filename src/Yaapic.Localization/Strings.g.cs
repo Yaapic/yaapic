@@ -3206,6 +3206,20 @@ public static class Strings
     /// <summary>Open the workspace to approve its plugins.</summary>
     public static string PluginCatalogOpenWorkspace => Localizer.Pick("Open the workspace to approve its plugins.", "Ouvrez l'espace de travail pour approuver ses plugins.");
 
+    /// <summary>yaapic.http.send is only available to authentication methods.</summary>
+    public static string PluginHostAuthOnly => Localizer.Pick("yaapic.http.send is only available to authentication methods.", "yaapic.http.send n'est disponible que pour les méthodes d'authentification.");
+
+    /// <summary>The text is not valid Base64.</summary>
+    public static string PluginHostBadBase64 => Localizer.Pick("The text is not valid Base64.", "Le texte n'est pas du Base64 valide.");
+
+    /// <summary>Unsupported HTTP method {0}.</summary>
+    public static string PluginHostBadMethod(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported HTTP method {0}.", "Méthode HTTP non prise en charge : {0}."), a0);
+
+    /// <summary>The plugin {0} tried to reach a host it is not allowed to: {1}</summary>
+    public static string PluginHostDeniedLog(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} tried to reach a host it is not allowed to: {1}", "Le plugin {0} a tenté d'atteindre un hôte non autorisé : {1}"), a0, a1);
+
     /// <summary>A host pattern cannot be empty or '*'.</summary>
     public static string PluginHostEmpty => Localizer.Pick("A host pattern cannot be empty or '*'.", "Un motif d'hôte ne peut pas être vide ni « * ».");
 
@@ -3217,9 +3231,21 @@ public static class Strings
     public static string PluginHostPort(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid port in {0}.", "Port invalide dans {0}."), a0);
 
+    /// <summary>The request to {0} failed: {1}.</summary>
+    public static string PluginHostRequestFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The request to {0} failed: {1}.", "La requête vers {0} a échoué : {1}."), a0, a1);
+
     /// <summary>Write only a host name, without scheme or path: {0}.</summary>
     public static string PluginHostScheme(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Write only a host name, without scheme or path: {0}.", "Écrivez seulement un nom d'hôte, sans schéma ni chemin : {0}."), a0);
+
+    /// <summary>The plugin made more than {0} HTTP calls.</summary>
+    public static string PluginHostTooManyCalls(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin made more than {0} HTTP calls.", "Le plugin a fait plus de {0} appels HTTP."), a0);
+
+    /// <summary>Unknown hash algorithm {0}.</summary>
+    public static string PluginHostUnknownHash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown hash algorithm {0}.", "Algorithme de hachage inconnu : {0}."), a0);
 
     /// <summary>A wildcard is allowed only as the first label: {0}.</summary>
     public static string PluginHostWildcard(object? a0) =>
@@ -3434,6 +3460,22 @@ public static class Strings
 
     /// <summary>A version range needs at least one comparator such as &gt;=1.0.0.</summary>
     public static string PluginRangeEmpty => Localizer.Pick("A version range needs at least one comparator such as >=1.0.0.", "Une plage de versions a besoin d'au moins un comparateur, comme >=1.0.0.");
+
+    /// <summary>The plugin {0} failed: {1}</summary>
+    public static string PluginRunFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} failed: {1}", "Le plugin {0} a échoué : {1}"), a0, a1);
+
+    /// <summary>The call used too much memory.</summary>
+    public static string PluginRunMemory => Localizer.Pick("The call used too much memory.", "L'appel a utilisé trop de mémoire.");
+
+    /// <summary>The plugin has no entry script.</summary>
+    public static string PluginRunNoEntry => Localizer.Pick("The plugin has no entry script.", "Le plugin n'a pas de script d'entrée.");
+
+    /// <summary>The call ran out of time.</summary>
+    public static string PluginRunTimedOut => Localizer.Pick("The call ran out of time.", "L'appel a dépassé le temps imparti.");
+
+    /// <summary>The script engine is not available.</summary>
+    public static string PluginRunUnavailable => Localizer.Pick("The script engine is not available.", "Le moteur de script n'est pas disponible.");
 
     /// <summary>The input is larger than 20 MiB.</summary>
     public static string PluginRuntimeInputTooLarge => Localizer.Pick("The input is larger than 20 MiB.", "L'entrée dépasse 20 Mio.");
