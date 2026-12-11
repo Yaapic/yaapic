@@ -1,6 +1,6 @@
 # M9-73: Core: generate a request (with the local cURL short-cut)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-72
 
@@ -27,10 +27,10 @@ The dialog (M9-79, M9-84, M9-87).
 
 ## Acceptance criteria
 
-- [ ] Tests: a cURL command with headers and a JSON body gives the same request as `CurlImporter`; two commands, broken quoting and
+- [x] Tests: a cURL command with headers and a JSON body gives the same request as `CurlImporter`; two commands, broken quoting and
   non-cURL text return false; parts contain the redacted user text (a JWT inside it is masked) and variable names only; the length
   guard.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

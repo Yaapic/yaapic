@@ -1510,5 +1510,7 @@
   "ai.notReady.needsKey": "Enter the API key of the AI provider.",
   "ai.notReady.vaultLocked": "Unlock the vault to use the AI assistant.",
   "ai.notReady.invalid": "The AI assistant settings are not valid.",
-  "ai.conversation.olderDropped": "Older messages are no longer sent."
+  "ai.conversation.olderDropped": "Older messages are no longer sent.",
+  "ai.generate.textTooLong": "The text is too long to send (over 200 000 characters).",
+  "ai.generate.curlName": "Request from cURL"
 }

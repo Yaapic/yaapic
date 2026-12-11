@@ -60,6 +60,12 @@ public static class Strings
     /// <summary>Older messages are no longer sent.</summary>
     public static string AiConversationOlderDropped => Localizer.Pick("Older messages are no longer sent.", "Les anciens messages ne sont plus envoyés.");
 
+    /// <summary>Request from cURL</summary>
+    public static string AiGenerateCurlName => Localizer.Pick("Request from cURL", "Requête depuis cURL");
+
+    /// <summary>The text is too long to send (over 200 000 characters).</summary>
+    public static string AiGenerateTextTooLong => Localizer.Pick("The text is too long to send (over 200 000 characters).", "Le texte est trop long pour être envoyé (plus de 200 000 caractères).");
+
     /// <summary>The AI assistant settings are not valid.</summary>
     public static string AiNotReadyInvalid => Localizer.Pick("The AI assistant settings are not valid.", "Les réglages de l’assistant IA ne sont pas valides.");
 
