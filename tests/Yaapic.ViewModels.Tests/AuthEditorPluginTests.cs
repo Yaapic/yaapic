@@ -145,4 +145,20 @@ public sealed class AuthEditorPluginTests
         mode.Value = "b";
         Assert.Equal("b", mode.Value);
     }
+
+    [Fact]
+    public void Disabling_the_plugin_while_its_form_is_open_marks_it_unavailable_and_keeps_the_values()
+    {
+        _vm.SelectedChoice = _vm.Choices[^1];
+        _vm.Plugin!.Fields[0].Value = "typed";
+
+        _plugins.AuthMethods = [];
+        _plugins.Raise();
+
+        Assert.False(_vm.Plugin!.IsAvailable);
+        Assert.NotEmpty(_vm.Plugin.UnavailableText);
+        Assert.True(_vm.SelectedChoice!.IsUnavailable);
+        Assert.Contains(_vm.Plugin.Fields, f => f.Name == "key" && f.Value == "typed");
+        Assert.Contains(_vm.ToAuth().Plugin!.Fields, f => f.Key == "key" && f.Value == "typed");
+    }
 }

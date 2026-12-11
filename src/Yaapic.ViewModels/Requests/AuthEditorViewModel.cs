@@ -204,6 +204,15 @@ public sealed partial class AuthEditorViewModel : ObservableObject
             choices.Add(new(Strings.AuthPluginChoice(m.Method.Name, m.PluginName), AuthKind.Plugin, m.PluginId, m.Method.Id));
         }
 
+        if (_pluginForm is { IsAvailable: true } gone && !choices.Any(c => c.IsPlugin && c.Matches(gone.PluginId, gone.MethodId)))
+        {
+            // The plugin was disabled while its form is open: keep the typed values as plain rows.
+            var plain = new PluginAuthViewModel(gone.PluginId, gone.MethodId, null, gone.ToSettings().Fields, OnPluginFieldChanged);
+            _pluginForms[(gone.PluginId, gone.MethodId)] = plain;
+            _pluginForm = plain;
+            OnPropertyChanged(nameof(Plugin));
+        }
+
         if (_pluginForm is { } missing && !choices.Any(c => c.IsPlugin && c.Matches(missing.PluginId, missing.MethodId)))
         {
             choices.Add(new(Strings.AuthPluginUnavailableChoice(missing.PluginId, missing.MethodId), AuthKind.Plugin, missing.PluginId, missing.MethodId, isUnavailable: true));

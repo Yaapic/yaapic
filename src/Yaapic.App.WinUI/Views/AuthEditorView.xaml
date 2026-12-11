@@ -3,18 +3,11 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:p="using:Yaapic.App.WinUI.Presentation"
+    xmlns:vm="using:Yaapic.ViewModels.Requests"
     xmlns:local="using:Yaapic.App.WinUI.Views">
   <StackPanel Spacing="12" MaxWidth="480" HorizontalAlignment="Left">
     <ComboBox x:Name="KindBox" Header="{x:Bind loc:Strings.CommonType}" MinWidth="200" AutomationProperties.Name="{x:Bind loc:Strings.AuthType}"
               SelectionChanged="OnKindChanged">
-      <ComboBoxItem Content="{x:Bind loc:Strings.BodyNone}"/>
-      <ComboBoxItem Content="Basic Auth"/>
-      <ComboBoxItem Content="Bearer Token"/>
-      <ComboBoxItem Content="API Key"/>
-      <ComboBoxItem Content="{x:Bind loc:Strings.AuthKindOAuth2}"/>
-      <ComboBoxItem Content="{x:Bind loc:Strings.AuthKindJwt}"/>
-      <ComboBoxItem Content="{x:Bind loc:Strings.AuthKindDigest}"/>
-      <ComboBoxItem Content="{x:Bind loc:Strings.AuthKindAwsV4}"/>
     </ComboBox>
 
     <TextBlock Text="{x:Bind loc:Strings.AuthNone}" Style="{StaticResource YaapicBodySmallTextStyle}"
@@ -53,5 +46,41 @@
                          Visibility="{x:Bind p:VisibilityMap.WhenJwtAuth(ViewModel.Kind), Mode=OneWay}"/>
     <local:AwsV4EditorView ViewModel="{x:Bind ViewModel.AwsV4, Mode=OneWay}"
                            Visibility="{x:Bind p:VisibilityMap.WhenAwsV4Auth(ViewModel.Kind), Mode=OneWay}"/>
+
+    <StackPanel Spacing="12" Visibility="{x:Bind p:VisibilityMap.WhenNotNull(ViewModel.Plugin), Mode=OneWay}">
+      <InfoBar Severity="Warning" IsOpen="True" IsClosable="False" Message="{x:Bind ViewModel.Plugin.UnavailableText, Mode=OneWay}"
+               Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.Plugin.UnavailableText), Mode=OneWay}"/>
+      <ItemsControl ItemsSource="{x:Bind ViewModel.Plugin.Fields, Mode=OneWay}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PluginAuthFieldViewModel">
+            <Grid ColumnSpacing="8" Margin="0,0,0,12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox Header="{x:Bind Label}" PlaceholderText="{x:Bind loc:Strings.EditingVariableHint}"
+                       BorderThickness="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+                       Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       Visibility="{x:Bind p:VisibilityMap.WhenPlainField(IsSecret, IsRevealed, IsMultiline, IsChoice), Mode=OneWay}"/>
+              <PasswordBox Header="{x:Bind Label}" PlaceholderText="{x:Bind loc:Strings.EditingVariableHint}"
+                           BorderThickness="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+                           Password="{x:Bind Value, Mode=TwoWay}"
+                           Visibility="{x:Bind p:VisibilityMap.WhenMaskedField(IsSecret, IsRevealed), Mode=OneWay}"/>
+              <TextBox Header="{x:Bind Label}" PlaceholderText="{x:Bind loc:Strings.EditingVariableHint}"
+                       AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96" MaxHeight="96"
+                       BorderThickness="1" BorderBrush="{ThemeResource YaapicBorderDefaultBrush}"
+                       Text="{x:Bind Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsMultiline)}"/>
+              <ComboBox Header="{x:Bind Label}" MinWidth="200" ItemsSource="{x:Bind Choices}"
+                        SelectedItem="{x:Bind Value, Mode=TwoWay}"
+                        Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsChoice)}"/>
+              <Button Grid.Column="1" VerticalAlignment="Bottom" Content="{x:Bind RevealText, Mode=OneWay}"
+                      Command="{x:Bind RevealCommand}" ToolTipService.ToolTip="{x:Bind loc:Strings.EditorRevealTip}"
+                      Visibility="{x:Bind p:VisibilityMap.WhenTrue(IsSecret)}"/>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
   </StackPanel>
 </UserControl>
