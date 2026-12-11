@@ -28,6 +28,7 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
     private string _editorLanguage = "plaintext";
     private string? _error;
     private string? _unresolvedWarning;
+    private CancellationTokenSource _pending = new();
 
     /// <summary>Initializes a new instance of the <see cref="CodeGenerationViewModel"/> class and generates with the default target.</summary>
     /// <param name="registry">The available generators.</param>
@@ -53,6 +54,9 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
 
     /// <summary>Gets the targets, in registry order.</summary>
     public IReadOnlyList<CodeTarget> Targets { get; private set; }
+
+    /// <summary>Gets the task of the latest generation; it completes once <see cref="Code"/> or <see cref="Error"/> is set.</summary>
+    public Task Generation { get; private set; } = Task.CompletedTask;
 
     /// <summary>Gets the warning that the generated text may contain secrets.</summary>
     public string SecretWarning => Strings.CodeGenerationSecretWarning;
@@ -99,12 +103,15 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
         }
     }
 
-    /// <summary>Regenerates the code from the current state of the request.</summary>
+    /// <summary>Regenerates the code from the current state of the request, off the calling thread; a pending generation is dropped.</summary>
     public void Refresh()
     {
+        _pending.Cancel();
+        _pending = new CancellationTokenSource();
         Code = "";
         Error = null;
         UnresolvedWarning = null;
+        Generation = Task.CompletedTask;
         if (_selectedTarget is null || _registry.Find(_selectedTarget.Id) is not { } generator)
         {
             return;
@@ -115,11 +122,30 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
         {
             var resolved = _resolve();
             UnresolvedWarning = resolved.Unresolved.Count == 0 ? null : Strings.CodeGenerationUnresolved(string.Join(", ", resolved.Unresolved));
-            Code = generator.Generate(CodeRequestFactory.From(resolved));
+            Generation = GenerateAsync(generator, CodeRequestFactory.From(resolved), _pending.Token);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Error = Strings.CodeGenerationFailed(ex.Message);
+        }
+    }
+
+    private async Task GenerateAsync(ICodeGenerator generator, CodeRequest request, CancellationToken ct)
+    {
+        try
+        {
+            var code = await Task.Run(() => generator.Generate(request), CancellationToken.None);
+            if (!ct.IsCancellationRequested)
+            {
+                Code = code;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            if (!ct.IsCancellationRequested)
+            {
+                Error = Strings.CodeGenerationFailed(ex.Message);
+            }
         }
     }
 

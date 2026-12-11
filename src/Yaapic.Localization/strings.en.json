@@ -1413,5 +1413,6 @@
   "plugin.run.timedOut": "The call ran out of time.",
   "plugin.run.memory": "The call used too much memory.",
   "plugin.run.unavailable": "The script engine is not available.",
-  "plugin.run.noEntry": "The plugin has no entry script."
+  "plugin.run.noEntry": "The plugin has no entry script.",
+  "plugin.run.mustReturnString": "The plugin must return a string."
 }

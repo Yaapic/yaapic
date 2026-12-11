@@ -343,7 +343,7 @@ public sealed class Milestone4TransportEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void Code_generation_contains_the_resolved_url_authorization_and_body_in_all_six_languages()
+    public async Task Code_generation_contains_the_resolved_url_authorization_and_body_in_all_six_languages()
     {
         var environment = EnvironmentDefinition.Create("dev") with
         {
@@ -363,6 +363,7 @@ public sealed class Milestone4TransportEndToEndTests : IDisposable
         foreach (var target in vm.Targets)
         {
             vm.SelectedTarget = target;
+            await vm.Generation;
 
             Assert.Null(vm.Error);
             Assert.Contains("https://api.example.test/items", vm.Code, StringComparison.Ordinal);
@@ -374,7 +375,7 @@ public sealed class Milestone4TransportEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void Code_generation_of_an_OAuth2_request_uses_the_placeholder_header_and_no_real_token()
+    public async Task Code_generation_of_an_OAuth2_request_uses_the_placeholder_header_and_no_real_token()
     {
         var request = HttpRequestDefinition.Create("oauth") with
         {
@@ -390,6 +391,7 @@ public sealed class Milestone4TransportEndToEndTests : IDisposable
         foreach (var target in vm.Targets)
         {
             vm.SelectedTarget = target;
+            await vm.Generation;
 
             Assert.Contains("Bearer <access token>", vm.Code, StringComparison.Ordinal);
             Assert.DoesNotContain("client-secret-xyz", vm.Code, StringComparison.Ordinal);

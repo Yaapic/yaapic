@@ -1413,5 +1413,6 @@
   "plugin.run.timedOut": "L'appel a dépassé le temps imparti.",
   "plugin.run.memory": "L'appel a utilisé trop de mémoire.",
   "plugin.run.unavailable": "Le moteur de script n'est pas disponible.",
-  "plugin.run.noEntry": "Le plugin n'a pas de script d'entrée."
+  "plugin.run.noEntry": "Le plugin n'a pas de script d'entrée.",
+  "plugin.run.mustReturnString": "Le plugin doit renvoyer une chaîne."
 }

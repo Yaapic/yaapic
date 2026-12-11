@@ -32,9 +32,10 @@ public sealed class CodeGenerationViewModelTests
         new(Registry(generators.Length == 0 ? [new FakeGenerator("curl", "shell"), new FakeGenerator("python", "python")] : generators), () => _resolved, _prefs, _clipboard);
 
     [Fact]
-    public void Targets_come_from_the_registry_and_curl_is_the_default()
+    public async Task Targets_come_from_the_registry_and_curl_is_the_default()
     {
         var vm = Create();
+        await vm.Generation;
 
         Assert.Equal(["curl", "python"], vm.Targets.Select(t => t.Id));
         Assert.Equal("CURL", vm.Targets[0].DisplayName);
@@ -54,6 +55,7 @@ public sealed class CodeGenerationViewModelTests
         var vm = Create();
 
         await vm.InitializeAsync();
+        await vm.Generation;
 
         Assert.Equal("python", vm.SelectedTarget!.Id);
         Assert.StartsWith("python:", vm.Code, StringComparison.Ordinal);
@@ -72,11 +74,12 @@ public sealed class CodeGenerationViewModelTests
     }
 
     [Fact]
-    public void Selecting_a_target_regenerates_and_persists_it()
+    public async Task Selecting_a_target_regenerates_and_persists_it()
     {
         var vm = Create();
 
         vm.SelectedTarget = vm.Targets[1];
+        await vm.Generation;
 
         Assert.StartsWith("python:", vm.Code, StringComparison.Ordinal);
         Assert.Equal("python", vm.EditorLanguage);
@@ -84,20 +87,22 @@ public sealed class CodeGenerationViewModelTests
     }
 
     [Fact]
-    public void Refresh_picks_up_changes_of_the_request()
+    public async Task Refresh_picks_up_changes_of_the_request()
     {
         var vm = Create();
 
         _resolved = _resolved with { Url = "https://x.test/b" };
         vm.Refresh();
+        await vm.Generation;
 
         Assert.Contains("/b", vm.Code, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void A_generator_exception_becomes_an_error_and_an_empty_code()
+    public async Task A_generator_exception_becomes_an_error_and_an_empty_code()
     {
         var vm = Create(new FakeGenerator("curl", "shell", _ => throw new InvalidOperationException("boom")));
+        await vm.Generation;
 
         Assert.Equal("", vm.Code);
         Assert.Contains("boom", vm.Error, StringComparison.Ordinal);
@@ -105,23 +110,64 @@ public sealed class CodeGenerationViewModelTests
     }
 
     [Fact]
-    public void The_error_is_cleared_by_a_successful_refresh()
+    public async Task The_error_is_cleared_by_a_successful_refresh()
     {
         var fail = true;
         var vm = Create(new FakeGenerator("curl", "shell", r => fail ? throw new InvalidOperationException("boom") : "ok\n"));
 
+        await vm.Generation;
         fail = false;
         vm.Refresh();
+        await vm.Generation;
 
         Assert.Null(vm.Error);
         Assert.Equal("ok\n", vm.Code);
     }
 
     [Fact]
-    public void Unresolved_variables_are_listed()
+    public async Task Generation_runs_off_the_calling_thread()
+    {
+        var caller = -1;
+        var seen = -1;
+        // A dedicated thread, so the pool thread running the generator cannot be the caller.
+        var generation = await Task.Factory.StartNew(
+            () =>
+            {
+                caller = Environment.CurrentManagedThreadId;
+                return Create(new FakeGenerator("curl", "shell", _ => { seen = Environment.CurrentManagedThreadId; return "x\n"; })).Generation;
+            },
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+        await generation;
+
+        Assert.NotEqual(caller, seen);
+    }
+
+    [Fact]
+    public async Task A_stale_result_is_dropped_when_the_target_changes()
+    {
+        using var gate = new ManualResetEventSlim();
+        var vm = Create(
+            new FakeGenerator("curl", "shell", _ => { gate.Wait(); return "slow\n"; }),
+            new FakeGenerator("python", "python"));
+        var slow = vm.Generation;
+
+        vm.SelectedTarget = vm.Targets[1];
+        await vm.Generation;
+        gate.Set();
+        await slow;
+
+        Assert.StartsWith("python:", vm.Code, StringComparison.Ordinal);
+        Assert.Equal("python", vm.EditorLanguage);
+    }
+
+    [Fact]
+    public async Task Unresolved_variables_are_listed()
     {
         _resolved = _resolved with { Unresolved = ["a", "b"] };
         var vm = Create();
+        await vm.Generation;
 
         Assert.Contains("a, b", vm.UnresolvedWarning, StringComparison.Ordinal);
         Assert.NotEqual("", vm.Code);
@@ -138,6 +184,7 @@ public sealed class CodeGenerationViewModelTests
     public async Task Copy_puts_the_code_on_the_clipboard()
     {
         var vm = Create();
+        await vm.Generation;
 
         Assert.True(vm.CopyCommand.CanExecute(null));
         await vm.CopyCommand.ExecuteAsync(null);
@@ -158,7 +205,7 @@ public sealed class CodeGenerationViewModelTests
     }
 
     [Fact]
-    public void With_services_the_command_raises_the_event_and_resolution_uses_unsaved_edits()
+    public async Task With_services_the_command_raises_the_event_and_resolution_uses_unsaved_edits()
     {
         var environment = new EnvironmentDefinition(Guid.NewGuid(), "dev", [new KeyValueEntry("host", "api.test")]);
         var scopes = new FakeVariableScopeProvider { Scopes = new VariableScopes(environment, [], []) };
@@ -167,14 +214,17 @@ public sealed class CodeGenerationViewModelTests
         editor.CodeGenerationRequested += (_, _) => raised++;
         editor.Url = "https://{{host}}/one";
         var vm = editor.CreateCodeGeneration();
+        await vm.Generation;
 
         Assert.True(editor.GenerateCodeCommand.CanExecute(null));
         editor.GenerateCodeCommand.Execute(null);
         Assert.Equal(1, raised);
+        await vm.Generation;
         Assert.Contains("https://api.test/one", vm.Code, StringComparison.Ordinal);
 
         editor.Url = "https://{{host}}/two?x={{missing}}";
         vm.Refresh();
+        await vm.Generation;
 
         Assert.Contains("/two", vm.Code, StringComparison.Ordinal);
         Assert.Contains("missing", vm.UnresolvedWarning, StringComparison.Ordinal);

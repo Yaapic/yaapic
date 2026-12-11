@@ -3468,6 +3468,9 @@ public static class Strings
     /// <summary>The call used too much memory.</summary>
     public static string PluginRunMemory => Localizer.Pick("The call used too much memory.", "L'appel a utilisé trop de mémoire.");
 
+    /// <summary>The plugin must return a string.</summary>
+    public static string PluginRunMustReturnString => Localizer.Pick("The plugin must return a string.", "Le plugin doit renvoyer une chaîne.");
+
     /// <summary>The plugin has no entry script.</summary>
     public static string PluginRunNoEntry => Localizer.Pick("The plugin has no entry script.", "Le plugin n'a pas de script d'entrée.");
 

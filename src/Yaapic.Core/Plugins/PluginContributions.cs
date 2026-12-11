@@ -1,6 +1,7 @@
 using Yaapic.Core.CodeGeneration;
 using Yaapic.Core.Export;
 using Yaapic.Core.Import;
+using Yaapic.Core.Plugins.Adapters;
 using Yaapic.Core.Plugins.Catalog;
 using Yaapic.Core.Plugins.Manifest;
 using Yaapic.Core.Plugins.Runtime;
@@ -18,6 +19,7 @@ public sealed class PluginContributions : IPluginContributions
         IReadOnlyList<PluginAuthChoice> AuthMethods,
         IReadOnlyList<PluginEntry> Plugins);
 
+    private readonly PluginCallRunner _calls;
     private Snapshot _snapshot = new([], [], [], [], [], []);
 
     /// <summary>Initializes a new instance of the <see cref="PluginContributions"/> class.</summary>
@@ -27,6 +29,7 @@ public sealed class PluginContributions : IPluginContributions
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(calls);
+        _calls = calls;
         catalog.Changed += (_, _) =>
         {
             Volatile.Write(ref _snapshot, Build(catalog.Plugins));
@@ -80,8 +83,9 @@ public sealed class PluginContributions : IPluginContributions
             enabled);
     }
 
-    // M9-44 and M9-45 create the adapters here (they will call the plugin functions through the call runner).
-    private static IEnumerable<ICodeGenerator> CodeGeneratorsOf(PluginEntry plugin) => [];
+    // M9-45 creates the importer and exporter adapters here.
+    private IEnumerable<ICodeGenerator> CodeGeneratorsOf(PluginEntry plugin) =>
+        plugin.Manifest!.Contributes.CodeGenerators.Select(c => new PluginCodeGenerator(plugin, c, _calls));
 
     private static IEnumerable<IImporter> ImportersOf(PluginEntry plugin) => [];
 
