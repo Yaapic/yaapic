@@ -1056,7 +1056,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-74](milestone-9-ai/M9-74-core-ai-task-contexts.md) | Core: context recipes for explain, tests, documentation and chat | any | M9-72 | done |
 | [M9-75](milestone-9-ai/M9-75-core-ai-proposal-diff-and-apply.md) | Core: proposal diffs and application | any | M9-69 | done |
 | [M9-76](milestone-9-ai/M9-76-viewmodel-ai-settings.md) | ViewModel: AI settings | any | M9-64, M9-72 | done |
-| [M9-77](milestone-9-ai/M9-77-viewmodel-ai-enable-consent-and-key.md) | ViewModel: turning the assistant on, consent and API key | any | M9-76 | todo |
+| [M9-77](milestone-9-ai/M9-77-viewmodel-ai-enable-consent-and-key.md) | ViewModel: turning the assistant on, consent and API key | any | M9-76 | done |
 | [M9-78](milestone-9-ai/M9-78-viewmodel-assistant-panel.md) | ViewModel: assistant panel | any | M9-74, M9-75 | todo |
 | [M9-79](milestone-9-ai/M9-79-viewmodel-preview-and-review.md) | ViewModel: outbound preview and proposal review | any | M9-78 | todo |
 | [M9-80](milestone-9-ai/M9-80-viewmodel-shell-and-editor-entry-points.md) | ViewModel: shell and editor entry points | any | M9-73, M9-79 | todo |

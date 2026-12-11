@@ -4,6 +4,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Ai;
+using Yaapic.Core.Secrets;
 using Yaapic.Core.Storage;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
@@ -26,6 +27,8 @@ public sealed partial class AiSettingsViewModel : ObservableObject
     private readonly IAiSettingsStore _store;
     private readonly AiKeyStore _keys;
     private readonly IDialogService _dialogs;
+    private readonly ISecretVault _vault;
+    private readonly TimeProvider _time;
     private AiSettings _loaded = AiSettings.Default;
     private bool _applying;
     private string? _confirmedHost;
@@ -70,28 +73,55 @@ public sealed partial class AiSettingsViewModel : ObservableObject
     [ObservableProperty]
     private string? _errorMessage;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveKeyCommand))]
+    private string _keyText = "";
+
     /// <summary>Creates the view model.</summary>
     /// <param name="service">The assistant service.</param>
     /// <param name="store">The settings store.</param>
     /// <param name="keys">The API key store.</param>
     /// <param name="dialogs">The dialog service.</param>
-    public AiSettingsViewModel(AiAssistantService service, IAiSettingsStore store, AiKeyStore keys, IDialogService dialogs)
+    /// <param name="vault">The secret vault holding the API keys.</param>
+    /// <param name="time">The clock stamping the consent.</param>
+    public AiSettingsViewModel(
+        AiAssistantService service, IAiSettingsStore store, AiKeyStore keys, IDialogService dialogs, ISecretVault vault, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(service);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(keys);
         ArgumentNullException.ThrowIfNull(dialogs);
-        (_service, _store, _keys, _dialogs) = (service, store, keys, dialogs);
+        ArgumentNullException.ThrowIfNull(vault);
+        ArgumentNullException.ThrowIfNull(time);
+        (_service, _store, _keys, _dialogs, _vault, _time) = (service, store, keys, dialogs, vault, time);
+        vault.StateChanged += (_, _) => NotifyKeyState();
     }
+
+    /// <summary>Raised when the user asks to create or unlock the vault; the shell opens its vault dialog.</summary>
+    public event EventHandler? VaultRequested;
+
+    /// <summary>Gets a value indicating whether the assistant is turned on in the saved settings.</summary>
+    public bool IsEnabled => _loaded.Enabled;
+
+    /// <summary>Gets a value indicating whether the draft provider needs an API key (not for a loopback host).</summary>
+    public bool KeyRequired => !BuildDraft().IsLoopback;
+
+    /// <summary>Gets a value indicating whether a key is stored for the draft provider.</summary>
+    public bool HasStoredKey => _keys.HasKey(Provider);
+
+    /// <summary>Gets why the key cannot be changed (vault missing or locked), or <see langword="null"/>.</summary>
+    public string? KeyBlockedText => _vault.State switch
+    {
+        VaultState.NotCreated => Strings.AiSettingsVaultNotCreated,
+        VaultState.Locked => Strings.AiSettingsVaultLocked,
+        _ => null,
+    };
 
     /// <summary>Gets the provider presets, "Custom" last.</summary>
     public IReadOnlyList<AiProviderPreset> Presets => AiProviderDefaults.Presets;
 
     /// <summary>Gets the model ids found by <see cref="LoadModelsCommand"/>.</summary>
     public ObservableCollection<string> Models { get; } = [];
-
-    /// <summary>Gets or sets the API key typed in the dialog, used instead of the stored one for the provider calls (set by the key field).</summary>
-    public string? ApiKey { get; set; }
 
     /// <summary>Gets a value indicating whether the draft can be saved.</summary>
     public bool CanSave => Errors.Count == 0 && !IsBusy;
@@ -102,6 +132,7 @@ public sealed partial class AiSettingsViewModel : ObservableObject
     public async Task LoadAsync(CancellationToken ct)
     {
         _loaded = await _store.LoadAsync(ct);
+        OnPropertyChanged(nameof(IsEnabled));
         _applying = true;
         try
         {
@@ -121,6 +152,7 @@ public sealed partial class AiSettingsViewModel : ObservableObject
         }
 
         Revalidate();
+        NotifyKeyState();
     }
 
     partial void OnSelectedPresetChanged(AiProviderPreset? value)
@@ -159,6 +191,11 @@ public sealed partial class AiSettingsViewModel : ObservableObject
         if (e.PropertyName is not null && DraftProperties.Contains(e.PropertyName))
         {
             Revalidate();
+        }
+
+        if (e.PropertyName is nameof(Provider) or nameof(BaseUrl))
+        {
+            NotifyKeyState();
         }
 
         if (e.PropertyName is nameof(Errors))
@@ -202,13 +239,138 @@ public sealed partial class AiSettingsViewModel : ObservableObject
         ErrorMessage = null;
         try
         {
-            await _store.SaveAsync(BuildDraft(), CancellationToken.None);
-            await _service.ReloadSettingsAsync(CancellationToken.None);
+            await PersistAsync(BuildDraft());
         }
         catch (StorageException ex)
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    /// <summary>Turns the assistant on after the consent dialog; nothing changes when the user cancels.</summary>
+    /// <returns>A task completing when the assistant is on or the user declined.</returns>
+    [RelayCommand]
+    private async Task TurnOnAsync()
+    {
+        ErrorMessage = null;
+        var draft = BuildDraft();
+        if (Errors.Count > 0)
+        {
+            ErrorMessage = string.Join(' ', Errors);
+            return;
+        }
+
+        if (draft.Model.Length == 0)
+        {
+            ErrorMessage = Strings.AiSettingsChooseModel;
+            return;
+        }
+
+        if (KeyRequired && !HasStoredKey)
+        {
+            ErrorMessage = Strings.AiSettingsKeyMissing;
+            return;
+        }
+
+        var host = new Uri(draft.EffectiveBaseUrl).Host;
+        if (!await _dialogs.ConfirmAsync(Strings.AiConsentTitle, AiConsentText.Build(host, draft.IsLoopback)))
+        {
+            return;
+        }
+
+        try
+        {
+            await PersistAsync(draft with
+            {
+                Enabled = true,
+                ConsentVersion = AiSettings.CurrentConsentVersion,
+                ConsentedAt = _time.GetUtcNow(),
+            });
+        }
+        catch (StorageException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Turns the assistant off, keeping the provider settings, the key and the consent.</summary>
+    /// <returns>A task completing when the assistant is off.</returns>
+    [RelayCommand]
+    private async Task TurnOffAsync()
+    {
+        ErrorMessage = null;
+        try
+        {
+            await PersistAsync(_loaded with { Enabled = false });
+        }
+        catch (StorageException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Stores the typed key in the vault for the draft provider, then clears the entry.</summary>
+    /// <returns>A task completing when the key is stored.</returns>
+    [RelayCommand(CanExecute = nameof(CanSaveKey))]
+    private async Task SaveKeyAsync()
+    {
+        ErrorMessage = null;
+        try
+        {
+            await _keys.SetAsync(Provider, KeyText, CancellationToken.None);
+            KeyText = "";
+            await _service.ReloadSettingsAsync(CancellationToken.None);
+            NotifyKeyState();
+        }
+        catch (VaultException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Removes the stored key of the draft provider after a confirmation.</summary>
+    /// <returns>A task completing when the key is removed or the user declined.</returns>
+    [RelayCommand]
+    private async Task RemoveKeyAsync()
+    {
+        if (!await _dialogs.ConfirmAsync(Strings.AiSettingsRemoveKeyTitle, Strings.AiSettingsRemoveKeyMessage))
+        {
+            return;
+        }
+
+        ErrorMessage = null;
+        try
+        {
+            await _keys.RemoveAsync(Provider, CancellationToken.None);
+            await _service.ReloadSettingsAsync(CancellationToken.None);
+            NotifyKeyState();
+        }
+        catch (VaultException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    /// <summary>Asks the shell to open the vault dialog (create or unlock).</summary>
+    [RelayCommand]
+    private void OpenVault() => VaultRequested?.Invoke(this, EventArgs.Empty);
+
+    private bool CanSaveKey() => KeyText.Trim().Length > 0 && _vault.State == VaultState.Unlocked;
+
+    private async Task PersistAsync(AiSettings settings)
+    {
+        await _store.SaveAsync(settings, CancellationToken.None);
+        _loaded = settings;
+        await _service.ReloadSettingsAsync(CancellationToken.None);
+        OnPropertyChanged(nameof(IsEnabled));
+    }
+
+    private void NotifyKeyState()
+    {
+        OnPropertyChanged(nameof(KeyRequired));
+        OnPropertyChanged(nameof(HasStoredKey));
+        OnPropertyChanged(nameof(KeyBlockedText));
+        SaveKeyCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanCall() => !IsBusy;
@@ -253,7 +415,7 @@ public sealed partial class AiSettingsViewModel : ObservableObject
     }
 
     private string? EffectiveKey(AiSettings draft) =>
-        !string.IsNullOrWhiteSpace(ApiKey) ? ApiKey : _keys.TryGet(draft.Provider, out var stored) ? stored : null;
+        !string.IsNullOrWhiteSpace(KeyText) ? KeyText : _keys.TryGet(draft.Provider, out var stored) ? stored : null;
 
     private static string Describe(AiProviderException ex) => ex.Kind switch
     {

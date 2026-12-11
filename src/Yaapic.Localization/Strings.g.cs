@@ -31,6 +31,29 @@ public static class Strings
     /// <summary>Teal</summary>
     public static string AccentTeal => Localizer.Pick("Teal", "Turquoise");
 
+    /// <summary>What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.</summary>
+    public static string AiConsentNeverSent => Localizer.Pick("What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.", "Ce qui n’est jamais envoyé : les valeurs de variables, les secrets du coffre, l’historique, les cookies, les certificats clients, le corps des autres requêtes et les fichiers du disque. Les secrets connus et les en-têtes sensibles sont masqués.");
+
+    /// <summary>You see exactly what will be sent in a preview first, and nothing is sent unless you ask.</summary>
+    public static string AiConsentPreview => Localizer.Pick("You see exactly what will be sent in a preview first, and nothing is sent unless you ask.", "Vous voyez d’abord exactement ce qui sera envoyé dans un aperçu, et rien n’est envoyé sans votre demande.");
+
+    /// <summary>The provider’s own retention and training policy applies; Yaapic does not control it.</summary>
+    public static string AiConsentRetention => Localizer.Pick("The provider’s own retention and training policy applies; Yaapic does not control it.", "La politique de conservation et d’entraînement du fournisseur s’applique ; Yaapic ne la contrôle pas.");
+
+    /// <summary>What is sent: the active request as saved (with variable placeholders, never their values), the start of its response, failures, test results, the current script, folder contents, variable names, and the text you type.</summary>
+    public static string AiConsentSent => Localizer.Pick("What is sent: the active request as saved (with variable placeholders, never their values), the start of its response, failures, test results, the current script, folder contents, variable names, and the text you type.", "Ce qui est envoyé : la requête active telle qu’enregistrée (avec les variables, jamais leurs valeurs), le début de sa réponse, les échecs, les résultats de tests, le script courant, le contenu du dossier, les noms de variables et le texte que vous saisissez.");
+
+    /// <summary>The assistant will send data to {0}.</summary>
+    public static string AiConsentSentTo(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The assistant will send data to {0}.", "L’assistant enverra des données à {0}."), a0);
+
+    /// <summary>The assistant will send data to {0}, a server on this machine. The data stays on this machine.</summary>
+    public static string AiConsentSentToLocal(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The assistant will send data to {0}, a server on this machine. The data stays on this machine.", "L’assistant enverra des données à {0}, un serveur de cette machine. Les données restent sur cette machine."), a0);
+
+    /// <summary>Turn on the AI assistant for this workspace?</summary>
+    public static string AiConsentTitle => Localizer.Pick("Turn on the AI assistant for this workspace?", "Activer l’assistant IA pour cet espace de travail ?");
+
     /// <summary>Send error</summary>
     public static string AiContextFailureTitle => Localizer.Pick("Send error", "Erreur d’envoi");
 
@@ -162,6 +185,9 @@ public static class Strings
     /// <summary>The response excerpt must be between 0 and 65536 bytes.</summary>
     public static string AiSettingsExcerptRange => Localizer.Pick("The response excerpt must be between 0 and 65536 bytes.", "L’extrait de réponse doit faire entre 0 et 65536 octets.");
 
+    /// <summary>Enter an API key first.</summary>
+    public static string AiSettingsKeyMissing => Localizer.Pick("Enter an API key first.", "Saisissez d’abord une clé d’API.");
+
     /// <summary>The provider refused the key.</summary>
     public static string AiSettingsKeyRefused => Localizer.Pick("The provider refused the key.", "Le fournisseur a refusé la clé.");
 
@@ -178,6 +204,12 @@ public static class Strings
     /// <summary>A price cannot be negative.</summary>
     public static string AiSettingsPriceNegative => Localizer.Pick("A price cannot be negative.", "Un prix ne peut pas être négatif.");
 
+    /// <summary>The assistant stops working with this provider until you enter a key again.</summary>
+    public static string AiSettingsRemoveKeyMessage => Localizer.Pick("The assistant stops working with this provider until you enter a key again.", "L’assistant ne fonctionnera plus avec ce fournisseur tant que vous n’aurez pas saisi une nouvelle clé.");
+
+    /// <summary>Remove the API key?</summary>
+    public static string AiSettingsRemoveKeyTitle => Localizer.Pick("Remove the API key?", "Supprimer la clé d’API ?");
+
     /// <summary>The provider did not answer in time.</summary>
     public static string AiSettingsTimedOut => Localizer.Pick("The provider did not answer in time.", "Le fournisseur n’a pas répondu à temps.");
 
@@ -186,6 +218,12 @@ public static class Strings
 
     /// <summary>Use https for a remote provider.</summary>
     public static string AiSettingsUseHttps => Localizer.Pick("Use https for a remote provider.", "Utilisez https pour un fournisseur distant.");
+
+    /// <summary>Unlock the vault to change the API key.</summary>
+    public static string AiSettingsVaultLocked => Localizer.Pick("Unlock the vault to change the API key.", "Déverrouillez le coffre pour modifier la clé d’API.");
+
+    /// <summary>Create the vault to store an API key.</summary>
+    public static string AiSettingsVaultNotCreated => Localizer.Pick("Create the vault to store an API key.", "Créez le coffre pour stocker une clé d’API.");
 
     /// <summary>Add to</summary>
     public static string AuthAddTo => Localizer.Pick("Add to", "Ajouter à");
