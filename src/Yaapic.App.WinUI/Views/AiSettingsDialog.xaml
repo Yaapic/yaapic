@@ -45,7 +45,7 @@
 
         <!-- 2. Provider -->
         <ComboBox Header="{x:Bind loc:Strings.AiSettingsProvider}" AutomationProperties.Name="{x:Bind loc:Strings.AiSettingsProvider}"
-                  HorizontalAlignment="Stretch" ItemsSource="{x:Bind ViewModel.Presets}"
+                  HorizontalAlignment="Stretch" ItemsSource="{x:Bind p:ListMap.AiPresets(ViewModel.Presets)}"
                   SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="ai:AiProviderPreset">

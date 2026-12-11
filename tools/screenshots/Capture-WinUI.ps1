@@ -73,7 +73,7 @@ public static class Win32 {
 $Exe = (Resolve-Path $Exe).Path
 $Out = [IO.Path]::GetFullPath($Out, (Get-Location).Path)
 $temp = Join-Path ([IO.Path]::GetTempPath()) ("yaapic-shot-" + [Guid]::NewGuid().ToString('N'))
-$proc = $null; $stub = $null; $ps = $null; $serversProc = $null
+$proc = $null; $stub = $null; $ps = $null; $serversProc = $null; $aiProc = $null; $aiLog = "$temp-ai.log"
 function Start-ProtocolServers {
     $p = Start-Process (Join-Path $PSScriptRoot 'ProtocolServers\bin\Release\net11.0\ProtocolServers.exe') -PassThru -WindowStyle Hidden
     $deadline = [DateTime]::UtcNow.AddSeconds(20)
@@ -255,6 +255,17 @@ try {
         $j | ConvertTo-Json -Depth 4 | Set-Content "$dir\certificates.json" -Encoding utf8
     }
 
+    if ($Seed | Where-Object { $_ -like 'ai*' }) {
+        # Milestone 9 assistant: .yaapic/ai.json points at the loopback stub docs/spikes/m9-ai/Stub-Ai.ps1 (port 5198, never a real provider, no key).
+        # ai = on and consented, ai-off = default (off), ai-noconsent = on but consent not given, ai-model = off with the stub and a model chosen; the stub's request log is printed (AILOG) at the end.
+        $on = $Seed -contains 'ai' -or $Seed -contains 'ai-noconsent'; $consent = if ($Seed -contains 'ai-noconsent') { 0 } else { 1 }
+        if ($Seed -contains 'ai' -or $Seed -contains 'ai-noconsent' -or $Seed -contains 'ai-model') {
+            [IO.File]::WriteAllText((Join-Path $temp '.yaapic\ai.json'), (@{ version = 1; enabled = $on; consentVersion = $consent; consentedAt = if ($consent) { '2026-12-01T10:00:00+00:00' } else { $null }; provider = 'openai-compatible'; baseUrl = 'http://127.0.0.1:5198/v1'; model = 'stub-small'; maxOutputTokens = 4096; responseExcerptBytes = 8192; previewEachMessage = $true } | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
+        }
+        New-Item -ItemType File -Force $aiLog | Out-Null
+        $aiProc = Start-Process pwsh -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot '..\..\docs\spikes\m9-ai\Stub-Ai.ps1'), '-Log', $aiLog -PassThru -WindowStyle Hidden
+        Start-Sleep -Milliseconds 1500
+    }
     $appArgs = @('--workspace', "`"$temp`"", '--data-dir', "`"$temp-data`"", '--theme', $Theme)
     if ($UpdateDemo) { $appArgs += '--update-demo', $UpdateDemo }
     $proc = Start-Process $Exe -ArgumentList $appArgs -PassThru
@@ -441,9 +452,9 @@ try {
                 if ($kind -eq 'vk') {
                     # vk:<mods>+<hex>: a raw virtual-key press independent of the keyboard layout, e.g. vk:ctrl+C0 for Ctrl+` on a US layout.
                     $mods, $hex = $arg -split '\+', 2; $code = [Convert]::ToByte($hex, 16)
-                    if ($mods -eq 'ctrl') { [Win32]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero) }
-                    [Win32]::keybd_event($code, 0, 0, [UIntPtr]::Zero); [Win32]::keybd_event($code, 0, 2, [UIntPtr]::Zero)
-                    if ($mods -eq 'ctrl') { [Win32]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) }
+                    if ($mods -eq 'ctrl') { [Win32]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 150 } # the modifier must be seen as down by the app first
+                    [Win32]::keybd_event($code, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [Win32]::keybd_event($code, 0, 2, [UIntPtr]::Zero)
+                    if ($mods -eq 'ctrl') { Start-Sleep -Milliseconds 80; [Win32]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) }
                     Start-Sleep -Milliseconds 500; continue
                 }
                 if ($kind -eq 'type') { $arg = [regex]::Replace($arg, '[+^%~(){}\[\]]', '{$0}') }
@@ -505,14 +516,16 @@ try {
     }
     $bmp.Save($Out, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
     Write-Host "Saved $Out"
+    if ($aiProc) { Write-Host "AILOG lines: $(@(Get-Content $aiLog).Count)"; Get-Content $aiLog | ForEach-Object { Write-Host "AILOG $_" } }
 }
 catch { Write-Host "ERROR: $_" -ForegroundColor Red; $failed = 1 }
 finally {
     if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
     # GetContext blocks inside the runspace: do not wait for it, the process exit ends it.
     if ($ps) { [void]$ps.BeginStop($null, $null) }
+    if ($aiProc -and -not $aiProc.HasExited) { Stop-Process -Id $aiProc.Id -Force }
     if ($serversProc -and -not $serversProc.HasExited) { Stop-Process -Id $serversProc.Id -Force }
-    foreach ($d in $temp, "$temp-data", (Join-Path $env:SystemDrive 'yaapic-shot-certs')) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } } # the data dir holds the throw-away vault: the real %APPDATA%\Yaapic is never touched
+    foreach ($d in $temp, "$temp-data", $aiLog, (Join-Path $env:SystemDrive 'yaapic-shot-certs')) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } } # the data dir holds the throw-away vault: the real %APPDATA%\Yaapic is never touched
 }
 # The blocked stub-server runspace would keep the host alive for minutes: leave explicitly.
 [Environment]::Exit([int]$failed)

@@ -1067,7 +1067,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-85](milestone-9-ai/M9-85-avalonia-ai-settings-window.md) | Avalonia: AI settings window | unix | M9-81, M9-82 | todo |
 | [M9-86](milestone-9-ai/M9-86-avalonia-assistant-panel.md) | Avalonia: assistant panel | unix | M9-85, M9-83 | todo |
 | [M9-87](milestone-9-ai/M9-87-avalonia-preview-review-and-entry-points.md) | Avalonia: preview and review windows, editor entry points | unix | M9-86, M9-84 | todo |
-| [M9-88](milestone-9-ai/M9-88-winui-visual-verification.md) | WinUI visual verification of the AI assistant | windows | M9-84 | todo |
+| [M9-88](milestone-9-ai/M9-88-winui-visual-verification.md) | WinUI visual verification of the AI assistant | windows | M9-84 | done |
 | [M9-89](milestone-9-ai/M9-89-ai-assistant-docs.md) | AI assistant docs | any | M9-81, M9-84, M9-87, M9-88 | todo |
 
 ## Wiki: user documentation

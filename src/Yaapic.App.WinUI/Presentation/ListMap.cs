@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using Yaapic.Core.Ai;
 using Yaapic.Domain.Http;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
@@ -58,6 +59,11 @@ public static class ListMap
     /// <param name="items">The protectors to offer.</param>
     /// <returns>An observable collection of the choices.</returns>
     public static ObservableCollection<VaultProtectorChoice> Protectors(IReadOnlyList<VaultProtectorChoice> items) => new(items);
+
+    /// <summary>Copies the AI provider presets into an observable collection (see <see cref="Entries"/> for why).</summary>
+    /// <param name="items">The presets to offer.</param>
+    /// <returns>An observable collection of the presets.</returns>
+    public static ObservableCollection<AiProviderPreset> AiPresets(IReadOnlyList<AiProviderPreset> items) => new(items);
 
     /// <summary>Copies code generation targets into an observable collection (see <see cref="Entries"/> for why).</summary>
     /// <param name="items">The targets to offer.</param>

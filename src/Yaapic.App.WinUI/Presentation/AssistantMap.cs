@@ -61,6 +61,11 @@ public static class AssistantMap
     /// <returns>A collection.</returns>
     public static System.Collections.ObjectModel.ObservableCollection<AiPreviewPartViewModel> Parts(IReadOnlyList<AiPreviewPartViewModel> parts) => new(parts);
 
+    /// <summary>Gets the segments of a message as an observable list (a read-only list cannot be marshalled in a Native AOT build).</summary>
+    /// <param name="segments">The segments.</param>
+    /// <returns>A collection.</returns>
+    public static System.Collections.ObjectModel.ObservableCollection<AssistantSegmentViewModel> Segments(IReadOnlyList<AssistantSegmentViewModel> segments) => new(segments);
+
     /// <summary>Gets the changed fields of a request proposal as an observable list.</summary>
     /// <param name="fields">The fields.</param>
     /// <returns>A collection.</returns>
