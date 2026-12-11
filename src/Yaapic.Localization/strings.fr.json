@@ -1608,5 +1608,14 @@
   "ai.preview.redactions": "{0} valeurs masquées",
   "ai.preview.summary": "{0} caractères, environ {1} jetons, {2} valeurs masquées",
   "ai.preview.history": "{0} messages précédents sont inclus",
-  "ai.review.unknownVariables": "Variables non définies ici : {0}"
+  "ai.review.unknownVariables": "Variables non définies ici : {0}",
+  "ai.preview.title": "Vérifier ce qui sera envoyé",
+  "ai.preview.system": "Prompt système",
+  "ai.review.title": "Examiner la proposition",
+  "ai.review.openAsNew": "Ouvrir dans un nouvel onglet",
+  "ai.review.applyToActive": "Appliquer à la requête active",
+  "ai.review.replace": "Remplacer",
+  "ai.review.append": "Ajouter à la suite",
+  "ai.review.apply": "Appliquer",
+  "ai.generate.generate": "Générer"
 }

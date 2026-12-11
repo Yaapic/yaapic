@@ -1608,5 +1608,14 @@
   "ai.preview.redactions": "{0} values hidden",
   "ai.preview.summary": "{0} characters, about {1} tokens, {2} values hidden",
   "ai.preview.history": "{0} earlier messages are included",
-  "ai.review.unknownVariables": "Variables not defined here: {0}"
+  "ai.review.unknownVariables": "Variables not defined here: {0}",
+  "ai.preview.title": "Review what will be sent",
+  "ai.preview.system": "System prompt",
+  "ai.review.title": "Review the proposal",
+  "ai.review.openAsNew": "Open as new tab",
+  "ai.review.applyToActive": "Apply to the active request",
+  "ai.review.replace": "Replace",
+  "ai.review.append": "Append",
+  "ai.review.apply": "Apply",
+  "ai.generate.generate": "Generate"
 }

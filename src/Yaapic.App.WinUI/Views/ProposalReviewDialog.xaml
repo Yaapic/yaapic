@@ -1,0 +1,75 @@
+<ContentDialog
+    xmlns:loc="using:Yaapic.Localization" x:Class="Yaapic.App.WinUI.Views.ProposalReviewDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="using:Yaapic.App.WinUI.Presentation"
+    xmlns:ai="using:Yaapic.ViewModels.Ai"
+    xmlns:r="using:Yaapic.ViewModels.Responses"
+    Title="{x:Bind loc:Strings.AiReviewTitle}"
+    PrimaryButtonStyle="{StaticResource AccentButtonStyle}" SecondaryButtonStyle="{StaticResource YaapicDialogButtonStyle}"
+    PrimaryButtonClick="OnPrimaryButtonClick" SecondaryButtonClick="OnSecondaryButtonClick"
+    CloseButtonText="{x:Bind loc:Strings.CommonCancel}" CloseButtonStyle="{StaticResource YaapicDialogButtonStyle}" DefaultButton="Close">
+  <ContentDialog.Resources>
+    <x:Double x:Key="ContentDialogMaxWidth">800</x:Double>
+    <!-- One diff row, the same look as the response diff (ADR 0015). -->
+    <DataTemplate x:Key="DiffRow" x:DataType="r:DiffItem">
+      <Grid Height="20" Background="{x:Bind p:DiffMap.Background(Op)}" ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="40"/>
+          <ColumnDefinition Width="40"/>
+          <ColumnDefinition Width="16"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <TextBlock Text="{x:Bind OldNumber}" HorizontalAlignment="Right" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                   Foreground="{ThemeResource YaapicTextSecondaryBrush}"/>
+        <TextBlock Grid.Column="1" Text="{x:Bind NewNumber}" HorizontalAlignment="Right" Style="{StaticResource YaapicCodeSmallTextStyle}"
+                   Foreground="{ThemeResource YaapicTextSecondaryBrush}"/>
+        <TextBlock Grid.Column="2" Text="{x:Bind p:DiffMap.Marker(Op, IsFold)}" Style="{StaticResource YaapicCodeSmallTextStyle}"/>
+        <TextBlock Grid.Column="3" Text="{x:Bind Text}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                   Style="{StaticResource YaapicCodeSmallTextStyle}" Visibility="{x:Bind p:DiffMap.WhenLine(IsFold)}"/>
+        <TextBlock Grid.ColumnSpan="4" Text="{x:Bind Text}" HorizontalAlignment="Center" FontStyle="Italic"
+                   Style="{StaticResource YaapicBodyTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"
+                   Visibility="{x:Bind p:DiffMap.WhenFold(IsFold)}"/>
+      </Grid>
+    </DataTemplate>
+  </ContentDialog.Resources>
+  <ScrollViewer x:Name="Scroller" Width="720" MaxHeight="480">
+    <StackPanel Spacing="10" Margin="0,0,16,0">
+      <TextBlock Text="{x:Bind ViewModel.UnknownVariables}" TextWrapping="Wrap" Foreground="{ThemeResource YaapicWarningBrush}"
+                 Style="{StaticResource YaapicBodySmallTextStyle}" Visibility="{x:Bind p:VisibilityMap.WhenText(ViewModel.UnknownVariables)}"/>
+      <ItemsControl ItemsSource="{x:Bind p:AssistantMap.Notes(ViewModel.Notes)}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <TextBlock Text="{x:Bind}" TextWrapping="Wrap" Foreground="{ThemeResource YaapicWarningBrush}"
+                       Style="{StaticResource YaapicBodySmallTextStyle}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Request: one block per changed field. -->
+      <ItemsControl Visibility="{x:Bind RequestVisibility}" ItemsSource="{x:Bind p:AssistantMap.Fields(ViewModel.Fields)}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ai:AiFieldChangeViewModel">
+            <StackPanel Margin="0,0,0,10" Spacing="4">
+              <TextBlock Text="{x:Bind Field}" Style="{StaticResource YaapicBodyStrongTextStyle}"/>
+              <ItemsControl ItemsSource="{x:Bind p:ListMap.DiffLines(Lines)}" ItemTemplate="{StaticResource DiffRow}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Script and documentation: one diff. -->
+      <ListView Visibility="{x:Bind TextVisibility}" SelectionMode="None" MaxHeight="340"
+                ItemsSource="{x:Bind p:ListMap.DiffLines(ViewModel.DiffLines)}" ItemTemplate="{StaticResource DiffRow}">
+        <ListView.ItemContainerStyle>
+          <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Padding" Value="0"/>
+          </Style>
+        </ListView.ItemContainerStyle>
+      </ListView>
+    </StackPanel>
+  </ScrollViewer>
+</ContentDialog>

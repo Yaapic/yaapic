@@ -301,7 +301,9 @@
         </StackPanel>
       </StackPanel>
       </ScrollViewer>
-      <v:ScriptsEditorView x:Name="ScriptsPane" Visibility="Collapsed" ViewModel="{x:Bind ViewModel.Scripts, Mode=OneWay}"/>
+      <v:ScriptsEditorView x:Name="ScriptsPane" Visibility="Collapsed" ViewModel="{x:Bind ViewModel.Scripts, Mode=OneWay}"
+                           GenerateTestsCommand="{x:Bind ViewModel.GenerateTestsCommand, Mode=OneWay}"
+                           IsGenerateTestsVisible="{x:Bind ViewModel.IsGenerateTestsVisible, Mode=OneWay}"/>
       <Grid x:Name="BodyPane" Visibility="Collapsed">
         <TextBlock Text="{x:Bind p:TextMap.NoBodyHint(ViewModel.MethodText), Mode=OneWay}" Margin="16,12"
                    Style="{StaticResource YaapicBodySmallTextStyle}"

@@ -101,6 +101,9 @@ public static class Strings
     /// <summary>Request from cURL</summary>
     public static string AiGenerateCurlName => Localizer.Pick("Request from cURL", "Requête depuis cURL");
 
+    /// <summary>Generate</summary>
+    public static string AiGenerateGenerate => Localizer.Pick("Generate", "Générer");
+
     /// <summary>Describe the request, or paste a cURL command.</summary>
     public static string AiGenerateTextHint => Localizer.Pick("Describe the request, or paste a cURL command.", "Décrivez la requête, ou collez une commande cURL.");
 
@@ -239,6 +242,12 @@ public static class Strings
     public static string AiPreviewSummary(object? a0, object? a1, object? a2) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} characters, about {1} tokens, {2} values hidden", "{0} caractères, environ {1} jetons, {2} valeurs masquées"), a0, a1, a2);
 
+    /// <summary>System prompt</summary>
+    public static string AiPreviewSystem => Localizer.Pick("System prompt", "Prompt système");
+
+    /// <summary>Review what will be sent</summary>
+    public static string AiPreviewTitle => Localizer.Pick("Review what will be sent", "Vérifier ce qui sera envoyé");
+
     /// <summary>Unknown authentication kind: {0}.</summary>
     public static string AiProposalBadAuthKind(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);
@@ -292,6 +301,24 @@ public static class Strings
     /// <summary>This script is in {0}; the request uses {1}.</summary>
     public static string AiProposalWrongLanguage(object? a0, object? a1) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This script is in {0}; the request uses {1}.", "Ce script est en {0} ; la requête utilise {1}."), a0, a1);
+
+    /// <summary>Append</summary>
+    public static string AiReviewAppend => Localizer.Pick("Append", "Ajouter à la suite");
+
+    /// <summary>Apply</summary>
+    public static string AiReviewApply => Localizer.Pick("Apply", "Appliquer");
+
+    /// <summary>Apply to the active request</summary>
+    public static string AiReviewApplyToActive => Localizer.Pick("Apply to the active request", "Appliquer à la requête active");
+
+    /// <summary>Open as new tab</summary>
+    public static string AiReviewOpenAsNew => Localizer.Pick("Open as new tab", "Ouvrir dans un nouvel onglet");
+
+    /// <summary>Replace</summary>
+    public static string AiReviewReplace => Localizer.Pick("Replace", "Remplacer");
+
+    /// <summary>Review the proposal</summary>
+    public static string AiReviewTitle => Localizer.Pick("Review the proposal", "Examiner la proposition");
 
     /// <summary>Variables not defined here: {0}</summary>
     public static string AiReviewUnknownVariables(object? a0) =>

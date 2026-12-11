@@ -30,6 +30,10 @@
       <TextBox Header="{x:Bind loc:Strings.CommonDescription}" AutomationProperties.Name="{x:Bind loc:Strings.CommonDescription}" AcceptsReturn="True" TextWrapping="Wrap"
                MinHeight="88" MaxHeight="160" PlaceholderText="{x:Bind loc:Strings.CollectionsDescriptionPlaceholder}"
                Text="{x:Bind ViewModel.Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+      <Button HorizontalAlignment="Left" Content="{x:Bind loc:Strings.AiActionWriteDescription}"
+              AutomationProperties.Name="{x:Bind loc:Strings.AiActionWriteDescription}"
+              Command="{x:Bind ViewModel.WriteDescriptionCommand}"
+              Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsWriteDescriptionVisible), Mode=OneWay}"/>
       <StackPanel Spacing="8" Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.ShowVariables)}">
         <TextBlock Text="{x:Bind loc:Strings.CollectionsVariables}" Style="{StaticResource YaapicBodyStrongTextStyle}"/>
         <TextBlock Style="{StaticResource YaapicBodySmallTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"

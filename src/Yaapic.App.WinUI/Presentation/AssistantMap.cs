@@ -55,4 +55,19 @@ public static class AssistantMap
     /// <param name="ready">Whether the assistant is ready.</param>
     /// <returns>Visible when ready.</returns>
     public static Visibility WhenReady(bool ready) => ready ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Gets the preview parts as an observable list the items control can bind to.</summary>
+    /// <param name="parts">The parts.</param>
+    /// <returns>A collection.</returns>
+    public static System.Collections.ObjectModel.ObservableCollection<AiPreviewPartViewModel> Parts(IReadOnlyList<AiPreviewPartViewModel> parts) => new(parts);
+
+    /// <summary>Gets the changed fields of a request proposal as an observable list.</summary>
+    /// <param name="fields">The fields.</param>
+    /// <returns>A collection.</returns>
+    public static System.Collections.ObjectModel.ObservableCollection<AiFieldChangeViewModel> Fields(IReadOnlyList<AiFieldChangeViewModel> fields) => new(fields);
+
+    /// <summary>Gets the notes of a proposal as an observable list.</summary>
+    /// <param name="notes">The notes.</param>
+    /// <returns>A collection.</returns>
+    public static System.Collections.ObjectModel.ObservableCollection<string> Notes(IReadOnlyList<string> notes) => new(notes);
 }

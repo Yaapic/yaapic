@@ -29,6 +29,9 @@ public sealed class WinUIDialogService : IDialogService
     /// <summary>Gets or sets the dialog currently open that nested dialogs must hide first.</summary>
     internal static ISuspendableDialog? Foreground { get; set; }
 
+    /// <summary>Gets or sets a task that completes when a dialog that is closing itself is gone; the next dialog waits for it.</summary>
+    internal static Task Closing { get; set; } = Task.CompletedTask;
+
     /// <summary>Runs a dialog, hiding the foreground dialog while it is shown.</summary>
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="show">Shows the dialog.</param>
@@ -37,6 +40,7 @@ public sealed class WinUIDialogService : IDialogService
     {
         if (Foreground is not { } parent)
         {
+            await Closing;
             return await show();
         }
 

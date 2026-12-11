@@ -20,6 +20,16 @@ public sealed partial class ScriptsEditorView : UserControl
         nameof(HintText), typeof(string), typeof(ScriptsEditorView),
         new PropertyMetadata("Variables, tests and requests: yaapic.* (JavaScript and Lua)", (d, e) => ((ScriptsEditorView)d).Hint.Text = (string)e.NewValue));
 
+    /// <summary>Identifies the <see cref="GenerateTestsCommand"/> dependency property.</summary>
+    public static readonly DependencyProperty GenerateTestsCommandProperty = DependencyProperty.Register(
+        nameof(GenerateTestsCommand), typeof(System.Windows.Input.ICommand), typeof(ScriptsEditorView),
+        new PropertyMetadata(null, (d, _) => ((ScriptsEditorView)d).RefreshGenerateTests()));
+
+    /// <summary>Identifies the <see cref="IsGenerateTestsVisible"/> dependency property.</summary>
+    public static readonly DependencyProperty IsGenerateTestsVisibleProperty = DependencyProperty.Register(
+        nameof(IsGenerateTestsVisible), typeof(bool), typeof(ScriptsEditorView),
+        new PropertyMetadata(false, (d, _) => ((ScriptsEditorView)d).RefreshGenerateTests()));
+
     private bool _syncing;
 
     /// <summary>Initializes the view.</summary>
@@ -46,6 +56,26 @@ public sealed partial class ScriptsEditorView : UserControl
     {
         get => (string)GetValue(HintTextProperty);
         set => SetValue(HintTextProperty, value);
+    }
+
+    /// <summary>Gets or sets the "Generate tests" command; the button shows only when <see cref="IsGenerateTestsVisible"/> is set.</summary>
+    public System.Windows.Input.ICommand? GenerateTestsCommand
+    {
+        get => (System.Windows.Input.ICommand?)GetValue(GenerateTestsCommandProperty);
+        set => SetValue(GenerateTestsCommandProperty, value);
+    }
+
+    /// <summary>Gets or sets a value indicating whether the "Generate tests" button is shown.</summary>
+    public bool IsGenerateTestsVisible
+    {
+        get => (bool)GetValue(IsGenerateTestsVisibleProperty);
+        set => SetValue(IsGenerateTestsVisibleProperty, value);
+    }
+
+    private void RefreshGenerateTests()
+    {
+        GenerateTestsButton.Command = GenerateTestsCommand;
+        GenerateTestsButton.Visibility = IsGenerateTestsVisible && GenerateTestsCommand is not null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private ScriptSnippetPhase CurrentPhase() =>
