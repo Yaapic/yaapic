@@ -1003,7 +1003,7 @@ contributions and adapters, view models and composition, CLI, `windows`, `unix`,
 | [M9-36](milestone-9-plugins/M9-36-plugin-state-store.md) | Core and Infrastructure: plugin state store | any | M9-31 | done |
 | [M9-37](milestone-9-plugins/M9-37-plugin-folder-store-and-zip-packages.md) | Core and Infrastructure: plugin folder store and ZIP packages | any | M9-35, M9-36 | done |
 | [M9-38](milestone-9-plugins/M9-38-core-plugin-catalog.md) | Core: plugin catalog and states | any | M9-34, M9-35, M9-36, M9-37 | done |
-| [M9-39](milestone-9-plugins/M9-39-core-plugin-runtime-port.md) | Core: plugin runtime port, host contract and limits | any | M9-32 | todo |
+| [M9-39](milestone-9-plugins/M9-39-core-plugin-runtime-port.md) | Core: plugin runtime port, host contract and limits | any | M9-32 | done |
 | [M9-40](milestone-9-plugins/M9-40-core-plugin-host-services.md) | Core: plugin host services (crypto, encoding, gated HTTP) | any | M9-33, M9-38, M9-39 | todo |
 | [M9-41](milestone-9-plugins/M9-41-scripting-javascript-plugin-runtime.md) | Scripting: JavaScript plugin runtime | any | M9-32, M9-39 | todo |
 | [M9-42](milestone-9-plugins/M9-42-scripting-lua-plugin-runtime.md) | Scripting: Lua plugin runtime | any | M9-41 | todo |

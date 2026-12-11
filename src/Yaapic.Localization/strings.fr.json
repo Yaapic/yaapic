@@ -1399,5 +1399,7 @@
   "plugin.catalog.changed": "Modifié depuis votre approbation.",
   "plugin.catalog.newHosts": "Demande de nouveaux hôtes réseau.",
   "plugin.catalog.notApproved": "Pas encore approuvé.",
-  "plugin.catalog.openWorkspace": "Ouvrez l'espace de travail pour approuver ses plugins."
+  "plugin.catalog.openWorkspace": "Ouvrez l'espace de travail pour approuver ses plugins.",
+  "plugin.runtime.resultTooLarge": "Le plugin a renvoyé plus de {0}.",
+  "plugin.runtime.inputTooLarge": "L'entrée dépasse 20 Mio."
 }

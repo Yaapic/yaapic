@@ -1399,5 +1399,7 @@
   "plugin.catalog.changed": "Changed since you approved it.",
   "plugin.catalog.newHosts": "Asks for new network hosts.",
   "plugin.catalog.notApproved": "Not approved yet.",
-  "plugin.catalog.openWorkspace": "Open the workspace to approve its plugins."
+  "plugin.catalog.openWorkspace": "Open the workspace to approve its plugins.",
+  "plugin.runtime.resultTooLarge": "The plugin returned more than {0}.",
+  "plugin.runtime.inputTooLarge": "The input is larger than 20 MiB."
 }

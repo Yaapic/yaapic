@@ -3435,6 +3435,13 @@ public static class Strings
     /// <summary>A version range needs at least one comparator such as &gt;=1.0.0.</summary>
     public static string PluginRangeEmpty => Localizer.Pick("A version range needs at least one comparator such as >=1.0.0.", "Une plage de versions a besoin d'au moins un comparateur, comme >=1.0.0.");
 
+    /// <summary>The input is larger than 20 MiB.</summary>
+    public static string PluginRuntimeInputTooLarge => Localizer.Pick("The input is larger than 20 MiB.", "L'entrée dépasse 20 Mio.");
+
+    /// <summary>The plugin returned more than {0}.</summary>
+    public static string PluginRuntimeResultTooLarge(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned more than {0}.", "Le plugin a renvoyé plus de {0}."), a0);
+
     /// <summary>Duplicate type {0}</summary>
     public static string ProtoDuplicateType(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Duplicate type {0}", "Type en double : {0}"), a0);

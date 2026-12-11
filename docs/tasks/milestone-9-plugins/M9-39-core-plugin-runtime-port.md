@@ -1,6 +1,6 @@
 # M9-39: Core: plugin runtime port, host contract and limits
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-32
 
@@ -35,7 +35,7 @@ limits (ADR 0033, "Plugin script API"; ADR 0034, "Limits"). Engines implement it
   - `PluginHttpRequest(string Method, string Url, IReadOnlyList<KeyValueEntry> Headers, string? Body)`;
     `PluginHttpResponse(int Status, IReadOnlyList<KeyValueEntry> Headers, string Body, bool Truncated)`.
   - JSON source-generated context `PluginJsonContext` for the request/response and the result envelope shapes used by M9-41/M9-42 (if
-    the spike chose the `plugin.return` op, its payload shape too).
+    the spike chose the `plugin.return` op, its payload shape too: it did, for Lua only, as `PluginReturnJson`).
 - `FakePluginRuntime` in `tests/Yaapic.TestDoubles/`: returns scripted results per function name and records calls.
 
 ## Out of scope
@@ -44,8 +44,8 @@ The host implementation (M9-40), the engines (M9-41, M9-42).
 
 ## Acceptance criteria
 
-- [ ] Tests: `PluginLimits.For` matches the ADR 0034 table for each kind; record equality; the fake records calls.
-- [ ] Architecture tests green (Core references neither Scripting nor Infrastructure), 0 warnings, XML docs, all tests green.
+- [x] Tests: `PluginLimits.For` matches the ADR 0034 table for each kind; record equality; the fake records calls.
+- [x] Architecture tests green (Core references neither Scripting nor Infrastructure), 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
