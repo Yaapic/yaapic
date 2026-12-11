@@ -1391,5 +1391,13 @@
   "plugin.pkg.noManifest": "Le plugin n'a pas de plugin.yaml à sa racine.",
   "plugin.pkg.symlink": "Les liens symboliques sont interdits dans un plugin.",
   "plugin.pkg.suspiciousRatio": "{0} est compressé de façon suspecte.",
-  "plugin.pkg.notAPackage": "Ce fichier n'est pas un paquet de plugin."
+  "plugin.pkg.notAPackage": "Ce fichier n'est pas un paquet de plugin.",
+  "plugin.catalog.folderName": "Le nom du dossier doit être l'id du plugin {0}.",
+  "plugin.catalog.entryMissing": "Le script d'entrée {0} est absent.",
+  "plugin.catalog.needsYaapic": "Nécessite Yaapic {0} ; ceci est {1}.",
+  "plugin.catalog.conflict": "Aussi installé pour vous ; votre copie est utilisée.",
+  "plugin.catalog.changed": "Modifié depuis votre approbation.",
+  "plugin.catalog.newHosts": "Demande de nouveaux hôtes réseau.",
+  "plugin.catalog.notApproved": "Pas encore approuvé.",
+  "plugin.catalog.openWorkspace": "Ouvrez l'espace de travail pour approuver ses plugins."
 }

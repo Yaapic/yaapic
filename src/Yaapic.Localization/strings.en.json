@@ -1391,5 +1391,13 @@
   "plugin.pkg.noManifest": "The plugin has no plugin.yaml at its root.",
   "plugin.pkg.symlink": "Symbolic links are not allowed in a plugin.",
   "plugin.pkg.suspiciousRatio": "{0} is compressed suspiciously well.",
-  "plugin.pkg.notAPackage": "This file is not a plugin package."
+  "plugin.pkg.notAPackage": "This file is not a plugin package.",
+  "plugin.catalog.folderName": "The folder name must be the plugin id {0}.",
+  "plugin.catalog.entryMissing": "The entry script {0} is missing.",
+  "plugin.catalog.needsYaapic": "Needs Yaapic {0}; this is {1}.",
+  "plugin.catalog.conflict": "Also installed for you; your copy is used.",
+  "plugin.catalog.changed": "Changed since you approved it.",
+  "plugin.catalog.newHosts": "Asks for new network hosts.",
+  "plugin.catalog.notApproved": "Not approved yet.",
+  "plugin.catalog.openWorkspace": "Open the workspace to approve its plugins."
 }

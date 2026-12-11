@@ -1,6 +1,6 @@
 # M9-38: Core: plugin catalog and states
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-34, M9-35, M9-36, M9-37
 
@@ -43,12 +43,12 @@ Installing, approving, toggling (M9-49), contributions (M9-43), UI.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/PluginCatalogTests.cs` with the in-memory stores and a fixed `IAppInfo`: one test per state
+- [x] Tests in `Yaapic.Core.Tests/Plugins/PluginCatalogTests.cs` with the in-memory stores and a fixed `IAppInfo`: one test per state
   and reason; rule order (an invalid plugin that is also unapproved is `Invalid`); a user and a workspace copy of the same id ->
   user loaded, workspace `Conflict`, `Find` returns the user one; a changed file after approval -> `NeedsReview`; a new declared host
   -> `NeedsReview` with `NewHosts`; `TrustWorkspace`; `Changed` raised once per reload; two concurrent `ReloadAsync` calls end with
   the latest data.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -3179,6 +3179,33 @@ public static class Strings
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
 
+    /// <summary>Changed since you approved it.</summary>
+    public static string PluginCatalogChanged => Localizer.Pick("Changed since you approved it.", "Modifié depuis votre approbation.");
+
+    /// <summary>Also installed for you; your copy is used.</summary>
+    public static string PluginCatalogConflict => Localizer.Pick("Also installed for you; your copy is used.", "Aussi installé pour vous ; votre copie est utilisée.");
+
+    /// <summary>The entry script {0} is missing.</summary>
+    public static string PluginCatalogEntryMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The entry script {0} is missing.", "Le script d'entrée {0} est absent."), a0);
+
+    /// <summary>The folder name must be the plugin id {0}.</summary>
+    public static string PluginCatalogFolderName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The folder name must be the plugin id {0}.", "Le nom du dossier doit être l'id du plugin {0}."), a0);
+
+    /// <summary>Needs Yaapic {0}; this is {1}.</summary>
+    public static string PluginCatalogNeedsYaapic(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Needs Yaapic {0}; this is {1}.", "Nécessite Yaapic {0} ; ceci est {1}."), a0, a1);
+
+    /// <summary>Asks for new network hosts.</summary>
+    public static string PluginCatalogNewHosts => Localizer.Pick("Asks for new network hosts.", "Demande de nouveaux hôtes réseau.");
+
+    /// <summary>Not approved yet.</summary>
+    public static string PluginCatalogNotApproved => Localizer.Pick("Not approved yet.", "Pas encore approuvé.");
+
+    /// <summary>Open the workspace to approve its plugins.</summary>
+    public static string PluginCatalogOpenWorkspace => Localizer.Pick("Open the workspace to approve its plugins.", "Ouvrez l'espace de travail pour approuver ses plugins.");
+
     /// <summary>A host pattern cannot be empty or '*'.</summary>
     public static string PluginHostEmpty => Localizer.Pick("A host pattern cannot be empty or '*'.", "Un motif d'hôte ne peut pas être vide ni « * ».");
 
