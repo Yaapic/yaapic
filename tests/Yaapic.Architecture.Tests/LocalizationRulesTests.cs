@@ -20,6 +20,8 @@ public partial class LocalizationRulesTests
         "No mock route matches", // body of the mock server 404 (ADR 0020), sent on the wire
         "Message too big", "Normal closure", // WebSocket close reasons, sent on the wire (ADR 0026)
         "Not Implemented", "Bad Gateway", "Service Unavailable", "Gateway Timeout", // (ReasonPhrases), never shown as UI text
+        "You help users of Yaapic, an API client.", // AI prompts are sent to the model in English (M9-68), never shown as UI text
+        "Create a request from this description.", "Explain this response.", "Write tests for this request.", "Write documentation for this.",
     ];
 
     [GeneratedRegex("""\$?"[A-Z][a-z]+ [A-Za-z.'{}]+""")]
