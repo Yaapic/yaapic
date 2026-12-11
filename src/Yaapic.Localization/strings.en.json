@@ -1503,5 +1503,12 @@
   "ai.proposal.badBodyKind": "Unknown body kind: {0}.",
   "ai.proposal.badAuthKind": "Unknown authentication kind: {0}.",
   "ai.proposal.badLocation": "Unknown API key location: {0}.",
-  "ai.proposal.wrongLanguage": "This script is in {0}; the request uses {1}."
+  "ai.proposal.wrongLanguage": "This script is in {0}; the request uses {1}.",
+  "ai.notReady.off": "The AI assistant is off for this workspace.",
+  "ai.notReady.needsConsent": "Accept the AI assistant consent to use it.",
+  "ai.notReady.needsModel": "Choose a model for the AI assistant.",
+  "ai.notReady.needsKey": "Enter the API key of the AI provider.",
+  "ai.notReady.vaultLocked": "Unlock the vault to use the AI assistant.",
+  "ai.notReady.invalid": "The AI assistant settings are not valid.",
+  "ai.conversation.olderDropped": "Older messages are no longer sent."
 }

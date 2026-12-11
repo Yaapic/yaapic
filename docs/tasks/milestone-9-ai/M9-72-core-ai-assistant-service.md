@@ -1,6 +1,6 @@
 # M9-72: Core: AI assistant service and conversation
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-63, M9-65, M9-68, M9-69
 
@@ -47,12 +47,12 @@ Choosing context per feature (M9-73, M9-74), UI.
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeAiProvider` and in-memory stores: every not-ready state throws and the fake sees **zero** calls; `Prepare` makes no
+- [x] Tests with `FakeAiProvider` and in-memory stores: every not-ready state throws and the fake sees **zero** calls; `Prepare` makes no
   call; a send streams into the entry, records usage and parses a proposal; the sent request equals `preview.ToRequest` (excluded parts
   absent); busy guard; cancellation gives `Stopped` with partial text; each error kind gives `Failed` with no retry; history cap of 20
   with one system line; cost estimate; vault lock flips readiness and raises the event; list models and test connection work while
   disabled but valid.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

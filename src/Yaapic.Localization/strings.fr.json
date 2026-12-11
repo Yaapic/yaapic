@@ -1503,5 +1503,12 @@
   "ai.proposal.badBodyKind": "Type de corps inconnu : {0}.",
   "ai.proposal.badAuthKind": "Type d’authentification inconnu : {0}.",
   "ai.proposal.badLocation": "Emplacement de clé d’API inconnu : {0}.",
-  "ai.proposal.wrongLanguage": "Ce script est en {0} ; la requête utilise {1}."
+  "ai.proposal.wrongLanguage": "Ce script est en {0} ; la requête utilise {1}.",
+  "ai.notReady.off": "L’assistant IA est désactivé pour cet espace de travail.",
+  "ai.notReady.needsConsent": "Acceptez le consentement de l’assistant IA pour l’utiliser.",
+  "ai.notReady.needsModel": "Choisissez un modèle pour l’assistant IA.",
+  "ai.notReady.needsKey": "Saisissez la clé d’API du fournisseur d’IA.",
+  "ai.notReady.vaultLocked": "Déverrouillez le coffre pour utiliser l’assistant IA.",
+  "ai.notReady.invalid": "Les réglages de l’assistant IA ne sont pas valides.",
+  "ai.conversation.olderDropped": "Les anciens messages ne sont plus envoyés."
 }

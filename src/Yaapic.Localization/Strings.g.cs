@@ -57,6 +57,27 @@ public static class Strings
     /// <summary>Variable names</summary>
     public static string AiContextVariablesTitle => Localizer.Pick("Variable names", "Noms des variables");
 
+    /// <summary>Older messages are no longer sent.</summary>
+    public static string AiConversationOlderDropped => Localizer.Pick("Older messages are no longer sent.", "Les anciens messages ne sont plus envoyés.");
+
+    /// <summary>The AI assistant settings are not valid.</summary>
+    public static string AiNotReadyInvalid => Localizer.Pick("The AI assistant settings are not valid.", "Les réglages de l’assistant IA ne sont pas valides.");
+
+    /// <summary>Accept the AI assistant consent to use it.</summary>
+    public static string AiNotReadyNeedsConsent => Localizer.Pick("Accept the AI assistant consent to use it.", "Acceptez le consentement de l’assistant IA pour l’utiliser.");
+
+    /// <summary>Enter the API key of the AI provider.</summary>
+    public static string AiNotReadyNeedsKey => Localizer.Pick("Enter the API key of the AI provider.", "Saisissez la clé d’API du fournisseur d’IA.");
+
+    /// <summary>Choose a model for the AI assistant.</summary>
+    public static string AiNotReadyNeedsModel => Localizer.Pick("Choose a model for the AI assistant.", "Choisissez un modèle pour l’assistant IA.");
+
+    /// <summary>The AI assistant is off for this workspace.</summary>
+    public static string AiNotReadyOff => Localizer.Pick("The AI assistant is off for this workspace.", "L’assistant IA est désactivé pour cet espace de travail.");
+
+    /// <summary>Unlock the vault to use the AI assistant.</summary>
+    public static string AiNotReadyVaultLocked => Localizer.Pick("Unlock the vault to use the AI assistant.", "Déverrouillez le coffre pour utiliser l’assistant IA.");
+
     /// <summary>Unknown authentication kind: {0}.</summary>
     public static string AiProposalBadAuthKind(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);
