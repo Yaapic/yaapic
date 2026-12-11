@@ -47,10 +47,12 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
         Targets = [.. registry.All.Select(g => new CodeTarget(g.Id, g.DisplayName))];
         _selectedTarget = Pick(DefaultTargetId);
         Refresh();
+        var reload = UiPost.Capture(ReloadTargets);
+        registry.Changed += (_, _) => reload();
     }
 
     /// <summary>Gets the targets, in registry order.</summary>
-    public IReadOnlyList<CodeTarget> Targets { get; }
+    public IReadOnlyList<CodeTarget> Targets { get; private set; }
 
     /// <summary>Gets the warning that the generated text may contain secrets.</summary>
     public string SecretWarning => Strings.CodeGenerationSecretWarning;
@@ -125,6 +127,18 @@ public sealed partial class CodeGenerationViewModel : ObservableObject
     private Task CopyAsync() => _clipboard.SetClipboardTextAsync(Code);
 
     private bool HasCode() => Code.Length > 0;
+
+    private void ReloadTargets()
+    {
+        Targets = [.. _registry.All.Select(g => new CodeTarget(g.Id, g.DisplayName))];
+        OnPropertyChanged(nameof(Targets));
+        if (_selectedTarget is null || !Targets.Contains(_selectedTarget))
+        {
+            _selectedTarget = Targets.FirstOrDefault();
+            OnPropertyChanged(nameof(SelectedTarget));
+            Refresh();
+        }
+    }
 
     private CodeTarget? Pick(string id) => Targets.FirstOrDefault(t => t.Id == id) ?? Targets.FirstOrDefault();
 

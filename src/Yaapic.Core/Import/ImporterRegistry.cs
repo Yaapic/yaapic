@@ -1,11 +1,31 @@
+using Yaapic.Core.Plugins;
+
 namespace Yaapic.Core.Import;
 
-/// <summary>The known importers, in registration order, and the detection of the format of an input.</summary>
-/// <param name="importers">The registered importers.</param>
-public sealed class ImporterRegistry(IEnumerable<IImporter> importers)
+/// <summary>The known importers, built-ins then plugins, and the detection of the format of an input.</summary>
+public sealed class ImporterRegistry
 {
-    /// <summary>Gets the importers in registration order.</summary>
-    public IReadOnlyList<IImporter> Importers { get; } = [.. importers];
+    private readonly IReadOnlyList<IImporter> _builtIn;
+    private readonly IPluginContributions? _plugins;
+
+    /// <summary>Initializes a new instance of the <see cref="ImporterRegistry"/> class.</summary>
+    /// <param name="importers">The built-in importers.</param>
+    /// <param name="plugins">The plugin contributions, or <see langword="null"/> without plugins.</param>
+    public ImporterRegistry(IEnumerable<IImporter> importers, IPluginContributions? plugins = null)
+    {
+        _builtIn = [.. importers];
+        _plugins = plugins;
+        if (plugins is not null)
+        {
+            plugins.Changed += (s, e) => Changed?.Invoke(this, e);
+        }
+    }
+
+    /// <summary>Raised when the plugin importers changed.</summary>
+    public event EventHandler? Changed;
+
+    /// <summary>Gets the importers: built-ins first, then plugins.</summary>
+    public IReadOnlyList<IImporter> Importers => _plugins is null ? _builtIn : [.. _builtIn, .. _plugins.Importers];
 
     /// <summary>Finds an importer by identifier.</summary>
     /// <param name="id">The importer identifier.</param>
@@ -14,13 +34,23 @@ public sealed class ImporterRegistry(IEnumerable<IImporter> importers)
 
     /// <summary>Lists the importers that may read the input, the most confident first.</summary>
     /// <param name="input">The input to inspect.</param>
-    /// <returns>The matching importers; a <see cref="IImporter.Sniff"/> that throws counts as no match.</returns>
-    public IReadOnlyList<IImporter> Detect(ImportInput input) =>
-        [.. Importers
-            .Select(i => (Importer: i, Confidence: SafeSniff(i, input)))
-            .Where(x => x.Confidence != ImportConfidence.None)
-            .OrderByDescending(x => x.Confidence)
-            .Select(x => x.Importer)];
+    /// <returns>
+    /// The matching importers; a <see cref="IImporter.Sniff"/> that throws counts as no match. Plugin importers are only
+    /// sniffed when no built-in importer is <see cref="ImportConfidence.Certain"/>.
+    /// </returns>
+    public IReadOnlyList<IImporter> Detect(ImportInput input)
+    {
+        var found = Sniff(_builtIn, input);
+        if (_plugins is not null && !found.Any(x => x.Confidence == ImportConfidence.Certain))
+        {
+            found.AddRange(Sniff(_plugins.Importers, input));
+        }
+
+        return [.. found.OrderByDescending(x => x.Confidence).Select(x => x.Importer)];
+    }
+
+    private static List<(IImporter Importer, ImportConfidence Confidence)> Sniff(IEnumerable<IImporter> importers, ImportInput input) =>
+        [.. importers.Select(i => (Importer: i, Confidence: SafeSniff(i, input))).Where(x => x.Confidence != ImportConfidence.None)];
 
     private static ImportConfidence SafeSniff(IImporter importer, ImportInput input)
     {

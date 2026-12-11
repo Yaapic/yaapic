@@ -9,6 +9,7 @@ namespace Yaapic.ViewModels.Import;
 /// <summary>Drives the import dialog: choose a file, a folder or pasted text, preview the report and counts, import.</summary>
 public sealed partial class ImportViewModel : ObservableObject
 {
+    private readonly ImporterRegistry _registry;
     private readonly ImportService _service;
     private readonly IImportInputReader _reader;
     private readonly IDialogService _dialogs;
@@ -80,20 +81,23 @@ public sealed partial class ImportViewModel : ObservableObject
     /// <param name="reloadWorkspace">Reloads the workspace after an import.</param>
     public ImportViewModel(ImportService service, ImporterRegistry registry, IImportInputReader reader, IDialogService dialogs, Func<Task> reloadWorkspace)
     {
+        _registry = registry;
         _service = service;
         _reader = reader;
         _dialogs = dialogs;
         _reloadWorkspace = reloadWorkspace;
         Report = new ImportReportViewModel(dialogs);
-        Formats = [new ImportFormatChoice(null, Strings.ImportFormatAuto), .. registry.Importers.Select(i => new ImportFormatChoice(i.Id, i.DisplayName))];
+        Formats = BuildFormats();
         _selectedFormat = Formats[0];
+        var reload = UiPost.Capture(ReloadFormats);
+        registry.Changed += (_, _) => reload();
     }
 
     /// <summary>Raised after an import was applied.</summary>
     public event EventHandler<ImportOutcome>? Imported;
 
     /// <summary>Gets the formats: automatic detection first, then one per importer.</summary>
-    public IReadOnlyList<ImportFormatChoice> Formats { get; }
+    public IReadOnlyList<ImportFormatChoice> Formats { get; private set; }
 
     /// <summary>Gets the report of the preview, then of the outcome once imported.</summary>
     public ImportReportViewModel Report { get; }
@@ -121,6 +125,19 @@ public sealed partial class ImportViewModel : ObservableObject
         ClearResult();
         ClearPreview();
         Completion = Task.CompletedTask;
+    }
+
+    private IReadOnlyList<ImportFormatChoice> BuildFormats() =>
+        [new ImportFormatChoice(null, Strings.ImportFormatAuto), .. _registry.Importers.Select(i => new ImportFormatChoice(i.Id, i.DisplayName))];
+
+    private void ReloadFormats()
+    {
+        Formats = BuildFormats();
+        OnPropertyChanged(nameof(Formats));
+        if (!Formats.Contains(SelectedFormat))
+        {
+            SelectedFormat = Formats[0];
+        }
     }
 
     partial void OnSelectedFormatChanged(ImportFormatChoice value) => Completion = StartPreview();
