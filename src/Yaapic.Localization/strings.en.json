@@ -1487,5 +1487,13 @@
   "ai.settings.maxOutputTokensRange": "Max output tokens must be between 256 and 64000.",
   "ai.settings.excerptRange": "The response excerpt must be between 0 and 65536 bytes.",
   "ai.settings.priceNegative": "A price cannot be negative.",
-  "ai.settings.chooseModel": "Choose a model."
+  "ai.settings.chooseModel": "Choose a model.",
+  "ai.context.requestTitle": "Active request: {0}",
+  "ai.context.responseTitle": "Response",
+  "ai.context.failureTitle": "Send error",
+  "ai.context.testsTitle": "Test results",
+  "ai.context.scriptTitle": "Script",
+  "ai.context.folderTitle": "Folder: {0}",
+  "ai.context.variablesTitle": "Variable names",
+  "ai.context.userTextTitle": "Your text"
 }

@@ -31,6 +31,32 @@ public static class Strings
     /// <summary>Teal</summary>
     public static string AccentTeal => Localizer.Pick("Teal", "Turquoise");
 
+    /// <summary>Send error</summary>
+    public static string AiContextFailureTitle => Localizer.Pick("Send error", "Erreur d’envoi");
+
+    /// <summary>Folder: {0}</summary>
+    public static string AiContextFolderTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Folder: {0}", "Dossier : {0}"), a0);
+
+    /// <summary>Active request: {0}</summary>
+    public static string AiContextRequestTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Active request: {0}", "Requête active : {0}"), a0);
+
+    /// <summary>Response</summary>
+    public static string AiContextResponseTitle => Localizer.Pick("Response", "Réponse");
+
+    /// <summary>Script</summary>
+    public static string AiContextScriptTitle => Localizer.Pick("Script", "Script");
+
+    /// <summary>Test results</summary>
+    public static string AiContextTestsTitle => Localizer.Pick("Test results", "Résultats des tests");
+
+    /// <summary>Your text</summary>
+    public static string AiContextUserTextTitle => Localizer.Pick("Your text", "Votre texte");
+
+    /// <summary>Variable names</summary>
+    public static string AiContextVariablesTitle => Localizer.Pick("Variable names", "Noms des variables");
+
     /// <summary>Enter an absolute http or https URL.</summary>
     public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
 

@@ -1046,7 +1046,7 @@ WinUI (M9-82 to M9-84), Avalonia (M9-85 to M9-87), the WinUI visual check (M9-88
 | [M9-64](milestone-9-ai/M9-64-infra-ai-settings-file-store.md) | Infrastructure: AI settings file store | any | M9-63 | done |
 | [M9-65](milestone-9-ai/M9-65-core-ai-keys-in-vault.md) | Core: AI provider keys in the vault | any | M9-62 | done |
 | [M9-66](milestone-9-ai/M9-66-core-ai-redactor.md) | Core: AI context redaction | any | M9-62 | done |
-| [M9-67](milestone-9-ai/M9-67-core-ai-context-builder.md) | Core: AI context builder | any | M9-66 | todo |
+| [M9-67](milestone-9-ai/M9-67-core-ai-context-builder.md) | Core: AI context builder | any | M9-66 | done |
 | [M9-68](milestone-9-ai/M9-68-core-ai-prompts-and-preview.md) | Core: AI prompts and outbound preview | any | M9-67 | todo |
 | [M9-69](milestone-9-ai/M9-69-core-ai-proposal-parser.md) | Core: AI answer parsing into proposals | any | M9-62 | todo |
 | [M9-70](milestone-9-ai/M9-70-infra-anthropic-provider.md) | Infrastructure: Anthropic Messages provider | any | M9-62 | todo |

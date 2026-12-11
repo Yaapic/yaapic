@@ -1487,5 +1487,13 @@
   "ai.settings.maxOutputTokensRange": "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.",
   "ai.settings.excerptRange": "L’extrait de réponse doit faire entre 0 et 65536 octets.",
   "ai.settings.priceNegative": "Un prix ne peut pas être négatif.",
-  "ai.settings.chooseModel": "Choisissez un modèle."
+  "ai.settings.chooseModel": "Choisissez un modèle.",
+  "ai.context.requestTitle": "Requête active : {0}",
+  "ai.context.responseTitle": "Réponse",
+  "ai.context.failureTitle": "Erreur d’envoi",
+  "ai.context.testsTitle": "Résultats des tests",
+  "ai.context.scriptTitle": "Script",
+  "ai.context.folderTitle": "Dossier : {0}",
+  "ai.context.variablesTitle": "Noms des variables",
+  "ai.context.userTextTitle": "Votre texte"
 }

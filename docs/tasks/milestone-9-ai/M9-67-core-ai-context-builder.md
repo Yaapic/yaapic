@@ -1,6 +1,6 @@
 # M9-67: Core: AI context builder
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-66
 
@@ -36,10 +36,10 @@ Prompts (M9-68).
 
 ## Acceptance criteria
 
-- [ ] Tests: exact rendering of a full request (snapshot string in the test); resolved values never appear (the builder never receives a
+- [x] Tests: exact rendering of a full request (snapshot string in the test); resolved values never appear (the builder never receives a
   resolver; a test asserts the `{{host}}` template is kept); excerpt cut on a multi-byte character; binary body; 0-byte excerpt; folder
   part lists names and URLs but no bodies; variables part has no values; redaction counts summed.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 
