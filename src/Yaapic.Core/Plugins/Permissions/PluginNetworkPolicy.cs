@@ -20,7 +20,8 @@ public sealed class PluginNetworkPolicy
     /// <returns>Allowed, or denied with the reason.</returns>
     public PluginNetworkDecision Check(string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+        // On Unix a rooted path such as "/x" parses as an absolute file URI, so rule it out first.
+        if (url.StartsWith('/') || !Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
             return PluginNetworkDecision.Denied(Strings.PluginNetNotAbsolute(url));
         }

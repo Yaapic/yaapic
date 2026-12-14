@@ -1,8 +1,8 @@
 using Yaapic.Core.CodeGeneration;
 using Yaapic.Core.Export;
+using Yaapic.Core.Http;
 using Yaapic.Core.Import;
 using Yaapic.Domain.Http;
-using Yaapic.Core.Http;
 using Yaapic.Localization;
 using Yaapic.TestDoubles;
 using Yaapic.ViewModels.Import;

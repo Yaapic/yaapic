@@ -44,7 +44,7 @@ public static class HeadlessComposition
         var httpTransport = transport ?? realTransport;
         IOAuth2TokenService tokens = new HeadlessTokenService(
             new OAuth2TokenService(httpTransport, new InMemoryOAuth2TokenCache(), time, new TcpLoopbackRedirectReceiver(), new HeadlessBrowser()));
-                var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
+        var redactor = new FixedSecretRedactor(overrides.Select(o => o.Value));
         // The plugins get their own transport (no client certificate); the catalog is not reloaded here.
         var pluginTransport = transport ?? new HttpClientTransport(DefaultHttpClient.Create(), DefaultHttpClient.CreateNonRedirecting(), TimeSpan.FromSeconds(30));
         var plugins = PluginStack.Create(workspaceRoot, userDataDirectory, pluginTransport, redactor, time, AppComposition.CreateAppInfo(), pluginConsole ?? ((_, _) => { }));

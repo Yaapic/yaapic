@@ -146,6 +146,9 @@ public sealed class AiContextBuilder(AiRedactor redactor)
         return new(AiContextKind.UserText, Strings.AiContextUserTextTitle, redacted, n);
     }
 
+    // Paths come from any OS, so cut at both separators (Path.GetFileName only knows the host's).
+    private static string FileName(string path) => path[(path.LastIndexOfAny(['/', '\\']) + 1)..];
+
     private static AiContextPart Part(AiContextKind kind, string title, StringBuilder sb, int redactions) =>
         new(kind, title, sb.ToString().TrimEnd(), redactions);
 
@@ -257,7 +260,7 @@ public sealed class AiContextBuilder(AiRedactor redactor)
                 {
                     if (f.Kind == FormFieldKind.File)
                     {
-                        sb.Append(f.Enabled ? "" : "# ").Append(f.Key).Append(": [file: ").Append(Path.GetFileName(f.Value)).AppendLine("]");
+                        sb.Append(f.Enabled ? "" : "# ").Append(f.Key).Append(": [file: ").Append(FileName(f.Value)).AppendLine("]");
                         continue;
                     }
 
@@ -267,7 +270,7 @@ public sealed class AiContextBuilder(AiRedactor redactor)
 
                 break;
             case BodyKind.Binary:
-                sb.Append("[file: ").Append(Path.GetFileName(body.FilePath)).AppendLine("]");
+                sb.Append("[file: ").Append(FileName(body.FilePath)).AppendLine("]");
                 break;
         }
     }

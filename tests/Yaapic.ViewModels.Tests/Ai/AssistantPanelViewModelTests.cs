@@ -30,8 +30,11 @@ public sealed class AssistantPanelViewModelTests
 
     private static AiSettings Ready => AiSettings.Default with
     {
-        Enabled = true, ConsentVersion = AiSettings.CurrentConsentVersion, Model = "m",
-        Provider = AiProviderKind.OpenAiCompatible, BaseUrl = "http://localhost:11434/v1",
+        Enabled = true,
+        ConsentVersion = AiSettings.CurrentConsentVersion,
+        Model = "m",
+        Provider = AiProviderKind.OpenAiCompatible,
+        BaseUrl = "http://localhost:11434/v1",
     };
 
     private static IEnumerable<AiStreamEvent> Answer(string text, bool usage = true) =>

@@ -1,6 +1,6 @@
-using Windows.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using Windows.UI.Text;
 using Yaapic.ViewModels.Ai;
 
 namespace Yaapic.App.WinUI.Presentation;

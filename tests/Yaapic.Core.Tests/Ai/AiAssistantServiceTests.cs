@@ -17,7 +17,11 @@ public class AiAssistantServiceTests
 
     private static AiSettings Ready => AiSettings.Default with
     {
-        Enabled = true, ConsentVersion = 1, Model = "m", Provider = AiProviderKind.OpenAiCompatible, BaseUrl = "http://localhost:11434/v1",
+        Enabled = true,
+        ConsentVersion = 1,
+        Model = "m",
+        Provider = AiProviderKind.OpenAiCompatible,
+        BaseUrl = "http://localhost:11434/v1",
     };
 
     private async Task<(AiAssistantService Service, FakeAiProviderFactory Factory)> MakeAsync(AiSettings settings, VaultState vault = VaultState.Unlocked)

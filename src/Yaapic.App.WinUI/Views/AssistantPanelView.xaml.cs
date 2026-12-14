@@ -5,9 +5,9 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using VirtualKey = Windows.System.VirtualKey;
 using Windows.UI.Core;
 using Yaapic.ViewModels.Ai;
+using VirtualKey = Windows.System.VirtualKey;
 
 namespace Yaapic.App.WinUI.Views;
 

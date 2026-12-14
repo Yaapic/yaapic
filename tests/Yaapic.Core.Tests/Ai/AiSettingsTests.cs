@@ -7,7 +7,9 @@ public class AiSettingsTests
 {
     private static AiSettings Ok => AiSettings.Default with
     {
-        Enabled = true, ConsentVersion = 1, Model = "m",
+        Enabled = true,
+        ConsentVersion = 1,
+        Model = "m",
     };
 
     [Fact]

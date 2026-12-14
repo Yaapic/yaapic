@@ -1,6 +1,6 @@
-using Yaapic.Localization;
 using Yaapic.Core.Http;
 using Yaapic.Domain.Http;
+using Yaapic.Localization;
 
 namespace Yaapic.Core.CodeGeneration;
 
