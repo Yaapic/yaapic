@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Yaapic.Core.Auth.OAuth2;
 using Yaapic.Core.Http;
+using Yaapic.Core.Plugins;
 using Yaapic.Core.Realtime;
 using Yaapic.Core.Scripting;
 using Yaapic.Core.Variables;
@@ -10,6 +11,7 @@ using Yaapic.Domain.Http;
 using Yaapic.Domain.Scripting;
 using Yaapic.Localization;
 using Yaapic.UI.Abstractions;
+using Yaapic.ViewModels.Ai;
 using Yaapic.ViewModels.Editing;
 using Yaapic.ViewModels.GraphQl;
 using Yaapic.ViewModels.Protocols;
@@ -35,6 +37,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     private HttpRequestDefinition? _passthrough;
     private HttpRequestDefinition? _baseline;
     private bool _syncingUrl;
+    private AssistantEntryPoints? _assistant;
 
     [ObservableProperty]
     private string _name = "";
@@ -85,14 +88,14 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     [ObservableProperty]
     private bool _isActive;
 
-    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported, IProtocolSessionFactory? protocols)
+    private RequestEditorViewModel(Guid id, RequestSender sender, IVariableScopeProvider scopes, IDialogService? dialogs, ScriptSendServices? scripting, IOAuth2TokenService? oauth2Tokens, CodeGenerationServices? codeGeneration, bool http3Supported, IProtocolSessionFactory? protocols, IPluginContributions? plugins)
     {
         _protocols = protocols;
         _http3Supported = http3Supported;
         _codeGeneration = codeGeneration;
         Auth = oauth2Tokens is null
-            ? new AuthEditorViewModel()
-            : new AuthEditorViewModel(oauth2Tokens, settings => RequestResolver.ResolveOAuth2(settings, scopes.GetScopes(id).CreateSource()), TimeProvider.System);
+            ? new AuthEditorViewModel(plugins)
+            : new AuthEditorViewModel(oauth2Tokens, settings => RequestResolver.ResolveOAuth2(settings, scopes.GetScopes(id).CreateSource()), TimeProvider.System, plugins);
         _scripting = scripting;
         Id = id;
         _sender = sender;
@@ -294,6 +297,47 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <summary>Gets or sets the request / response layout shared by all tabs; the composition root replaces the default with the shell's.</summary>
     public PaneLayoutViewModel Layout { get; set; } = new();
 
+    /// <summary>Gets or sets the AI assistant entry points; <see langword="null"/> until the shell connects them. The quick actions stay hidden without them.</summary>
+    public AssistantEntryPoints? Assistant
+    {
+        get => _assistant;
+        set
+        {
+            if (ReferenceEquals(_assistant, value))
+            {
+                return;
+            }
+
+            if (_assistant is not null)
+            {
+                _assistant.ReadinessChanged -= OnAssistantReadinessChanged;
+            }
+
+            _assistant = value;
+            if (value is not null)
+            {
+                value.ReadinessChanged += OnAssistantReadinessChanged;
+            }
+
+            Response.AttachAssistant(value, value is null ? null : () => value.ExplainAsync(this));
+            RefreshAssistant();
+        }
+    }
+
+    /// <summary>Gets a value indicating whether "Generate tests with AI" is offered: the assistant is ready and this is an HTTP request.</summary>
+    public bool IsGenerateTestsVisible => _assistant is { IsReady: true } && IsHttp;
+
+    [RelayCommand(CanExecute = nameof(IsGenerateTestsVisible))]
+    private Task GenerateTestsAsync() => _assistant is { } assistant ? assistant.GenerateTestsAsync(this) : Task.CompletedTask;
+
+    private void OnAssistantReadinessChanged(object? sender, EventArgs e) => RefreshAssistant();
+
+    private void RefreshAssistant()
+    {
+        OnPropertyChanged(nameof(IsGenerateTestsVisible));
+        GenerateTestsCommand.NotifyCanExecuteChanged();
+    }
+
     /// <summary>Gets a value indicating whether a send is in flight.</summary>
     public bool IsSending => SendCommand.IsRunning;
 
@@ -326,6 +370,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
     /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
+    /// <param name="plugins">Offers the plugin authentication methods in the Auth tab; <see langword="null"/> offers none.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel FromDefinition(
         HttpRequestDefinition definition,
@@ -337,45 +382,48 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
         IHttpVersionSupport? versionSupport = null,
-        IProtocolSessionFactory? protocols = null)
+        IProtocolSessionFactory? protocols = null,
+        IPluginContributions? plugins = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
         ArgumentNullException.ThrowIfNull(sender);
         ArgumentNullException.ThrowIfNull(scopes);
-        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols)
-        {
-            Name = definition.Name,
-            Method = definition.Method,
-            BodyKind = definition.Body.Kind,
-            BodyContentType = definition.Body.ContentType,
-            BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text,
-            GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "",
-            GraphQlVariables = definition.Body.GraphQlVariables,
-            GraphQlOperationName = definition.Body.GraphQlOperationName,
-            BinaryFilePath = definition.Body.FilePath,
-            FollowRedirects = definition.Settings.FollowRedirects,
-            TimeoutSeconds = definition.Settings.TimeoutSeconds,
-            HttpVersion = definition.Settings.HttpVersion,
-        };
-        editor.Auth.Load(definition.Auth);
-        editor.Scripts.Load(definition.Scripts);
-        editor.LoadUrlAndParams(definition);
-        editor.Headers.Load(definition.Headers);
-        if (definition.Body.Kind == BodyKind.UrlEncoded)
-        {
-            editor.UrlEncodedFields.Load(definition.Body.Fields.Select(f => new KeyValueEntry(f.Key, f.Value, f.Enabled)));
-        }
-        else if (definition.Body.Kind == BodyKind.FormData)
-        {
-            editor.FormData.Load(definition.Body.Fields);
-        }
-
+        var editor = new RequestEditorViewModel(definition.Id, sender, scopes, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport?.IsHttp3Supported ?? false, protocols, plugins);
+        editor.ApplyDraft(definition);
         editor._protocol = definition.Protocol;
         editor._passthrough = definition;
         editor.ReplaceSession(definition.Protocol, definition);
         editor._baseline = editor.ToDefinition();
         editor.IsNew = isNew;
         return editor;
+    }
+
+    /// <summary>Loads the editable fields of an HTTP definition into this draft; the baseline is kept, so the tab becomes dirty when they differ.</summary>
+    /// <param name="definition">The definition to show.</param>
+    public void ApplyDraft(HttpRequestDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        Name = definition.Name;
+        Method = definition.Method;
+        BodyKind = definition.Body.Kind;
+        BodyContentType = definition.Body.ContentType;
+        BodyText = definition.Body.Kind == BodyKind.GraphQl ? "" : definition.Body.Text;
+        GraphQlQuery = definition.Body.Kind == BodyKind.GraphQl ? definition.Body.Text : "";
+        GraphQlVariables = definition.Body.GraphQlVariables;
+        GraphQlOperationName = definition.Body.GraphQlOperationName;
+        BinaryFilePath = definition.Body.FilePath;
+        FollowRedirects = definition.Settings.FollowRedirects;
+        TimeoutSeconds = definition.Settings.TimeoutSeconds;
+        HttpVersion = definition.Settings.HttpVersion;
+        Auth.Load(definition.Auth);
+        Scripts.Load(definition.Scripts);
+        LoadUrlAndParams(definition);
+        Headers.Load(definition.Headers);
+        UrlEncodedFields.Load(definition.Body.Kind == BodyKind.UrlEncoded
+            ? definition.Body.Fields.Select(f => new KeyValueEntry(f.Key, f.Value, f.Enabled))
+            : []);
+        FormData.Load(definition.Body.Kind == BodyKind.FormData ? definition.Body.Fields : []);
+        Refresh();
     }
 
     /// <summary>Creates an editor for a new, unsaved request.</summary>
@@ -387,6 +435,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <param name="codeGeneration">Backs the code generation dialog; <see langword="null"/> disables the feature.</param>
     /// <param name="versionSupport">Tells whether HTTP/3 is available; <see langword="null"/> means it is not.</param>
     /// <param name="protocols">Creates the sessions of protocol requests; <see langword="null"/> makes them unavailable.</param>
+    /// <param name="plugins">Offers the plugin authentication methods in the Auth tab; <see langword="null"/> offers none.</param>
     /// <returns>The editor.</returns>
     public static RequestEditorViewModel CreateNew(
         RequestSender sender,
@@ -396,8 +445,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         IOAuth2TokenService? oauth2Tokens = null,
         CodeGenerationServices? codeGeneration = null,
         IHttpVersionSupport? versionSupport = null,
-        IProtocolSessionFactory? protocols = null) =>
-        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport, protocols);
+        IProtocolSessionFactory? protocols = null,
+        IPluginContributions? plugins = null) =>
+        FromDefinition(HttpRequestDefinition.Create(DefaultName), sender, scopes, isNew: true, dialogs, scripting, oauth2Tokens, codeGeneration, versionSupport, protocols, plugins);
 
     /// <summary>Builds the domain request from the current state.</summary>
     /// <returns>The request; a blank name becomes "New Request".</returns>
@@ -431,6 +481,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
     /// <returns>A task that completes when the session is closed.</returns>
     public async ValueTask DisposeAsync()
     {
+        Assistant = null;
         var session = Session;
         Session = null;
         if (session is not null)
@@ -573,7 +624,9 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         var enabled = request.QueryParams.Concat(request.Headers).Where(e => e.Enabled).SelectMany(e => new[] { e.Key, e.Value });
         var fields = request.Body.Fields.Where(f => f.Enabled).SelectMany(f => new[] { f.Key, f.Value });
         var auth = request.Auth;
+        var pluginFields = (auth.Plugin?.Fields ?? []).Select(f => f.Value);
         return new[] { request.Url, request.Body.Text, auth.Username, auth.Password, auth.Token, auth.Key, auth.Value }
+            .Concat(pluginFields)
             .Concat(enabled)
             .Concat(fields)
             .Any(text => Variables.Tokenize(text).Any(t => t.Hint is { IsSecret: true, Value.Length: 0 }));
@@ -690,6 +743,7 @@ public sealed partial class RequestEditorViewModel : ObservableObject, IAsyncDis
         OnPropertyChanged(nameof(IsSocketIo));
         OnPropertyChanged(nameof(IsMqtt));
         OnPropertyChanged(nameof(IsGrpc));
+        RefreshAssistant();
         OnPropertyChanged(nameof(ShowsParams));
         OnPropertyChanged(nameof(ShowsHeaders));
         OnPropertyChanged(nameof(ShowsBody));

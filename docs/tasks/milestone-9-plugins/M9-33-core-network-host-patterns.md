@@ -1,6 +1,6 @@
 # M9-33: Core: network host patterns and permission policy
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-31
 
@@ -39,11 +39,11 @@ The manifest (M9-34), the HTTP call itself (M9-40).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/HostPatternTests.cs` and `PluginNetworkPolicyTests.cs`: every accepted form and every
+- [x] Tests in `Yaapic.Core.Tests/Plugins/HostPatternTests.cs` and `PluginNetworkPolicyTests.cs`: every accepted form and every
   error; IDN (`bücher.example` matches `xn--bcher-kva.example`); case; wildcard matches `a.api.example.com` and
   `a.b.api.example.com` but not `api.example.com` or `evilapi.example.com`; port rules; `http` refused except the three loopback hosts;
   relative URL refused; `NewHosts` order and normalisation (`API.example.com` equals `api.example.com`).
-- [ ] Strings in both language files, `Strings.g.cs` regenerated; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files, `Strings.g.cs` regenerated; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

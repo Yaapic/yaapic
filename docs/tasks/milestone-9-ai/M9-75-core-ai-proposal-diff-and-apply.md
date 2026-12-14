@@ -1,6 +1,6 @@
 # M9-75: Core: proposal diffs and application
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-69
 
@@ -33,9 +33,9 @@ Calling the editor (M9-79).
 
 ## Acceptance criteria
 
-- [ ] Tests: only changed fields listed; apply keeps id, settings, protocol and untouched scripts; `CanApplyTo` false for a WebSocket
+- [x] Tests: only changed fields listed; apply keeps id, settings, protocol and untouched scripts; `CanApplyTo` false for a WebSocket
   request; append with blank and non-blank scripts; unknown variables ignore dynamic ones; oversize diff gives an empty line list.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

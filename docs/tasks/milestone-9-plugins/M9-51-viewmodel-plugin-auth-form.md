@@ -1,6 +1,6 @@
 # M9-51: ViewModel: plugin authentication in the Auth tab
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-46, M9-47
 
@@ -35,11 +35,11 @@ The views (M9-55, M9-57).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests` with a contributions double: choices list built-ins then plugin methods and refreshes on
+- [x] Tests in `Yaapic.ViewModels.Tests` with a contributions double: choices list built-ins then plugin methods and refreshes on
   `Changed`; choosing a method creates fields with defaults and marks dirty; values round trip through save and reopen; unknown saved
   fields kept; unavailable plugin case (choice text, plain rows, save keeps values); secret reveal toggles; choice field limited to its
   choices; locked-vault warning for a secret variable in a field.
-- [ ] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps still build.
+- [x] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps still build.
 
 ## Suggested commit message
 

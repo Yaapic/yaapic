@@ -1,6 +1,6 @@
 # M9-41: Scripting: JavaScript plugin runtime
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-32, M9-39
 
@@ -38,13 +38,13 @@ Lua (M9-42), adapters, composition.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Scripting.Tests/Plugins/` with a fake `IPluginHost`: a function returning a string, an object, `undefined`
+- [x] Tests in `Yaapic.Scripting.Tests/Plugins/` with a fake `IPluginHost`: a function returning a string, an object, `undefined`
   (-> `null`); `async` function; missing function; a thrown error with line number in the entry file; timeout on `while(true){}`;
   memory limit; cancel; result over the limit; console capture and caps; every host op reaches the host and a `PluginHostException`
   becomes a catchable JavaScript error with its message; `yaapic.request`, `require`, `std` and `os` are undefined; two calls share
   no global state.
-- [ ] The request-script engine tests and conformance suite stay green unchanged.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] The request-script engine tests and conformance suite stay green unchanged.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

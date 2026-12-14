@@ -152,6 +152,21 @@ public static class VisibilityMap
     /// <returns>The visibility.</returns>
     public static Visibility WhenAwsV4Auth(AuthKind kind) => kind == AuthKind.AwsV4 ? Visibility.Visible : Visibility.Collapsed;
 
+    /// <summary>Gets <see cref="Visibility.Visible"/> for a single-line plugin field shown as plain text.</summary>
+    /// <param name="secret">Whether the field is a secret.</param>
+    /// <param name="revealed">Whether a secret is revealed.</param>
+    /// <param name="multiline">Whether the field is multi-line.</param>
+    /// <param name="choice">Whether the field is a choice.</param>
+    /// <returns>The visibility.</returns>
+    public static Visibility WhenPlainField(bool secret, bool revealed, bool multiline, bool choice) =>
+        !multiline && !choice && (!secret || revealed) ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Gets <see cref="Visibility.Visible"/> for a plugin secret field that is masked.</summary>
+    /// <param name="secret">Whether the field is a secret.</param>
+    /// <param name="revealed">Whether the secret is revealed.</param>
+    /// <returns>The visibility.</returns>
+    public static Visibility WhenMaskedField(bool secret, bool revealed) => secret && !revealed ? Visibility.Visible : Visibility.Collapsed;
+
     /// <summary>Gets <see cref="Visibility.Visible"/> when the panel shows a response.</summary>
     /// <param name="state">The panel state.</param>
     /// <returns>The visibility.</returns>

@@ -1,6 +1,6 @@
 # M9-63: Core: AI settings model and readiness
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-62
 
@@ -36,10 +36,10 @@ The file store (M9-64), the key store (M9-65).
 
 ## Acceptance criteria
 
-- [ ] Tests: defaults are off; validator accepts `https` remote, `http://localhost:11434/v1`, `http://127.0.0.1`, `http://[::1]` and
+- [x] Tests: defaults are off; validator accepts `https` remote, `http://localhost:11434/v1`, `http://127.0.0.1`, `http://[::1]` and
   rejects `http://example.com`, relative URLs, out-of-range numbers, negative prices; `Evaluate` returns each state, in order; a consent
   version lower than current is `NeedsConsent`.
-- [ ] Strings EN and FR for the validation messages; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR for the validation messages; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

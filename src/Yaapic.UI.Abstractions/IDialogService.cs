@@ -1,3 +1,5 @@
+using Yaapic.UI.Abstractions.Plugins;
+
 namespace Yaapic.UI.Abstractions;
 
 /// <summary>UI-neutral port for the confirmation dialogs the ViewModels need.</summary>
@@ -53,4 +55,9 @@ public interface IDialogService
     /// <param name="text">The text to copy.</param>
     /// <returns>A task that completes when the text is copied.</returns>
     Task SetClipboardTextAsync(string text) => Task.CompletedTask;
+
+    /// <summary>Asks the user to approve a plugin. The default shows the plain text in <see cref="ConfirmAsync"/>; platforms override it.</summary>
+    /// <param name="request">What to approve.</param>
+    /// <returns><see langword="true"/> when the user approves.</returns>
+    Task<bool> ConfirmPluginAsync(PluginConsentRequest request) => ConfirmAsync(request.Title, request.PlainText);
 }

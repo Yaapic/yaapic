@@ -1,6 +1,6 @@
 # M9-80: ViewModel: shell and editor entry points
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-73, M9-79
 
@@ -34,10 +34,10 @@ Platform views (M9-82 onward).
 
 ## Acceptance criteria
 
-- [ ] Tests: toggle and visibility per section; width saved and clamped; quick action commands are null/hidden when not ready and run the
+- [x] Tests: toggle and visibility per section; width saved and clamped; quick action commands are null/hidden when not ready and run the
   right plan when ready (fake provider sees the expected parts); cURL text opens a tab with zero provider calls; other text goes through
   preview; palette entries per readiness.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -1,6 +1,6 @@
 # M9-81: Composition: wire the AI services
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-70, M9-71, M9-77, M9-80
 
@@ -30,9 +30,9 @@ Views.
 
 ## Acceptance criteria
 
-- [ ] The composition test above passes; `HeadlessComposition` unchanged.
-- [ ] AOT publish of `Yaapic.App.WinUI` and `Yaapic.App.Avalonia` (host RID): 0 IL2xxx/IL3xxx warnings; both exes start.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] The composition test above passes; `HeadlessComposition` unchanged.
+- [x] AOT publish of `Yaapic.App.WinUI` and `Yaapic.App.Avalonia` (host RID): 0 IL2xxx/IL3xxx warnings; both exes start.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

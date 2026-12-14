@@ -1,0 +1,40 @@
+apiVersion: 1
+id: dev.yaapic.samples.hmac
+name: HMAC sample
+version: 1.0.0
+publisher: Yaapic samples
+description: Signs requests with an HMAC and reads and writes a tiny CSV format (Lua sample plugin).
+license: MIT
+engines:
+  yaapic: ">=0.6.0"
+runtime:
+  language: lua
+  entry: main.lua
+contributes:
+  authMethods:
+    - id: hmac
+      name: HMAC signature
+      function: signHmac
+      fields:
+        - name: keyId
+          label: Key id
+          kind: text
+        - name: secret
+          label: Secret
+          kind: secret
+        - name: algorithm
+          label: Algorithm
+          kind: choice
+          choices: [sha256, sha512]
+          default: sha256
+  importers:
+    - id: csvreq
+      name: Request list (CSV)
+      sniff: sniffCsv
+      function: importCsv
+  exporters:
+    - id: csvreq
+      name: Request list (CSV)
+      fileExtension: .csv
+      requiresCollection: true
+      function: exportCsv

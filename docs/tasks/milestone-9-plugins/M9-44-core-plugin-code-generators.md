@@ -1,6 +1,6 @@
 # M9-44: Core: plugin code generators
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-43
 
@@ -35,11 +35,11 @@ Importers and exporters (M9-45), UI changes (none: the target picker already lis
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakePluginRuntime`: the input JSON for each body kind (exact text); the adapter's id, display name and language;
+- [x] Tests with `FakePluginRuntime`: the input JSON for each body kind (exact text); the adapter's id, display name and language;
   a string result with and without trailing newline; a non-string result and a failure give the comment block with the right comment
   marker; the registry lists the plugin target after the built-ins; the view model generates off the UI thread and drops a stale
   result (two quick target changes).
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

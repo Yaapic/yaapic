@@ -211,6 +211,10 @@ public static class RequestResolver
             ? new ResolvedAuth(auth.Kind, "", "", null, null, new(
                 sub(a.AccessKeyId), sub(a.SecretAccessKey), sub(a.SessionToken), sub(a.Region), sub(a.Service)))
             : null,
+        AuthKind.Plugin => auth.Plugin is { } p
+            ? new ResolvedAuth(auth.Kind, "", "", null, null, null,
+                new ResolvedPluginAuth(p.PluginId, p.MethodId, [.. p.Fields.Select(f => new KeyValueEntry(f.Key, sub(f.Value), f.Enabled))]))
+            : null,
         _ => null,
     };
 

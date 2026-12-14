@@ -1,6 +1,6 @@
 # M9-35: Core: plugin package rules and content hash
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-31
 
@@ -36,13 +36,13 @@ ZIP reading, compression ratio measurement and symlink detection (M9-37, they ne
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/PluginPackageRulesTests.cs`: one case per path rule (`..`, `.`, empty segment, leading `/`,
+- [x] Tests in `Yaapic.Core.Tests/Plugins/PluginPackageRulesTests.cs`: one case per path rule (`..`, `.`, empty segment, leading `/`,
   `C:`, `\`, each forbidden character, control character, long segment, long path, `CON`, `nul.txt`, `COM1`, `LPT9.js`), valid
   nested paths, duplicates by case, the three size limits at the limit and one byte over, missing `plugin.yaml`, `plugin.yaml` only
   in a sub-folder.
-- [ ] `PluginContentHashTests`: a fixed expected hex for a two-file package; order-independent input; changing one byte, renaming a
+- [x] `PluginContentHashTests`: a fixed expected hex for a two-file package; order-independent input; changing one byte, renaming a
   file, adding an empty file each change the hash; an empty file list has the SHA-256 of nothing.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

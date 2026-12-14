@@ -100,6 +100,10 @@
         </StackPanel>
         <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" IsTextSelectionEnabled="True" TextWrapping="Wrap"
                    Style="{StaticResource YaapicBodyTextStyle}" Foreground="{ThemeResource YaapicTextSecondaryBrush}"/>
+        <Button Content="{x:Bind loc:Strings.AiActionExplain}" HorizontalAlignment="Left"
+                AutomationProperties.Name="{x:Bind loc:Strings.AiActionExplain}"
+                Command="{x:Bind ViewModel.ExplainCommand, Mode=OneWay}"
+                Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsExplainVisible), Mode=OneWay}"/>
       </StackPanel>
 
       <!-- Completed -->
@@ -138,6 +142,13 @@
                           Click="OnTabClick" Content="{x:Bind loc:Strings.ResponseTabDiff}"/>
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Button Style="{StaticResource YaapicIconButtonStyle}" VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Bind loc:Strings.AiActionExplain}"
+                    ToolTipService.ToolTip="{x:Bind loc:Strings.AiActionExplain}"
+                    Command="{x:Bind ViewModel.ExplainCommand, Mode=OneWay}"
+                    Visibility="{x:Bind p:VisibilityMap.WhenTrue(ViewModel.IsExplainVisible), Mode=OneWay}">
+              <ic:FluentIcon Icon="Sparkle" IconVariant="Regular" IconSize="Size16"/>
+            </Button>
             <Border Style="{StaticResource YaapicChipBorderStyle}" VerticalAlignment="Center"
                     AutomationProperties.Name="{x:Bind ViewModel.StatusText, Mode=OneWay}"
                     AutomationProperties.LiveSetting="Polite"

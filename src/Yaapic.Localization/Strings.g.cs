@@ -31,6 +31,429 @@ public static class Strings
     /// <summary>Teal</summary>
     public static string AccentTeal => Localizer.Pick("Teal", "Turquoise");
 
+    /// <summary>Document this request</summary>
+    public static string AiActionDocumentRequest => Localizer.Pick("Document this request", "Documenter cette requête");
+
+    /// <summary>Explain with AI</summary>
+    public static string AiActionExplain => Localizer.Pick("Explain with AI", "Expliquer avec l’IA");
+
+    /// <summary>Generate tests with AI</summary>
+    public static string AiActionGenerateTests => Localizer.Pick("Generate tests with AI", "Générer des tests avec l’IA");
+
+    /// <summary>Write the description with AI</summary>
+    public static string AiActionWriteDescription => Localizer.Pick("Write the description with AI", "Rédiger la description avec l’IA");
+
+    /// <summary>What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.</summary>
+    public static string AiConsentNeverSent => Localizer.Pick("What is never sent: variable values, vault secrets, history, cookies, client certificates, other requests’ bodies and files from disk. Known secrets and sensitive headers are redacted.", "Ce qui n’est jamais envoyé : les valeurs de variables, les secrets du coffre, l’historique, les cookies, les certificats clients, le corps des autres requêtes et les fichiers du disque. Les secrets connus et les en-têtes sensibles sont masqués.");
+
+    /// <summary>You see exactly what will be sent in a preview first, and nothing is sent unless you ask.</summary>
+    public static string AiConsentPreview => Localizer.Pick("You see exactly what will be sent in a preview first, and nothing is sent unless you ask.", "Vous voyez d’abord exactement ce qui sera envoyé dans un aperçu, et rien n’est envoyé sans votre demande.");
+
+    /// <summary>The provider’s own retention and training policy applies; Yaapic does not control it.</summary>
+    public static string AiConsentRetention => Localizer.Pick("The provider’s own retention and training policy applies; Yaapic does not control it.", "La politique de conservation et d’entraînement du fournisseur s’applique ; Yaapic ne la contrôle pas.");
+
+    /// <summary>What is sent: the active request as saved (with variable placeholders, never their values), the start of its response, failures, test results, the current script, folder contents, variable names, and the text you type.</summary>
+    public static string AiConsentSent => Localizer.Pick("What is sent: the active request as saved (with variable placeholders, never their values), the start of its response, failures, test results, the current script, folder contents, variable names, and the text you type.", "Ce qui est envoyé : la requête active telle qu’enregistrée (avec les variables, jamais leurs valeurs), le début de sa réponse, les échecs, les résultats de tests, le script courant, le contenu du dossier, les noms de variables et le texte que vous saisissez.");
+
+    /// <summary>The assistant will send data to {0}.</summary>
+    public static string AiConsentSentTo(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The assistant will send data to {0}.", "L’assistant enverra des données à {0}."), a0);
+
+    /// <summary>The assistant will send data to {0}, a server on this machine. The data stays on this machine.</summary>
+    public static string AiConsentSentToLocal(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The assistant will send data to {0}, a server on this machine. The data stays on this machine.", "L’assistant enverra des données à {0}, un serveur de cette machine. Les données restent sur cette machine."), a0);
+
+    /// <summary>Turn on the AI assistant for this workspace?</summary>
+    public static string AiConsentTitle => Localizer.Pick("Turn on the AI assistant for this workspace?", "Activer l’assistant IA pour cet espace de travail ?");
+
+    /// <summary>Send error</summary>
+    public static string AiContextFailureTitle => Localizer.Pick("Send error", "Erreur d’envoi");
+
+    /// <summary>Folder: {0}</summary>
+    public static string AiContextFolderTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Folder: {0}", "Dossier : {0}"), a0);
+
+    /// <summary>Active request: {0}</summary>
+    public static string AiContextRequestTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Active request: {0}", "Requête active : {0}"), a0);
+
+    /// <summary>Response</summary>
+    public static string AiContextResponseTitle => Localizer.Pick("Response", "Réponse");
+
+    /// <summary>Script</summary>
+    public static string AiContextScriptTitle => Localizer.Pick("Script", "Script");
+
+    /// <summary>Test results</summary>
+    public static string AiContextTestsTitle => Localizer.Pick("Test results", "Résultats des tests");
+
+    /// <summary>Your text</summary>
+    public static string AiContextUserTextTitle => Localizer.Pick("Your text", "Votre texte");
+
+    /// <summary>Variable names</summary>
+    public static string AiContextVariablesTitle => Localizer.Pick("Variable names", "Noms des variables");
+
+    /// <summary>Older messages are no longer sent.</summary>
+    public static string AiConversationOlderDropped => Localizer.Pick("Older messages are no longer sent.", "Les anciens messages ne sont plus envoyés.");
+
+    /// <summary>Converted locally from cURL; nothing was sent.</summary>
+    public static string AiGenerateConvertedLocally => Localizer.Pick("Converted locally from cURL; nothing was sent.", "Converti localement depuis cURL ; rien n’a été envoyé.");
+
+    /// <summary>Request from cURL</summary>
+    public static string AiGenerateCurlName => Localizer.Pick("Request from cURL", "Requête depuis cURL");
+
+    /// <summary>Generate</summary>
+    public static string AiGenerateGenerate => Localizer.Pick("Generate", "Générer");
+
+    /// <summary>Describe the request, or paste a cURL command.</summary>
+    public static string AiGenerateTextHint => Localizer.Pick("Describe the request, or paste a cURL command.", "Décrivez la requête, ou collez une commande cURL.");
+
+    /// <summary>The text is too long to send (over 200 000 characters).</summary>
+    public static string AiGenerateTextTooLong => Localizer.Pick("The text is too long to send (over 200 000 characters).", "Le texte est trop long pour être envoyé (plus de 200 000 caractères).");
+
+    /// <summary>New request from description</summary>
+    public static string AiGenerateTitle => Localizer.Pick("New request from description", "Nouvelle requête depuis une description");
+
+    /// <summary>The AI assistant settings are not valid.</summary>
+    public static string AiNotReadyInvalid => Localizer.Pick("The AI assistant settings are not valid.", "Les réglages de l’assistant IA ne sont pas valides.");
+
+    /// <summary>Accept the AI assistant consent to use it.</summary>
+    public static string AiNotReadyNeedsConsent => Localizer.Pick("Accept the AI assistant consent to use it.", "Acceptez le consentement de l’assistant IA pour l’utiliser.");
+
+    /// <summary>Enter the API key of the AI provider.</summary>
+    public static string AiNotReadyNeedsKey => Localizer.Pick("Enter the API key of the AI provider.", "Saisissez la clé d’API du fournisseur d’IA.");
+
+    /// <summary>Choose a model for the AI assistant.</summary>
+    public static string AiNotReadyNeedsModel => Localizer.Pick("Choose a model for the AI assistant.", "Choisissez un modèle pour l’assistant IA.");
+
+    /// <summary>The AI assistant is off for this workspace.</summary>
+    public static string AiNotReadyOff => Localizer.Pick("The AI assistant is off for this workspace.", "L’assistant IA est désactivé pour cet espace de travail.");
+
+    /// <summary>Unlock the vault to use the AI assistant.</summary>
+    public static string AiNotReadyVaultLocked => Localizer.Pick("Unlock the vault to use the AI assistant.", "Déverrouillez le coffre pour utiliser l’assistant IA.");
+
+    /// <summary>Context attached to the next message</summary>
+    public static string AiPanelContext => Localizer.Pick("Context attached to the next message", "Contexte joint au prochain message");
+
+    /// <summary>Conversation</summary>
+    public static string AiPanelConversation => Localizer.Pick("Conversation", "Conversation");
+
+    /// <summary>Copy code</summary>
+    public static string AiPanelCopyCode => Localizer.Pick("Copy code", "Copier le code");
+
+    /// <summary>Cost: ~{0}</summary>
+    public static string AiPanelCost(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Cost: ~{0}", "Coût : ~{0}"), a0);
+
+    /// <summary>Message to the assistant</summary>
+    public static string AiPanelInput => Localizer.Pick("Message to the assistant", "Message à l’assistant");
+
+    /// <summary>Ask about this request (Ctrl+Enter to send)</summary>
+    public static string AiPanelInputHint => Localizer.Pick("Ask about this request (Ctrl+Enter to send)", "Posez une question sur cette requête (Ctrl+Entrée pour envoyer)");
+
+    /// <summary>New conversation</summary>
+    public static string AiPanelNewConversation => Localizer.Pick("New conversation", "Nouvelle conversation");
+
+    /// <summary>The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.</summary>
+    public static string AiPanelOff => Localizer.Pick("The AI assistant is off for this workspace. Nothing is sent anywhere until you turn it on.", "L’assistant IA est désactivé pour cet espace de travail. Rien n’est envoyé tant que vous ne l’activez pas.");
+
+    /// <summary>The answer reached the output limit ({0} tokens).</summary>
+    public static string AiPanelOutputLimit(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The answer reached the output limit ({0} tokens).", "La réponse a atteint la limite de sortie ({0} jetons)."), a0);
+
+    /// <summary>Proposed documentation</summary>
+    public static string AiPanelProposedDocumentation => Localizer.Pick("Proposed documentation", "Documentation proposée");
+
+    /// <summary>Proposed request: {0}</summary>
+    public static string AiPanelProposedRequest(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proposed request: {0}", "Requête proposée : {0}"), a0);
+
+    /// <summary>Proposed script ({0})</summary>
+    public static string AiPanelProposedScript(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Proposed script ({0})", "Script proposé ({0})"), a0);
+
+    /// <summary>{0} - {1}</summary>
+    public static string AiPanelProvider(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} - {1}", "{0} - {1}"), a0, a1);
+
+    /// <summary>The provider declined to answer this request.</summary>
+    public static string AiPanelRefused => Localizer.Pick("The provider declined to answer this request.", "Le fournisseur a refusé de répondre à cette demande.");
+
+    /// <summary>Do not attach {0} to the next message</summary>
+    public static string AiPanelRemoveChip(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Do not attach {0} to the next message", "Ne pas joindre {0} au prochain message"), a0);
+
+    /// <summary>Resize the assistant panel</summary>
+    public static string AiPanelResize => Localizer.Pick("Resize the assistant panel", "Redimensionner le panneau de l’assistant");
+
+    /// <summary>Retry</summary>
+    public static string AiPanelRetry => Localizer.Pick("Retry", "Réessayer");
+
+    /// <summary>Retry in {0} s</summary>
+    public static string AiPanelRetryIn(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Retry in {0} s", "Réessayer dans {0} s"), a0);
+
+    /// <summary>Review...</summary>
+    public static string AiPanelReview => Localizer.Pick("Review...", "Examiner...");
+
+    /// <summary>Send</summary>
+    public static string AiPanelSend => Localizer.Pick("Send", "Envoyer");
+
+    /// <summary>Set up...</summary>
+    public static string AiPanelSetUp => Localizer.Pick("Set up...", "Configurer...");
+
+    /// <summary>AI settings</summary>
+    public static string AiPanelSettings => Localizer.Pick("AI settings", "Paramètres IA");
+
+    /// <summary>Stop</summary>
+    public static string AiPanelStop => Localizer.Pick("Stop", "Arrêter");
+
+    /// <summary>Stopped</summary>
+    public static string AiPanelStopped => Localizer.Pick("Stopped", "Arrêté");
+
+    /// <summary>Assistant</summary>
+    public static string AiPanelTitle => Localizer.Pick("Assistant", "Assistant");
+
+    /// <summary>Tokens: {0} in, {1} out (conversation: {2} in, {3} out)</summary>
+    public static string AiPanelTokens(object? a0, object? a1, object? a2, object? a3) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Tokens: {0} in, {1} out (conversation: {2} in, {3} out)", "Jetons : {0} en entrée, {1} en sortie (conversation : {2} en entrée, {3} en sortie)"), a0, a1, a2, a3);
+
+    /// <summary>Tokens: unknown</summary>
+    public static string AiPanelTokensUnknown => Localizer.Pick("Tokens: unknown", "Jetons : inconnus");
+
+    /// <summary>Assistant (Ctrl+Shift+I)</summary>
+    public static string AiPanelToolbarTip => Localizer.Pick("Assistant (Ctrl+Shift+I)", "Assistant (Ctrl+Maj+I)");
+
+    /// <summary>The assistant is answering</summary>
+    public static string AiPanelWorking => Localizer.Pick("The assistant is answering", "L’assistant répond");
+
+    /// <summary>To {0}, model {1}</summary>
+    public static string AiPreviewHeader(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("To {0}, model {1}", "Vers {0}, modèle {1}"), a0, a1);
+
+    /// <summary>{0} earlier messages are included</summary>
+    public static string AiPreviewHistory(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} earlier messages are included", "{0} messages précédents sont inclus"), a0);
+
+    /// <summary>{0} values hidden</summary>
+    public static string AiPreviewRedactions(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} values hidden", "{0} valeurs masquées"), a0);
+
+    /// <summary>{0} characters, about {1} tokens, {2} values hidden</summary>
+    public static string AiPreviewSummary(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} characters, about {1} tokens, {2} values hidden", "{0} caractères, environ {1} jetons, {2} valeurs masquées"), a0, a1, a2);
+
+    /// <summary>System prompt</summary>
+    public static string AiPreviewSystem => Localizer.Pick("System prompt", "Prompt système");
+
+    /// <summary>Review what will be sent</summary>
+    public static string AiPreviewTitle => Localizer.Pick("Review what will be sent", "Vérifier ce qui sera envoyé");
+
+    /// <summary>Unknown authentication kind: {0}.</summary>
+    public static string AiProposalBadAuthKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown authentication kind: {0}.", "Type d’authentification inconnu : {0}."), a0);
+
+    /// <summary>Unknown body kind: {0}.</summary>
+    public static string AiProposalBadBodyKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown body kind: {0}.", "Type de corps inconnu : {0}."), a0);
+
+    /// <summary>The JSON is not valid.</summary>
+    public static string AiProposalBadJson => Localizer.Pick("The JSON is not valid.", "Le JSON n’est pas valide.");
+
+    /// <summary>Unknown API key location: {0}.</summary>
+    public static string AiProposalBadLocation(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown API key location: {0}.", "Emplacement de clé d’API inconnu : {0}."), a0);
+
+    /// <summary>Unknown HTTP method: {0}.</summary>
+    public static string AiProposalBadMethod(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown HTTP method: {0}.", "Méthode HTTP inconnue : {0}."), a0);
+
+    /// <summary>The URL is empty.</summary>
+    public static string AiProposalEmptyUrl => Localizer.Pick("The URL is empty.", "L’URL est vide.");
+
+    /// <summary>Authentication</summary>
+    public static string AiProposalFieldAuth => Localizer.Pick("Authentication", "Authentification");
+
+    /// <summary>Body</summary>
+    public static string AiProposalFieldBody => Localizer.Pick("Body", "Corps");
+
+    /// <summary>Headers</summary>
+    public static string AiProposalFieldHeaders => Localizer.Pick("Headers", "En-têtes");
+
+    /// <summary>Method</summary>
+    public static string AiProposalFieldMethod => Localizer.Pick("Method", "Méthode");
+
+    /// <summary>Post-response script</summary>
+    public static string AiProposalFieldPost => Localizer.Pick("Post-response script", "Script de post-réponse");
+
+    /// <summary>Pre-request script</summary>
+    public static string AiProposalFieldPre => Localizer.Pick("Pre-request script", "Script de pré-requête");
+
+    /// <summary>Query parameters</summary>
+    public static string AiProposalFieldQuery => Localizer.Pick("Query parameters", "Paramètres de requête");
+
+    /// <summary>URL</summary>
+    public static string AiProposalFieldUrl => Localizer.Pick("URL", "URL");
+
+    /// <summary>This proposal could not be read: {0}</summary>
+    public static string AiProposalInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This proposal could not be read: {0}", "Cette proposition n’a pas pu être lue : {0}"), a0);
+
+    /// <summary>This script is in {0}; the request uses {1}.</summary>
+    public static string AiProposalWrongLanguage(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This script is in {0}; the request uses {1}.", "Ce script est en {0} ; la requête utilise {1}."), a0, a1);
+
+    /// <summary>Append</summary>
+    public static string AiReviewAppend => Localizer.Pick("Append", "Ajouter à la suite");
+
+    /// <summary>Apply</summary>
+    public static string AiReviewApply => Localizer.Pick("Apply", "Appliquer");
+
+    /// <summary>Apply to the active request</summary>
+    public static string AiReviewApplyToActive => Localizer.Pick("Apply to the active request", "Appliquer à la requête active");
+
+    /// <summary>Open as new tab</summary>
+    public static string AiReviewOpenAsNew => Localizer.Pick("Open as new tab", "Ouvrir dans un nouvel onglet");
+
+    /// <summary>Replace</summary>
+    public static string AiReviewReplace => Localizer.Pick("Replace", "Remplacer");
+
+    /// <summary>Review the proposal</summary>
+    public static string AiReviewTitle => Localizer.Pick("Review the proposal", "Examiner la proposition");
+
+    /// <summary>Variables not defined here: {0}</summary>
+    public static string AiReviewUnknownVariables(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Variables not defined here: {0}", "Variables non définies ici : {0}"), a0);
+
+    /// <summary>API key</summary>
+    public static string AiSettingsApiKey => Localizer.Pick("API key", "Clé d’API");
+
+    /// <summary>Base URL</summary>
+    public static string AiSettingsBaseUrl => Localizer.Pick("Base URL", "URL de base");
+
+    /// <summary>Enter an absolute http or https URL.</summary>
+    public static string AiSettingsBaseUrlInvalid => Localizer.Pick("Enter an absolute http or https URL.", "Saisissez une URL http ou https absolue.");
+
+    /// <summary>Choose a model.</summary>
+    public static string AiSettingsChooseModel => Localizer.Pick("Choose a model.", "Choisissez un modèle.");
+
+    /// <summary>Connected: {0} answered.</summary>
+    public static string AiSettingsConnected(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connected: {0} answered.", "Connecté : {0} a répondu."), a0);
+
+    /// <summary>Connection failed: {0}</summary>
+    public static string AiSettingsConnectionFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Connection failed: {0}", "Échec de la connexion : {0}"), a0);
+
+    /// <summary>This sends a short test message (no workspace data).</summary>
+    public static string AiSettingsContactMessage => Localizer.Pick("This sends a short test message (no workspace data).", "Cela envoie un court message de test (aucune donnée de l’espace de travail).");
+
+    /// <summary>Contact {0}?</summary>
+    public static string AiSettingsContactTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Contact {0}?", "Contacter {0} ?"), a0);
+
+    /// <summary>Cost (optional)</summary>
+    public static string AiSettingsCost => Localizer.Pick("Cost (optional)", "Coût (facultatif)");
+
+    /// <summary>Response excerpt (KiB)</summary>
+    public static string AiSettingsExcerptKb => Localizer.Pick("Response excerpt (KiB)", "Extrait de la réponse (Kio)");
+
+    /// <summary>The response excerpt must be between 0 and 65536 bytes.</summary>
+    public static string AiSettingsExcerptRange => Localizer.Pick("The response excerpt must be between 0 and 65536 bytes.", "L’extrait de réponse doit faire entre 0 et 65536 octets.");
+
+    /// <summary>Input price per million tokens</summary>
+    public static string AiSettingsInputPrice => Localizer.Pick("Input price per million tokens", "Prix d’entrée par million de jetons");
+
+    /// <summary>Enter an API key first.</summary>
+    public static string AiSettingsKeyMissing => Localizer.Pick("Enter an API key first.", "Saisissez d’abord une clé d’API.");
+
+    /// <summary>The provider refused the key.</summary>
+    public static string AiSettingsKeyRefused => Localizer.Pick("The provider refused the key.", "Le fournisseur a refusé la clé.");
+
+    /// <summary>A key is stored for this provider.</summary>
+    public static string AiSettingsKeyStored => Localizer.Pick("A key is stored for this provider.", "Une clé est enregistrée pour ce fournisseur.");
+
+    /// <summary>Limits and privacy</summary>
+    public static string AiSettingsLimits => Localizer.Pick("Limits and privacy", "Limites et confidentialité");
+
+    /// <summary>Load models</summary>
+    public static string AiSettingsLoadModels => Localizer.Pick("Load models", "Charger les modèles");
+
+    /// <summary>Max output tokens</summary>
+    public static string AiSettingsMaxOutputTokens => Localizer.Pick("Max output tokens", "Jetons de sortie max.");
+
+    /// <summary>Max output tokens must be between 256 and 64000.</summary>
+    public static string AiSettingsMaxOutputTokensRange => Localizer.Pick("Max output tokens must be between 256 and 64000.", "Le nombre maximal de jetons en sortie doit être compris entre 256 et 64000.");
+
+    /// <summary>Model</summary>
+    public static string AiSettingsModel => Localizer.Pick("Model", "Modèle");
+
+    /// <summary>Model list not available: {0}</summary>
+    public static string AiSettingsModelListFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Model list not available: {0}", "Liste des modèles indisponible : {0}"), a0);
+
+    /// <summary>Open vault...</summary>
+    public static string AiSettingsOpenVault => Localizer.Pick("Open vault...", "Ouvrir le coffre...");
+
+    /// <summary>Output price per million tokens</summary>
+    public static string AiSettingsOutputPrice => Localizer.Pick("Output price per million tokens", "Prix de sortie par million de jetons");
+
+    /// <summary>Show what will be sent before each message</summary>
+    public static string AiSettingsPreviewEach => Localizer.Pick("Show what will be sent before each message", "Afficher ce qui sera envoyé avant chaque message");
+
+    /// <summary>Enter a price as a number, or leave it empty.</summary>
+    public static string AiSettingsPriceInvalid => Localizer.Pick("Enter a price as a number, or leave it empty.", "Saisissez un prix sous forme de nombre, ou laissez vide.");
+
+    /// <summary>A price cannot be negative.</summary>
+    public static string AiSettingsPriceNegative => Localizer.Pick("A price cannot be negative.", "Un prix ne peut pas être négatif.");
+
+    /// <summary>Provider</summary>
+    public static string AiSettingsProvider => Localizer.Pick("Provider", "Fournisseur");
+
+    /// <summary>Remove key</summary>
+    public static string AiSettingsRemoveKey => Localizer.Pick("Remove key", "Supprimer la clé");
+
+    /// <summary>The assistant stops working with this provider until you enter a key again.</summary>
+    public static string AiSettingsRemoveKeyMessage => Localizer.Pick("The assistant stops working with this provider until you enter a key again.", "L’assistant ne fonctionnera plus avec ce fournisseur tant que vous n’aurez pas saisi une nouvelle clé.");
+
+    /// <summary>Remove the API key?</summary>
+    public static string AiSettingsRemoveKeyTitle => Localizer.Pick("Remove the API key?", "Supprimer la clé d’API ?");
+
+    /// <summary>Save key</summary>
+    public static string AiSettingsSaveKey => Localizer.Pick("Save key", "Enregistrer la clé");
+
+    /// <summary>Off for this workspace</summary>
+    public static string AiSettingsStatusOff => Localizer.Pick("Off for this workspace", "Désactivé pour cet espace de travail");
+
+    /// <summary>On for this workspace</summary>
+    public static string AiSettingsStatusOn => Localizer.Pick("On for this workspace", "Activé pour cet espace de travail");
+
+    /// <summary>Test connection</summary>
+    public static string AiSettingsTestConnection => Localizer.Pick("Test connection", "Tester la connexion");
+
+    /// <summary>The provider did not answer in time.</summary>
+    public static string AiSettingsTimedOut => Localizer.Pick("The provider did not answer in time.", "Le fournisseur n’a pas répondu à temps.");
+
+    /// <summary>AI assistant settings</summary>
+    public static string AiSettingsTitle => Localizer.Pick("AI assistant settings", "Paramètres de l’assistant IA");
+
+    /// <summary>Turn off</summary>
+    public static string AiSettingsTurnOff => Localizer.Pick("Turn off", "Désactiver");
+
+    /// <summary>Turn on</summary>
+    public static string AiSettingsTurnOn => Localizer.Pick("Turn on", "Activer");
+
+    /// <summary>The provider cannot be reached.</summary>
+    public static string AiSettingsUnreachable => Localizer.Pick("The provider cannot be reached.", "Le fournisseur est injoignable.");
+
+    /// <summary>Use https for a remote provider.</summary>
+    public static string AiSettingsUseHttps => Localizer.Pick("Use https for a remote provider.", "Utilisez https pour un fournisseur distant.");
+
+    /// <summary>Unlock the vault to change the API key.</summary>
+    public static string AiSettingsVaultLocked => Localizer.Pick("Unlock the vault to change the API key.", "Déverrouillez le coffre pour modifier la clé d’API.");
+
+    /// <summary>Create the vault to store an API key.</summary>
+    public static string AiSettingsVaultNotCreated => Localizer.Pick("Create the vault to store an API key.", "Créez le coffre pour stocker une clé d’API.");
+
     /// <summary>Add to</summary>
     public static string AuthAddTo => Localizer.Pick("Add to", "Ajouter à");
 
@@ -42,6 +465,12 @@ public static class Strings
 
     /// <summary>AWS Signature v4</summary>
     public static string AuthKindAwsV4 => Localizer.Pick("AWS Signature v4", "AWS Signature v4");
+
+    /// <summary>Basic Auth</summary>
+    public static string AuthKindBasic => Localizer.Pick("Basic Auth", "Basic Auth");
+
+    /// <summary>Bearer Token</summary>
+    public static string AuthKindBearer => Localizer.Pick("Bearer Token", "Jeton Bearer");
 
     /// <summary>Digest</summary>
     public static string AuthKindDigest => Localizer.Pick("Digest", "Digest");
@@ -66,6 +495,18 @@ public static class Strings
 
     /// <summary>Password</summary>
     public static string AuthPassword => Localizer.Pick("Password", "Mot de passe");
+
+    /// <summary>{0} ({1})</summary>
+    public static string AuthPluginChoice(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} ({1})", "{0} ({1})"), a0, a1);
+
+    /// <summary>The plugin {0} that signs this request is not installed or not enabled.</summary>
+    public static string AuthPluginUnavailable(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} that signs this request is not installed or not enabled.", "L'extension {0} qui signe cette requête n'est pas installée ou n'est pas activée."), a0);
+
+    /// <summary>Unavailable: {0}/{1}</summary>
+    public static string AuthPluginUnavailableChoice(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unavailable: {0}/{1}", "Indisponible : {0}/{1}"), a0, a1);
 
     /// <summary>{0} is stored as plain text in the request. Use a secret variable instead.</summary>
     public static string AuthSecretLiteralHint(object? a0) =>
@@ -542,6 +983,9 @@ public static class Strings
 
     /// <summary>Code editor</summary>
     public static string EditorCode => Localizer.Pick("Code editor", "Éditeur de code");
+
+    /// <summary>Hide</summary>
+    public static string EditorHide => Localizer.Pick("Hide", "Masquer");
 
     /// <summary>Key</summary>
     public static string EditorKey => Localizer.Pick("Key", "Clé");
@@ -3007,6 +3451,9 @@ public static class Strings
     /// <summary>Active</summary>
     public static string PaletteActive => Localizer.Pick("Active", "Actif");
 
+    /// <summary>AI assistant settings...</summary>
+    public static string PaletteAiSettings => Localizer.Pick("AI assistant settings...", "Paramètres de l’assistant IA...");
+
     /// <summary>Cancel request</summary>
     public static string PaletteCancelRequest => Localizer.Pick("Cancel request", "Annuler la requête");
 
@@ -3096,6 +3543,9 @@ public static class Strings
     /// <summary>New request</summary>
     public static string PaletteNewRequest => Localizer.Pick("New request", "Nouvelle requête");
 
+    /// <summary>New request from description...</summary>
+    public static string PaletteNewRequestFromDescription => Localizer.Pick("New request from description...", "Nouvelle requête depuis une description...");
+
     /// <summary>New SOAP request</summary>
     public static string PaletteNewSoap => Localizer.Pick("New SOAP request", "Nouvelle requête SOAP");
 
@@ -3153,6 +3603,9 @@ public static class Strings
     /// <summary>Command palette (Ctrl+P)</summary>
     public static string PaletteTitleTip => Localizer.Pick("Command palette (Ctrl+P)", "Palette de commandes (Ctrl+P)");
 
+    /// <summary>Toggle assistant</summary>
+    public static string PaletteToggleAssistant => Localizer.Pick("Toggle assistant", "Afficher ou masquer l’assistant");
+
     /// <summary>Toggle console</summary>
     public static string PaletteToggleConsole => Localizer.Pick("Toggle console", "Afficher ou masquer la console");
 
@@ -3178,6 +3631,520 @@ public static class Strings
     /// <summary>The message is not valid JSON: {0}</summary>
     public static string PayloadInvalidJson(object? a0) =>
         string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The message is not valid JSON: {0}", "Le message n’est pas du JSON valide : {0}"), a0);
+
+    /// <summary>Approve {0}?</summary>
+    public static string PluginApproveTitle(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Approve {0}?", "Approuver {0} ?"), a0);
+
+    /// <summary>The plugin {0} could not sign the request: {1}</summary>
+    public static string PluginAuthFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} could not sign the request: {1}", "Le plugin {0} n'a pas pu signer la requête : {1}"), a0, a1);
+
+    /// <summary>The plugin returned an invalid header: {0}.</summary>
+    public static string PluginAuthInvalidHeader(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned an invalid header: {0}.", "Le plugin a renvoyé un en-tête invalide : {0}."), a0);
+
+    /// <summary>The plugin {0} that signs this request is not installed or not enabled.</summary>
+    public static string PluginAuthNotInstalled(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} that signs this request is not installed or not enabled.", "Le plugin {0} qui signe cette requête n'est pas installé ou pas activé."), a0);
+
+    /// <summary>Signed by the plugin {0}; not reproduced.</summary>
+    public static string PluginAuthNote(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Signed by the plugin {0}; not reproduced.", "Signée par le plugin {0} ; non reproduite."), a0);
+
+    /// <summary>Changed since you approved it.</summary>
+    public static string PluginCatalogChanged => Localizer.Pick("Changed since you approved it.", "Modifié depuis votre approbation.");
+
+    /// <summary>Also installed for you; your copy is used.</summary>
+    public static string PluginCatalogConflict => Localizer.Pick("Also installed for you; your copy is used.", "Aussi installé pour vous ; votre copie est utilisée.");
+
+    /// <summary>The entry script {0} is missing.</summary>
+    public static string PluginCatalogEntryMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The entry script {0} is missing.", "Le script d'entrée {0} est absent."), a0);
+
+    /// <summary>The folder name must be the plugin id {0}.</summary>
+    public static string PluginCatalogFolderName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The folder name must be the plugin id {0}.", "Le nom du dossier doit être l'id du plugin {0}."), a0);
+
+    /// <summary>Needs Yaapic {0}; this is {1}.</summary>
+    public static string PluginCatalogNeedsYaapic(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Needs Yaapic {0}; this is {1}.", "Nécessite Yaapic {0} ; ceci est {1}."), a0, a1);
+
+    /// <summary>Asks for new network hosts.</summary>
+    public static string PluginCatalogNewHosts => Localizer.Pick("Asks for new network hosts.", "Demande de nouveaux hôtes réseau.");
+
+    /// <summary>Not approved yet.</summary>
+    public static string PluginCatalogNotApproved => Localizer.Pick("Not approved yet.", "Pas encore approuvé.");
+
+    /// <summary>Open the workspace to approve its plugins.</summary>
+    public static string PluginCatalogOpenWorkspace => Localizer.Pick("Open the workspace to approve its plugins.", "Ouvrez l'espace de travail pour approuver ses plugins.");
+
+    /// <summary>Yaapic {0}</summary>
+    public static string PluginCompatibility(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Yaapic {0}", "Yaapic {0}"), a0);
+
+    /// <summary>Approve and enable</summary>
+    public static string PluginConsentConfirm => Localizer.Pick("Approve and enable", "Approuver et activer");
+
+    /// <summary>Plugins run code inside Yaapic. Approve only plugins you trust. Yaapic limits what a plugin can reach, but an authentication plugin sees the requests it signs and the values of its fields, and can send them to the hosts listed here.</summary>
+    public static string PluginConsentWarning => Localizer.Pick("Plugins run code inside Yaapic. Approve only plugins you trust. Yaapic limits what a plugin can reach, but an authentication plugin sees the requests it signs and the values of its fields, and can send them to the hosts listed here.", "Les extensions exécutent du code dans Yaapic. N'approuvez que des extensions de confiance. Yaapic limite ce qu'une extension peut atteindre, mais une extension d'authentification voit les requêtes qu'elle signe et les valeurs de ses champs, et peut les envoyer aux hôtes listés ici.");
+
+    /// <summary>Authentication {0} of {1} is not exported.</summary>
+    public static string PluginExportAuthNotExported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Authentication {0} of {1} is not exported.", "L'authentification {0} de {1} n'est pas exportée."), a0, a1);
+
+    /// <summary>The {0} body of {1} is not exported.</summary>
+    public static string PluginExportBodyNotExported(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The {0} body of {1} is not exported.", "Le corps {0} de {1} n'est pas exporté."), a0, a1);
+
+    /// <summary>The plugin returned no file.</summary>
+    public static string PluginExportNoFile => Localizer.Pick("The plugin returned no file.", "Le plugin n'a renvoyé aucun fichier.");
+
+    /// <summary>The plugin returned an unsafe file name: {0}.</summary>
+    public static string PluginExportUnsafeFileName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned an unsafe file name: {0}.", "Le plugin a renvoyé un nom de fichier dangereux : {0}."), a0);
+
+    /// <summary>yaapic.http.send is only available to authentication methods.</summary>
+    public static string PluginHostAuthOnly => Localizer.Pick("yaapic.http.send is only available to authentication methods.", "yaapic.http.send n'est disponible que pour les méthodes d'authentification.");
+
+    /// <summary>The text is not valid Base64.</summary>
+    public static string PluginHostBadBase64 => Localizer.Pick("The text is not valid Base64.", "Le texte n'est pas du Base64 valide.");
+
+    /// <summary>Unsupported HTTP method {0}.</summary>
+    public static string PluginHostBadMethod(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported HTTP method {0}.", "Méthode HTTP non prise en charge : {0}."), a0);
+
+    /// <summary>The plugin {0} tried to reach a host it is not allowed to: {1}</summary>
+    public static string PluginHostDeniedLog(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} tried to reach a host it is not allowed to: {1}", "Le plugin {0} a tenté d'atteindre un hôte non autorisé : {1}"), a0, a1);
+
+    /// <summary>A host pattern cannot be empty or '*'.</summary>
+    public static string PluginHostEmpty => Localizer.Pick("A host pattern cannot be empty or '*'.", "Un motif d'hôte ne peut pas être vide ni « * ».");
+
+    /// <summary>Invalid host name: {0}.</summary>
+    public static string PluginHostInvalid(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid host name: {0}.", "Nom d'hôte invalide : {0}."), a0);
+
+    /// <summary>Invalid port in {0}.</summary>
+    public static string PluginHostPort(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid port in {0}.", "Port invalide dans {0}."), a0);
+
+    /// <summary>The request to {0} failed: {1}.</summary>
+    public static string PluginHostRequestFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The request to {0} failed: {1}.", "La requête vers {0} a échoué : {1}."), a0, a1);
+
+    /// <summary>Write only a host name, without scheme or path: {0}.</summary>
+    public static string PluginHostScheme(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Write only a host name, without scheme or path: {0}.", "Écrivez seulement un nom d'hôte, sans schéma ni chemin : {0}."), a0);
+
+    /// <summary>The plugin made more than {0} HTTP calls.</summary>
+    public static string PluginHostTooManyCalls(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin made more than {0} HTTP calls.", "Le plugin a fait plus de {0} appels HTTP."), a0);
+
+    /// <summary>Unknown hash algorithm {0}.</summary>
+    public static string PluginHostUnknownHash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown hash algorithm {0}.", "Algorithme de hachage inconnu : {0}."), a0);
+
+    /// <summary>A wildcard is allowed only as the first label: {0}.</summary>
+    public static string PluginHostWildcard(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard is allowed only as the first label: {0}.", "Un joker n'est autorisé que comme premier label : {0}."), a0);
+
+    /// <summary>A wildcard needs at least two labels after it: {0}.</summary>
+    public static string PluginHostWildcardLabels(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("A wildcard needs at least two labels after it: {0}.", "Un joker doit être suivi d'au moins deux labels : {0}."), a0);
+
+    /// <summary>{0} (new)</summary>
+    public static string PluginHostNew(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} (new)", "{0} (nouveau)"), a0);
+
+    /// <summary>Unsupported authentication kind "{0}" in {1} was replaced by none.</summary>
+    public static string PluginImportUnsupportedAuth(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported authentication kind \"{0}\" in {1} was replaced by none.", "Le type d'authentification \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun."), a0, a1);
+
+    /// <summary>Unsupported body kind "{0}" in {1} was replaced by none.</summary>
+    public static string PluginImportUnsupportedBody(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported body kind \"{0}\" in {1} was replaced by none.", "Le type de corps \"{0}\" de {1} n'est pas pris en charge et a été remplacé par aucun."), a0, a1);
+
+    /// <summary>Unsupported item type "{0}" in {1} was skipped.</summary>
+    public static string PluginImportUnsupportedItem(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported item type \"{0}\" in {1} was skipped.", "Le type d'élément \"{0}\" de {1} n'est pas pris en charge et a été ignoré."), a0, a1);
+
+    /// <summary>Unsupported method "{0}" in {1} was replaced by GET.</summary>
+    public static string PluginImportUnsupportedMethod(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported method \"{0}\" in {1} was replaced by GET.", "La méthode \"{0}\" de {1} n'est pas prise en charge et a été remplacée par GET."), a0, a1);
+
+    /// <summary>Unsupported script language "{0}" in {1} was ignored.</summary>
+    public static string PluginImportUnsupportedScript(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsupported script language \"{0}\" in {1} was ignored.", "Le langage de script \"{0}\" de {1} n'est pas pris en charge et a été ignoré."), a0, a1);
+
+    /// <summary>{0}: {1}</summary>
+    public static string PluginImportWarning(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0}: {1}", "{0} : {1}"), a0, a1);
+
+    /// <summary>Cannot install this plugin</summary>
+    public static string PluginInstallCannotTitle => Localizer.Pick("Cannot install this plugin", "Impossible d'installer cette extension");
+
+    /// <summary>Plugin {0} {1} installed.</summary>
+    public static string PluginInstallDone(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Plugin {0} {1} installed.", "Extension {0} {1} installée."), a0, a1);
+
+    /// <summary>Choose a plugin package</summary>
+    public static string PluginInstallPick => Localizer.Pick("Choose a plugin package", "Choisir un paquet d'extension");
+
+    /// <summary>Downgrade {0} from {1} to {2}?</summary>
+    public static string PluginInstallTitleDowngrade(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Downgrade {0} from {1} to {2}?", "Revenir de {1} à {2} pour {0} ?"), a0, a1, a2);
+
+    /// <summary>Install {0}?</summary>
+    public static string PluginInstallTitleNew(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Install {0}?", "Installer {0} ?"), a0);
+
+    /// <summary>Reinstall {0}?</summary>
+    public static string PluginInstallTitleReinstall(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Reinstall {0}?", "Réinstaller {0} ?"), a0);
+
+    /// <summary>Update {0} from {1} to {2}?</summary>
+    public static string PluginInstallTitleUpdate(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Update {0} from {1} to {2}?", "Mettre à jour {0} de {1} vers {2} ?"), a0, a1, a2);
+
+    /// <summary>Authentication</summary>
+    public static string PluginKindAuth => Localizer.Pick("Authentication", "Authentification");
+
+    /// <summary>Code generator</summary>
+    public static string PluginKindCodeGenerator => Localizer.Pick("Code generator", "Générateur de code");
+
+    /// <summary>Exporter</summary>
+    public static string PluginKindExporter => Localizer.Pick("Exporter", "Exporteur");
+
+    /// <summary>Importer</summary>
+    public static string PluginKindImporter => Localizer.Pick("Importer", "Importeur");
+
+    /// <summary>Snippet</summary>
+    public static string PluginKindSnippet => Localizer.Pick("Snippet", "Extrait");
+
+    /// <summary>For me</summary>
+    public static string PluginLocationUser => Localizer.Pick("For me", "Pour moi");
+
+    /// <summary>Workspace</summary>
+    public static string PluginLocationWorkspace => Localizer.Pick("Workspace", "Espace de travail");
+
+    /// <summary>You also have this plugin installed for you; your copy will be used.</summary>
+    public static string PluginManagerAlsoUser => Localizer.Pick("You also have this plugin installed for you; your copy will be used.", "Vous avez aussi installé ce plugin pour vous ; votre copie sera utilisée.");
+
+    /// <summary>Open a workspace to install a plugin for it.</summary>
+    public static string PluginManagerOpenWorkspace => Localizer.Pick("Open a workspace to install a plugin for it.", "Ouvrez un espace de travail pour y installer un plugin.");
+
+    /// <summary>{0} must be one of the choices.</summary>
+    public static string PluginManifestChoiceDefault(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be one of the choices.", "{0} doit être l'un des choix."), a0);
+
+    /// <summary>{0} needs 1 to 20 choices.</summary>
+    public static string PluginManifestChoices(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} needs 1 to 20 choices.", "{0} doit contenir de 1 à 20 choix."), a0);
+
+    /// <summary>{0} must be 1 to 40 characters: lower-case letters, digits and dashes.</summary>
+    public static string PluginManifestContributionId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be 1 to 40 characters: lower-case letters, digits and dashes.", "{0} doit faire de 1 à 40 caractères : minuscules, chiffres et tirets."), a0);
+
+    /// <summary>{0} repeats the id {1}.</summary>
+    public static string PluginManifestDuplicate(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} repeats the id {1}.", "{0} répète l'identifiant {1}."), a0, a1);
+
+    /// <summary>{0} must be a relative path ending in {1}.</summary>
+    public static string PluginManifestEntry(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a relative path ending in {1}.", "{0} doit être un chemin relatif se terminant par {1}."), a0, a1);
+
+    /// <summary>{0} must start with a dot.</summary>
+    public static string PluginManifestExtension(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must start with a dot.", "{0} doit commencer par un point."), a0);
+
+    /// <summary>{0} must be text, secret, multiline or choice.</summary>
+    public static string PluginManifestFieldKind(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be text, secret, multiline or choice.", "{0} doit valoir text, secret, multiline ou choice."), a0);
+
+    /// <summary>{0} must be unique, start with a letter and use only letters, digits and underscores (40 characters at most).</summary>
+    public static string PluginManifestFieldName(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be unique, start with a letter and use only letters, digits and underscores (40 characters at most).", "{0} doit être unique, commencer par une lettre et ne contenir que des lettres, chiffres et tirets bas (40 caractères au plus)."), a0);
+
+    /// <summary>{0} must be a valid function name.</summary>
+    public static string PluginManifestFunction(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a valid function name.", "{0} doit être un nom de fonction valide."), a0);
+
+    /// <summary>{0} must be an absolute https URL.</summary>
+    public static string PluginManifestHomepage(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be an absolute https URL.", "{0} doit être une URL https absolue."), a0);
+
+    /// <summary>{0} must be lower-case reverse-DNS text such as com.example.acme (3 to 100 characters).</summary>
+    public static string PluginManifestId(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be lower-case reverse-DNS text such as com.example.acme (3 to 100 characters).", "{0} doit être un identifiant DNS inversé en minuscules, comme com.example.acme (3 à 100 caractères)."), a0);
+
+    /// <summary>This plugin needs plugin API version {0}; this Yaapic supports 1.</summary>
+    public static string PluginManifestIncompatible(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("This plugin needs plugin API version {0}; this Yaapic supports 1.", "Ce plugin demande la version {0} de l'API des plugins ; cette version de Yaapic prend en charge la version 1."), a0);
+
+    /// <summary>{0} must be javascript or lua.</summary>
+    public static string PluginManifestLanguage(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be javascript or lua.", "{0} doit valoir javascript ou lua."), a0);
+
+    /// <summary>{0} must be {1} to {2} characters.</summary>
+    public static string PluginManifestLength(object? a0, object? a1, object? a2) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be {1} to {2} characters.", "{0} doit faire de {1} à {2} caractères."), a0, a1, a2);
+
+    /// <summary>Missing {0}.</summary>
+    public static string PluginManifestMissing(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Missing {0}.", "{0} est manquant."), a0);
+
+    /// <summary>{0} must be true or false.</summary>
+    public static string PluginManifestNotBool(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be true or false.", "{0} doit valoir true ou false."), a0);
+
+    /// <summary>{0} must be a list.</summary>
+    public static string PluginManifestNotList(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a list.", "{0} doit être une liste."), a0);
+
+    /// <summary>{0} must be a mapping.</summary>
+    public static string PluginManifestNotObject(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be a mapping.", "{0} doit être un objet."), a0);
+
+    /// <summary>{0} must be text.</summary>
+    public static string PluginManifestNotText(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be text.", "{0} doit être du texte."), a0);
+
+    /// <summary>{0} must be any, preRequest or postResponse.</summary>
+    public static string PluginManifestPhase(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be any, preRequest or postResponse.", "{0} doit valoir any, preRequest ou postResponse."), a0);
+
+    /// <summary>{0} must be 2 to 30 lower-case letters or digits, starting with a letter.</summary>
+    public static string PluginManifestPrefix(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} must be 2 to 30 lower-case letters or digits, starting with a letter.", "{0} doit faire de 2 à 30 minuscules ou chiffres, en commençant par une lettre."), a0);
+
+    /// <summary>Process plugins are not supported in this version of Yaapic.</summary>
+    public static string PluginManifestProcess => Localizer.Pick("Process plugins are not supported in this version of Yaapic.", "Les plugins de type processus ne sont pas pris en charge dans cette version de Yaapic.");
+
+    /// <summary>{0} is not a valid version range: {1}</summary>
+    public static string PluginManifestRange(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid version range: {1}", "{0} n'est pas une plage de versions valide : {1}"), a0, a1);
+
+    /// <summary>runtime is not allowed when the plugin has no code generator, importer, exporter or authentication method.</summary>
+    public static string PluginManifestRuntimeForbidden => Localizer.Pick("runtime is not allowed when the plugin has no code generator, importer, exporter or authentication method.", "runtime n'est pas autorisé quand le plugin n'a ni générateur de code, ni importeur, ni exporteur, ni méthode d'authentification.");
+
+    /// <summary>runtime is required for code generators, importers, exporters and authentication methods.</summary>
+    public static string PluginManifestRuntimeRequired => Localizer.Pick("runtime is required for code generators, importers, exporters and authentication methods.", "runtime est obligatoire pour les générateurs de code, les importeurs, les exporteurs et les méthodes d'authentification.");
+
+    /// <summary>{0} needs javascript or lua code.</summary>
+    public static string PluginManifestSnippetCode(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} needs javascript or lua code.", "{0} a besoin de code javascript ou lua."), a0);
+
+    /// <summary>plugin.yaml is larger than 64 KiB.</summary>
+    public static string PluginManifestTooLarge => Localizer.Pick("plugin.yaml is larger than 64 KiB.", "plugin.yaml dépasse 64 Kio.");
+
+    /// <summary>{0} has more than {1} entries.</summary>
+    public static string PluginManifestTooMany(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} has more than {1} entries.", "{0} a plus de {1} entrées."), a0, a1);
+
+    /// <summary>Unknown key {0} is ignored.</summary>
+    public static string PluginManifestUnknownKey(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown key {0} is ignored.", "La clé inconnue {0} est ignorée."), a0);
+
+    /// <summary>Unknown permission: {0}.</summary>
+    public static string PluginManifestUnknownPermission(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unknown permission: {0}.", "Permission inconnue : {0}."), a0);
+
+    /// <summary>{0} is not a valid version: {1}.</summary>
+    public static string PluginManifestVersion(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is not a valid version: {1}.", "{0} n'est pas une version valide : {1}."), a0, a1);
+
+    /// <summary>plugin.yaml is not valid YAML: {0}</summary>
+    public static string PluginManifestYaml(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("plugin.yaml is not valid YAML: {0}", "plugin.yaml n'est pas du YAML valide : {0}"), a0);
+
+    /// <summary>The plugin is not allowed to reach {0}.</summary>
+    public static string PluginNetDenied(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin is not allowed to reach {0}.", "Le plugin n'a pas le droit d'accéder à {0}."), a0);
+
+    /// <summary>Only https is allowed: {0}.</summary>
+    public static string PluginNetHttpsOnly(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Only https is allowed: {0}.", "Seul https est autorisé : {0}."), a0);
+
+    /// <summary>The URL must be absolute: {0}.</summary>
+    public static string PluginNetNotAbsolute(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The URL must be absolute: {0}.", "L'URL doit être absolue : {0}."), a0);
+
+    /// <summary>No network access</summary>
+    public static string PluginNoNetwork => Localizer.Pick("No network access", "Aucun accès réseau");
+
+    /// <summary>Two files differ only by case: {0} and {1}.</summary>
+    public static string PluginPkgCaseDuplicate(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Two files differ only by case: {0} and {1}.", "Deux fichiers ne diffèrent que par la casse : {0} et {1}."), a0, a1);
+
+    /// <summary>{0} is larger than 5 MiB.</summary>
+    public static string PluginPkgFileTooLarge(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is larger than 5 MiB.", "{0} dépasse 5 Mio."), a0);
+
+    /// <summary>The plugin has no plugin.yaml at its root.</summary>
+    public static string PluginPkgNoManifest => Localizer.Pick("The plugin has no plugin.yaml at its root.", "Le plugin n'a pas de plugin.yaml à sa racine.");
+
+    /// <summary>This file is not a plugin package.</summary>
+    public static string PluginPkgNotAPackage => Localizer.Pick("This file is not a plugin package.", "Ce fichier n'est pas un paquet de plugin.");
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\'.</summary>
+    public static string PluginPkgPathBackslash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths use '/' as separator, never '\\'.", "Chemin non sûr dans le plugin : {0}. Les chemins utilisent « / » comme séparateur, jamais « \\ »."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot contain : * ? " &lt; &gt; | or control characters.</summary>
+    public static string PluginPkgPathChar(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot contain : * ? \" < > | or control characters.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir : * ? \" < > | ni de caractère de contrôle."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot contain '.' or '..' segments.</summary>
+    public static string PluginPkgPathDot(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot contain '.' or '..' segments.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas contenir de segment « . » ou « .. »."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths cannot start with a drive letter.</summary>
+    public static string PluginPkgPathDrive(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths cannot start with a drive letter.", "Chemin non sûr dans le plugin : {0}. Les chemins ne peuvent pas commencer par une lettre de lecteur."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths and their segments cannot be empty.</summary>
+    public static string PluginPkgPathEmpty(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths and their segments cannot be empty.", "Chemin non sûr dans le plugin : {0}. Les chemins et leurs segments ne peuvent pas être vides."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths must be relative, without a leading '/'.</summary>
+    public static string PluginPkgPathLeadingSlash(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths must be relative, without a leading '/'.", "Chemin non sûr dans le plugin : {0}. Les chemins doivent être relatifs, sans « / » initial."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Paths are at most 260 characters.</summary>
+    public static string PluginPkgPathLong(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Paths are at most 260 characters.", "Chemin non sûr dans le plugin : {0}. Les chemins font au plus 260 caractères."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) are not allowed.</summary>
+    public static string PluginPkgPathReserved(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Windows reserved names (CON, PRN, AUX, NUL, COM1-9, LPT1-9) are not allowed.", "Chemin non sûr dans le plugin : {0}. Les noms réservés de Windows (CON, PRN, AUX, NUL, COM1-9, LPT1-9) sont interdits."), a0);
+
+    /// <summary>Unsafe path in the plugin: {0}. Segments are at most 100 characters.</summary>
+    public static string PluginPkgPathSegmentLong(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Unsafe path in the plugin: {0}. Segments are at most 100 characters.", "Chemin non sûr dans le plugin : {0}. Les segments font au plus 100 caractères."), a0);
+
+    /// <summary>{0} is compressed suspiciously well.</summary>
+    public static string PluginPkgSuspiciousRatio(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} is compressed suspiciously well.", "{0} est compressé de façon suspecte."), a0);
+
+    /// <summary>Symbolic links are not allowed in a plugin.</summary>
+    public static string PluginPkgSymlink => Localizer.Pick("Symbolic links are not allowed in a plugin.", "Les liens symboliques sont interdits dans un plugin.");
+
+    /// <summary>The plugin is larger than 10 MiB.</summary>
+    public static string PluginPkgTooLarge => Localizer.Pick("The plugin is larger than 10 MiB.", "Le plugin dépasse 10 Mio.");
+
+    /// <summary>The plugin has more than 200 files.</summary>
+    public static string PluginPkgTooManyFiles => Localizer.Pick("The plugin has more than 200 files.", "Le plugin a plus de 200 fichiers.");
+
+    /// <summary>{0} (not verified)</summary>
+    public static string PluginPublisherNotVerified(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("{0} (not verified)", "{0} (non vérifié)"), a0);
+
+    /// <summary>Invalid version comparator: {0}.</summary>
+    public static string PluginRangeComparator(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Invalid version comparator: {0}.", "Comparateur de version invalide : {0}."), a0);
+
+    /// <summary>A version range needs at least one comparator such as &gt;=1.0.0.</summary>
+    public static string PluginRangeEmpty => Localizer.Pick("A version range needs at least one comparator such as >=1.0.0.", "Une plage de versions a besoin d'au moins un comparateur, comme >=1.0.0.");
+
+    /// <summary>This deletes the plugin from the workspace; commit the change to remove it for your team.</summary>
+    public static string PluginRemoveWorkspace => Localizer.Pick("This deletes the plugin from the workspace; commit the change to remove it for your team.", "Cela supprime l'extension de l'espace de travail ; validez la modification pour la retirer à votre équipe.");
+
+    /// <summary>The plugin {0} failed: {1}</summary>
+    public static string PluginRunFailed(object? a0, object? a1) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin {0} failed: {1}", "Le plugin {0} a échoué : {1}"), a0, a1);
+
+    /// <summary>The call used too much memory.</summary>
+    public static string PluginRunMemory => Localizer.Pick("The call used too much memory.", "L'appel a utilisé trop de mémoire.");
+
+    /// <summary>The plugin must return an object.</summary>
+    public static string PluginRunMustReturnObject => Localizer.Pick("The plugin must return an object.", "Le plugin doit renvoyer un objet.");
+
+    /// <summary>The plugin must return a string.</summary>
+    public static string PluginRunMustReturnString => Localizer.Pick("The plugin must return a string.", "Le plugin doit renvoyer une chaîne.");
+
+    /// <summary>The plugin has no entry script.</summary>
+    public static string PluginRunNoEntry => Localizer.Pick("The plugin has no entry script.", "Le plugin n'a pas de script d'entrée.");
+
+    /// <summary>The call ran out of time.</summary>
+    public static string PluginRunTimedOut => Localizer.Pick("The call ran out of time.", "L'appel a dépassé le temps imparti.");
+
+    /// <summary>The script engine is not available.</summary>
+    public static string PluginRunUnavailable => Localizer.Pick("The script engine is not available.", "Le moteur de script n'est pas disponible.");
+
+    /// <summary>The input is larger than 20 MiB.</summary>
+    public static string PluginRuntimeInputTooLarge => Localizer.Pick("The input is larger than 20 MiB.", "L'entrée dépasse 20 Mio.");
+
+    /// <summary>The plugin returned more than {0}.</summary>
+    public static string PluginRuntimeResultTooLarge(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("The plugin returned more than {0}.", "Le plugin a renvoyé plus de {0}."), a0);
+
+    /// <summary>Conflict</summary>
+    public static string PluginStateConflict => Localizer.Pick("Conflict", "Conflit");
+
+    /// <summary>Disabled</summary>
+    public static string PluginStateDisabled => Localizer.Pick("Disabled", "Désactivée");
+
+    /// <summary>Enabled</summary>
+    public static string PluginStateEnabled => Localizer.Pick("Enabled", "Activée");
+
+    /// <summary>Incompatible</summary>
+    public static string PluginStateIncompatible => Localizer.Pick("Incompatible", "Incompatible");
+
+    /// <summary>Invalid</summary>
+    public static string PluginStateInvalid => Localizer.Pick("Invalid", "Invalide");
+
+    /// <summary>Needs review</summary>
+    public static string PluginStateNeedsReview => Localizer.Pick("Needs review", "À examiner");
+
+    /// <summary>Approve</summary>
+    public static string PluginsApprove => Localizer.Pick("Approve", "Approuver");
+
+    /// <summary>Contributes</summary>
+    public static string PluginsContributes => Localizer.Pick("Contributes", "Apports");
+
+    /// <summary>No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.</summary>
+    public static string PluginsEmpty => Localizer.Pick("No plugins installed. Install a .yaapic-plugin file or add one to the workspace plugins folder.", "Aucune extension installée. Installez un fichier .yaapic-plugin ou ajoutez-en une au dossier des extensions de l'espace de travail.");
+
+    /// <summary>Enabled</summary>
+    public static string PluginsEnabled => Localizer.Pick("Enabled", "Activée");
+
+    /// <summary>Folder</summary>
+    public static string PluginsFolder => Localizer.Pick("Folder", "Dossier");
+
+    /// <summary>Homepage</summary>
+    public static string PluginsHomepage => Localizer.Pick("Homepage", "Page d'accueil");
+
+    /// <summary>Id</summary>
+    public static string PluginsId => Localizer.Pick("Id", "Identifiant");
+
+    /// <summary>Install from file...</summary>
+    public static string PluginsInstall => Localizer.Pick("Install from file...", "Installer depuis un fichier...");
+
+    /// <summary>Install plugin from file...</summary>
+    public static string PluginsInstallPalette => Localizer.Pick("Install plugin from file...", "Installer une extension depuis un fichier...");
+
+    /// <summary>Install for this workspace...</summary>
+    public static string PluginsInstallWorkspace => Localizer.Pick("Install for this workspace...", "Installer pour cet espace de travail...");
+
+    /// <summary>Plugins could not be loaded: {0}</summary>
+    public static string PluginsLoadFailed(object? a0) =>
+        string.Format(CultureInfo.CurrentCulture, Localizer.Pick("Plugins could not be loaded: {0}", "Les extensions n'ont pas pu être chargées : {0}"), a0);
+
+    /// <summary>Network access</summary>
+    public static string PluginsNetwork => Localizer.Pick("Network access", "Accès réseau");
+
+    /// <summary>Problems</summary>
+    public static string PluginsProblems => Localizer.Pick("Problems", "Problèmes");
+
+    /// <summary>Reload</summary>
+    public static string PluginsReload => Localizer.Pick("Reload", "Recharger");
+
+    /// <summary>Remove</summary>
+    public static string PluginsRemove => Localizer.Pick("Remove", "Supprimer");
+
+    /// <summary>Plugins</summary>
+    public static string PluginsTitle => Localizer.Pick("Plugins", "Extensions");
 
     /// <summary>Duplicate type {0}</summary>
     public static string ProtoDuplicateType(object? a0) =>

@@ -1,6 +1,6 @@
 # M9-52: ViewModel and composition: Plugins section, palette and wiring
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-41, M9-42, M9-44, M9-45, M9-47, M9-48, M9-50, M9-51
 
@@ -42,13 +42,13 @@ The views (M9-54 to M9-57), CLI options (M9-53).
 
 ## Acceptance criteria
 
-- [ ] `Yaapic.ViewModels.Tests`: default section unchanged; not attached -> `ShowPluginsCommand` cannot execute and the palette entries
+- [x] `Yaapic.ViewModels.Tests`: default section unchanged; not attached -> `ShowPluginsCommand` cannot execute and the palette entries
   are hidden; attached -> the command sets `Plugins` and the bools; showing a tab returns to `Requests`; Ctrl+W/Ctrl+S no-ops while
   shown; both palette entries.
-- [ ] A composition test (as the existing ones) builds the shell over a temporary workspace with one valid, approved user plugin
+- [x] A composition test (as the existing ones) builds the shell over a temporary workspace with one valid, approved user plugin
   (written by the test, with `plugins.json`): its code generator is in `CodeGeneratorRegistry.All`, its auth method in the
   authenticator, and a plugin that fails to parse only produces a console warning.
-- [ ] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps build and start (nothing
+- [x] Localization tests green; architecture tests green; 0 warnings, XML docs, all tests green; both apps build and start (nothing
   visible yet besides the palette entries).
 
 ## Suggested commit message

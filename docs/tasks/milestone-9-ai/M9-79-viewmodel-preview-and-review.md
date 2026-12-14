@@ -1,6 +1,6 @@
 # M9-79: ViewModel: outbound preview and proposal review
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-78
 
@@ -34,10 +34,10 @@ Views; entry points (M9-80).
 
 ## Acceptance criteria
 
-- [ ] Tests with fakes: unticking a part updates the summary and the result; cancel returns null; request proposal opens as new and
+- [x] Tests with fakes: unticking a part updates the summary and the result; cancel returns null; request proposal opens as new and
   applies to the active draft (id kept, tab dirty, nothing saved, the fake sender sees no send); WebSocket active request disables
   apply; script replace and append; documentation apply and copy; unknown variables listed.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

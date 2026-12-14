@@ -1,6 +1,6 @@
 # W-23: Prepare the wiki publication (push only with the product owner's approval)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: W-22
 
@@ -32,14 +32,23 @@ Running `-Push`, creating the wiki in the GitHub UI, changing repository setting
 
 ## Acceptance criteria
 
-- [ ] A dry run (no `-Push`) against the real remote clones, mirrors and prints the diff, or, if the wiki does not exist yet, stops with
+- [x] A dry run (no `-Push`) against the real remote clones, mirrors and prints the diff, or, if the wiki does not exist yet, stops with
   the documented message; the output is summarised in the Notes.
-- [ ] `-RawImageUrls` rewrites the image links in a test clone only; `docs/wiki/` is unchanged.
-- [ ] Nothing was pushed to the wiki repository; the card's Notes say so and give the exact command the product owner can approve.
-- [ ] 0 warnings, all tests green.
+- [x] `-RawImageUrls` rewrites the image links in a test clone only; `docs/wiki/` is unchanged.
+- [x] Nothing was pushed to the wiki repository; the card's Notes say so and give the exact command the product owner can approve.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `docs: add the wiki publication script`
 
 ## Notes
+
+- `tools/wiki/Publish-Wiki.ps1` was rewritten to the card's design (dry run by default, `-Clone`, `-Push`, `-RawImageUrls`); the README
+  "Publish" section documents it.
+- Dry run against the real remote (read-only clone into a temp folder, deleted afterwards): the wiki exists; the mirror differs only in
+  `Flows.md` (85 insertions, 5 deletions), nothing else. `Home.md` image paths are `images/<file>`.
+- `-RawImageUrls` was tested on a clone of an empty local bare repository: the `](images/` links became raw.githubusercontent.com URLs
+  in the clone and `docs/wiki/` stayed unchanged. `Test-WikiLinks.ps1 -Strict`: 0 errors.
+- Nothing was pushed to the wiki repository. Command for the product owner to approve, after the branch is pushed:
+  `pwsh tools/wiki/Publish-Wiki.ps1 -Push`

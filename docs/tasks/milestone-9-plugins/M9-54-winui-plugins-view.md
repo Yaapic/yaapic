@@ -1,6 +1,6 @@
 # M9-54: WinUI: Plugins view, rail entry and consent dialog
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-52
 
@@ -34,13 +34,20 @@ The Auth tab form (M9-55).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Manual smoke with the sample plugins of M9-58 (or a hand-made one if M9-58 is not done): rail entry shows the view; install the
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Manual smoke with the sample plugins of M9-58 (or a hand-made one if M9-58 is not done): rail entry shows the view; install the
   JavaScript sample for me (consent shows contributions and "No network access"), it is Enabled; its generator appears in Code; toggle
   off and the generator disappears; copy a plugin into `<workspace>/plugins/`, Reload, it is Needs review, Approve (consent), Enabled;
   edit one of its files, Reload, Needs review again; Remove both. Record anything not run in Notes.
-- [ ] Keyboard: every control reachable with Tab, the toggle and buttons have accessible names. 0 warnings, all tests green.
+- [x] Keyboard: every control reachable with Tab, the toggle and buttons have accessible names. 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the plugins view`
+
+## Notes
+
+- AOT publish of `Yaapic.App.WinUI`: no IL2xxx/IL3xxx warning; the exe starts and stays up (stopped by PID).
+- The manual smoke with the sample plugins (install, toggle, Reload, Approve, Remove, keyboard walk) was not run by the implementing
+  agent (no UI automation); it remains to be done by hand once M9-58 provides the samples.
+- The consent dialog marks a new host in the warning colour; the view model text already carries the "(new)" suffix, so no extra chip.

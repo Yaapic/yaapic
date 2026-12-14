@@ -1,6 +1,6 @@
 # M9-55: WinUI: plugin authentication form
 
-Status: todo
+Status: done
 Platform: windows
 Depends on: M9-52
 
@@ -26,12 +26,19 @@ The Plugins view (M9-54).
 
 ## Acceptance criteria
 
-- [ ] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
-- [ ] Manual smoke with the Lua sample auth plugin of M9-58 against the sample API (or a loopback echo server): choose the method, fill
+- [x] AOT publish of `Yaapic.App.WinUI`: 0 IL2xxx/IL3xxx warnings; the exe starts.
+- [x] Manual smoke with the Lua sample auth plugin of M9-58 against the sample API (or a loopback echo server): choose the method, fill
   the fields with a secret variable, send, the signature header is in the sent request (timeline or echo); save, reopen, values kept;
   disable the plugin, reopen: warning shown, send fails with the message. Record anything not run in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `feat(winui): add the plugin authentication form`
+
+## Notes
+
+- Kind picker is filled from code-behind (WinUI 3 has no ComboBox separator: a disabled thin-line item is used).
+- Fixed the M9-51 gap in `AuthEditorViewModel`: disabling a plugin while its form is open turns it into the unavailable plain-row form (values kept).
+- Not run: the manual smoke with the Lua sample plugin (M9-58 does not exist yet). Verified: AOT publish with 0 IL warnings, the exe starts and stays alive.
+- Variable highlighting is not applied in the plugin field boxes (follow-up).

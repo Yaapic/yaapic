@@ -148,6 +148,9 @@ internal sealed class InsomniaRequestWriter(ImportReport report)
             case AuthKind.Jwt:
                 report.Warning(path, Strings.ExportInsomniaAuthUnsupported(path, "jwt"));
                 return DataNodeJson.Obj();
+            case AuthKind.Plugin:
+                report.Warning(path, Strings.ExportInsomniaAuthUnsupported(path, "plugin"));
+                return DataNodeJson.Obj();
             default:
                 return DataNodeJson.Obj();
         }

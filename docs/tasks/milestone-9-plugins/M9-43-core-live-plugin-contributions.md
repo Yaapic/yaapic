@@ -1,6 +1,6 @@
 # M9-43: Core: live plugin contributions in the registries
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-38, M9-40
 
@@ -40,11 +40,11 @@ The adapters (M9-44, M9-45, M9-47), snippets in the editors (M9-48), composition
 
 ## Acceptance criteria
 
-- [ ] Tests: with no plugins every registry returns exactly its built-ins (existing registry tests unchanged); enabling a plugin with
+- [x] Tests: with no plugins every registry returns exactly its built-ins (existing registry tests unchanged); enabling a plugin with
   two snippets and one auth method fills `Snippets` and `AuthMethods` and raises `Changed` once; disabling empties them;
   `FindAuthMethod` finds only `Enabled` plugins; `Detect` skips plugin sniffs when a built-in is `Certain`; the three view models
   refresh their lists on `Changed` and fall back when the selection disappears.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

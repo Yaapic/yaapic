@@ -8,12 +8,16 @@ namespace Yaapic.ViewModels.Responses;
 public sealed partial class TestResultsViewModel : ObservableObject
 {
     private IReadOnlyList<TestResultItemViewModel> _all = [];
+    private IReadOnlyList<TestResult> _results = [];
 
     [ObservableProperty]
     private TestFilter _filter = TestFilter.All;
 
     /// <summary>Gets the tests that match <see cref="Filter"/>.</summary>
     public IReadOnlyList<TestResultItemViewModel> Items { get; private set; } = [];
+
+    /// <summary>Gets the domain results of the last send, unfiltered.</summary>
+    public IReadOnlyList<TestResult> Results => _results;
 
     /// <summary>Gets the script runs that did not succeed.</summary>
     public IReadOnlyList<ScriptErrorItemViewModel> Errors { get; private set; } = [];
@@ -51,6 +55,7 @@ public sealed partial class TestResultsViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(runs);
         var tests = runs.SelectMany(r => r.Tests).ToList();
+        _results = tests;
         (PassedCount, FailedCount) = TestSummary.Count(tests);
         Summary = TestSummary.Format(tests);
         _all = [.. tests.Select(t => new TestResultItemViewModel(t))];

@@ -1,6 +1,6 @@
 # M9-76: ViewModel: AI settings
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-64, M9-72
 
@@ -34,11 +34,11 @@ Enable/consent and key fields (M9-77), views.
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.ViewModels.Tests/Ai/` with `FakeAiProvider`, the in-memory store and `FakeDialogService`: load and save round
+- [x] Tests in `Yaapic.ViewModels.Tests/Ai/` with `FakeAiProvider`, the in-memory store and `FakeDialogService`: load and save round
   trip; preset selection and "Custom"; validation errors block save; `http://example.com` refused; load models fills the list; test
   connection result texts for success and three error kinds; declining the confirmation makes no call; opening and editing make zero
   provider calls.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

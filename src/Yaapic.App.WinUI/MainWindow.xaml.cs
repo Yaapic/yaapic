@@ -25,6 +25,7 @@ public sealed partial class MainWindow : Window
     private bool _closeConfirmed;
     private bool _closePending;
     private bool _dialogOpen;
+    private bool _aiSettingsOpen;
     private Views.DetachedViewWindow? _monitorsWindow;
     private const double ConsoleReservedHeight = 300;
     private const VirtualKey ConsoleToggleKey = (VirtualKey)0xC0;
@@ -34,6 +35,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         _ = new Views.ColumnResizer(Body, Sidebar, SidebarSplitter, PaneId.Sidebar, ((App)Application.Current).Panes, 48 + 400); // the rail and a usable editor
+        _ = new Views.ColumnResizer(Body, AssistantHost, AssistantSplitter, PaneId.Assistant, ((App)Application.Current).Panes, 48 + 272 + 360, fromRight: true);
         // Mica is applied to the title bar only: the content grid paints an opaque surface.
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
@@ -85,6 +87,8 @@ public sealed partial class MainWindow : Window
                 _viewModel.EnvironmentsRequested -= OnEnvironmentsRequested;
                 _viewModel.CertificatesRequested -= OnCertificatesRequested;
                 _viewModel.JwtDecoderRequested -= OnJwtDecoderRequested;
+                _viewModel.AiSettingsRequested -= OnAiSettingsRequested;
+                _viewModel.NewRequestFromTextRequested -= OnNewRequestFromTextRequested;
                 _viewModel.ImportRequested -= OnImportRequested;
                 _viewModel.ExportRequested -= OnExportRequested;
                 _viewModel.Vault.SetupRequested -= OnVaultRequested;
@@ -102,6 +106,12 @@ public sealed partial class MainWindow : Window
                 _viewModel.EnvironmentsRequested += OnEnvironmentsRequested;
                 _viewModel.CertificatesRequested += OnCertificatesRequested;
                 _viewModel.JwtDecoderRequested += OnJwtDecoderRequested;
+                _viewModel.AiSettingsRequested += OnAiSettingsRequested;
+                _viewModel.NewRequestFromTextRequested += OnNewRequestFromTextRequested;
+                if (_viewModel.AssistantDialogs is { } dialogs)
+                {
+                    dialogs.Target = new Services.WinUIAssistantDialogs(() => Root.XamlRoot, () => Root.RequestedTheme, new Services.WinUIDialogService(() => this));
+                }
                 _viewModel.ImportRequested += OnImportRequested;
                 _viewModel.ExportRequested += OnExportRequested;
                 _viewModel.Vault.SetupRequested += OnVaultRequested;
@@ -253,6 +263,14 @@ public sealed partial class MainWindow : Window
             var item = new MenuFlyoutItem { Text = NewRequestFactory.Title(kind) };
             item.Click += (_, _) => _viewModel?.Tabs.NewTab(kind);
             menu.Items.Add(item);
+        }
+
+        if (_viewModel is { IsAiReady: true } shell)
+        {
+            menu.Items.Add(new MenuFlyoutSeparator());
+            var fromText = new MenuFlyoutItem { Text = Strings.AiGenerateTitle + "..." };
+            fromText.Click += (_, _) => shell.RequestNewRequestFromText();
+            menu.Items.Add(fromText);
         }
     }
 
@@ -427,6 +445,12 @@ public sealed partial class MainWindow : Window
         args.Handled = true;
     }
 
+    private void OnAssistantShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        _viewModel?.ToggleAssistantCommand.Execute(null);
+        args.Handled = true;
+    }
+
     private void OnNextTabShortcut(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         _viewModel?.Tabs.NextTabCommand.Execute(null);
@@ -464,7 +488,7 @@ public sealed partial class MainWindow : Window
         _dialogOpen = true;
         try
         {
-            await new Views.FolderSettingsDialog(editor) { XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme }.ShowAsync();
+            await Views.FolderSettingsDialog.RunAsync(editor, Root.XamlRoot, Root.RequestedTheme);
         }
         finally
         {
@@ -519,7 +543,7 @@ public sealed partial class MainWindow : Window
 
     private async void OnVaultRequested(object? sender, EventArgs e)
     {
-        if (_viewModel is null || _dialogOpen)
+        if (_viewModel is null || (_dialogOpen && !_aiSettingsOpen))
         {
             return;
         }
@@ -531,12 +555,13 @@ public sealed partial class MainWindow : Window
         }
         finally
         {
-            _dialogOpen = false;
+            _dialogOpen = _aiSettingsOpen;
         }
     }
 
     private Task ShowVaultDialogAsync(ShellViewModel shell) =>
-        new Views.VaultDialog(shell.Vault) { XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme }.ShowAsync().AsTask();
+        Services.WinUIDialogService.NestedAsync(
+            () => new Views.VaultDialog(shell.Vault) { XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme }.ShowAsync().AsTask());
 
     private async void OnCertificatesRequested(object? sender, EventArgs e)
     {
@@ -618,6 +643,46 @@ public sealed partial class MainWindow : Window
     }
 
     private void OnUpdatesClick(object sender, RoutedEventArgs e) => OnUpdatesRequested(sender, EventArgs.Empty);
+
+    private async void OnAiSettingsRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is not { } shell || _dialogOpen)
+        {
+            return;
+        }
+
+        _dialogOpen = true;
+        _aiSettingsOpen = true;
+        try
+        {
+            var settings = shell.CreateAiSettings();
+            await settings.LoadAsync(CancellationToken.None);
+            await Views.AiSettingsDialog.RunAsync(settings, Root.XamlRoot, Root.RequestedTheme);
+        }
+        finally
+        {
+            _aiSettingsOpen = false;
+            _dialogOpen = false;
+        }
+    }
+
+    private async void OnNewRequestFromTextRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is not { } shell || _dialogOpen)
+        {
+            return;
+        }
+
+        _dialogOpen = true;
+        try
+        {
+            await Views.NewRequestFromTextDialog.ShowAsync(shell.CreateNewRequestFromText(), Root.XamlRoot, Root.RequestedTheme);
+        }
+        finally
+        {
+            _dialogOpen = false;
+        }
+    }
 
     private async void OnUpdatesRequested(object? sender, EventArgs e)
     {

@@ -1,10 +1,12 @@
 using Yaapic.Composition;
 using Yaapic.Core.Import;
+using Yaapic.Core.Plugins.Catalog;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Storage;
 using Yaapic.Core.Variables;
 using Yaapic.Domain.Environments;
 using Yaapic.Domain.Http;
+using Yaapic.Domain.Scripting;
 
 namespace Yaapic.Cli;
 
@@ -20,9 +22,10 @@ internal static class RunCommand
     /// <param name="environment">The process environment variables.</param>
     /// <param name="currentDirectory">Directory that relative report paths resolve against.</param>
     /// <param name="ct">Cancellation token.</param>
+    /// <param name="userDataDirectory">Replaces the per-user data directory of user plugins and approvals (tests); <see langword="null"/> for the real one.</param>
     /// <returns>The process exit code.</returns>
     public static async Task<int> ExecuteAsync(
-        RunArguments args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, string currentDirectory, CancellationToken ct)
+        RunArguments args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, string currentDirectory, CancellationToken ct, string? userDataDirectory = null)
     {
         var root = Path.GetFullPath(args.Workspace);
         if (!Directory.Exists(root))
@@ -31,9 +34,15 @@ internal static class RunCommand
         }
 
         var overrides = VariableOverrides.FromEnvironment(environment);
-        using var services = HeadlessComposition.Create(root, overrides);
+        using var services = HeadlessComposition.Create(root, overrides, userDataDirectory, (entry, origin) => WritePluginLine(stderr, entry, origin));
         try
         {
+            if (!args.NoPlugins)
+            {
+                services.Plugins.TrustWorkspace = args.TrustWorkspacePlugins;
+                await services.Plugins.ReloadAsync(ct);
+            }
+
             var tree = await services.Collections.LoadTreeAsync(ct);
             var folder = RunPlanBuilder.FindFolder(tree, args.Folder);
             if (folder is null)
@@ -81,6 +90,11 @@ internal static class RunCommand
 
             var iterations = args.Iterations ?? (data is { Rows.Count: > 0 } ? Math.Min(data.Rows.Count, MaxIterations) : 1);
             WarnAboutEmptySecrets(stderr, env, tree, folder, globals, overrides);
+            if (!args.NoPlugins)
+            {
+                WarnAboutPlugins(stderr, services.Plugins, items);
+            }
+
             var plan = new RunPlan(
                 folder.Name, items, new RunOptions(iterations, args.DelayMs, args.StopOnFailure, PersistVariables: false), data?.Rows ?? []);
             stdout.WriteLine($"Running '{args.Folder}': {items.Count} requests x {iterations} iterations");
@@ -128,6 +142,31 @@ internal static class RunCommand
 
         stdout.WriteLine($"Report ({(json ? "json" : "junit")}): {path}");
         return 0;
+    }
+
+    private static void WritePluginLine(TextWriter stderr, ConsoleEntry entry, string origin)
+    {
+        if (entry.Level is ConsoleLevel.Warn or ConsoleLevel.Error)
+        {
+            stderr.WriteLine($"[{origin}] {entry.Message}");
+        }
+    }
+
+    // Only the plugins that a request of this run signs with, and only when they cannot be used.
+    private static void WarnAboutPlugins(TextWriter stderr, PluginCatalog plugins, IReadOnlyList<RunItem> items)
+    {
+        var ids = items.Select(i => i.Request.Auth).Where(a => a is { Kind: AuthKind.Plugin, Plugin: not null }).Select(a => a.Plugin!.PluginId).Distinct(StringComparer.Ordinal);
+        foreach (var id in ids)
+        {
+            var entry = plugins.Find(id);
+            if (entry is { State: PluginState.Enabled })
+            {
+                continue;
+            }
+
+            var state = entry is null ? "not installed" : entry.State.ToString();
+            stderr.WriteLine($"warning: plugin '{id}' is not enabled ({state}{(entry?.Reason is { } r ? ": " + r : "")}); requests that use it will fail");
+        }
     }
 
     private static int Fail(TextWriter stderr, string message)

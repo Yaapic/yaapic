@@ -1,6 +1,7 @@
 using Yaapic.Core.Flows;
 using Yaapic.Core.Http;
 using Yaapic.Core.Import;
+using Yaapic.Core.Plugins.Catalog;
 using Yaapic.Core.Runner;
 using Yaapic.Core.Scripting;
 using Yaapic.Core.Secrets;
@@ -26,7 +27,7 @@ public sealed class HeadlessRunServices : IDisposable
 
     internal HeadlessRunServices(
         string workspaceRoot, IReadOnlyList<KeyValueEntry> overrides, ScriptedRequestSender sender,
-        RequestSender plainSender, ScriptEngineRegistry engines, ISecretRedactor redactor, TimeProvider time, IDisposable[] owned)
+        RequestSender plainSender, ScriptEngineRegistry engines, ISecretRedactor redactor, TimeProvider time, PluginCatalog plugins, IDisposable[] owned)
     {
         Flows = new Yaapic.Infrastructure.Storage.FileFlowStore(workspaceRoot);
         _plainSender = plainSender;
@@ -39,7 +40,11 @@ public sealed class HeadlessRunServices : IDisposable
         _sender = sender;
         _time = time;
         _owned = owned;
+        Plugins = plugins;
     }
+
+    /// <summary>Gets the plugin catalog, empty until the caller reloads it (nothing is scanned at creation).</summary>
+    public PluginCatalog Plugins { get; }
 
     /// <summary>Gets the collection store (plain, not secret-aware).</summary>
     public ICollectionStore Collections { get; }

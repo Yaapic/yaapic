@@ -1,6 +1,6 @@
 # M9-48: Plugin snippets in the script editors
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-43
 
@@ -29,10 +29,10 @@ Snippets in other editors (body, GraphQL), snippet ordering options.
 
 ## Acceptance criteria
 
-- [ ] Tests: `SetContributed` then `For` returns built-ins first then contributed, filtered by language and phase; replacing the list;
+- [x] Tests: `SetContributed` then `For` returns built-ins first then contributed, filtered by language and phase; replacing the list;
   concurrent reads during a replace never throw; `PluginSnippetSync` maps names and phases and clears the list when the plugin is
   disabled.
-- [ ] Both apps still build; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Both apps still build; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

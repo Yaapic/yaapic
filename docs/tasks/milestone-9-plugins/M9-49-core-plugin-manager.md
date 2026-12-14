@@ -1,6 +1,6 @@
 # M9-49: Core: plugin manager (install, approve, enable, remove)
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-38
 
@@ -43,11 +43,11 @@ Dialogs and confirmation texts (M9-50), CLI (M9-53).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/PluginManagerTests.cs` with the in-memory stores, a fake package reader and a fixed app
+- [x] Tests in `Yaapic.Core.Tests/Plugins/PluginManagerTests.cs` with the in-memory stores, a fake package reader and a fixed app
   version: plan kinds (new, update, downgrade, reinstall); invalid package, incompatible range, missing entry, workspace target without
   workspace; install writes folder and approval and the plugin is `Enabled`; state save failure leaves it `NeedsReview`; approve;
   enable and disable; remove (folder and approval gone); approve on a non-`NeedsReview` entry throws; other approvals untouched.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -27,5 +27,7 @@
   <ItemGroup>
     <None Include="Storage\golden\**" CopyToOutputDirectory="PreserveNewest" />
     <None Include="EndToEnd\lab.proto" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="EndToEnd\plugins\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\plugins\**" Link="samples-plugins\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

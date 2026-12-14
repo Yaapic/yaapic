@@ -1,6 +1,6 @@
 # M9-58: Sample plugins and end-to-end tests
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-52, M9-53
 
@@ -43,10 +43,24 @@ Publishing samples anywhere else.
 
 ## Acceptance criteria
 
-- [ ] `samples/plugins/` committed with both samples and their READMEs; the tests above green on Windows; the CI run (Linux and macOS)
+- [x] `samples/plugins/` committed with both samples and their READMEs; the tests above green on Windows; the CI run (Linux and macOS)
   green or the gap recorded in Notes.
-- [ ] 0 warnings, all tests green.
+- [x] 0 warnings, all tests green.
 
 ## Suggested commit message
 
 `test(plugins): add sample plugins and end-to-end tests`
+
+## Notes
+
+- Tests: `PluginsEndToEndTests` (Yaapic.Infrastructure.Tests, 7 tests: items 1 to 6 plus the sha512 choice) and `PluginSamplesTests`
+  (Yaapic.Cli.Tests: `plugin validate` and `pack` of both samples, and a `yaapic-cli run --trust-workspace-plugins` signed by the hmac
+  sample). The samples are copied to the test output (`samples-plugins/`), the network fixture lives in
+  `tests/Yaapic.Infrastructure.Tests/EndToEnd/plugins/`.
+- A plugin folder must be named after its id (ADR 0033), so the tests copy `samples/plugins/<name>` to a folder named by the id; the
+  sample READMEs say the same. The samples declare `engines.yaapic: ">=0.6.0"` as specified, but a development build is `0.0.0-dev`,
+  so the copies used for loading in the tests accept any version (`>=0.0.0-0`); the unmodified samples are validated and packed.
+- The CI run on Linux and macOS was not available while writing this card (Windows host); the tests use only portable APIs and
+  loopback.
+- The manual smokes deferred from M9-54 and M9-55 (WinUI Plugins view and authentication form with the samples) were not run: they need
+  an interactive WinUI session.

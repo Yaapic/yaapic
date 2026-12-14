@@ -13,8 +13,9 @@ internal static class CliProgram
     /// <param name="environment">The process environment variables.</param>
     /// <param name="ct">Cancellation token.</param>
     /// <param name="currentDirectory">Directory for relative report paths; <see langword="null"/> means the process current directory.</param>
+    /// <param name="userDataDirectory">Replaces the per-user data directory of user plugins and approvals (tests); <see langword="null"/> for the real one.</param>
     /// <returns>The process exit code.</returns>
-    public static Task<int> RunAsync(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct, string? currentDirectory = null)
+    public static Task<int> RunAsync(IReadOnlyList<string> args, TextWriter stdout, TextWriter stderr, IReadOnlyDictionary<string, string?> environment, CancellationToken ct, string? currentDirectory = null, string? userDataDirectory = null)
     {
         Localizer.Use(UiLanguage.English);
         var parsed = CliArgumentParser.Parse(args);
@@ -33,8 +34,10 @@ internal static class CliProgram
                 return Task.FromResult((int)CliExitCode.Usage);
             case CliCommandKind.Flow:
                 return FlowCommand.ExecuteAsync(parsed.Flow!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
+            case CliCommandKind.Plugin:
+                return PluginCommand.ExecuteAsync(parsed.Plugin!, stdout, stderr, currentDirectory ?? Environment.CurrentDirectory, ct);
             default:
-                return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
+                return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct, userDataDirectory);
         }
     }
 
@@ -44,6 +47,8 @@ internal static class CliProgram
         Usage:
           yaapic-cli run <workspace> --folder <path> [options]
           yaapic-cli flow <workspace> --flow <name|id> [options]
+          yaapic-cli plugin validate <folder|file.yaapic-plugin>
+          yaapic-cli plugin pack <folder> [--output <file>]
           yaapic-cli --help | --version
 
         Options (flow accepts --flow, --environment, --reporter and --output only):
@@ -56,6 +61,13 @@ internal static class CliProgram
           --stop-on-failure      Stop at the first failed or errored request
           --reporter <kind>      junit or json
           --output <file>        Report file (needs --reporter; default: a generated name in the current directory)
+          --no-plugins           Do not load plugins: a request signed by a plugin fails (run command)
+          --trust-workspace-plugins
+                                 Use the plugins of the workspace without approval; nothing is saved (run command)
+
+        Plugins: run uses the plugins enabled for the user and the workspace plugins approved on this machine.
+        plugin validate prints OK <id> <version> or one problem per line (exit 0 valid, 1 not valid, 2 usage error);
+        plugin pack validates, then writes <id>-<version>.yaapic-plugin (or --output) and prints its path and content hash.
 
         Secrets are not read from the vault: set YAAPIC_VAR_<name> to give variable <name> a value.
 

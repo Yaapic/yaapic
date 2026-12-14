@@ -1,6 +1,6 @@
 # M9-34: Core: plugin manifest model, parser and validation
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-30, M9-33
 
@@ -60,11 +60,11 @@ Reading files (M9-37), package rules (M9-35), states (M9-38).
 
 ## Acceptance criteria
 
-- [ ] Tests in `Yaapic.Core.Tests/Plugins/PluginManifestParserTests.cs` with the real YAML reader from Infrastructure (or the test
+- [x] Tests in `Yaapic.Core.Tests/Plugins/PluginManifestParserTests.cs` with the real YAML reader from Infrastructure (or the test
   double the import tests use): the ADR 0033 example parses with every field; one test per rule and message; `apiVersion: 2` gives
   `IsIncompatible`; several errors are all reported; unknown keys give warnings only; `GlobalId`.
-- [ ] `VersionRangeTests`: each comparator, combinations, pre-release precedence (`1.0.0-beta < 1.0.0`), parse errors.
-- [ ] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] `VersionRangeTests`: each comparator, combinations, pre-release precedence (`1.0.0-beta < 1.0.0`), parse errors.
+- [x] Strings in both language files; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

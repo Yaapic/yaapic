@@ -1,6 +1,6 @@
 # M9-68: Core: AI prompts and outbound preview
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-67
 
@@ -36,9 +36,9 @@ Parsing answers (M9-69), sending (M9-72).
 
 ## Acceptance criteria
 
-- [ ] Tests: snapshot of each task's system prompt for JavaScript and Lua; the composed message includes only ticked parts in order;
+- [x] Tests: snapshot of each task's system prompt for JavaScript and Lua; the composed message includes only ticked parts in order;
   characters, estimate and redactions follow exclusions; `ToRequest` carries history then the composed message.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

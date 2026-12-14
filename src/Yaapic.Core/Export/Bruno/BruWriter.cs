@@ -184,6 +184,9 @@ internal static class BruWriter
             case AuthKind.Jwt:
                 report.Warning(path, Strings.ExportBrunoAuthUnsupported(path, "jwt"));
                 return ("none", null);
+            case AuthKind.Plugin:
+                report.Warning(path, Strings.ExportBrunoAuthUnsupported(path, "plugin"));
+                return ("none", null);
             default:
                 return ("none", null);
         }

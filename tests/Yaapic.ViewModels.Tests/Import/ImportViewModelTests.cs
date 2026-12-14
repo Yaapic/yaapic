@@ -74,6 +74,31 @@ public sealed class ImportViewModelTests
     }
 
     [Fact]
+    public async Task A_slow_importer_runs_off_the_calling_thread_and_the_view_model_stays_busy()
+    {
+        using var release = new ManualResetEventSlim();
+        using var started = new ManualResetEventSlim();
+        var vm = Make(new FakeImporter("pm", "Postman", (_, c) =>
+        {
+            started.Set();
+            release.Wait(TestContext.Current.CancellationToken);
+            return Bundle(c, 1);
+        }));
+        vm.PastedText = "pm {}";
+
+        var preview = vm.PreviewPastedCommand.ExecuteAsync(null);
+        Assert.True(started.Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+
+        Assert.True(vm.IsBusy);
+        Assert.False(preview.IsCompleted);
+        release.Set();
+        await preview;
+        await vm.Completion;
+        Assert.False(vm.IsBusy);
+        Assert.True(vm.HasPreview);
+    }
+
+    [Fact]
     public void Auto_comes_first_then_one_format_per_importer()
     {
         var vm = Make();

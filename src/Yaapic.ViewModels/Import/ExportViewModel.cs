@@ -64,6 +64,8 @@ public sealed partial class ExportViewModel : ObservableObject
         Report = new ImportReportViewModel(dialogs);
         Formats = [.. registry.Exporters.Select(e => new ExportFormatChoice(e.Id, e.DisplayName))];
         _selectedFormat = Formats.FirstOrDefault(f => f.Id == "postman") ?? Formats.FirstOrDefault();
+        var reload = UiPost.Capture(ReloadFormats);
+        registry.Changed += (_, _) => reload();
     }
 
     /// <summary>Gets the collections (top-level folders), sorted by name.</summary>
@@ -73,7 +75,7 @@ public sealed partial class ExportViewModel : ObservableObject
     public IReadOnlyList<ExportEnvironmentChoice> EnvironmentChoices { get; private set; } = [];
 
     /// <summary>Gets the export formats, one per exporter.</summary>
-    public IReadOnlyList<ExportFormatChoice> Formats { get; }
+    public IReadOnlyList<ExportFormatChoice> Formats { get; private set; }
 
     /// <summary>Gets the report of the last export: what was blanked, skipped or approximated.</summary>
     public ImportReportViewModel Report { get; }
@@ -124,6 +126,16 @@ public sealed partial class ExportViewModel : ObservableObject
         OnPropertyChanged(nameof(EnvironmentChoices));
         SelectedCollection = Collections.FirstOrDefault(c => c.Id == preselectedCollectionId) ?? Collections.FirstOrDefault();
         ExportCommand.NotifyCanExecuteChanged();
+    }
+
+    private void ReloadFormats()
+    {
+        Formats = [.. _registry.Exporters.Select(e => new ExportFormatChoice(e.Id, e.DisplayName))];
+        OnPropertyChanged(nameof(Formats));
+        if (SelectedFormat is null || !Formats.Contains(SelectedFormat))
+        {
+            SelectedFormat = Formats.FirstOrDefault();
+        }
     }
 
     partial void OnSelectedFormatChanged(ExportFormatChoice? value) => IncludeGlobals &= value?.Id == EnvironmentFormat;

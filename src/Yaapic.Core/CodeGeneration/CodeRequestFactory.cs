@@ -1,5 +1,6 @@
 using Yaapic.Core.Http;
 using Yaapic.Domain.Http;
+using Yaapic.Localization;
 
 namespace Yaapic.Core.CodeGeneration;
 
@@ -56,6 +57,9 @@ public static class CodeRequestFactory
                 break;
             case AuthKind.AwsV4:
                 note = "AWS Signature v4 must be computed by the caller.";
+                break;
+            case AuthKind.Plugin:
+                note = Strings.PluginAuthNote(request.PendingAuth.Plugin?.PluginId ?? "");
                 break;
         }
 

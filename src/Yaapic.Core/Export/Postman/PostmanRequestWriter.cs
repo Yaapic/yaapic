@@ -32,6 +32,11 @@ internal static class PostmanRequestWriter
         }
 
         members.Add(("url", Url(request.Url, request.QueryParams)));
+        if (request.Auth.Kind == AuthKind.Plugin)
+        {
+            report.Warning(path, Strings.PluginExportAuthNotExported(request.Auth.Kind, path));
+        }
+
         if (PostmanAuthWriter.Write(request.Auth) is { } auth)
         {
             members.Add(("auth", auth));

@@ -1,6 +1,6 @@
 # M9-77: ViewModel: turning the assistant on, consent and API key
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-76
 
@@ -32,10 +32,10 @@ Views (M9-82, M9-85).
 
 ## Acceptance criteria
 
-- [ ] Tests: cancel consent leaves `Enabled` false and the file unchanged; accept stores enabled, version 1 and time from a fake
+- [x] Tests: cancel consent leaves `Enabled` false and the file unchanged; accept stores enabled, version 1 and time from a fake
   `TimeProvider`; turn off keeps provider and key; key save, remove, required/not required by host; locked and missing vault texts;
   readiness of the service becomes `Ready` only after model, key and consent; consent text for a remote and a loopback host.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

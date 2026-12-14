@@ -127,9 +127,7 @@ public sealed partial class CollectionTreeViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(folder);
         if (!folder.IsFolder) return;
-        var editor = new FolderSettingsViewModel(folder.Node.Folder!, folder.IsCollection, _collections, _vaultState);
-        editor.Saved += (_, _) => _ = RefreshAsync();
-        SettingsEditor = editor;
+        SettingsEditor = NewSettingsEditor(folder.Node.Folder!, folder.IsCollection, folder.Node);
     }
 
     /// <summary>Opens the settings editor of the collection that contains a request.</summary>
@@ -143,10 +141,22 @@ public sealed partial class CollectionTreeViewModel : ObservableObject
             return false;
         }
 
-        var editor = new FolderSettingsViewModel(folder, true, _collections, _vaultState);
-        editor.Saved += (_, _) => _ = RefreshAsync();
-        SettingsEditor = editor;
+        SettingsEditor = NewSettingsEditor(folder, true, root);
         return true;
+    }
+
+    /// <summary>Gets or sets the AI assistant entry points given to the folder settings editors; <see langword="null"/> hides the AI action.</summary>
+    public Ai.AssistantEntryPoints? Assistant { get; set; }
+
+    private FolderSettingsViewModel NewSettingsEditor(FolderDefinition folder, bool isCollection, CollectionNode node)
+    {
+        var editor = new FolderSettingsViewModel(folder, isCollection, _collections, _vaultState)
+        {
+            Children = [.. node.Descendants().Where(n => n.Request is not null).Select(n => n.Request!)],
+            Assistant = Assistant,
+        };
+        editor.Saved += (_, _) => _ = RefreshAsync();
+        return editor;
     }
 
     /// <summary>Opens the saved request with the given id in a tab.</summary>

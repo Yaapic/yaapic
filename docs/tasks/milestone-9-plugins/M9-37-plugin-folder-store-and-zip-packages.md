@@ -1,6 +1,6 @@
 # M9-37: Core and Infrastructure: plugin folder store and ZIP packages
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-35, M9-36
 
@@ -47,14 +47,14 @@ Validation of the manifest (M9-34), states (M9-38), UI.
 
 ## Acceptance criteria
 
-- [ ] Infrastructure tests in temporary directories: list both locations with the order above; a `.hidden` folder skipped; a symlinked
+- [x] Infrastructure tests in temporary directories: list both locations with the order above; a `.hidden` folder skipped; a symlinked
   folder skipped and a symlink inside a plugin reported (skipped on Windows when symlinks cannot be created); an oversized folder
   reported without reading its files; install new, install over an existing version, install failure in the middle restores the old
   folder (simulate with a read-only file or an injected failure seam), remove.
-- [ ] ZIP tests with archives built in the test: valid package; zip slip (`../evil.js`), absolute path, backslash, symlink entry, 201
+- [x] ZIP tests with archives built in the test: valid package; zip slip (`../evil.js`), absolute path, backslash, symlink entry, 201
   entries, an entry whose header lies about its size (inflates past 5 MiB), ratio over 100, not a ZIP; writer output is byte-identical
   for the same package written twice and reads back equal.
-- [ ] Architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

@@ -183,6 +183,17 @@ public static class BrushMap
         _ => "YaapicTextSecondaryBrush",
     });
 
+    /// <summary>Gets the brush of a plugin state badge.</summary>
+    /// <param name="state">The plugin state.</param>
+    /// <returns>Success for enabled, warning for needs review, danger for invalid or incompatible, else the secondary text brush.</returns>
+    public static Brush PluginState(Yaapic.Core.Plugins.Catalog.PluginState state) => Get(state switch
+    {
+        Yaapic.Core.Plugins.Catalog.PluginState.Enabled => "YaapicSuccessBrush",
+        Yaapic.Core.Plugins.Catalog.PluginState.NeedsReview => "YaapicWarningBrush",
+        Yaapic.Core.Plugins.Catalog.PluginState.Invalid or Yaapic.Core.Plugins.Catalog.PluginState.Incompatible => "YaapicDangerBrush",
+        _ => "YaapicTextSecondaryBrush",
+    });
+
     /// <summary>Gets the icon brush of a rail entry.</summary>
     /// <param name="selected">Whether the entry is selected.</param>
     /// <returns>The on-accent brush when selected, else the secondary text brush.</returns>

@@ -1,6 +1,6 @@
 # M9-78: ViewModel: assistant panel
 
-Status: todo
+Status: done
 Platform: any
 Depends on: M9-74, M9-75
 
@@ -40,12 +40,12 @@ Preview and review view models (M9-79), entry points (M9-80), views.
 
 ## Acceptance criteria
 
-- [ ] Tests with `FakeAiProvider` and a fake `IAssistantDialogs`: not-ready panel makes zero calls; typed message with preview accepted
+- [x] Tests with `FakeAiProvider` and a fake `IAssistantDialogs`: not-ready panel makes zero calls; typed message with preview accepted
   streams text into an entry; preview cancelled sends nothing; Stop gives "Stopped"; a proposal segment exposes `ReviewCommand`; a 429
   with `RetryAfter` 5 s enables Retry after a fake time advance and retries the same preview; status text with and without prices and
   usage; new conversation clears entries and totals; chips removal excludes the part; background stream events are posted to a test
   `SynchronizationContext`.
-- [ ] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
+- [x] Strings EN and FR; architecture tests green, 0 warnings, XML docs, all tests green.
 
 ## Suggested commit message
 

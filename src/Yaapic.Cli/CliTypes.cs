@@ -25,6 +25,7 @@ internal enum CliCommandKind
     Version,
     Run,
     Flow,
+    Plugin,
     Error,
 }
 
@@ -38,10 +39,18 @@ internal sealed record RunArguments(
     int DelayMs,
     bool StopOnFailure,
     CliReporter? Reporter,
-    string? Output);
+    string? Output,
+    bool NoPlugins = false,
+    bool TrustWorkspacePlugins = false);
 
 /// <summary>Parsed options of the <c>flow</c> command.</summary>
 internal sealed record FlowArguments(string Workspace, string Flow, string? Environment, CliReporter? Reporter, string? Output);
 
+/// <summary>Parsed options of the <c>plugin</c> command.</summary>
+/// <param name="Pack">Whether the plugin is packed after validation (<c>pack</c>) rather than only validated.</param>
+/// <param name="Path">The plugin folder or package.</param>
+/// <param name="Output">The package file to write, or <see langword="null"/> for the default name.</param>
+internal sealed record PluginArguments(bool Pack, string Path, string? Output);
+
 /// <summary>Outcome of parsing the command line.</summary>
-internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error, FlowArguments? Flow = null);
+internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error, FlowArguments? Flow = null, PluginArguments? Plugin = null);

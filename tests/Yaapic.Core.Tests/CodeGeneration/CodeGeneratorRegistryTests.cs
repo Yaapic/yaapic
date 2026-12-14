@@ -1,4 +1,5 @@
 using Yaapic.Core.CodeGeneration;
+using Yaapic.TestDoubles;
 
 namespace Yaapic.Core.Tests.CodeGeneration;
 
@@ -29,4 +30,22 @@ public class CodeGeneratorRegistryTests
     [Fact]
     public void Duplicate_ids_are_rejected() =>
         Assert.Throws<ArgumentException>(() => new CodeGeneratorRegistry([new Fake("a"), new Fake("a")]));
+
+    [Fact]
+    public void Plugin_generators_follow_the_built_ins_and_changes_are_forwarded()
+    {
+        var plugins = new FakePluginContributions();
+        var reg = new CodeGeneratorRegistry([new Fake("a")], plugins);
+        var raised = 0;
+        reg.Changed += (_, _) => raised++;
+        Assert.Equal(["a"], reg.All.Select(g => g.Id));
+
+        var p = new Fake("plugin:x/g");
+        plugins.CodeGenerators = [p];
+        plugins.Raise();
+
+        Assert.Equal(1, raised);
+        Assert.Equal(["a", "plugin:x/g"], reg.All.Select(g => g.Id));
+        Assert.Same(p, reg.Find("plugin:x/g"));
+    }
 }
