@@ -102,6 +102,12 @@ jobs:
           if ($LASTEXITCODE -ne 3) { throw "run on a missing directory exited with $LASTEXITCODE, expected 3." }
           & $cli run | Out-Null
           if ($LASTEXITCODE -ne 2) { throw "run without a folder exited with $LASTEXITCODE, expected 2." }
+          # The agent provider under Native AOT: `dotnet --version` stands in for an agent and answers on stdout.
+          '{}' | Set-Content report.json
+          $answer = & $cli ai report.json --allow-ai --agent 'dotnet --version' 2>$null
+          if ($LASTEXITCODE -ne 0 -or -not ($answer -join '').Trim()) { throw "ai with an agent failed (exit $LASTEXITCODE): $answer" }
+          & $cli ai report.json --agent 'dotnet --version' | Out-Null
+          if ($LASTEXITCODE -ne 2) { throw "ai without --allow-ai exited with $LASTEXITCODE, expected 2." }
           foreach ($lib in 'quickjs-ng', 'lua54') {
             if (-not (Get-ChildItem cli -File | Where-Object Name -like "*$lib*")) { throw "The $lib library is missing from cli/." }
           }

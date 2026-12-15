@@ -36,6 +36,8 @@ internal static class CliProgram
                 return FlowCommand.ExecuteAsync(parsed.Flow!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
             case CliCommandKind.Plugin:
                 return PluginCommand.ExecuteAsync(parsed.Plugin!, stdout, stderr, currentDirectory ?? Environment.CurrentDirectory, ct);
+            case CliCommandKind.Ai:
+                return AiCommand.ExecuteAsync(parsed.Ai!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct);
             default:
                 return RunCommand.ExecuteAsync(parsed.Run!, stdout, stderr, environment, currentDirectory ?? Environment.CurrentDirectory, ct, userDataDirectory);
         }
@@ -49,7 +51,12 @@ internal static class CliProgram
           yaapic-cli flow <workspace> --flow <name|id> [options]
           yaapic-cli plugin validate <folder|file.yaapic-plugin>
           yaapic-cli plugin pack <folder> [--output <file>]
+          yaapic-cli ai <report> --allow-ai (--agent <command> | --provider <id> --model <id> [--base-url <url>]) [--output <file>]
           yaapic-cli --help | --version
+
+        ai sends a run report (json or junit) to a model and prints its explanation of the failures. --allow-ai is the consent.
+        --agent runs a local agent such as "claude -p" (prompt on stdin, answer on stdout); --provider is anthropic or openai-compatible
+        and reads its API key from YAAPIC_AI_KEY. The report is redacted first; what is sent is announced on stderr.
 
         Options (flow accepts --flow, --environment, --reporter and --output only):
           --flow <name|id>       Flow to run, by name or id (flow command, required)

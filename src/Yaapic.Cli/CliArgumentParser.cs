@@ -18,9 +18,11 @@ internal static class CliArgumentParser
         if (args.Contains("--version"))
             return new(CliCommandKind.Version, null, null);
         if (args.Count == 0)
-            return Fail("missing command (expected 'run', 'flow' or 'plugin')");
+            return Fail("missing command (expected 'run', 'flow', 'plugin' or 'ai')");
         if (args[0] == "plugin")
             return ParsePlugin(args);
+        if (args[0] == "ai")
+            return ParseAi(args);
         var isFlow = args[0] == "flow";
         if (args[0] != "run" && !isFlow)
             return Fail($"unknown command '{args[0]}'");
@@ -140,6 +142,67 @@ internal static class CliArgumentParser
         return path is null
             ? Fail(pack ? "missing <folder>" : "missing <path>")
             : new(CliCommandKind.Plugin, null, null, null, new PluginArguments(pack, path, output));
+    }
+
+    private static CliParseResult ParseAi(IReadOnlyList<string> args)
+    {
+        string? report = null;
+        var allowed = false;
+        var values = new Dictionary<string, string>();
+        for (var i = 1; i < args.Count; i++)
+        {
+            var arg = args[i];
+            if (!arg.StartsWith("--", StringComparison.Ordinal))
+            {
+                if (report is not null)
+                    return Fail($"unexpected argument '{arg}'");
+                report = arg;
+                continue;
+            }
+
+            var eq = arg.IndexOf('=');
+            var name = eq < 0 ? arg : arg[..eq];
+            if (name == "--allow-ai")
+            {
+                if (eq >= 0)
+                    return Fail($"option '{name}' takes no value");
+                allowed = true;
+                continue;
+            }
+
+            if (name is not ("--agent" or "--provider" or "--model" or "--base-url" or "--output"))
+                return Fail($"unknown option '{name}'");
+            string value;
+            if (eq >= 0)
+                value = arg[(eq + 1)..];
+            else if (i + 1 < args.Count && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                value = args[++i];
+            else
+                return Fail($"option '{name}' needs a value");
+            if (!values.TryAdd(name, value))
+                return Fail($"option '{name}' is given twice");
+        }
+
+        if (report is null)
+            return Fail("missing <report>");
+        if (!allowed)
+            return Fail("the AI sends the report to a model: pass --allow-ai to consent");
+        values.TryGetValue("--agent", out var agent);
+        values.TryGetValue("--model", out var model);
+        values.TryGetValue("--base-url", out var baseUrl);
+        values.TryGetValue("--output", out var output);
+        var hasProvider = values.ContainsKey("--provider");
+        if ((agent is null) == !hasProvider)
+            return Fail(hasProvider ? "--agent and --provider cannot be used together" : "give --agent or --provider");
+        if (agent is not null)
+            return model is null && baseUrl is null
+                ? new(CliCommandKind.Ai, null, null, null, null, new AiArguments(report, agent, null, null, null, output))
+                : Fail("--model and --base-url go with --provider");
+        if (!Yaapic.Core.Ai.AiProviderIds.TryParse(values["--provider"], out var kind))
+            return Fail("--provider must be anthropic or openai-compatible");
+        return string.IsNullOrWhiteSpace(model)
+            ? Fail("--provider needs --model")
+            : new(CliCommandKind.Ai, null, null, null, null, new AiArguments(report, null, kind, model, baseUrl, output));
     }
 
     private static CliParseResult ParseFlow(string workspace, Dictionary<string, string> values)
