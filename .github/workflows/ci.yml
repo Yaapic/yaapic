@@ -52,11 +52,13 @@ jobs:
             app: src/Yaapic.App.Avalonia
             exe: Yaapic.App.Avalonia
             solution: Yaapic.CrossPlatform.slnf
-          - os: macos-latest
-            rid: osx-arm64
-            app: src/Yaapic.App.Avalonia
-            exe: Yaapic.App.Avalonia
-            solution: Yaapic.CrossPlatform.slnf
+          # TEMPORARILY DISABLED: GitHub gave this job no runner and cancelled it after 15 minutes on PR 52 (four attempts in a row).
+          # Put it back once macOS runners are available again.
+          # - os: macos-latest
+          #   rid: osx-arm64
+          #   app: src/Yaapic.App.Avalonia
+          #   exe: Yaapic.App.Avalonia
+          #   solution: Yaapic.CrossPlatform.slnf
     steps:
       - uses: actions/checkout@v7
 
