@@ -132,6 +132,24 @@ See [Monitors](Monitors).
 
 See [WebSocket, SSE and Socket.IO](WebSocket-SSE-and-Socket-IO), [MQTT](MQTT) and [gRPC](gRPC).
 
+## Plugins and the AI assistant
+
+### A plugin shows Needs review
+
+Yaapic does not run a plugin until you approve its exact files. After a `git pull`, or after a file of the plugin changed, the plugin
+goes back to **Needs review**. Open **Plugins**, select it, read the reason and select **Approve**. See [Plugins](Plugins#states).
+
+### A request signed by a plugin fails
+
+The message names the plugin. Install it, or turn its **Enabled** switch on. In the command-line runner, a workspace plugin that you
+did not approve on that machine does not run: pass `--trust-workspace-plugins` in CI. See [Plugins](Plugins#use-plugins-in-the-command-line).
+
+### The AI assistant does nothing
+
+It is off until you turn it on for the workspace, and it needs a model and, for a remote provider, an API key in an unlocked vault.
+The panel and the settings dialog say which one is missing. See [AI assistant](AI-Assistant#turn-it-on) and
+[its errors](AI-Assistant#errors).
+
 ## Your data
 
 ### Where is my data?
@@ -161,6 +179,9 @@ The text of a failed connection also comes from the system. Yaapic does not chan
 - There is no menu to open another workspace: start Yaapic with the `--workspace` option. See [Workspace and files](Workspace-and-Files).
 - Yaapic has no option to skip TLS verification or to add your own certificate authority.
 - A build from source never updates.
+- [Plugins](Plugins) and the [AI assistant](AI-Assistant) are described for the Windows app only. The macOS and Linux (Avalonia) views
+  of them have not been run on those systems yet. <kbd>Ctrl</kbd>+<kbd>Enter</kbd> in the assistant message box is not confirmed on
+  a real keyboard.
 
 ## Not verified
 

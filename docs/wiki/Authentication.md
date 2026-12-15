@@ -203,6 +203,16 @@ other hosts are not affected.
 The list is saved in your user data folder, not in the workspace, so certificates and passphrases never travel with a shared workspace.
 Yaapic checks the server certificate with the system trust store. It has no option to add your own authority or to skip the check.
 
+## Plugin methods
+
+A [plugin](Plugins) can add an authentication method, for example a custom request signature. When one is installed and enabled, it
+appears in the **Type** list as the method name followed by the plugin name, such as **HMAC signature (HMAC sample)**. Choose it and
+fill in the fields it asks for. Every field accepts `{{variables}}`.
+
+The plugin signs the request just before it is sent, and sees that request and the values of its fields. If the plugin is removed or
+disabled, the request fails with a message that names it. Generated code cannot reproduce the signature: Yaapic hands the code generator the note **Signed by the plugin {name}; not
+reproduced.**
+
 ## Troubleshooting
 
 | Message | What to do |
@@ -226,3 +236,4 @@ Yaapic checks the server certificate with the system trust store. It has no opti
 - [Secrets and the vault](Secrets-and-the-Vault)
 - [Code generation and JWT decoder](Code-Generation-and-JWT-Decoder)
 - [Scripting](Scripting)
+- [Plugins](Plugins)

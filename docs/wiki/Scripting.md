@@ -207,6 +207,8 @@ Select **Snippets** to open a list of ready-made scripts for the current languag
 part you are meant to change is selected, so you can type over it. The list is different for a pre-request and a post-response block,
 and for JavaScript and Lua.
 
+A [plugin](Plugins) can add snippets to this list. They are inserted the same way.
+
 ## Convert a Postman or Bruno script
 
 Postman scripts use `pm.` where Yaapic uses `yaapic.`, and Bruno scripts use `bru.`, `req.` and `res.`. Yaapic converts them.
@@ -248,3 +250,5 @@ Postman.
 - [Environments and variables](Environments-and-Variables)
 - [Collections, folders and history](Collections-Folders-and-History)
 - [Collection runner](Collection-Runner)
+- [Plugins](Plugins)
+- [AI assistant](AI-Assistant)

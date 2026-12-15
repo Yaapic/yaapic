@@ -47,3 +47,12 @@ Wiki pages (a later wiki card), screenshots.
 ## Suggested commit message
 
 `docs: document plugins`
+
+## Notes
+
+- Wiki pages written for the Windows views (branch `docs/wiki-plugins-and-ai`): `docs/wiki/Plugins.md`, plus cross-links in the Authentication,
+  Code generation, Import and export, Scripting, Command-line runner and Troubleshooting pages. The card status stays `todo`: it also
+  depends on the Avalonia cards.
+- Still to do for the Avalonia docs: describe and check the macOS and Linux **Plugins** view and consent dialog, the per-user plugin folder
+  and `plugins.json` location on those systems, and add screenshots (none were taken: the wiki page has no image). The wiki page states
+  this in its "Platform notes" section. `docs/plugins.md` and the other documents of this card are not written by this note.

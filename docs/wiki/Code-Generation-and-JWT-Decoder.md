@@ -31,6 +31,9 @@ Yaapic remembers the language you chose and opens the dialog with it next time.
 | **PowerShell (Invoke-RestMethod)** | `Invoke-RestMethod` |
 | **Go (net/http)** | the `net/http` package |
 
+A [plugin](Plugins) can add more languages to the **Language** list. A plugin language shows as its name followed by the plugin name,
+for example **HTTPie (HTTPie sample)**. If the plugin fails, the code pane shows the failure as a comment instead of code.
+
 ### What the code contains
 
 The code is the request as Yaapic would send it:
@@ -87,5 +90,6 @@ is never verified. Do not trust these claims.** Nothing is sent anywhere, and th
 
 - [Sending HTTP requests](Sending-HTTP-Requests)
 - [Authentication](Authentication)
+- [Plugins](Plugins)
 - [Working with responses](Working-with-Responses)
 - [Keyboard shortcuts and command palette](Keyboard-Shortcuts-and-Command-Palette)

@@ -48,6 +48,11 @@ you can keep them in Git next to your code.
 - [Mock servers](Mock-Servers): serve your requests as a local fake API.
 - [Monitors](Monitors): run a folder on a schedule while Yaapic is open.
 
+**Extend and assist**
+
+- [Plugins](Plugins): add code generators, importers, exporters, authentication methods and snippets, with your approval.
+- [AI assistant](AI-Assistant): optional and off by default; explain responses, write tests, build requests from a description.
+
 **Protocols**
 
 - [WebSocket, SSE and Socket.IO](WebSocket-SSE-and-Socket-IO): connections with a message log.
@@ -66,7 +71,7 @@ you can keep them in Git next to your code.
 | System | App | What this wiki covers |
 |---|---|---|
 | Windows | WinUI app | Everything. The screenshots are from this app |
-| macOS and Linux | Avalonia app | The same features, except in 0.6.0: the WebSocket, SSE, Socket.IO, MQTT and gRPC views, the GraphQL schema explorer and SOAP fault banner, the mock route conditions, the detached Monitors window and the Flows view (not run on those systems yet) |
+| macOS and Linux | Avalonia app | The same features, except in 0.6.0: the Plugins and AI assistant views (written for Windows so far), the WebSocket, SSE, Socket.IO, MQTT and gRPC views, the GraphQL schema explorer and SOAP fault banner, the mock route conditions, the detached Monitors window and the Flows view (not run on those systems yet) |
 
 Each page says where the macOS and Linux app differs. The command-line runner works on all three systems.
 
