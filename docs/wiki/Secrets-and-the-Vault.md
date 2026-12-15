@@ -72,6 +72,11 @@ A request that uses a secret still goes out while the vault is locked, but the s
 > **Note:** A vault protected by your Windows account unlocks itself, so locking it is rarely needed. Its unlock box still asks for a
 > passphrase and accepts any text, because the key comes from your Windows account.
 
+## The AI assistant key
+
+If you use the optional [AI assistant](AI-Assistant), its API key is stored in the vault of the workspace too, one key per provider. The
+assistant needs the vault unlocked, and Yaapic masks every vault value, the key included, in what it sends.
+
 ## What is never written
 
 - **Workspace files.** The environment, collection and globals files hold `secret: true` and an empty value, never the secret.
@@ -119,3 +124,4 @@ macOS and in `$XDG_DATA_HOME/Yaapic/vaults` (or `~/.local/share/Yaapic/vaults`) 
 - [Authentication](Authentication)
 - [Command-line runner](Command-Line-Runner)
 - [Import and export](Import-and-Export)
+- [AI assistant](AI-Assistant)

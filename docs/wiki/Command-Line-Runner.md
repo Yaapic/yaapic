@@ -53,11 +53,13 @@ With several iterations, a line `Iteration 2/4` comes before each one.
 This is the text of `yaapic-cli --help`:
 
 ```text
-yaapic-cli 0.6.0: run Yaapic folders and flows from the command line.
+yaapic-cli 0.8.0: run Yaapic folders and flows from the command line.
 
 Usage:
   yaapic-cli run <workspace> --folder <path> [options]
   yaapic-cli flow <workspace> --flow <name|id> [options]
+  yaapic-cli plugin validate <folder|file.yaapic-plugin>
+  yaapic-cli plugin pack <folder> [--output <file>]
   yaapic-cli --help | --version
 
 Options (flow accepts --flow, --environment, --reporter and --output only):
@@ -70,6 +72,13 @@ Options (flow accepts --flow, --environment, --reporter and --output only):
   --stop-on-failure      Stop at the first failed or errored request
   --reporter <kind>      junit or json
   --output <file>        Report file (needs --reporter; default: a generated name in the current directory)
+  --no-plugins           Do not load plugins: a request signed by a plugin fails (run command)
+  --trust-workspace-plugins
+                         Use the plugins of the workspace without approval; nothing is saved (run command)
+
+Plugins: run uses the plugins enabled for the user and the workspace plugins approved on this machine.
+plugin validate prints OK <id> <version> or one problem per line (exit 0 valid, 1 not valid, 2 usage error);
+plugin pack validates, then writes <id>-<version>.yaapic-plugin (or --output) and prints its path and content hash.
 
 Secrets are not read from the vault: set YAAPIC_VAR_<name> to give variable <name> a value.
 
@@ -87,6 +96,8 @@ Write `--option value` or `--option=value`, in any order after the workspace.
 | `--delay` | Pause in milliseconds between two requests, never after the last one |
 | `--stop-on-failure` | Ends the run at the first failed or errored request |
 | `--reporter` | Writes a report: `junit` or `json` |
+| `--no-plugins` | Loads no plugin. A request that a plugin signs fails. See [Plugins](#plugins) |
+| `--trust-workspace-plugins` | Uses the plugins of the workspace without asking for approval. See [Plugins](#plugins) |
 | `--output` | The report file. Needs `--reporter`. Without it the file gets a generated name in the current directory, such as `health-run-20261203-135737.json` |
 
 ### What differs from the window
@@ -102,6 +113,22 @@ yaapic-cli flow <workspace> --flow <name-or-id> [--environment <name>] [--report
 ```
 
 `--flow` takes the name of a flow (exact case) or its id. `--environment`, `--reporter` and `--output` work as above; `--data`, `--iterations`, `--delay` and `--stop-on-failure` do not apply. A flow with errors stops with exit code 3. The exit code is 1 when a step failed or errored. See [Flows](Flows).
+
+## Plugins
+
+A workspace can hold [plugins](Plugins), for example one that signs requests. The `run` command uses the plugins that you enabled for
+yourself and the workspace plugins that you approved **on this machine**. On a CI machine nobody approved anything, so a request
+signed by a workspace plugin fails. A warning on the standard error says so:
+
+```text
+warning: plugin 'dev.yaapic.samples.hmac' is not enabled (NeedsReview: Not approved yet.); requests that use it will fail
+```
+
+To run the workspace plugins in CI, pass `--trust-workspace-plugins`. It is your consent for that run only: nothing is saved, and the
+plugins run with the hosts they declare. Use it only on a workspace whose plugins you have read. `--no-plugins` loads no plugin at all.
+The two options cannot be used together, and `flow` does not accept them.
+
+`yaapic-cli plugin validate` and `plugin pack` check and package a plugin folder. See [Write a plugin](Plugins#write-a-plugin).
 
 ## Environments and secrets
 
@@ -220,3 +247,4 @@ loaded, because the vault is never opened.
 - [Environments and variables](Environments-and-Variables)
 - [Scripting](Scripting)
 - [Authentication](Authentication)
+- [Plugins](Plugins)

@@ -37,6 +37,7 @@ on the empty state of the tab area.
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> | Moves the focus to **Filter requests** at the top of the sidebar, so that you can type a filter |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | **Manage environments**: opens the Environments dialog |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | Shows or hides the [AI assistant](AI-Assistant) panel |
 | <kbd>Ctrl</kbd>+<kbd>`</kbd> | **Toggle console**: shows or hides the console at the bottom of the window. The key is the one below <kbd>Esc</kbd> on a US keyboard; the shortcut may not work on layouts where that key is a dead key |
 
 ### Command palette
@@ -99,6 +100,10 @@ Some commands show only when they make sense, for example **Save request** needs
 | **Next tab**, **Previous tab** | <kbd>Alt</kbd>+<kbd>Down</kbd>, <kbd>Alt</kbd>+<kbd>Up</kbd> | Two tabs or more are open |
 | **New collection** | | Always |
 | **Manage environments** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> | Always |
+| **Toggle assistant** | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> | Always |
+| **AI assistant settings...** | | Always |
+| **New request from description...** | | When the [AI assistant](AI-Assistant) is on and ready |
+| **Plugins**, **Install plugin from file...** | | Always, see [Plugins](Plugins) |
 | **Show collections**, **Show history** | | Always. They switch the sidebar |
 | **Clear history** | | The history is not empty |
 | **Toggle request layout (side by side or stacked)** | | Always |

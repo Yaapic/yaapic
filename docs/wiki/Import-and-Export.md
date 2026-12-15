@@ -37,6 +37,8 @@ source repository, two small fictional files. Any file of your own works the sam
 | Insomnia | The v4 JSON export |
 | Bruno | A collection folder (`bruno.json`, the `.bru` files and `environments/`) |
 
+A [plugin](Plugins) can add a source. It then shows in the **Format** list too, and Yaapic can detect it from the file you choose.
+
 Not supported: Insomnia 5 YAML, Postman v1, Bruno 3 YAML collections, WSDL, GraphQL schemas and gRPC `.proto` files. A Bruno
 collection that comes as a `.zip` must be unzipped first: choose the unzipped folder.
 
@@ -127,7 +129,7 @@ and the body. Pasting a command in the URL box of a request is not supported: us
 1. Open the command palette and choose **Export a collection...**. You can also right-click a top-level folder in the sidebar and
    select **Export...**.
 2. Open **Collection** and choose the collection, for example **Bookstore API**.
-3. Open **Format** and choose the format.
+3. Open **Format** and choose the format. A [plugin](Plugins) can add formats to this list.
 4. Select **Export...**. The system **Save** window opens. Choose a folder and a file name and save.
 5. The dialog lists what could not be exported, and shows **Saved** with the file name at the bottom.
 
@@ -168,6 +170,7 @@ What every export does:
 ## See also
 
 - [Scripting](Scripting)
+- [Plugins](Plugins)
 - [Secrets and the vault](Secrets-and-the-Vault)
 - [Environments and variables](Environments-and-Variables)
 - [Collections, folders and history](Collections-Folders-and-History)

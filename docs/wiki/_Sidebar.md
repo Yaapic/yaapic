@@ -35,6 +35,11 @@
 - [Mock servers](Mock-Servers)
 - [Monitors](Monitors)
 
+**Extend and assist**
+
+- [Plugins](Plugins)
+- [AI assistant](AI-Assistant)
+
 **Protocols**
 
 - [WebSocket, SSE and Socket.IO](WebSocket-SSE-and-Socket-IO)

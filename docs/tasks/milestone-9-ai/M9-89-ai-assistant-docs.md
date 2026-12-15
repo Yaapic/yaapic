@@ -36,3 +36,15 @@ Screenshots (M9-88), the milestone summary block in `docs/tasks/README.md` (writ
 ## Suggested commit message
 
 `docs: document the AI assistant`
+
+## Notes
+
+- Wiki page written for the Windows views (branch `docs/wiki-plugins-and-ai`): `docs/wiki/AI-Assistant.md`, with three images reused from
+  `docs/screenshots/m9-ai/` (light theme: settings, consent, preview; they come from the loopback stub, not from the wiki sample workspace,
+  and are not registered in `tools/wiki/Capture-Wiki.ps1`), and cross-links in Secrets and the vault, Scripting, Keyboard shortcuts and
+  Troubleshooting. The card status stays `todo`: it also depends on the Avalonia cards.
+- Still to do for the Avalonia docs: describe and check the macOS and Linux panel, settings, consent, preview and review dialogs, retake the
+  screenshots with the wiki capture tooling, and confirm Ctrl+Enter, the masked `Authorization` header with a real remote provider and
+  the Ollama and LM Studio servers. `docs/ai-assistant.md` and the other documents of this card are not written by this note.
+- The panel command "Document this request" exists in the view model but no control reaches it in the Windows view, so the wiki does
+  not describe it.
