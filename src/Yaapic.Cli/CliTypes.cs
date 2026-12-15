@@ -26,6 +26,7 @@ internal enum CliCommandKind
     Run,
     Flow,
     Plugin,
+    Ai,
     Error,
 }
 
@@ -52,5 +53,14 @@ internal sealed record FlowArguments(string Workspace, string Flow, string? Envi
 /// <param name="Output">The package file to write, or <see langword="null"/> for the default name.</param>
 internal sealed record PluginArguments(bool Pack, string Path, string? Output);
 
+/// <summary>Parsed options of the <c>ai</c> command.</summary>
+/// <param name="Report">The run report (JSON or JUnit) to explain.</param>
+/// <param name="Agent">The agent command line, or <see langword="null"/> when an API provider is used.</param>
+/// <param name="Provider">The API provider kind, or <see langword="null"/> when an agent is used.</param>
+/// <param name="Model">The model id of an API provider.</param>
+/// <param name="BaseUrl">The base URL of an API provider, or <see langword="null"/> for its default.</param>
+/// <param name="Output">The file that receives the answer, or <see langword="null"/> for standard output.</param>
+internal sealed record AiArguments(string Report, string? Agent, Yaapic.Core.Ai.AiProviderKind? Provider, string? Model, string? BaseUrl, string? Output);
+
 /// <summary>Outcome of parsing the command line.</summary>
-internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error, FlowArguments? Flow = null, PluginArguments? Plugin = null);
+internal sealed record CliParseResult(CliCommandKind Kind, RunArguments? Run, string? Error, FlowArguments? Flow = null, PluginArguments? Plugin = null, AiArguments? Ai = null);

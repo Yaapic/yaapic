@@ -9,7 +9,31 @@ env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
+# A new push to the same branch or PR makes the previous run useless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Apart from the build matrix: it took 2 minutes of the Linux job and nothing else waits for it.
+  format:
+    name: Check formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            **/*.csproj
+
+      - name: Check formatting
+        run: dotnet format Yaapic.CrossPlatform.slnf --verify-no-changes
+
   build:
     name: Build, test and AOT smoke (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -28,27 +52,37 @@ jobs:
             app: src/Yaapic.App.Avalonia
             exe: Yaapic.App.Avalonia
             solution: Yaapic.CrossPlatform.slnf
-          - os: macos-latest
-            rid: osx-arm64
-            app: src/Yaapic.App.Avalonia
-            exe: Yaapic.App.Avalonia
-            solution: Yaapic.CrossPlatform.slnf
+          # TEMPORARILY DISABLED: GitHub gave this job no runner and cancelled it after 15 minutes on PR 52 (four attempts in a row).
+          # Put it back once macOS runners are available again.
+          # - os: macos-latest
+          #   rid: osx-arm64
+          #   app: src/Yaapic.App.Avalonia
+          #   exe: Yaapic.App.Avalonia
+          #   solution: Yaapic.CrossPlatform.slnf
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          cache: true
+          cache-dependency-path: |
+            Directory.Packages.props
+            **/*.csproj
 
       - name: Install native AOT prerequisites (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev xvfb
 
-      - name: Cache native script engine sources
+      # Sources and built libraries: Build-Natives.ps1 checks its own stamp, so a stale entry is rebuilt, never trusted.
+      - name: Cache native script engines
         uses: actions/cache@v4
         with:
-          path: artifacts/native/_src
-          key: native-src-${{ hashFiles('native/versions.json') }}
+          path: |
+            artifacts/native/_src
+            artifacts/native/${{ matrix.rid }}
+          key: native-${{ matrix.rid }}-${{ hashFiles('native/**') }}
+          restore-keys: native-${{ matrix.rid }}-
 
       - name: Build native script engines (QuickJS-NG, Lua)
         shell: pwsh
@@ -63,10 +97,6 @@ jobs:
             !artifacts/native/${{ matrix.rid }}/.built
           include-hidden-files: false
           if-no-files-found: error
-
-      - name: Check formatting
-        if: runner.os == 'Linux'
-        run: dotnet format ${{ matrix.solution }} --verify-no-changes
 
       - name: Build
         run: dotnet build ${{ matrix.solution }} -c Release
@@ -102,6 +132,12 @@ jobs:
           if ($LASTEXITCODE -ne 3) { throw "run on a missing directory exited with $LASTEXITCODE, expected 3." }
           & $cli run | Out-Null
           if ($LASTEXITCODE -ne 2) { throw "run without a folder exited with $LASTEXITCODE, expected 2." }
+          # The agent provider under Native AOT: `dotnet --version` stands in for an agent and answers on stdout.
+          '{}' | Set-Content report.json
+          $answer = & $cli ai report.json --allow-ai --agent 'dotnet --version' 2>$null
+          if ($LASTEXITCODE -ne 0 -or -not ($answer -join '').Trim()) { throw "ai with an agent failed (exit $LASTEXITCODE): $answer" }
+          & $cli ai report.json --agent 'dotnet --version' | Out-Null
+          if ($LASTEXITCODE -ne 2) { throw "ai without --allow-ai exited with $LASTEXITCODE, expected 2." }
           foreach ($lib in 'quickjs-ng', 'lua54') {
             if (-not (Get-ChildItem cli -File | Where-Object Name -like "*$lib*")) { throw "The $lib library is missing from cli/." }
           }

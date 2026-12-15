@@ -20,7 +20,7 @@ public class CliArgumentParserTests
     }
 
     [Theory]
-    [InlineData("", "missing command (expected 'run', 'flow' or 'plugin')")]
+    [InlineData("", "missing command (expected 'run', 'flow', 'plugin' or 'ai')")]
     [InlineData("go", "unknown command 'go'")]
     [InlineData("run --folder F", "missing <workspace>")]
     [InlineData("run ws other --folder F", "unexpected argument 'other'")]
